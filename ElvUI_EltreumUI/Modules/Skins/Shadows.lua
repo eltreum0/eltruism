@@ -918,6 +918,20 @@ local function ShadowBlizzardNestedFrames(len, shadowDB)
 			ShadowBlizzardTarget(_G.CooldownViewerSettings.AurasTab.backdrop, len, shadowDB)
 		end
 	end
+	if E.private.skins.blizzard.enable and E.private.skins.blizzard.tooltip then
+		if _G.ShoppingTooltip1 then
+			ShadowBlizzardTarget(_G.ShoppingTooltip1.CompareHeader, len, shadowDB)
+		end
+		if _G.ShoppingTooltip2 then
+			ShadowBlizzardTarget(_G.ShoppingTooltip2.CompareHeader, len, shadowDB)
+		end
+		if _G.ItemRefShoppingTooltip1 then
+			ShadowBlizzardTarget(_G.ItemRefShoppingTooltip1.CompareHeader, len, shadowDB)
+		end
+		if _G.ItemRefShoppingTooltip2 then
+			ShadowBlizzardTarget(_G.ItemRefShoppingTooltip2.CompareHeader, len, shadowDB)
+		end
+	end
 end
 
 local function ApplyStandardUnitPowerShadow(unitKey, prefix, isTargetStyle, benikDetached, len, shadowDB)
