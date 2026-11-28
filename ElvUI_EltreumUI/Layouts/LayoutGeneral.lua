@@ -61,7 +61,6 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	E.db["unitframe"]["units"]["focus"]["fader"]["smooth"] = 0 --used to be 0.25
 	E.db["unitframe"]["units"]["pet"]["fader"]["smooth"] = 0 --used to be 0.25
 	E.db["unitframe"]["units"]["arena"]["fader"]["smooth"] = 0
-	E.db["unitframe"]["units"]["boss"]["fader"]["smooth"] = 0
 	E.db["unitframe"]["units"]["party"]["fader"]["smooth"] = 0
 	E.db["unitframe"]["units"]["raid1"]["fader"]["smooth"] = 0
 	E.db["unitframe"]["units"]["raid2"]["fader"]["smooth"] = 0
