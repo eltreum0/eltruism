@@ -12,6 +12,8 @@ function ElvUI_EltreumUI:GradientOptions()
 	ElvUI_EltreumUI.Options.args.gradient.args.unitframes.args.enable.inline = true
 	ElvUI_EltreumUI.Options.args.gradient.args.unitframes.args.enable.args.gradientenable = E.Libs.ACH:Toggle(L["Enable Gradient (Requires Dark or Light Modes)"], L["Enable Gradient colors for Health"], 2, nil, false,'full', function() return E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable end, function(_, value)
 		E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable = value
+		E.db.ElvUI_EltreumUI.otherstuff.minimapLocation.gradient = value
+		ElvUI_EltreumUI:UpdateMinimapLocationText()
 		ElvUI_EltreumUI:GradientColorTableUpdate()
 		if ElvUI_EltreumUI.TooltipGradientHook then
 			ElvUI_EltreumUI:TooltipGradientHook()
