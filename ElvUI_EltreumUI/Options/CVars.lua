@@ -1,13 +1,18 @@
 local E = unpack(ElvUI)
 local L = E.Libs.ACL:GetLocale('ElvUI', E.global.general.locale)
 local _G = _G
+local select = _G.select
+local GetBuildInfo = _G.GetBuildInfo
 local GetCVar = _G.C_CVar and _G.C_CVar.GetCVar or _G.GetCVar
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
 local LOW_LATENCY_MODE = _G.LOW_LATENCY_MODE or "Low Latency Mode"
 local OPTION_TOOLTIP_LOW_LATENCY_MODE = _G.OPTION_TOOLTIP_LOW_LATENCY_MODE or "Allows the game to use various techniques to reduce input latency"
+local GX_ADAPTER_AUTO_DETECT = _G.GX_ADAPTER_AUTO_DETECT or "Auto Detect"
 local VIDEO_OPTIONS_DISABLED = _G.VIDEO_OPTIONS_DISABLED or L["Disabled"]
 local VIDEO_OPTIONS_BUILTIN = _G.VIDEO_OPTIONS_BUILTIN or "Built-in"
 local VIDEO_OPTIONS_NVIDIA_REFLEX = _G.VIDEO_OPTIONS_NVIDIA_REFLEX or "NVIDIA Reflex"
+local VIDEO_OPTIONS_NVIDIA_REFLEX_BOOST = _G.VIDEO_OPTIONS_NVIDIA_REFLEX_BOOST or "NVIDIA Reflex + Boost"
+local VIDEO_OPTIONS_INTEL_XELL = _G.VIDEO_OPTIONS_INTEL_XELL or "Intel XeLL"
 local SHOW_IN_GAME_NAVIGATION = _G.SHOW_IN_GAME_NAVIGATION or " "
 
 -- Eltruism CVar options
@@ -210,11 +215,19 @@ WorldTextMinSize 6
 		end)
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.forceFSRsharpness = E.Libs.ACH:Range(_G.RESAMPLE_QUALITY_FSR, nil, 3, { min = 0, max = 2, step = 0.1 }, 'full', function() return _G.tonumber(GetCVar('ResampleSharpness')) end, function(_, value) SetCVar('ResampleSharpness', value) end, function() if GetCVar('ResampleAlwaysSharpen') == '1' then return false elseif GetCVar('ResampleAlwaysSharpen') == '0' then return true end end)
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.description2 = E.Libs.ACH:Description(LOW_LATENCY_MODE, 4, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
-	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.lowlatencycvar = E.Libs.ACH:Select(" ",OPTION_TOOLTIP_LOW_LATENCY_MODE, 5, {
+	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.lowlatencycvar = E.Libs.ACH:Select(" ",OPTION_TOOLTIP_LOW_LATENCY_MODE, 5, E.Modern and {
+		["0"] = GX_ADAPTER_AUTO_DETECT,
+		["1"] = VIDEO_OPTIONS_DISABLED,
+		["2"] = VIDEO_OPTIONS_BUILTIN,
+		["3"] = VIDEO_OPTIONS_NVIDIA_REFLEX,
+		["4"] = VIDEO_OPTIONS_NVIDIA_REFLEX_BOOST,
+		["5"] = VIDEO_OPTIONS_INTEL_XELL,
+	} or {
 		["0"] = VIDEO_OPTIONS_DISABLED,
 		["1"] = VIDEO_OPTIONS_BUILTIN,
 		["2"] = VIDEO_OPTIONS_NVIDIA_REFLEX,
-		--["3"] = VIDEO_OPTIONS_NVIDIA_REFLEX_BOOST,
+		["3"] = VIDEO_OPTIONS_NVIDIA_REFLEX_BOOST,
+		["4"] = VIDEO_OPTIONS_INTEL_XELL,
 	}, false, nil, function() return GetCVar('LowLatencyMode') end, function(_, value) local number = _G.tonumber(value) SetCVar('LowLatencyMode', number) end, nil)
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.lowlatencycvar.style = "radio"
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.description3 = E.Libs.ACH:Description(_G.DYNAMIC_RENDER_SCALE or "Dynamic Render Scale", 6, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
