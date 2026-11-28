@@ -33,7 +33,6 @@ local equippedUsableItems = { }
 local petOverlay = {1,1,1}
 local IsAddOnLoaded = _G.C_AddOns.IsAddOnLoaded
 local C_VoiceChat = _G.C_VoiceChat
-local doomdb
 local elapsed = 0
 local runtimer = 0
 
@@ -62,6 +61,7 @@ local function IsEntryListed(key, altID, name)
 end
 
 local function PassesFilter(key, altID, name)
+	local doomdb = E.db.ElvUI_EltreumUI.skins.doom
 	if doomdb.allowing then
 		if not next(listedSpells) then return false end
 		return IsEntryListed(key, altID, name)
@@ -74,6 +74,7 @@ end
 
 local function PassesDurationFilter(duration)
 	if not duration then return false end
+	local doomdb = E.db.ElvUI_EltreumUI.skins.doom
 	local minCD = doomdb.graceperiod
 	local maxCD = doomdb.gracelimit
 	if duration <= minCD then return false end
@@ -226,7 +227,7 @@ local function OnUpdate(_,update)
 						local effectiveDuration = cd.duration
 						if not effectiveDuration then
 							effectiveDuration = now - (cd.startEst or now)
-							local minCD = doomdb.graceperiod
+							local minCD = E.db.ElvUI_EltreumUI.skins.doom.graceperiod
 							if effectiveDuration <= minCD then
 								local baseSec = ElvUI_EltreumUI:EltruismSpellBaseCooldown(cd.spellID)
 								if baseSec > minCD then
@@ -265,6 +266,7 @@ local function OnUpdate(_,update)
 	end
 
 	if (#animating > 0) and not IsInCinematicScene() then
+		local doomdb = E.db.ElvUI_EltreumUI.skins.doom
 		local fadeInTime = doomdb.fadeInTime
 		local holdTime = doomdb.holdTime
 		local fadeOutTime = doomdb.fadeOutTime
@@ -369,7 +371,7 @@ end
 --Includes portions from Doom Cooldown Pulse by discoteq (MIT License; see ElvUI_EltreumUI/Licenses/Doom Cooldown Pulse.txt). Eltruism modifications are All Rights Reserved.
 function ElvUI_EltreumUI:Doom()
 	if IsAddOnLoaded("Doom_CooldownPulse") then return end
-	doomdb = E.db.ElvUI_EltreumUI.skins.doom
+	local doomdb = E.db.ElvUI_EltreumUI.skins.doom
 	if doomdb.enable then
 
 		--set the general elvui font
@@ -465,7 +467,7 @@ function ElvUI_EltreumUI:Doom()
 						cd.dirty = true
 					end
 				end
-				if doomdb.allowing and not next(listedSpells) then return end
+				if E.db.ElvUI_EltreumUI.skins.doom.allowing and not next(listedSpells) then return end
 				--only scan cached slots that actually hold usable items (trinkets, engineering tinkers, etc.)
 				for _, itemID in pairs(equippedUsableItems) do
 					if not watching[itemID] and not cooldowns[itemID] then
@@ -503,7 +505,7 @@ function ElvUI_EltreumUI:Doom()
 					entry.isPet = false
 					watching[spellID] = entry
 					StartOnUpdate()
-				elseif (unit == "pet") and doomdb.pet then
+				elseif (unit == "pet") and E.db.ElvUI_EltreumUI.skins.doom.pet then
 					local name, _, texture = ElvUI_EltreumUI:EltruismSpellInfo(spellID)
 					local index = ElvUI_EltreumUI:EltruismPetActionIndex(name)
 					local entry = watching[spellID] or AcquireTable()
