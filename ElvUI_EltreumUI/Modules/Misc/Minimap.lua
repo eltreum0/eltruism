@@ -524,7 +524,12 @@ local function IsSkippedMinimapChild(frame)
 end
 
 local function IsFullMinimapOverlay(frame)
-	if frame:IsProtected() or frame:IsMouseEnabled() or frame:GetFrameStrata() ~= Minimap:GetFrameStrata() or frame:GetNumPoints() ~= 2 then
+	if frame:IsProtected() or frame:IsMouseEnabled() or frame:GetNumPoints() ~= 2 then
+		return false
+	end
+	local frameStrata = frame:GetFrameStrata()
+	local minimapStrata = Minimap:GetFrameStrata()
+	if not E:NotSecretValue(frameStrata) or not E:NotSecretValue(minimapStrata) or frameStrata ~= minimapStrata then
 		return false
 	end
 	local p1, rel1, rp1, x1, y1 = frame:GetPoint(1)
