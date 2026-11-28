@@ -149,7 +149,11 @@ end
 
 local function DelayedInspectUpdateButtons()
 	if _G.InspectFrame and _G.InspectFrame:IsVisible() then
-		_G.InspectPaperDollFrame_UpdateButtons()
+		if _G.InspectPaperDollFrame and _G.InspectPaperDollFrame.UpdateButtons then
+			_G.InspectPaperDollFrame:UpdateButtons()
+		elseif _G.InspectPaperDollFrame_UpdateButtons then
+			_G.InspectPaperDollFrame_UpdateButtons()
+		end
 	end
 end
 
@@ -161,10 +165,8 @@ local function OnInspectIlvlsEvent(_,event,arg)
 			EltruismInspectilvls.isHooked = true
 		end
 	end
-	if not E.Forever then
-		if event == "INSPECT_READY" then
-			E:Delay(0.1, DelayedInspectUpdateButtons)
-		end
+	if event == "INSPECT_READY" then
+		E:Delay(0.1, DelayedInspectUpdateButtons)
 	end
 end
 
