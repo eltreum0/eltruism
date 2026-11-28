@@ -1,12 +1,12 @@
 local E = unpack(ElvUI)
 local _G = _G
-local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
+local tonumber = _G.tonumber
 local ChatFrame_AddMessageEventFilter = _G.ChatFrame_AddMessageEventFilter or _G.ChatFrameUtil.AddMessageEventFilter
 local ChatFrame_RemoveMessageEventFilter = _G.ChatFrame_RemoveMessageEventFilter or _G.ChatFrameUtil.RemoveMessageEventFilter
 local GetItemIcon = _G.C_Item and _G.C_Item.GetItemIconByID or _G.GetItemIcon
-local GetItemInfo = _G.C_Item and _G.C_Item.GetItemInfo or _G.GetItemInfo
-local Item = _G.Item
-local GetItemQualityColor = _G.C_Item and _G.C_Item.GetItemQualityColor or _G.GetItemQualityColor
+local GetItemInfoInstant = _G.C_Item and _G.C_Item.GetItemInfoInstant or _G.GetItemInfoInstant
+local GetDetailedItemLevelInfo = _G.C_Item and _G.C_Item.GetDetailedItemLevelInfo or _G.GetDetailedItemLevelInfo
+local GetSourceIcon = _G.C_TransmogCollection and _G.C_TransmogCollection.GetSourceIcon
 local GetPlayerInfoByGUID = _G.GetPlayerInfoByGUID
 
 local classcolorsescape = {
@@ -25,130 +25,110 @@ local classcolorsescape = {
 	["EVOKER"] = "33937F",
 }
 
+local ChatFilterEvents = {
+	"CHAT_MSG_LOOT",
+	"CHAT_MSG_GUILD",
+	"CHAT_MSG_SAY",
+	"CHAT_MSG_CHANNEL",
+	"CHAT_MSG_PARTY",
+	"CHAT_MSG_INSTANCE_CHAT",
+	"CHAT_MSG_PARTY_LEADER",
+	"CHAT_MSG_INSTANCE_CHAT_LEADER",
+	"CHAT_MSG_RAID_LEADER",
+	"CHAT_MSG_RAID_WARNING",
+	"CHAT_MSG_WHISPER",
+	"CHAT_MSG_WHISPER_INFORM",
+	"CHAT_MSG_YELL",
+	"CHAT_MSG_BN_WHISPER",
+	"CHAT_MSG_BN_WHISPER_INFORM",
+	"CHAT_MSG_OFFICER",
+	"CHAT_MSG_RAID",
+	"CHAT_MSG_TRADESKILLS",
+	"CHAT_MSG_COLLECTED_APPEARANCE",
+}
+
+local function FormatItemLink(link)
+	local _, _, _, _, texture, classID = GetItemInfoInstant(link)
+	if not texture then
+		texture = GetItemIcon(link)
+	end
+	if not texture then
+		return link
+	end
+
+	if E.db.ElvUI_EltreumUI.chat.itemlevels and (classID == 2 or classID == 4 or classID == 3) then
+		local itemLevel = GetDetailedItemLevelInfo(link)
+		if itemLevel and itemLevel > 1 then
+			return "|T"..texture..":12:12:0:0:64:64:5:59:5:59|t["..itemLevel.."]"..link
+		end
+	end
+
+	return "|T"..texture..":12:12:0:0:64:64:5:59:5:59|t"..link
+end
+
+local function FormatTransmogLink(link, sourceID)
+	if not GetSourceIcon then
+		return link
+	end
+	local texture = GetSourceIcon(tonumber(sourceID))
+	if not texture then
+		return link
+	end
+	return "|T"..texture..":12:12:0:0:64:64:5:59:5:59|t"..link
+end
+
+local function ApplyChatIcons(message)
+	message = message:gsub("(|Hitem:.-|h|r)", FormatItemLink)
+	message = message:gsub("(|Htransmogappearance:(%d+)|h.-|h)", FormatTransmogLink)
+	return message
+end
+
 --Includes portions from Chat Loot Icons by Stanzilla (Public Domain). Eltruism modifications are All Rights Reserved.
 local function AddLootIcons(_, _, message, ...) --arg2 is event
-	--local chatType = strsub(event, 10)
-	--if E:IsSecretValue(chatType) then return end
-	local _, _, _, _, _, _, _, _, _, _, guid = ...
-	if not IsAddOnLoaded("ElvUI_EltreumUI") then
+	if not E:NotSecretValue(message) then return end
+	if not E.db.ElvUI_EltreumUI or not E.db.ElvUI_EltreumUI.chat or not E.db.ElvUI_EltreumUI.chat.enable then
 		return
-	elseif not E.db.ElvUI_EltreumUI then
+	end
+
+	local chatDB = E.db.ElvUI_EltreumUI.chat
+	if not chatDB.enable or (not chatDB.looticons and not chatDB.classcolorchat) then
+		for i = 1, #ChatFilterEvents do
+			ChatFrame_RemoveMessageEventFilter(ChatFilterEvents[i], AddLootIcons)
+		end
 		return
-	elseif not E.db.ElvUI_EltreumUI.chat then
-		return
-	elseif E.db.ElvUI_EltreumUI.chat.enable then
-		local function Icon(link)
+	end
 
-			local texture = GetItemIcon(link)
-			local _, _, itemQuality, itemLevel, _, _, _, _, _, _, _, classID = GetItemInfo(link)
+	local modified = false
+	if chatDB.looticons then
+		message = ApplyChatIcons(message)
+		modified = true
+	end
 
-			local item = Item:CreateFromItemLink(link)
-			if not item:IsItemEmpty() then
-				item:ContinueOnItemLoad(function()
-					local _, _, itemQuality2, itemLevel2, _, _, _, _, _, _, _, classID2 = GetItemInfo(link)
-					if itemLevel == nil then
-						itemLevel = itemLevel2
-					end
-					if itemQuality == nil then
-						itemQuality = itemQuality2
-					end
-					if classID == nil then
-						classID = classID2
-					end
-					--print(itemType, itemQuality, itemLevel)
-				end)
-			end
-
-			--local fontsize = select(2, GetChatWindowInfo(1))
-			--itemName, itemLink, itemQuality, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount,itemEquipLoc, itemTexture, sellPrice, classID, subclassID, bindType, expacID, setID, isCraftingReagent = GetItemInfo(item)
-			if itemLevel ~= nil and itemLevel > 1 and E.db.ElvUI_EltreumUI.chat.itemlevels and itemQuality ~= nil and (classID == 2 or classID == 4 or classID == 3) then
-				local _, _, _, hex = GetItemQualityColor(itemQuality)
-				--return "|T"..texture..":".. 12 .."|t|c"..hex.."["..itemLevel.."]|r"..link
-				--return "|T"..texture..":"..fontsize..":"..fontsize..":0:0:64:64:5:59:5:59|t|c"..hex.."["..itemLevel.."]|r"..link
-				return "|T"..texture..":12:12:0:0:64:64:5:59:5:59|t|c"..hex.."["..itemLevel.."]|r"..link
-			else
-				--return "|T"..texture..":".. 12 .."|t"..link
-				--return "|T"..texture..":"..fontsize..":"..fontsize..":0:0:64:64:5:59:5:59|t"..link
-				return "|T"..texture..":12:12:0:0:64:64:5:59:5:59|t"..link
+	if chatDB.classcolorchat and not E.db.chat.chatHistory then
+		local _, _, _, _, _, _, _, _, _, _, guid = ...
+		if guid and E:NotSecretValue(guid) and guid ~= "" then
+			local _, unitclass = GetPlayerInfoByGUID(guid)
+			if unitclass then
+				if chatDB.classcolorchatcustom then
+					local r, g, b = ElvUI_EltreumUI:ChatCustomColor(unitclass)
+					message = "|c"..E:RGBToHex(r, g, b, 'ff')..message.."|r"
+					modified = true
+				elseif classcolorsescape[unitclass] then
+					message = "|cff"..classcolorsescape[unitclass]..message.."|r"
+					modified = true
+				end
 			end
 		end
-		if E.db.ElvUI_EltreumUI.chat.looticons and not E.db.ElvUI_EltreumUI.chat.classcolorchat then
-			--[[if guid then
-				local localizedClass, englishClass, localizedRace, englishRace, sex, name, realm = GetPlayerInfoByGUID(guid)
-				print(name,englishRace,englishClass)
-			end]]
-			message = message:gsub("(|Hitem:.-|h|r)", Icon)
-			return false, message, ...
-		elseif E.db.ElvUI_EltreumUI.chat.looticons and E.db.ElvUI_EltreumUI.chat.classcolorchat and not E.db.chat.chatHistory then
-			if guid ~= nil then
-				local _, unitclass = GetPlayerInfoByGUID(guid)
-				local msg
-				if E.db.ElvUI_EltreumUI.chat.classcolorchatcustom then
-					local r,g,b = ElvUI_EltreumUI:ChatCustomColor(unitclass)
-					msg = "|c"..E:RGBToHex(r,g,b, 'ff')..message:gsub("(|Hitem:.-|h|r)", Icon).."|r"
-				else
-					msg = "|cff"..classcolorsescape[unitclass]..message:gsub("(|Hitem:.-|h|r)", Icon).."|r"
-				end
-				return false, msg, ...
-			else
-				message = message:gsub("(|Hitem:.-|h|r)", Icon)
-				return false, message, ...
-			end
-		elseif not E.db.ElvUI_EltreumUI.chat.looticons and E.db.ElvUI_EltreumUI.chat.classcolorchat and not E.db.chat.chatHistory then
-			if guid ~= nil then
-				local _, unitclass = GetPlayerInfoByGUID(guid)
-				local msg
-				if E.db.ElvUI_EltreumUI.chat.classcolorchatcustom then
-					local r,g,b = ElvUI_EltreumUI:ChatCustomColor(unitclass)
-					msg = "|c"..E:RGBToHex(r,g,b, 'ff')..message.."|r"
-				else
-					msg = "|cff"..classcolorsescape[unitclass]..message.."|r"
-				end
-				return false, msg, ...
-			else
-				return false, message, ...
-			end
-		end
-	elseif not E.db.ElvUI_EltreumUI.chat.enable or (not E.db.ElvUI_EltreumUI.chat.looticons and not E.db.ElvUI_EltreumUI.chat.classcolorchat) then
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_LOOT", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_GUILD", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_SAY", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_CHANNEL", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_PARTY", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_INSTANCE_CHAT", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_PARTY_LEADER", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_INSTANCE_CHAT_LEADER", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_RAID_LEADER", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_RAID_WARNING", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_WHISPER", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_WHISPER_INFORM", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_YELL", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_BN_WHISPER", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_BN_WHISPER_INFORM", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_OFFICER", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_RAID", AddLootIcons)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_TRADESKILLS", AddLootIcons)
+	end
+
+	if modified then
+		return false, message, ...
 	end
 end
 
-ChatFrame_AddMessageEventFilter("CHAT_MSG_LOOT", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_GUILD", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_SAY", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_CHANNEL", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_PARTY", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_INSTANCE_CHAT", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_PARTY_LEADER", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_INSTANCE_CHAT_LEADER", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_RAID_LEADER", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_RAID_WARNING", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_WHISPER_INFORM", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_YELL", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_BN_WHISPER", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_BN_WHISPER_INFORM", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_OFFICER", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_RAID", AddLootIcons)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_TRADESKILLS", AddLootIcons)
+for i = 1, #ChatFilterEvents do
+	ChatFrame_AddMessageEventFilter(ChatFilterEvents[i], AddLootIcons)
+end
 
 --gradient text experiment
 --[[local function test(_,event,message,...)
