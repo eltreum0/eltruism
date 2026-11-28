@@ -40,7 +40,6 @@ local function createSwipeRing(name, level)
 	return cd
 end
 
-local cursordb, castdb, gcddb, combatdb
 local castVisible, gcdVisible, combatVisible = false, false, false
 local activeCastID
 local castR, castG, castB, castA = 1, 1, 1, 1
@@ -330,10 +329,10 @@ end
 --setup and update cursor rings
 function ElvUI_EltreumUI:CastCursor()
 	local cursors = E.db.ElvUI_EltreumUI.cursors
-	cursordb = cursors.cursor
-	castdb = cursors.cursorcast
-	gcddb = cursors.cursorgcd
-	combatdb = cursors.cursorcursor
+	local cursordb = cursors.cursor
+	local castdb = cursors.cursorcast
+	local gcddb = cursors.cursorgcd
+	local combatdb = cursors.cursorcursor
 
 	if not cursordb.enable then
 		if not rootFrame then return end

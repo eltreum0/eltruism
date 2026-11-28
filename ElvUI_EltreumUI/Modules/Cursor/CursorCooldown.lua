@@ -41,7 +41,6 @@ local isWaitingAlmostReady = false
 local isRedText = false
 local isSecretMode = false
 local nativeFontString
-local cursordb
 local spellStartGuess, itemStartGuess, petStartGuess = {}, {}, {}
 
 --gcd things
@@ -204,7 +203,6 @@ EltruismNativeCooldown:SetScript("OnCooldownDone", function(self)
 end)
 
 function ElvUI_EltreumUI:CooldownEnable()
-	cursordb = E.db.ElvUI_EltreumUI.cursors.cursor
 	cooldownsize = (E.db.ElvUI_EltreumUI.cursors.cursorcursor.radius * 2) - 1
 	EltruismCooldownFrame:SetSize(cooldownsize, cooldownsize)
 	EltruismCooldownFrame:SetJustifyH("CENTER")
@@ -269,7 +267,7 @@ function ElvUI_EltreumUI:CooldownEnable()
 			return
 		end
 		if not spellID or not E:NotSecretValue(spellID) then return end
-		if unit == "player" or (unit == "pet" and cursordb.petcooldown) then
+		if unit == "player" or (unit == "pet" and E.db.ElvUI_EltreumUI.cursors.cursor.petcooldown) then
 			local nowTime = GetTime()
 			spellStartGuess[spellID] = nowTime
 			local override = ElvUI_EltreumUI:EltruismOverrideSpell(spellID)
@@ -463,7 +461,7 @@ function ElvUI_EltreumUI:updateStamps(startstamp, durationstamp, show, startHidd
 	isHidden = false
 	if show then
 		EltruismCooldownDisplay:SetAlpha(1)
-		if cursordb.cooldown then
+		if E.db.ElvUI_EltreumUI.cursors.cursor.cooldown then
 			EltruismCooldownFrame:Show()
 		end
 		if startHidden then
@@ -527,6 +525,7 @@ function ElvUI_EltreumUI:showCooldown(texture, cooldownType, id, actionSlot, pet
 		lastUpdate = NormalUpdateDelay
 		lastSecretCheck = 0
 		EltruismCooldownDisplay:SetAlpha(1)
+		local cursordb = E.db.ElvUI_EltreumUI.cursors.cursor
 		if cursordb.cooldown then
 			EltruismCooldownFrame:Show()
 		end
@@ -553,6 +552,7 @@ function ElvUI_EltreumUI:showCooldown(texture, cooldownType, id, actionSlot, pet
 	EltruismCooldownIcon:SetTexture(texture)
 	EltruismCooldownIcon:AddMaskTexture(EltruismCooldownMask)
 	ElvUI_EltreumUI:updateStamps(startcd, durationcd, true)
+	local cursordb = E.db.ElvUI_EltreumUI.cursors.cursor
 	if durationcd > 0 and cursordb.cooldownsound then
 		PlaySoundFile(E.LSM:Fetch("sound", cursordb.cooldownfile),"Master")
 	end
@@ -580,7 +580,7 @@ end
 function ElvUI_EltreumUI:checkSpellCooldown(spell, actionSlot)
 	if not spell or not E:NotSecretValue(spell) then return end
 	local namespell, spellID, texturespell = ElvUI_EltreumUI:EltruismSpellInfo(spell)
-	if cursordb.petcooldown and not namespell then
+	if E.db.ElvUI_EltreumUI.cursors.cursor.petcooldown and not namespell then
 		return ElvUI_EltreumUI:checkPetActionCooldown(ElvUI_EltreumUI:EltruismPetActionIndex(spell))
 	end
 	local resolvedID = spellID or spell
@@ -663,7 +663,7 @@ function ElvUI_EltreumUI:updateCooldown() --dont think i need event here
 				EltruismCooldownIcon:SetTexture(lastTexture)
 				EltruismCooldownIcon:AddMaskTexture(EltruismCooldownMask)
 				applySecretDuration(durationObj, true)
-				if cursordb.cooldown then
+				if E.db.ElvUI_EltreumUI.cursors.cursor.cooldown then
 					EltruismCooldownFrame:Show()
 				end
 				if not enterSecretAlmostReadyWait() then
