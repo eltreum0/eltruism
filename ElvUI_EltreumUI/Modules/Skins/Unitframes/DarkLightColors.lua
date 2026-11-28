@@ -413,6 +413,7 @@ function ElvUI_EltreumUI:GradientMode()
 			E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableaurabars = false
 			E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablebackdrop = false
 			E.db.ElvUI_EltreumUI.chat.chatgradient = false
+			E.db.ElvUI_EltreumUI.otherstuff.minimapLocation.gradient = false
 			ElvUI_EltreumUI:Print("Gradient Mode Disabled")
 			E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.nameplatetexture = true
 			E.db.ElvUI_EltreumUI.skins.details = false
@@ -426,11 +427,13 @@ function ElvUI_EltreumUI:GradientMode()
 			E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablebackdrop = true
 			E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.nameplatetexture = false
 			E.db.ElvUI_EltreumUI.chat.chatgradient = true
+			E.db.ElvUI_EltreumUI.otherstuff.minimapLocation.gradient = true
 			ElvUI_EltreumUI:Print("Gradient Mode Enabled")
 
 			E.db.ElvUI_EltreumUI.skins.details = true
 			E.db.ElvUI_EltreumUI.skins.bigwigs = true
 		end
+		ElvUI_EltreumUI:UpdateMinimapLocationText()
 
 		E.db.ElvUI_EltreumUI.unitframes.UFmodifications = true
 
