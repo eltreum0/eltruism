@@ -36,10 +36,10 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.enable = true
 		E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.toggleButton = true
 
-		ElvUI_EltreumUI:Print(L["Auto Update is enabled, updating Eltruism settings."])
-
 		--use hold to cast
 		E.db.ElvUI_EltreumUI.otherstuff.holdtocast.enable = true
+
+		ElvUI_EltreumUI:Print(L["Auto Update is enabled, updating Eltruism settings."])
 	else
 		--to make sure everything resets during import
 		E.db.ElvUI_EltreumUI.otherstuff.ABlikeWA = false
