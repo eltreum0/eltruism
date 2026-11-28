@@ -142,6 +142,11 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 		E.db["unitframe"]["units"]["pet"]["debuffs"]["tooltipAnchorType"] = "ANCHOR_CURSOR"
 		E.db["unitframe"]["units"]["pet"]["debuffs"]["tooltipAnchorX"] = 0
 		E.db["unitframe"]["units"]["pet"]["debuffs"]["tooltipAnchorY"] = 0
+
+		if not E.Retail and E.db["unitframe"]["units"]["pet"]["customTexts"] and E.db["unitframe"]["units"]["pet"]["customTexts"]["EltreumPetName"] then
+			E.db["unitframe"]["units"]["pet"]["customTexts"]["EltreumPetName"]["text_format"] = "[name:eltruism:gradient][happiness:discord]"
+		end
+
 		E.db["unitframe"]["units"]["pettarget"]["buffs"]["tooltipAnchorType"] = "ANCHOR_CURSOR"
 		E.db["unitframe"]["units"]["pettarget"]["buffs"]["tooltipAnchorX"] = 0
 		E.db["unitframe"]["units"]["pettarget"]["buffs"]["tooltipAnchorY"] = 0
@@ -236,6 +241,110 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 		--setup eltruism aura filters
 		ElvUI_EltreumUI:SetupAllAuras('Eltruism', true)
 
+		--reset threat scale to 1, otherwise can cause issues
+		E.db["nameplates"]["threat"]["badScale"] = 1
+		E.db["nameplates"]["threat"]["goodScale"] = 1
+
+		--cooldown text on nameplates
+		E.db["cooldown"]["nameplates"]["offsetY"] = 0
+		E.db["cooldown"]["nameplates"]["position"] = "TOP"
+
+		--enemy npc castbar target
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["displayTarget"] = true
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["displayTargetClass"] = true
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetStyle"] = "SEPARATE"
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetAnchorPoint"] = "BOTTOMLEFT"
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetFont"] = "Kimberley"
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetFontSize"] = 11
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetYOffset"] = -3
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetXOffset"] = 0
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetJustifyH"] = 'LEFT'
+
+		--nameplate aura offsets
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["auras"]["yOffset"] = 25
+		E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["yOffset"] = 15
+		E.db["nameplates"]["units"]["ENEMY_PLAYER"]["auras"]["yOffset"] = 25
+		E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["yOffset"] = 15
+
+		--nameplate tags for non-retail / forever
+		if not E.Retail then
+			E.db["nameplates"]["units"]["ENEMY_NPC"]["level"]["format"] = "[difficultycolor][smartlevel]"
+		end
+		if E.Forever then
+			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["name"]["format"] = "[namecolor][name]"
+			E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["name"]["format"] = "[namecolor][name:title]"
+		end
+
+		--general unitframe, itemlevel, mover and paging updates
+		E.db["unitframe"]["debuffHighlighting"] = "FILL"
+		E.db["unitframe"]["units"]["boss"]["buffs"]["yOffset"] = 15
+		E.db["unitframe"]["units"]["focus"]["power"]["powerPrediction"] = true
+		E.db["unitframe"]["units"]["party"]["healPrediction"]["enable"] = true
+		E.db["general"]["itemLevel"]["totalLevelFontSize"] = E.Modern and 22 or 12
+		if E.Modern then
+			E.db["movers"]["ObjectiveFrameMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-245"
+		end
+
+		--update actionbar paging
+		if E.db.ElvUI_EltreumUI.otherstuff.ABlikeWA then
+			ElvUI_EltreumUI:SetActionBarPaging(1)
+		else
+			ElvUI_EltreumUI:SetActionBarPaging(4)
+		end
+
+		--profile specific updates
+		if profile:find("Eltreum DPS/Tank") then
+			E.db["unitframe"]["units"]["player"]["debuffs"]["yOffset"] = -53
+			E.db["unitframe"]["units"]["player"]["debuffs"]["numrows"] = 1
+			E.db["unitframe"]["units"]["target"]["buffs"]["yOffset"] = -65
+		elseif profile:find("Eltreum Healer") then
+			E.db["unitframe"]["units"]["party"]["buffs"]["enable"] = false
+			E.db["unitframe"]["units"]["player"]["debuffs"]["yOffset"] = -32
+			E.db["unitframe"]["units"]["target"]["debuffs"]["yOffset"] = -32
+			E.db["unitframe"]["units"]["player"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
+			E.db["unitframe"]["units"]["target"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
+			E.db["unitframe"]["units"]["pet"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
+			E.db["unitframe"]["units"]["focus"]["healPrediction"]["enable"] = true
+			E.db["unitframe"]["units"]["targettarget"]["healPrediction"]["enable"] = true
+			if E.Forever then
+				E.db["movers"]["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-233"
+			end
+		elseif profile:find("Eltreum Thin") then
+			E.db["movers"]["PlayerPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-222,292"
+			E.db["movers"]["TargetPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,222,292"
+			E.db["unitframe"]["units"]["player"]["aurabar"]["height"] = 15
+			E.db["unitframe"]["units"]["player"]["power"]["detachFromFrame"] = true
+			E.db["unitframe"]["units"]["player"]["power"]["detachedWidth"] = 135
+			if E.db["unitframe"]["units"]["player"]["customTexts"] then
+				if E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumHealth"] then
+					E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumHealth"]["xOffset"] = 0
+					E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumHealth"]["yOffset"] = 13
+				end
+				if E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumName"] then
+					E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumName"]["size"] = 14
+					E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumName"]["enable"] = true
+				end
+				if E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPower"] then
+					E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPower"]["xOffset"] = -15
+					E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPower"]["yOffset"] = -20
+					E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPower"]["size"] = 14
+				end
+			end
+			E.db["unitframe"]["units"]["target"]["aurabar"]["height"] = 15
+			E.db["unitframe"]["units"]["target"]["power"]["detachFromFrame"] = true
+			E.db["unitframe"]["units"]["target"]["power"]["detachedWidth"] = 135
+			if E.db["unitframe"]["units"]["target"]["customTexts"] then
+				if E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetHealth"] then
+					E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetHealth"]["yOffset"] = 13
+				end
+				if E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetPower"] then
+					E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetPower"]["xOffset"] = 15
+					E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetPower"]["yOffset"] = -20
+					E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetPower"]["size"] = 14
+				end
+			end
+		end
+
 		ElvUI_EltreumUI:Print(L["Settings for ElvUI were updated."])
 	else
 		--luckyone based optimizations
@@ -251,7 +360,6 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 		E.db["unitframe"]["units"]["focus"]["fader"]["smooth"] = 0 --used to be 0.25
 		E.db["unitframe"]["units"]["pet"]["fader"]["smooth"] = 0 --used to be 0.25
 		E.db["unitframe"]["units"]["arena"]["fader"]["smooth"] = 0
-		E.db["unitframe"]["units"]["boss"]["fader"]["smooth"] = 0
 		E.db["unitframe"]["units"]["party"]["fader"]["smooth"] = 0
 		E.db["unitframe"]["units"]["raid1"]["fader"]["smooth"] = 0
 		E.db["unitframe"]["units"]["raid2"]["fader"]["smooth"] = 0
@@ -267,6 +375,8 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 
 		--enable np class colors
 		E.db["nameplates"]["classColorNames"] = true
+		E.db["nameplates"]["threat"]["badScale"] = 1
+		E.db["nameplates"]["threat"]["goodScale"] = 1
 
 		--disable rarity color, so that items color by lowest ilvl > highest
 		E.db["general"]["itemLevel"]["itemLevelRarity"] = false

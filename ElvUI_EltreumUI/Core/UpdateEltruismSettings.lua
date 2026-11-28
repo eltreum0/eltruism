@@ -35,9 +35,35 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		--new minimap things
 		E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.enable = true
 		E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.toggleButton = true
+		E.db.ElvUI_EltreumUI.otherstuff.minimapLocation.gradient = E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable
 
 		--use hold to cast
 		E.db.ElvUI_EltreumUI.otherstuff.holdtocast.enable = true
+
+		--castbar gradient
+		E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbar = true
+		E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbarnoninterruptible = true
+		E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbarinterrupted = true
+		E.db.ElvUI_EltreumUI.unitframes.gradientmode.castbarreactioninterruptable = false
+		E.db.ElvUI_EltreumUI.unitframes.gradientmode.classcolorcastbar = true
+
+		--nameplate power bar size
+		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.sizex = 150
+		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.posy = 14
+
+		--glow defaults
+		E.db.ElvUI_EltreumUI.glow.gradient = true
+		E.db.ElvUI_EltreumUI.glow.numberpixel = 4
+		E.db.ElvUI_EltreumUI.glow.lengthpixel = 15
+		E.db.ElvUI_EltreumUI.glow.thicknesspixel = 3
+		E.db.ElvUI_EltreumUI.glow.pixelxOffset = 3
+		E.db.ElvUI_EltreumUI.glow.pixelyOffset = 3
+		E.db.ElvUI_EltreumUI.glow.numberauto = 6
+
+		--border aura strata
+		E.db.ElvUI_EltreumUI.borders.aurastrata = "LOW"
+		E.db.ElvUI_EltreumUI.borders.auraufstrata = "LOW"
+		E.db.ElvUI_EltreumUI.borders.auranpstrata = "LOW"
 
 		ElvUI_EltreumUI:Print(L["Auto Update is enabled, updating Eltruism settings."])
 	else
@@ -72,6 +98,8 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.modeleffect = true
 		E.db.ElvUI_EltreumUI.nameplates.classification.enable = false
 		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.gradient = true
+		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.sizex = 150
+		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.posy = 14
 
 		--nameplate shadows
 		E.db.ElvUI_EltreumUI.skins.shadow.nameplates = true
@@ -201,10 +229,20 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.borders.auraborder = true
 		E.db.ElvUI_EltreumUI.borders.stanceborders = true
 		E.db.ElvUI_EltreumUI.borders.petactionborders = true
+		E.db.ElvUI_EltreumUI.borders.aurastrata = "LOW"
+		E.db.ElvUI_EltreumUI.borders.auraufstrata = "LOW"
+		E.db.ElvUI_EltreumUI.borders.auranpstrata = "LOW"
 
 		-- Glow
 		E.db.ElvUI_EltreumUI.glow.enable = true
 		E.db.ElvUI_EltreumUI.glow.pixel = true
+		E.db.ElvUI_EltreumUI.glow.gradient = true
+		E.db.ElvUI_EltreumUI.glow.numberpixel = 4
+		E.db.ElvUI_EltreumUI.glow.lengthpixel = 15
+		E.db.ElvUI_EltreumUI.glow.thicknesspixel = 3
+		E.db.ElvUI_EltreumUI.glow.pixelxOffset = 3
+		E.db.ElvUI_EltreumUI.glow.pixelyOffset = 3
+		E.db.ElvUI_EltreumUI.glow.numberauto = 6
 		E.db.ElvUI_EltreumUI.glow.enablepet = true
 		if E.Classic or E.Mists or E.TBC or E.Wrath then
 			E.db.ElvUI_EltreumUI.glow.enabletotem = true
@@ -295,6 +333,7 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		--new minimap things
 		E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.enable = true
 		E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.toggleButton = true
+		E.db.ElvUI_EltreumUI.otherstuff.minimapLocation.gradient = E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable
 
 		-- Private
 		E.private.ElvUI_EltreumUI.nameplatepower.enable = true
