@@ -142,6 +142,10 @@ function ElvUI_EltreumUI:OldVersionCheck()
 		E.db.ElvUI_EltreumUI.skins.doom.maxAlpha = (E.db.ElvUI_EltreumUI.skins.doom.maxAlpha * 0.01)
 	end
 
+	if type(E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.portraits.player.rare) == "boolean" then
+		E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.portraits.player.rare = "NONE"
+	end
+
 	--remove entries no longer used
 	if E.db.ElvUI_EltreumUI.skins.classiconsblizz then
 		E.db.ElvUI_EltreumUI.skins.classiconsblizz = nil
