@@ -2209,7 +2209,7 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 
 	-- Custom Text: Pet
 	E.db["unitframe"]["units"]["pet"]["customTexts"] = E.db["unitframe"]["units"]["pet"]["customTexts"] or {}
-	if E.Classic then
+	if not (E.Retail or E.Mists) then
 		E.db["unitframe"]["units"]["pet"]["customTexts"]["EltreumPetName"] = {
 			["attachTextTo"] = "Health",
 			["enable"] = true,
