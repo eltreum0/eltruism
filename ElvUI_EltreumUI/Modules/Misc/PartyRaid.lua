@@ -15,9 +15,15 @@ local hooksecurefunc = _G.hooksecurefunc
 local ipairs = _G.ipairs
 local pairs = _G.pairs
 local LoggingCombat = _G.LoggingCombat
---local UnitSetRole = _G.UnitSetRole
+local UnitSetRole = _G.UnitSetRole
 local bit = _G.bit
---local UnitGroupRolesAssigned = _G.UnitGroupRolesAssigned
+local UnitGroupRolesAssigned = _G.UnitGroupRolesAssigned
+local CanShowSetRoleButton = _G.CanShowSetRoleButton
+local HasLFGRestrictions = _G.HasLFGRestrictions
+local C_Scenario_IsInScenario = _G.C_Scenario.IsInScenario
+local GetShapeshiftForm = _G.GetShapeshiftForm
+local GetShapeshiftFormInfo = _G.GetShapeshiftFormInfo
+local C_SpecializationInfo_GetTalentInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetTalentInfo
 local math = _G.math
 local GetTime = _G.GetTime
 local COMBATLOG_OBJECT_TYPE_PLAYER = _G.COMBATLOG_OBJECT_TYPE_PLAYER
@@ -547,3 +553,125 @@ function ElvUI_EltreumUI:RestIcon(_, frame)
 	end
 end
 ElvUI_EltreumUI:SecureHook(UF,"Configure_RestingIndicator", "RestIcon")
+
+--set correct role for classic/forever
+local PURE_DPS_CLASSES = {
+	WARLOCK = true,
+	MAGE = true,
+	HUNTER = true,
+	ROGUE = true,
+}
+
+local SPEC_TO_ROLE = {
+	[71] = "DAMAGER", --Arms
+	[72] = "DAMAGER", --Fury
+	[73] = "TANK", --Protection Warrior
+	[65] = "HEALER", --Holy Paladin
+	[66] = "TANK", --Protection Paladin
+	[70] = "DAMAGER", --Retribution
+	[256] = "HEALER", --Discipline
+	[257] = "HEALER", --Holy Priest
+	[258] = "DAMAGER", --Shadow
+	[262] = "DAMAGER", --Elemental
+	[263] = "DAMAGER", --Enhancement
+	[264] = "HEALER", --Restoration Shaman
+	[268] = "TANK", --Brewmaster
+	[269] = "DAMAGER", --Windwalker
+	[270] = "HEALER", --Mistweaver
+	[102] = "DAMAGER", --Balance
+	[104] = "TANK", --Guardian
+	[105] = "HEALER", --Restoration Druid
+}
+
+local pendingRoleUpdate = false
+local pendingRoleForce = false
+local dkTalentQuery = { specializationIndex = 1 }
+local dkBladeBarrierIndex
+
+local function IsWrathDKTank()
+	local stance = GetShapeshiftForm()
+	if stance and stance > 0 and select(4, GetShapeshiftFormInfo(stance)) == 48263 then --Frost Presence
+		return true
+	end
+	if C_SpecializationInfo_GetTalentInfo then
+		if dkBladeBarrierIndex then
+			dkTalentQuery.talentIndex = dkBladeBarrierIndex
+			local info = C_SpecializationInfo_GetTalentInfo(dkTalentQuery)
+			return info and info.rank > 0
+		end
+		for i = 1, 30 do
+			dkTalentQuery.talentIndex = i
+			local info = C_SpecializationInfo_GetTalentInfo(dkTalentQuery)
+			if not info then break end
+			if info.tier == 1 and info.column == 3 then --Blade Barrier
+				dkBladeBarrierIndex = i
+				return info.rank > 0
+			end
+		end
+	end
+	return false
+end
+
+local function GetClassicAutoRole()
+	if PURE_DPS_CLASSES[E.myclass] then
+		return "DAMAGER"
+	end
+	if E.Wrath and E.myclass == "DEATHKNIGHT" then
+		return IsWrathDKTank() and "TANK" or "DAMAGER"
+	end
+	if E.Forever and E:UnitHasTankAura("player") then
+		return "TANK"
+	end
+	local specID = ElvUI_EltreumUI.Spec
+	if specID == 0 then
+		specID = ElvUI_EltreumUI:UpdateSpec()
+	end
+	if E.Mists then
+		if specID == 250 then
+			return "TANK"
+		elseif specID == 103 or specID == 251 or specID == 252 then
+			return "DAMAGER"
+		end
+	end
+	return SPEC_TO_ROLE[specID]
+end
+
+function ElvUI_EltreumUI:SetGroupRoleClassic(force)
+	if E.Retail or not E.allowRoles or not E.db.ElvUI_EltreumUI.otherstuff.autorole then return end
+	if not IsInGroup() then
+		pendingRoleUpdate = false
+		pendingRoleForce = false
+		return
+	end
+	if not CanShowSetRoleButton() or HasLFGRestrictions() or C_Scenario_IsInScenario() then
+		return
+	end
+	if InCombatLockdown() or (E.Modern and E:IsRestrictedCombat()) then
+		pendingRoleUpdate = true
+		if force then
+			pendingRoleForce = true
+		end
+		return
+	end
+
+	pendingRoleUpdate = false
+	if pendingRoleForce then
+		force = true
+		pendingRoleForce = false
+	end
+
+	local currentRole = UnitGroupRolesAssigned("player")
+	if not E:NotSecretValue(currentRole) then return end
+	if not force and currentRole ~= "NONE" then return end
+
+	local targetRole = GetClassicAutoRole()
+	if targetRole and currentRole ~= targetRole then
+		UnitSetRole("player", targetRole)
+	end
+end
+
+function ElvUI_EltreumUI:FlushPendingGroupRole()
+	if pendingRoleUpdate then
+		ElvUI_EltreumUI:SetGroupRoleClassic(pendingRoleForce)
+	end
+end

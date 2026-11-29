@@ -38,8 +38,8 @@ local StaticPopupDialogs = _G.StaticPopupDialogs
 local ceil = _G.ceil
 local BuffFrame = _G.BuffFrame
 local type = _G.type
-local UnitClass = _G.UnitClass
 local GetActiveSpecGroup = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetActiveSpecGroup
+local GetSpecializationInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetSpecializationInfo
 local GetCombatConfigIDForSpecGroup = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetCombatConfigIDForSpecGroup
 local GetConfigInfo = _G.C_Traits and _G.C_Traits.GetConfigInfo
 local GetGroupDisplayInfoByTreeID = _G.C_Traits and _G.C_Traits.GetGroupDisplayInfoByTreeID
@@ -48,6 +48,7 @@ local ipairs = _G.ipairs
 local table = _G.table
 local wipe = _G.wipe
 local tinsert = table.insert
+local select = _G.select
 
 -- Eltreum UI print
 function ElvUI_EltreumUI:Print(msg)
@@ -1077,11 +1078,18 @@ local CLASS_TREE_TO_SPEC_ID = {
 }
 
 function ElvUI_EltreumUI:CheckClassicSpec()
-	if not _G.GetTalentTabInfo then return 0 end
-	local _, _, classID = UnitClass("player")
-	local _, _, _, _, spent1 = _G.GetTalentTabInfo(1)
-	local _, _, _, _, spent2 = _G.GetTalentTabInfo(2)
-	local _, _, _, _, spent3 = _G.GetTalentTabInfo(3)
+	local spent1, spent2, spent3
+	if GetSpecializationInfo then
+		spent1 = select(7, GetSpecializationInfo(1))
+		spent2 = select(7, GetSpecializationInfo(2))
+		spent3 = select(7, GetSpecializationInfo(3))
+	elseif _G.GetTalentTabInfo then
+		spent1 = select(5, _G.GetTalentTabInfo(1))
+		spent2 = select(5, _G.GetTalentTabInfo(2))
+		spent3 = select(5, _G.GetTalentTabInfo(3))
+	else
+		return 0
+	end
 	spent1, spent2, spent3 = spent1 or 0, spent2 or 0, spent3 or 0
 
 	local dominantIndex = 0
@@ -1093,15 +1101,14 @@ function ElvUI_EltreumUI:CheckClassicSpec()
 		dominantIndex = 3
 	end
 
-	if dominantIndex > 0 and CLASS_TREE_TO_SPEC_ID[classID] and CLASS_TREE_TO_SPEC_ID[classID][dominantIndex] then
-		return CLASS_TREE_TO_SPEC_ID[classID][dominantIndex]
+	if dominantIndex > 0 and CLASS_TREE_TO_SPEC_ID[E.myClassID] and CLASS_TREE_TO_SPEC_ID[E.myClassID][dominantIndex] then
+		return CLASS_TREE_TO_SPEC_ID[E.myClassID][dominantIndex]
 	end
 	return 0
 end
 local foreverGroupIDs = {}
 local foreverCurrencyByGroup = {}
 function ElvUI_EltreumUI:CheckForeverSpec()
-	local _, _, classID = UnitClass("player")
 	local activeGroup = GetActiveSpecGroup() or 1
 	local configID = GetCombatConfigIDForSpecGroup(activeGroup)
 	if not configID then return nil, nil, 0, 0, 0 end
@@ -1144,8 +1151,8 @@ function ElvUI_EltreumUI:CheckForeverSpec()
 	end
 
 	local specID = 0
-	if dominantIndex > 0 and CLASS_TREE_TO_SPEC_ID[classID] and CLASS_TREE_TO_SPEC_ID[classID][dominantIndex] then
-		specID = CLASS_TREE_TO_SPEC_ID[classID][dominantIndex]
+	if dominantIndex > 0 and CLASS_TREE_TO_SPEC_ID[E.myClassID] and CLASS_TREE_TO_SPEC_ID[E.myClassID][dominantIndex] then
+		specID = CLASS_TREE_TO_SPEC_ID[E.myClassID][dominantIndex]
 	end
 
 	return specID, dominantName, spent1, spent2, spent3

@@ -221,6 +221,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 	ElvUI_EltreumUI:ArenaBattlegroundGroupUnitframes() --hides elvui unitframes in bgs/arenas
 	ElvUI_EltreumUI:DynamicBuffs() --shows enemy player buffs on nameplates/unitframes if in arena/bgs, hides otherwise
 	ElvUI_EltreumUI:RaidDeathGroupCheck() -- attempt at prevent CLEU tracking
+	ElvUI_EltreumUI:SetGroupRoleClassic()
 	ElvUI_EltreumUI:QuestItem() -- quest item bar
 	ElvUI_EltreumUI:BattleRes() --bres count/cd
 	ElvUI_EltreumUI:NameplateRestedOverlaps() -- sets overlaps depending if rested/not
@@ -306,6 +307,7 @@ local rosterUpdatePending = false
 local function FlushGroupRosterUpdate()
 	rosterUpdatePending = false
 	ElvUI_EltreumUI:UpdateAllLeaderIcons()
+	ElvUI_EltreumUI:SetGroupRoleClassic()
 	if _G.IsInRaid() then
 		ElvUI_EltreumUI:RaidShadows()
 	end
@@ -362,6 +364,7 @@ function ElvUI_EltreumUI:PLAYER_REGEN_ENABLED(event)
 		ElvUI_EltreumUI:UpdateSpec()
 	end
 	ElvUI_EltreumUI:CombatMusic(event)
+	ElvUI_EltreumUI:FlushPendingGroupRole()
 	ElvUI_EltreumUI:BlizzCombatText()
 	ElvUI_EltreumUI:QuestCombat(event)
 	ElvUI_EltreumUI:MinimapHide(event)
@@ -455,6 +458,7 @@ local function RefreshOnSpecChange()
 		currenttalentclassic = newtalentclassic
 		ElvUI_EltreumUI:ClassIconsOnCharacterPanel()
 		ElvUI_EltreumUI:FixChatToggles()
+		ElvUI_EltreumUI:SetGroupRoleClassic(true)
 		if E.Modern or (E.ClassicSOD or E.Mists or E.TBC or E.Wrath) then
 			ElvUI_EltreumUI:NamePlateOptions()
 			ElvUI_EltreumUI:Shadows()

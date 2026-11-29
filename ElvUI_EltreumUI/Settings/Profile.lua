@@ -2236,6 +2236,7 @@ P.ElvUI_EltreumUI = {
 		delete = false,
 		mpluskeys = false,
 		ABlikeWA = false,
+		autorole = false,
 		bres = false,
 		dynamicdatatext = false,
 		--floatingrep = false,
