@@ -32,6 +32,9 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		--forever ranged swing timer
 		E.db.ElvUI_EltreumUI.otherstuff.rangedswinghide = true
 
+		--enable auto role
+		E.db.ElvUI_EltreumUI.otherstuff.autorole = true
+
 		--new minimap things
 		E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.enable = true
 		E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.toggleButton = true
@@ -69,6 +72,9 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 	else
 		--to make sure everything resets during import
 		E.db.ElvUI_EltreumUI.otherstuff.ABlikeWA = false
+
+		--enable auto role
+		E.db.ElvUI_EltreumUI.otherstuff.autorole = true
 
 		--dmg meter skin
 		E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.enable = true
