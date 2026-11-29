@@ -1838,6 +1838,8 @@ L["Gradient Location Text"] = "Texto de ubicación en degradado"
 L["Eltruism Minimap Location"] = "Ubicación del minimapa de Eltruism"
 L["Zone Color"] = "Color de zona"
 L["Class Colors"] = "Colores de clase"
+L["Enable Automatic Group Role"] = "Activar rol de grupo automático"
+L["Automatically sets your group role based on your specialization when joining a group or changing specializations"] = "Establece automáticamente tu rol de grupo según tu especialización al unirte a un grupo o cambiar de especialización"
 
 local L_esMX = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "esMX")
 if L_esMX then

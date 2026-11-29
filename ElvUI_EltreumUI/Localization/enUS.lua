@@ -1838,3 +1838,5 @@ L["Gradient Location Text"] = true
 L["Eltruism Minimap Location"] = true
 L["Zone Color"] = true
 L["Class Colors"] = true
+L["Enable Automatic Group Role"] = true
+L["Automatically sets your group role based on your specialization when joining a group or changing specializations"] = true
