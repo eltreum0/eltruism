@@ -3,7 +3,17 @@ local _G = _G
 local S = E:GetModule('Skins')
 local CreateFrame = _G.CreateFrame
 
-if not (E.Mists or E.TBC or E.Wrath) then return end
+if not (E.Mists or E.Cata) then return end
+--[[
+local numPets = {
+["Classic/TBC"] = 2,
+["Wrath"] = 4,
+["Cata"] = 20,
+["MOP"] = 50,
+["BFA"] = 60,
+["Now"] = 200
+}
+]]
 
 --based on Improved Stable Frame by Cybeloras
 function ElvUI_EltreumUI:ExpandedStable()

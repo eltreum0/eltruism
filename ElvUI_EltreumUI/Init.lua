@@ -147,7 +147,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 			if not E.Mists then
 				ElvUI_EltreumUI:UpdateAvgIlvl() --updates the ilvl of the character at login so its not 0
 				ElvUI_EltreumUI:ClassicSockets() --adds sockets and enchants into the character panel (includes portions from Kibs Item Level by Kibsgaard)
-			else
+			elseif E.Mists or E.Cata then
 				if E.myclass == 'HUNTER' then
 					ElvUI_EltreumUI:ExpandedStable()
 				end
