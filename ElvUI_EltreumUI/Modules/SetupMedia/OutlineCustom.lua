@@ -492,9 +492,9 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	end
 
 	if IsAddOnLoaded("ElvUI_SLE") then
-		E.db["sle"]["armory"]["stats"]["statLabels"]["outline"] = fontStyle
-		E.db["sle"]["armory"]["stats"]["itemLevel"]["outline"] = fontStyle
-		E.db["sle"]["armory"]["stats"]["statHeaders"]["outline"] = fontStyle
+		E.db["sle"]["armory"]["stats"]["statLabels"]["fontOutline"] = fontStyle
+		E.db["sle"]["armory"]["stats"]["itemLevel"]["fontOutline"] = fontStyle
+		E.db["sle"]["armory"]["stats"]["statHeaders"]["fontOutline"] = fontStyle
 		E.db["sle"]["armory"]["character"]["durability"]["fontStyle"] = fontStyle
 		E.db["sle"]["armory"]["character"]["enchant"]["fontStyle"] = fontStyle
 		E.db["sle"]["armory"]["character"]["ilvl"]["fontStyle"] = fontStyle
@@ -508,7 +508,6 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 		E.db["sle"]["skins"]["merchant"]["list"]["nameOutline"] = fontStyle
 		E.db["sle"]["actionbar"]["vehicle"]["hotkeyFontOutline"] = fontStyle
 		E.db["sle"]["actionbar"]["vehicle"]["macroFontOutline"] = fontStyle
-		E.db["sle"]["nameplates"]["targetcount"]["fontOutline"] = fontStyle
 		E.db["sle"]["nameplates"]["threat"]["fontOutline"] = fontStyle
 		E.db["sle"]["afk"]["defaultTexts"]["SL_ScrollFrame"]["outline"] = fontStyle
 		E.db["sle"]["afk"]["defaultTexts"]["SL_SubText"]["outline"] = fontStyle

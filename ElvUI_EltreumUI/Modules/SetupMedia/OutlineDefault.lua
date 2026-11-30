@@ -6,9 +6,9 @@ local next = _G.next
 
 function ElvUI_EltreumUI:SetupFontsOutlineDefault()
 	if IsAddOnLoaded("ElvUI_SLE") then
-		E.db["sle"]["armory"]["stats"]["statLabels"]["outline"] = "THICKOUTLINE"
-		E.db["sle"]["armory"]["stats"]["itemLevel"]["outline"] = "THICKOUTLINE"
-		E.db["sle"]["armory"]["stats"]["statHeaders"]["outline"] = "THICKOUTLINE"
+		E.db["sle"]["armory"]["stats"]["statLabels"]["fontOutline"] = "THICKOUTLINE"
+		E.db["sle"]["armory"]["stats"]["itemLevel"]["fontOutline"] = "THICKOUTLINE"
+		E.db["sle"]["armory"]["stats"]["statHeaders"]["fontOutline"] = "THICKOUTLINE"
 		E.db["sle"]["minimap"]["coords"]["fontOutline"] = "THICKOUTLINE"
 		E.db["sle"]["minimap"]["instance"]["fontOutline"] = "THICKOUTLINE"
 		E.db["sle"]["minimap"]["locPanel"]["fontOutline"] = "THICKOUTLINE"

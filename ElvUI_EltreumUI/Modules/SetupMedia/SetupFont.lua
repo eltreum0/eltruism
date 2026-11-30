@@ -647,8 +647,8 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	end
 
 	if IsAddOnLoaded("ElvUI_mMediaTag") then
-		E.db["mMediaTag"]["dock"]["font"]["font"] = fontvalue
-		--E.db["mMT"]["objectivetracker"]["font"]["font"] = fontvalue
+		E.db["mMediaTag"]["dock"]["text"]["font"] = fontvalue
+		E.db["mMediaTag"]["objective_tracker"]["text"]["font"] = fontvalue
 	end
 
 	E:UpdateAll()
