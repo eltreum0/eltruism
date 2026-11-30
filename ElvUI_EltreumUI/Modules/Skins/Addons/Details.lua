@@ -216,10 +216,13 @@ do
 		if E.db.ElvUI_EltreumUI.skins.detailsembed and E.private.chat.enable then
 			local checkembed = true
 			if IsAddOnLoaded("ElvUI_MerathilisUI") then
-				if IsAddOnLoaded("ElvUI_MerathilisUI") then
-					if E.private.mui.skins.embed and E.private.mui.skins.embed.enable then
-						checkembed = false
-					end
+				if E.private.mui.skins.enable and E.private.mui.skins.addonSkins.enable and E.private.mui.skins.embed and E.private.mui.skins.embed.enable then
+					checkembed = false
+				end
+			end
+			if IsAddOnLoaded("ElvUI_mMediaTag") then
+				if E.db.mMediaTag.details.mode ~= "DISABLE" then
+					checkembed = false
 				end
 			end
 
