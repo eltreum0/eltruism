@@ -8,7 +8,217 @@ local pairs = _G.pairs
 local format = _G.format
 local stringupper = _G.string.upper
 local mathfloor = _G.math.floor
+local mathmax = _G.math.max
+local mathmin = _G.math.min
 local next = _G.next
+local CreateFrame = _G.CreateFrame
+local CreateColor = _G.CreateColor
+
+--options logo gradient easter egg
+local logoclasses = {
+	"DEATHKNIGHT", "WARRIOR", "DRUID", "ROGUE", "HUNTER", "MONK",
+	"EVOKER", "MAGE", "SHAMAN", "WARLOCK", "DEMONHUNTER", "PALADIN", "PRIEST",
+}
+local logoduration = 1.5
+
+local function GetLogoGradient(playerClass)
+	if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor or E.db.ElvUI_EltreumUI.unitframes.gradientmode.npcustomcolor then
+		return ElvUI_EltreumUI:GetGradientCustomColor(playerClass)
+	else
+		return ElvUI_EltreumUI:GetGradientDefaultColor(playerClass)
+	end
+end
+
+local function GetRibbonStop(stop)
+	local cMin, cMax = GetLogoGradient(logoclasses[mathfloor(stop / 2) + 1])
+	if stop % 2 == 1 then
+		return cMax
+	else
+		return cMin
+	end
+end
+
+local function RGBToHSV(r, g, b)
+	local maxv = mathmax(r, g, b)
+	local minv = mathmin(r, g, b)
+	local d = maxv - minv
+	local s = (maxv == 0) and 0 or (d / maxv)
+	local h = 0
+	if d > 0 then
+		if maxv == r then
+			h = ((g - b) / d) % 6
+		elseif maxv == g then
+			h = ((b - r) / d) + 2
+		else
+			h = ((r - g) / d) + 4
+		end
+		h = h / 6
+	end
+	return h, s, maxv
+end
+
+local function HSVToRGB(h, s, v)
+	if s == 0 then
+		return v, v, v
+	end
+	local i = mathfloor(h * 6)
+	local f = h * 6 - i
+	local p = v * (1 - s)
+	local q = v * (1 - f * s)
+	local u = v * (1 - (1 - f) * s)
+	local sector = i % 6
+	if sector == 0 then
+		return v, u, p
+	elseif sector == 1 then
+		return q, v, p
+	elseif sector == 2 then
+		return p, v, u
+	elseif sector == 3 then
+		return p, q, v
+	elseif sector == 4 then
+		return u, p, v
+	else
+		return v, p, q
+	end
+end
+
+local function LerpHSV(c1, c2, t)
+	local h1, s1, v1 = RGBToHSV(c1.r, c1.g, c1.b)
+	local h2, s2, v2 = RGBToHSV(c2.r, c2.g, c2.b)
+	if s1 == 0 then
+		h1 = h2
+	elseif s2 == 0 then
+		h2 = h1
+	end
+	local dh = h2 - h1
+	if dh > 0.5 then
+		dh = dh - 1
+	elseif dh < -0.5 then
+		dh = dh + 1
+	end
+	return HSVToRGB((h1 + dh * t) % 1, s1 + (s2 - s1) * t, v1 + (v2 - v1) * t)
+end
+
+local function SampleRibbon(pos)
+	local total = #logoclasses * 2
+	pos = pos % total
+	local s1 = mathfloor(pos)
+	local s2 = (s1 + 1) % total
+	local t = pos - s1
+	t = t * t * (3 - 2 * t)
+
+	local c1 = GetRibbonStop(s1)
+	local c2 = GetRibbonStop(s2)
+	return LerpHSV(c1, c2, t)
+end
+
+local musicplaying = false
+local function ResetLogo(widget)
+	widget.cycling = false
+	widget.button:SetScript("OnUpdate", nil)
+	widget.image:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors("ELTRUISM", false, false))
+	if musicplaying and E.db.ElvUI_EltreumUI.musicEnabled then
+		_G.StopMusic()
+		musicplaying = false
+	end
+end
+
+local function UpdateLogoGradient(button, elapsed)
+	local widget = button.obj
+	widget.phase = (widget.phase + (elapsed / logoduration)) % (#logoclasses * 2)
+
+	local r1, g1, b1 = SampleRibbon(widget.phase)
+	local r2, g2, b2 = SampleRibbon(widget.phase + 1)
+	widget.minColor:SetRGBA(r1, g1, b1, 1)
+	widget.maxColor:SetRGBA(r2, g2, b2, 1)
+	widget.image:SetGradient("HORIZONTAL", widget.minColor, widget.maxColor)
+end
+
+local function ToggleLogoCycle(button)
+	local widget = button.obj
+	if widget.cycling then
+		ResetLogo(widget)
+	else
+		local startIndex = 1
+		for i = 1, #logoclasses do
+			if logoclasses[i] == E.myclass then
+				startIndex = i
+				break
+			end
+		end
+
+		widget.cycling = true
+		widget.phase = (startIndex - 1) * 2
+
+		local r1, g1, b1 = SampleRibbon(widget.phase)
+		local r2, g2, b2 = SampleRibbon(widget.phase + 1)
+		widget.minColor:SetRGBA(r1, g1, b1, 1)
+		widget.maxColor:SetRGBA(r2, g2, b2, 1)
+		widget.image:SetGradient("HORIZONTAL", widget.minColor, widget.maxColor)
+		button:SetScript("OnUpdate", UpdateLogoGradient)
+		if E.db.ElvUI_EltreumUI.musicEnabled then
+			_G.PlayMusic([[Interface\AddOns\ElvUI_EltreumUI\Media\Music\EltruismTheme.mp3]])
+			musicplaying = true
+		end
+	end
+end
+
+local function HideLogo(button)
+	ResetLogo(button.obj)
+end
+
+do
+	local methods = {
+		OnAcquire = function(self)
+			self:SetWidth(200)
+			self:SetImageSize(320, 80)
+			ResetLogo(self)
+		end,
+		OnRelease = function(self)
+			ResetLogo(self)
+		end,
+		SetText = E.noop,
+		SetFontObject = E.noop,
+		SetImage = function(self, path)
+			self.image:SetTexture(path)
+			ResetLogo(self)
+		end,
+		SetImageSize = function(self, width, height)
+			self.button:SetSize(width, height)
+			self:SetHeight(height)
+		end,
+	}
+
+	local function Constructor()
+		local frame = CreateFrame("Frame", nil, _G.UIParent)
+		frame:Hide()
+
+		local button = CreateFrame("Button", nil, frame)
+		button:SetPoint("TOP")
+		button:SetScript("OnClick", ToggleLogoCycle)
+		button:SetScript("OnHide", HideLogo)
+
+		local image = button:CreateTexture(nil, "ARTWORK")
+		image:SetAllPoints(button)
+
+		local widget = {
+			frame = frame,
+			button = button,
+			image = image,
+			type = "EltruismLogo",
+			minColor = CreateColor(1, 1, 1, 1),
+			maxColor = CreateColor(1, 1, 1, 1),
+		}
+		button.obj = widget
+		for method, func in pairs(methods) do
+			widget[method] = func
+		end
+
+		return E.Libs.AceGUI:RegisterAsWidget(widget)
+	end
+
+	E.Libs.AceGUI:RegisterWidgetType("EltruismLogo", Constructor, 1)
+end
 
 -- SortList
 local function SortList(a, b)
@@ -122,7 +332,6 @@ function ElvUI_EltreumUI:Configtable()
 		'|cffCC3333Khornan|r - German Translation',
 		'|cffCC3333Dlarge|r - German Translation',
 		'|cffCC3333Neo|r - Simplified Chinese Translation',
-		'DeepL artificial intelligence for French and Spanish translations',
 		'|cffCC3333魔能機曱 (Johnson)|r - Traditional Chinese translation',
 		'|cffCC3333Meowcactus|r - Simplified Chinese Translation',
 		'|cffCC3333ZamestoTV|r - Russian Translation',
@@ -160,7 +369,8 @@ function ElvUI_EltreumUI:Configtable()
 	E.Options.name = E.Options.name .. " + " .. ElvUI_EltreumUI.Name .. format(" |cffffffff%s|r", ElvUI_EltreumUI.Version)
 
 	ElvUI_EltreumUI.Options = E.Libs.ACH:Group("|TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\tinylogo.tga:14:14:0:0|t" .. ElvUI_EltreumUI.Name, nil, 6)
-	ElvUI_EltreumUI.Options.args.logo = E.Libs.ACH:Description(nil, 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\logohq', nil, 320, 80)
+	ElvUI_EltreumUI.Options.args.logo = E.Libs.ACH:Description(nil, 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\logohqbw', nil, 320, 80)
+	ElvUI_EltreumUI.Options.args.logo.dialogControl = "EltruismLogo"
 
 	--line breaks so these non options are not with the others
 	ElvUI_EltreumUI.Options.args.linebreak1 = E.Libs.ACH:Group(" ", nil, 2)
@@ -388,7 +598,7 @@ function ElvUI_EltreumUI:Configtable()
 		tinsert(licenses, 'Character Panel Item Levels include portions from Simple Item Levels by Kemayo (BSD 3-Clause License)')
 	end
 	sort(licenses, SortList)
-	local licenseText = "Eltruism is All Rights Reserved (see License.md). Permissive (MIT/BSD) and Public Domain notices below apply only to original upstream portions; all Eltruism modifications and additions remain All Rights Reserved.\n\n" .. tconcat(licenses, '\n')
+	local licenseText = "Eltruism is All Rights Reserved (see License.md).\nPermissive (MIT/BSD) and Public Domain notices below apply only to original upstream portions\nAll Eltruism modifications and additions remain All Rights Reserved.\n\n" .. tconcat(licenses, '\n')
 	ElvUI_EltreumUI.Options.args.credits.args.licenses.args.description1 = E.Libs.ACH:Description(licenseText, 10, "small", nil, nil, nil, nil, "full")
 
 	--[[
