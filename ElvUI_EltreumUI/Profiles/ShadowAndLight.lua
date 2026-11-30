@@ -9,34 +9,24 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.global["sle"]["advanced"]["confirmed"] = true
 		E.global["sle"]["advanced"]["general"] = true
 		E.global["sle"]["advanced"]["optionsLimits"] = true
-		E.private["sle"]["install_complete"] = "4.41"
+		E.private["sle"]["install_complete"] = "4.92"
 
 		-- Private DB
 		--E.private["sle"]["media"]["general"] = false --doesnt seem used anymore
 
 		--E.private["sle"]["module"]["blizzmove"]["enable"] = false
-		E.private["sle"]["module"]["screensaver"] = true
+		E.private["sle"]["armory"]["stats"]["enable"] = false
+		E.private["sle"]["objectiveTracker"]["enable"] = false
 		E.private["sle"]["professions"]["deconButton"]["enable"] = true
 		E.private["sle"]["professions"]["deconButton"]["style"] = "PIXEL"
 		E.db["sle"]["professions"]["fishing"]["easyCast"] = true
 		E.db["sle"]["professions"]["fishing"]["fromMount"] = true
 		E.private["sle"]["skins"]["merchant"]["enable"] = true
 		E.private["sle"]["skins"]["merchant"]["style"] = "List"
-		E.private["sle"]["skins"]["objectiveTracker"]["class"] = false
-		E.private["sle"]["skins"]["objectiveTracker"]["color"]["b"] = 0
-		E.private["sle"]["skins"]["objectiveTracker"]["color"]["g"] = 0.41960784313725
-		E.private["sle"]["skins"]["objectiveTracker"]["color"]["r"] = 0.25882352941176
-		E.private["sle"]["skins"]["objectiveTracker"]["keyTimers"]["enable"] = true
-		E.private["sle"]["skins"]["objectiveTracker"]["keyTimers"]["showBothTimers"] = true
-		E.private["sle"]["skins"]["objectiveTracker"]["skinnedTextureLogo"] = "CUSTOM"
-		E.private["sle"]["skins"]["objectiveTracker"]["texture"] = "Minimalist"
-		E.private["sle"]["skins"]["objectiveTracker"]["underlineHeight"] = 2
-		E.private["sle"]["skins"]["objectiveTracker"]["enable"] = false
 		E.private["sle"]["skins"]["petbattles"]["enable"] = false
 		E.private["sle"]["pvp"]["KBbanner"]["enable"] = true
 		E.private["sle"]["uibuttons"]["style"] = "dropdown"
 		E.private["sle"]["module"]["shadows"]["enable"] = false
-		E.private["sle"]["skins"]["objectiveTracker"]["torghastPowers"]["enable"] = true
 
 		-- Armory
 		E.db["sle"]["armory"]["character"]["background"]["overlay"] = false
@@ -44,7 +34,7 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["armory"]["character"]["durability"]["display"] = "DamagedOnly"
 		E.db["sle"]["armory"]["character"]["durability"]["font"] = E.db.general.font
 		E.db["sle"]["armory"]["character"]["durability"]["fontSize"] = 11
-		E.db["sle"]["armory"]["character"]["enable"] = true
+		E.db["sle"]["armory"]["character"]["enable"] = false
 		E.db["sle"]["armory"]["character"]["enchant"]["font"] = E.db.general.font
 		E.db["sle"]["armory"]["character"]["enchant"]["fontSize"] = 10
 		E.db["sle"]["armory"]["character"]["enchant"]["yOffset"] = -1
@@ -57,7 +47,7 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["armory"]["character"]["ilvl"]["fontSize"] = 11
 		E.db["sle"]["armory"]["inspect"]["background"]["overlay"] = false
 		E.db["sle"]["armory"]["inspect"]["background"]["selectedBG"] = "HIDE"
-		E.db["sle"]["armory"]["inspect"]["enable"] = true
+		E.db["sle"]["armory"]["inspect"]["enable"] = false
 		E.db["sle"]["armory"]["inspect"]["enchant"]["font"] = E.db.general.font
 		E.db["sle"]["armory"]["inspect"]["enchant"]["fontSize"] = 10
 		E.db["sle"]["armory"]["inspect"]["enchant"]["yOffset"] = -1
@@ -71,7 +61,6 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["armory"]["stats"]["itemLevel"]["AverageColor"]["b"] = 1
 		E.db["sle"]["armory"]["stats"]["itemLevel"]["AverageColor"]["g"] = 0
 		E.db["sle"]["armory"]["stats"]["itemLevel"]["AverageColor"]["r"] = 0.66666666666667
-		E.db["sle"]["armory"]["stats"]["itemLevel"]["IlvlColor"] = true
 		E.db["sle"]["armory"]["stats"]["List"]["ALTERNATEMANA"] = true
 		E.db["sle"]["armory"]["stats"]["List"]["ATTACK_AP"] = true
 		E.db["sle"]["armory"]["stats"]["List"]["ATTACK_ATTACKSPEED"] = true
@@ -83,14 +72,14 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["armory"]["stats"]["List"]["POWER"] = true
 		E.db["sle"]["armory"]["stats"]["List"]["RUNE_REGEN"] = true
 		E.db["sle"]["armory"]["stats"]["statLabels"]["font"] = E.db.general.font
-		E.db["sle"]["armory"]["stats"]["statLabels"]["outline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
+		E.db["sle"]["armory"]["stats"]["statLabels"]["fontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 		E.db["sle"]["armory"]["stats"]["decimals"] = false
 		E.db["sle"]["armory"]["stats"]["itemLevel"]["font"] = E.db.general.font
-		E.db["sle"]["armory"]["stats"]["itemLevel"]["outline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
-		E.db["sle"]["armory"]["stats"]["itemLevel"]["size"] = 20
+		E.db["sle"]["armory"]["stats"]["itemLevel"]["fontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
+		E.db["sle"]["armory"]["stats"]["itemLevel"]["fontSize"] = 20
 		E.db["sle"]["armory"]["stats"]["statHeaders"]["font"] = E.db.general.font
-		E.db["sle"]["armory"]["stats"]["statHeaders"]["outline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
-		E.db["sle"]["armory"]["stats"]["statHeaders"]["size"] = 10
+		E.db["sle"]["armory"]["stats"]["statHeaders"]["fontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
+		E.db["sle"]["armory"]["stats"]["statHeaders"]["fontSize"] = 10
 
 		--bags
 		E.db["sle"]["bags"]["equipmentmanager"]["enable"] = true
@@ -134,7 +123,7 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["pvp"]["duels"]["announce"] = true
 
 		-- Quests
-		E.db["sle"]["quests"]["autoReward"] = true
+		E.db["sle"]["quests"]["autoReward"] = false
 
 		-- Raidmanager
 		E.db["sle"]["raidmanager"]["roles"] = true
@@ -158,9 +147,8 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["databars"]["honor"]["chatfilter"]["enable"] = true
 		E.db["sle"]["databars"]["honor"]["chatfilter"]["style"] = "STYLE2"
 		E.db["sle"]["databars"]["reputation"]["chatfilter"]["enable"] = true
-		E.db["sle"]["databars"]["reputation"]["chatfilter"]["showAll"] = true
-		E.db["sle"]["databars"]["reputation"]["chatfilter"]["style"] = "STYLE2"
-		E.db["sle"]["databars"]["reputation"]["chatfilter"]["styleDec"] = "STYLE2"
+		E.db["sle"]["databars"]["reputation"]["chatfilter"]["style"]["increase"] = "STYLE2"
+		E.db["sle"]["databars"]["reputation"]["chatfilter"]["style"]["decrease"] = "STYLE2"
 		-- Datatexts
 		E.db["sle"]["dt"]["friends"]["combat"] = true
 		E.db["sle"]["dt"]["friends"]["hideAFK"] = true
@@ -175,6 +163,7 @@ function ElvUI_EltreumUI:GetSLEProfile()
 
 		--Loot
 		E.db["sle"]["loot"]["enable"] = false
+		E.db["sle"]["loot"]["looticons"]["enable"] = false
 
 		--AFK Screensaver
 		E.db["sle"]["afk"]["animTime"] = 2
@@ -280,7 +269,7 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["afk"]["defaultTexts"]["SL_Time"]["font"] = E.db.general.font
 		E.db["sle"]["afk"]["defaultTexts"]["SL_Time"]["size"] = 32
 		E.db["sle"]["afk"]["defaultTexts"]["SL_Time"]["yOffset"] = 40
-		E.db["sle"]["afk"]["enable"] = true
+		E.db["sle"]["afk"]["enable"] = false
 		E.db["sle"]["afk"]["panels"]["bottom"]["height"] = 120
 		E.db["sle"]["afk"]["panels"]["top"]["height"] = 120
 		E.db["sle"]["afk"]["playermodel"]["anim"] = 47
@@ -358,15 +347,10 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["skins"]["merchant"]["list"]["subFont"] = E.db.general.font
 		E.db["sle"]["skins"]["merchant"]["list"]["subOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 		E.db["sle"]["skins"]["merchant"]["list"]["subSize"] = 8
-		E.db["sle"]["skins"]["objectiveTracker"]["underline"] = false
-		E.db["sle"]["skins"]["objectiveTracker"]["classHeader"] = false
-		E.db["sle"]["skins"]["objectiveTracker"]["colorHeader"]["b"] = 1
-		E.db["sle"]["skins"]["objectiveTracker"]["colorHeader"]["g"] = 0
-		E.db["sle"]["skins"]["objectiveTracker"]["colorHeader"]["r"] = 0.81960784313725
-		E.db["sle"]["skins"]["objectiveTracker"]["underlineClass"] = false
-		E.db["sle"]["skins"]["talkinghead"]["hide"] = true
+		E.db["sle"]["skins"]["talkinghead"]["hide"] = false
 
 		--Unitframes this was erroring in 915 due to internal sle change months back that i didnt realize
+		E.db["sle"]["unitframes"]["roleIcons"]["enable"] = false
 		E.db["sle"]["unitframes"]["roleIcons"]["icons"] = "Eltruism"
 
 		--E.private["sle"]["unitframe"]["statusbarTextures"]["aura"] = true --old
@@ -374,6 +358,10 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["sle"]["unitframe"]["statusbarTextures"]["aurabar"]["texture"] = "ElvUI Norm1"
 		E.db["sle"]["unitframe"]["statusbarTextures"]["castbar"]["enable"] = false
 		E.db["sle"]["unitframe"]["statusbarTextures"]["castbar"]["texture"] = "ElvUI Norm1"
+		E.db["sle"]["unitframe"]["statusbarTextures"]["classbar"]["enable"] = false
+		E.db["sle"]["unitframe"]["statusbarTextures"]["classbar"]["texture"] = "ElvUI Norm1"
+		E.db["sle"]["unitframe"]["statusbarTextures"]["powerbar"]["enable"] = false
+		E.db["sle"]["unitframe"]["statusbarTextures"]["powerbar"]["texture"] = "ElvUI Norm1"
 
 		E.db["sle"]["unitframe"]["units"]["arena"]["deathIndicator"]["custom"] = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Dead\\dead5.tga"
 		E.db["sle"]["unitframe"]["units"]["arena"]["deathIndicator"]["enable"] = true
