@@ -27,7 +27,6 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.private["WT"]["maps"]["minimapButtons"]["buttonSize"] = 24
 		E.private["WT"]["maps"]["minimapButtons"]["buttonsPerRow"] = 8
 		E.private["WT"]["maps"]["minimapButtons"]["enable"] = false
-		E.private["WT"]["maps"]["minimapButtons"]["garrison"] = true
 		E.private["WT"]["maps"]["minimapButtons"]["inverseDirection"] = true
 		E.private["WT"]["maps"]["minimapButtons"]["spacing"] = 1
 		E.private["WT"]["maps"]["superTracker"]["autoTrackWaypoint"] = false
@@ -38,7 +37,6 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.private["WT"]["maps"]["superTracker"]["waypointParse"]["worldMapInput"] = false
 		E.private["WT"]["maps"]["instanceDifficulty"]["enable"] = false
 		E.private["WT"]["misc"]["lfgList"]["enable"] = false
-		E.private["WT"]["misc"]["lfgList"]["icon"]["pack"] = "DEFAULT"
 		E.private["WT"]["misc"]["lfgList"]["icon"]["leader"] = true
 		E.private["WT"]["misc"]["lfgList"]["icon"]["pack"] = "SPEC"
 		E.private["WT"]["misc"]["lfgList"]["icon"]["reskin"] = true
@@ -46,9 +44,7 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.private["WT"]["misc"]["lfgList"]["line"]["tex"] = "ElvUI Norm1"
 		E.private["WT"]["misc"]["guildNewsItemLevel"] = false
 		E.private["WT"]["maps"]["worldMap"]["scale"]["enable"] = false
-		E.private["WT"]["misc"]["autoScreenshot"] = false
 		--E.private["WT"]["misc"]["moveBlizzardFrames"] = false
-		E.private["WT"]["misc"]["moveSpeed"] = true
 		E.private["WT"]["misc"]["moveFrames"]["enable"] = false
 		E.private["WT"]["misc"]["pauseToSlash"] = false
 		E.private["WT"]["quest"]["objectiveTracker"]["colorfulPercentage"] = true
@@ -71,14 +67,15 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.private["WT"]["quest"]["objectiveTracker"]["cosmeticBar"]["color"]["gradientColor2"]["b"] = unitframegradients[E.myclass].b2
 		E.private["WT"]["quest"]["objectiveTracker"]["cosmeticBar"]["color"]["gradientColor2"]["g"] = unitframegradients[E.myclass].g2
 		E.private["WT"]["quest"]["objectiveTracker"]["cosmeticBar"]["color"]["gradientColor2"]["r"] = unitframegradients[E.myclass].r2
+		E.private["WT"]["skins"]["addons"]["auctionator"] = false
 		E.private["WT"]["skins"]["addons"]["bigWigs"] = false
 		E.private["WT"]["skins"]["addons"]["bigWigsQueueTimer"] = false
 		E.private["WT"]["skins"]["addons"]["bugSack"] = false
-		E.private["WT"]["skins"]["addons"]["hekili"] = false
 		E.private["WT"]["skins"]["addons"]["immersion"] = false
-		--E.private["WT"]["skins"]["addons"]["omniCD"] = false
+		E.private["WT"]["skins"]["addons"]["omniCD"] = false
 		--E.private["WT"]["skins"]["addons"]["omniCDStatusBar"] = false
 		E.private["WT"]["skins"]["addons"]["rareScanner"] = false
+		E.private["WT"]["skins"]["addons"]["simpleAddonManager"] = false
 		E.private["WT"]["skins"]["addons"]["simulationcraft"] = false
 		E.private["WT"]["skins"]["addons"]["warpDeplete"] = false
 		E.private["WT"]["skins"]["blizzard"]["achievements"] = false
@@ -130,12 +127,12 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		--E.private["WT"]["skins"]["blizzard"]["orderHall"] = false
 		E.private["WT"]["skins"]["blizzard"]["petBattle"] = false
 		E.private["WT"]["skins"]["blizzard"]["playerChoice"] = false
+		E.private["WT"]["skins"]["blizzard"]["playerSpells"] = false
 		E.private["WT"]["skins"]["blizzard"]["quest"] = false
 		E.private["WT"]["skins"]["blizzard"]["raidInfo"] = false
 		E.private["WT"]["skins"]["blizzard"]["scenario"] = false
 		E.private["WT"]["skins"]["blizzard"]["scrappingMachine"] = false
 		E.private["WT"]["skins"]["blizzard"]["soulbinds"] = false
-		E.private["WT"]["skins"]["blizzard"]["spellBook"] = false
 		E.private["WT"]["skins"]["blizzard"]["staticPopup"] = false
 		E.private["WT"]["skins"]["blizzard"]["subscriptionInterstitial"] = false
 		E.private["WT"]["skins"]["blizzard"]["talkingHead"] = false
@@ -148,8 +145,10 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.private["WT"]["skins"]["blizzard"]["warboard"] = false
 		E.private["WT"]["skins"]["blizzard"]["weeklyRewards"] = false
 		E.private["WT"]["skins"]["blizzard"]["worldMap"] = false
+		E.private["WT"]["skins"]["damageMeter"]["enable"] = false
 		E.private["WT"]["skins"]["elvui"]["enable"] = false
 		E.private["WT"]["skins"]["ime"]["label"]["name"] = E.db.general.font
+		E.private["WT"]["skins"]["libraries"]["ace3"] = false
 		E.private["WT"]["skins"]["removeParchment"] = false
 		E.private["WT"]["skins"]["shadow"] = false
 		E.private["WT"]["skins"]["widgets"]["button"]["enable"] = false
@@ -199,8 +198,8 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.private["WT"]["skins"]["widgets"]["treeGroupButton"]["text"]["normalColor"]["b"] = 1
 		E.private["WT"]["skins"]["widgets"]["treeGroupButton"]["text"]["normalColor"]["g"] = 1
 		E.private["WT"]["skins"]["widgets"]["treeGroupButton"]["text"]["selectedClassColor"] = true
-		E.private["WT"]["tooltips"]["icon"] = false
-		E.private["WT"]["tooltips"]["objectiveProgress"] = false
+		E.private["WT"]["tooltips"]["titleIcon"]["enable"] = false
+		E.private["WT"]["tooltips"]["objectiveProgress"]["enable"] = false
 		E.private["WT"]["tooltips"]["progression"]["enable"] = true
 		E.private["WT"]["tooltips"]["progression"]["header"] = "TEXT"
 		E.private["WT"]["unitFrames"]["roleIcon"]["enable"] = false
@@ -243,6 +242,7 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.db["WT"]["combat"]["raidMarkers"]["spacing"] = 1
 		E.db["WT"]["combat"]["raidMarkers"]["visibility"] = "INPARTY"
 		E.db["WT"]["combat"]["quickKeystone"]["enable"] = false
+		E.db["WT"]["combat"]["damageMeterLayout"]["enable"] = false
 
 		E.db["WT"]["item"]["contacts"]["defaultPage"] = "FAVORITE"
 		E.db["WT"]["item"]["extraItemsBar"]["enable"] = false
@@ -255,7 +255,7 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.db["WT"]["item"]["extraItemsBar"]["bar1"]["buttonsPerRow"] = 4
 		E.db["WT"]["item"]["extraItemsBar"]["bar1"]["countFont"]["name"] = E.db.general.font
 		E.db["WT"]["item"]["extraItemsBar"]["bar1"]["countFont"]["style"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
-		E.db["WT"]["item"]["extraItemsBar"]["bar1"]["include"] = "QUEST,TORGHAST"
+		E.db["WT"]["item"]["extraItemsBar"]["bar1"]["include"] = "QUEST,BANNER,EQUIP,PROFMN,HOLIDAY,OPENABLE,DELVE"
 		E.db["WT"]["item"]["extraItemsBar"]["bar1"]["numButtons"] = 4
 		E.db["WT"]["item"]["extraItemsBar"]["bar2"]["backdrop"] = false
 		E.db["WT"]["item"]["extraItemsBar"]["bar2"]["buttonHeight"] = 2
@@ -307,11 +307,13 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.db["WT"]["item"]["itemLevel"]["flyout"]["font"]["name"] = E.db.general.font
 		E.db["WT"]["item"]["itemLevel"]["scrappingMachine"]["font"]["name"] = E.db.general.font
 
+		E.db["WT"]["maps"]["rectangleMinimap"]["enable"] = false
 		E.db["WT"]["maps"]["rectangleMinimap"]["heightPercentage"] = 0.7
 		--E.db["WT"]["maps"]["whoClicked"]["addRealm"] = true
 		--E.db["WT"]["maps"]["whoClicked"]["onlyOnCombat"] = false
 		E.db["WT"]["maps"]["eventTracker"]["enable"] = false
 
+		E.db["WT"]["misc"]["disableTalkingHead"] = false
 		E.db["WT"]["misc"]["gameBar"]["additionalText"]["font"]["name"] = E.db.general.font
 		E.db["WT"]["misc"]["gameBar"]["additionalText"]["font"]["style"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 		E.db["WT"]["misc"]["gameBar"]["backdropSpacing"] = 1
@@ -330,6 +332,8 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.db["WT"]["misc"]["gameBar"]["timeAreaWidth"] = 85
 		E.db["WT"]["misc"]["gameBar"]["visibility"] = "[petbattle][combat] hide; show"
 
+		E.db["WT"]["quest"]["achievementScreenshot"]["enable"] = false
+		E.db["WT"]["quest"]["autoCollapse"]["enable"] = false
 		E.db["WT"]["quest"]["switchButtons"]["announcement"] = false
 		E.db["WT"]["quest"]["switchButtons"]["enable"] = false
 		E.db["WT"]["quest"]["switchButtons"]["turnIn"] = false
@@ -344,6 +348,7 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.db["WT"]["social"]["chatLink"]["icon"] = false
 		E.db["WT"]["social"]["chatLink"]["level"] = false
 		E.db["WT"]["social"]["chatLink"]["enable"] = false
+		E.db["WT"]["social"]["chatText"]["classIcon"] = false
 		E.db["WT"]["social"]["chatText"]["enable"] = false
 		E.db["WT"]["social"]["chatText"]["roleIconStyle"] = "BLIZZARD"
 		E.db["WT"]["social"]["contextMenu"]["enable"] = false
@@ -352,7 +357,6 @@ function ElvUI_EltreumUI:GetWindToolsProfile()
 		E.db["WT"]["social"]["emote"]["size"] = 5
 		E.db["WT"]["social"]["friendList"]["infoFont"]["style"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 		E.db["WT"]["social"]["friendList"]["nameFont"]["style"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
-		E.db["WT"]["social"]["friendList"]["textures"]["factionIcon"] = true
 		E.db["WT"]["social"]["smartTab"]["enable"] = false
 
 		E.db["WT"]["tooltips"]["groupInfo"]["enable"] = false
