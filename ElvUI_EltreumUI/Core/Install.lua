@@ -478,8 +478,11 @@ ElvUI_EltreumUI.InstallerData = {
 		[1] = function()
 			ElvUI_EltreumUI:ResizeInstall()
 			E:Delay(0, function() --compatibility during plugin install hides install so hide it instead
-				if _G.MERCompatibilityFrame then
-					_G.MERCompatibilityFrame:Hide()
+				if _G.MER_CompatibilityFrame then
+					_G.MER_CompatibilityFrame:Hide()
+				end
+				if _G.WTCompatibilityFrame then
+					_G.WTCompatibilityFrame:Hide()
 				end
 			end)
 			ElvUI_EltreumUI:ImproveInstall()
