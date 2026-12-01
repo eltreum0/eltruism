@@ -458,7 +458,7 @@ local function RefreshOnSpecChange()
 		currenttalentclassic = newtalentclassic
 		ElvUI_EltreumUI:ClassIconsOnCharacterPanel()
 		ElvUI_EltreumUI:FixChatToggles()
-		ElvUI_EltreumUI:SetGroupRoleClassic(true)
+		ElvUI_EltreumUI:SetGroupRoleClassic()
 		if E.Modern or (E.ClassicSOD or E.Mists or E.TBC or E.Wrath) then
 			ElvUI_EltreumUI:NamePlateOptions()
 			ElvUI_EltreumUI:Shadows()

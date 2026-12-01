@@ -4,6 +4,7 @@ local _G = _G
 local select = _G.select
 local CreateFrame = _G.CreateFrame
 local IsInGroup = _G.IsInGroup
+local GetNumGroupMembers = _G.GetNumGroupMembers
 local PlaySoundFile = _G.PlaySoundFile
 local GetInstanceInfo = _G.GetInstanceInfo
 local GetSpellTexture = _G.C_Spell and _G.C_Spell.GetSpellTexture or _G.GetSpellTexture
@@ -18,7 +19,6 @@ local LoggingCombat = _G.LoggingCombat
 local UnitSetRole = _G.UnitSetRole
 local bit = _G.bit
 local UnitGroupRolesAssigned = _G.UnitGroupRolesAssigned
-local CanShowSetRoleButton = _G.CanShowSetRoleButton
 local HasLFGRestrictions = _G.HasLFGRestrictions
 local C_Scenario_IsInScenario = _G.C_Scenario.IsInScenario
 local GetShapeshiftForm = _G.GetShapeshiftForm
@@ -584,7 +584,8 @@ local SPEC_TO_ROLE = {
 }
 
 local pendingRoleUpdate = false
-local pendingRoleForce = false
+local lastRoleSet
+local lastRoleSetTime = 0
 local dkTalentQuery = { specializationIndex = 1 }
 local dkBladeBarrierIndex
 
@@ -636,42 +637,40 @@ local function GetClassicAutoRole()
 	return SPEC_TO_ROLE[specID]
 end
 
-function ElvUI_EltreumUI:SetGroupRoleClassic(force)
+function ElvUI_EltreumUI:SetGroupRoleClassic()
 	if E.Retail or not E.allowRoles or not E.db.ElvUI_EltreumUI.otherstuff.autorole then return end
-	if not IsInGroup() then
+	if not IsInGroup() or GetNumGroupMembers() <= 1 then
 		pendingRoleUpdate = false
-		pendingRoleForce = false
+		lastRoleSet = nil
 		return
 	end
-	if not CanShowSetRoleButton() or HasLFGRestrictions() or C_Scenario_IsInScenario() then
+	if HasLFGRestrictions() or C_Scenario_IsInScenario() then
 		return
 	end
-	if InCombatLockdown() or (E.Modern and E:IsRestrictedCombat()) then
+	if InCombatLockdown() then
 		pendingRoleUpdate = true
-		if force then
-			pendingRoleForce = true
-		end
 		return
 	end
 
 	pendingRoleUpdate = false
-	if pendingRoleForce then
-		force = true
-		pendingRoleForce = false
-	end
 
 	local currentRole = UnitGroupRolesAssigned("player")
 	if not E:NotSecretValue(currentRole) then return end
-	if not force and currentRole ~= "NONE" then return end
 
 	local targetRole = GetClassicAutoRole()
 	if targetRole and currentRole ~= targetRole then
+		local now = GetTime()
+		if lastRoleSet == targetRole and (now - lastRoleSetTime) < 2 then
+			return
+		end
+		lastRoleSet = targetRole
+		lastRoleSetTime = now
 		UnitSetRole("player", targetRole)
 	end
 end
 
 function ElvUI_EltreumUI:FlushPendingGroupRole()
 	if pendingRoleUpdate then
-		ElvUI_EltreumUI:SetGroupRoleClassic(pendingRoleForce)
+		ElvUI_EltreumUI:SetGroupRoleClassic()
 	end
 end
