@@ -15,10 +15,8 @@ function ElvUI_EltreumUI:VersionCheckInit()
 	if E.private.ElvUI_EltreumUI.install_version < ElvUI_EltreumUI.Version then
 		ElvUI_EltreumUI:DatabaseConversions()
 	end
-	ElvUI_EltreumUI:PluginCheck()
 	if E.private.ElvUI_EltreumUI.install_version and E.private.ElvUI_EltreumUI.install_version < ElvUI_EltreumUI.Version then
-		ElvUI_EltreumUI:OldVersionCheck()
-		ElvUI_EltreumUI:NewVersionCheck()
+		ElvUI_EltreumUI:ProfileCheck()
 	end
 	ElvUI_EltreumUI:ElvUIVersionCheck()
 end
@@ -106,34 +104,7 @@ function ElvUI_EltreumUI:ElvUIVersionCheck()
 	end
 end
 
-function ElvUI_EltreumUI:PluginCheck()
-	if E.private.ElvUI_EltreumUI.install_version and ElvDB.profileKeys[E.mynameRealm] and (ElvDB.profileKeys[E.mynameRealm]:match("Eltreum DPS") or ElvDB.profileKeys[E.mynameRealm]:match("Eltreum Healer")) then
-		if E.private.ElvUI_EltreumUI.install_version < "2.4.7" then
-			E.private.ElvUI_EltreumUI.isInstalled.sle = true
-			E.private.ElvUI_EltreumUI.isInstalled.windtools = true
-		elseif E.private.ElvUI_EltreumUI.install_version >= "2.4.7" then
-			if IsAddOnLoaded("ElvUI_SLE") and not IsAddOnLoaded("ElvUI_WindTools") then
-				if not E.private.ElvUI_EltreumUI.isInstalled.sle then
-					ElvUI_EltreumUI:Print("You have ".."|cff9482c9S|r|cff8c8ac9h|r|cff8591c9a|r|cff809bc9d|r|cff7fa6c9o|r|cff7eb2c9w|r |cff6fcac1a|r|cff5de7b8n|r|cff4bfdaed|r |cff3cfda2L|r|cff2cfd97i|r|cff20fd7bg|r|cff16fd55h|r|cff0cfd2ft|r".." installed but not setup, it is highly recommended to install Shadow and Light's profile for Eltruism, found in Eltruism > Addons, before continuing")
-				end
-			elseif IsAddOnLoaded("ElvUI_WindTools") and not IsAddOnLoaded("ElvUI_SLE") then
-				if not E.private.ElvUI_EltreumUI.isInstalled.windtools then
-					ElvUI_EltreumUI:Print("You have ".."|cff5385edW|r|cff5094eai|r|cff4da4e7n|r|cff4ab4e4d|r|cff47c0e1T|r|cff44cbdfo|r|cff41d7ddo|r|cff41d7ddl|r|cff41d7dds|r".." installed but not setup, it is highly recommended to install Windtools profile for Eltruism, found in Eltruism > Addons, before continuing")
-				end
-			elseif IsAddOnLoaded("ElvUI_WindTools") and IsAddOnLoaded("ElvUI_SLE") then
-				if not E.private.ElvUI_EltreumUI.isInstalled.windtools and not E.private.ElvUI_EltreumUI.isInstalled.sle then
-					ElvUI_EltreumUI:Print("You have ".."|cff9482c9S|r|cff8c8ac9h|r|cff8591c9a|r|cff809bc9d|r|cff7fa6c9o|r|cff7eb2c9w|r |cff6fcac1a|r|cff5de7b8n|r|cff4bfdaed|r |cff3cfda2L|r|cff2cfd97i|r|cff20fd7bg|r|cff16fd55h|r|cff0cfd2ft|r".." and ".."|cff5385edW|r|cff5094eai|r|cff4da4e7n|r|cff4ab4e4d|r|cff47c0e1T|r|cff44cbdfo|r|cff41d7ddo|r|cff41d7ddl|r|cff41d7dds|r".." installed but not setup, it is highly recommended to install their profiles for Eltruism, found in Eltruism > Addons, before continuing")
-				elseif not E.private.ElvUI_EltreumUI.isInstalled.windtools and E.private.ElvUI_EltreumUI.isInstalled.sle then
-					ElvUI_EltreumUI:Print("You have ".."|cff5385edW|r|cff5094eai|r|cff4da4e7n|r|cff4ab4e4d|r|cff47c0e1T|r|cff44cbdfo|r|cff41d7ddo|r|cff41d7ddl|r|cff41d7dds|r".." installed but not setup, it is highly recommended to install Windtools profile for Eltruism, found in Eltruism > Addons, before continuing")
-				elseif not E.private.ElvUI_EltreumUI.isInstalled.sle and E.private.ElvUI_EltreumUI.isInstalled.windtools then
-					ElvUI_EltreumUI:Print("You have ".."|cff9482c9S|r|cff8c8ac9h|r|cff8591c9a|r|cff809bc9d|r|cff7fa6c9o|r|cff7eb2c9w|r |cff6fcac1a|r|cff5de7b8n|r|cff4bfdaed|r |cff3cfda2L|r|cff2cfd97i|r|cff20fd7bg|r|cff16fd55h|r|cff0cfd2ft|r".." installed but not setup, it is highly recommended to install Shadow and Light's profile for Eltruism, found in Eltruism > Addons, before continuing")
-				end
-			end
-		end
-	end
-end
-
-function ElvUI_EltreumUI:OldVersionCheck()
+function ElvUI_EltreumUI:ProfileCheck()
 	if E.db.ElvUI_EltreumUI.otherstuff.ABlikeWA then
 		ElvUI_EltreumUI:Print("You are using WeakAuras mode for ActionBars. If you wish to stop using it, make sure to disable by typing /eltruism weakauras or disabling it in the options, failing to do can cause errors")
 	end
@@ -142,6 +113,7 @@ function ElvUI_EltreumUI:OldVersionCheck()
 		E.db.ElvUI_EltreumUI.skins.doom.maxAlpha = (E.db.ElvUI_EltreumUI.skins.doom.maxAlpha * 0.01)
 	end
 
+	--fix due to variable type change
 	if type(E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.portraits.player.rare) == "boolean" then
 		E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.portraits.player.rare = "NONE"
 	end
@@ -175,9 +147,8 @@ function ElvUI_EltreumUI:OldVersionCheck()
 	--[[if E.global.nameplates.filters.EltreumWorldCombatFriendly and not E.global.nameplates.filters.EltreumWorldCombatFriendly.triggers.instanceType.none then
 		E.global["nameplates"]["filters"]["EltreumWorldCombatFriendly"]["triggers"]["instanceType"]["none"] = true
 	end]]
-end
 
-function ElvUI_EltreumUI:NewVersionCheck()
+
 	E.private.ElvUI_EltreumUI.install_version = ElvUI_EltreumUI.Version
 	local version = (stringformat("|cff82B4ff"..ElvUI_EltreumUI.Version.."|r"))
 	ElvUI_EltreumUI:Print("Welcome to version "..version..". If you have any issues please join the |TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\tinydisc.tga:0:0:0:0|t Discord for help")
