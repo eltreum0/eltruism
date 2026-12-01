@@ -3,7 +3,6 @@ local _G = _G
 local string = _G.string
 local stringformat = string.format
 local OKAY = _G.OKAY
-local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local GetAddOnMetadata = _G.C_AddOns and _G.C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata
 local tonumber = _G.tonumber
 local select = _G.select
@@ -23,7 +22,7 @@ end
 
 function ElvUI_EltreumUI:ElvUIVersionCheck()
 	E.PopupDialogs["ELVUIVERSIONCHECK"] = {
-		text = L["Your ElvUI version is out of date, please update to avoid issues!"].."\n\n"..L["Your ElvUI Version:"].."   "..E.versionString.."\n"..L["Latest ElvUI Version:"].."   "..GetAddOnMetadata("ElvUI_EltreumUI", 'X-ElvUI'),
+		text = L["Your ElvUI version is out of date, please update to avoid issues!"].."\n\n"..L["Your ElvUI Version:"].."|cffFF0000 "..E.versionString.."|r\n"..L["Latest ElvUI Version:"].."|cff00FF00 "..GetAddOnMetadata("ElvUI_EltreumUI", 'X-ElvUI'),
 		--button1 = OKAY,
 		timeout = 0,
 		whileDead = 1,
@@ -147,7 +146,6 @@ function ElvUI_EltreumUI:ProfileCheck()
 	--[[if E.global.nameplates.filters.EltreumWorldCombatFriendly and not E.global.nameplates.filters.EltreumWorldCombatFriendly.triggers.instanceType.none then
 		E.global["nameplates"]["filters"]["EltreumWorldCombatFriendly"]["triggers"]["instanceType"]["none"] = true
 	end]]
-
 
 	E.private.ElvUI_EltreumUI.install_version = ElvUI_EltreumUI.Version
 	local version = (stringformat("|cff82B4ff"..ElvUI_EltreumUI.Version.."|r"))
