@@ -456,6 +456,19 @@ if not E.Retail then
 	end
 end
 
+local function HideCharacterModelBackground()
+	if CharacterModelScene then
+		CharacterModelScene.BackgroundTopLeft:Hide()
+		CharacterModelScene.BackgroundTopRight:Hide()
+		CharacterModelScene.BackgroundBotLeft:Hide()
+		CharacterModelScene.BackgroundBotRight:Hide()
+		local overlay = _G.CharacterModelFrameBackgroundOverlay or CharacterModelScene.BackgroundOverlay
+		if overlay then
+			overlay:Hide()
+		end
+	end
+end
+
 --expanded armory
 function ElvUI_EltreumUI:ExpandedCharacterStats()
 	-- SLArmoryCheck()
@@ -476,6 +489,15 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 		if _G["PawnUI_InventoryPawnButton"] then
 			_G["PawnUI_InventoryPawnButton"]:SetFrameStrata("DIALOG")
 		end
+	end
+
+	if _G.PaperDollFrame_ShowSidebar and not self.PaperDollShowSidebarHooked then
+		hooksecurefunc("PaperDollFrame_ShowSidebar", function()
+			if E.db.ElvUI_EltreumUI.skins.expandarmorybg then
+				HideCharacterModelBackground()
+			end
+		end)
+		self.PaperDollShowSidebarHooked = true
 	end
 
 	if E.Retail then
@@ -1261,7 +1283,7 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 			CharacterModelScene.BackgroundTopRight:Hide()
 			CharacterModelScene.BackgroundBotLeft:Hide()
 			CharacterModelScene.BackgroundBotRight:Hide()
-			CharacterModelScene.BackgroundTopLeft:SetAllPoints(CharacterModelScene)
+			CharacterModelScene.BackgroundTopLeft:Hide()
 			local overlay = _G.CharacterModelFrameBackgroundOverlay or (CharacterModelScene and CharacterModelScene.BackgroundOverlay)
 			if overlay then
 				overlay:SetAllPoints(CharacterModelScene)
@@ -1305,12 +1327,8 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 
 			if _G.CharacterModelScene then
 				_G.CharacterModelScene.backdrop:Hide()
-				_G.CharacterModelFrameBackgroundTopLeft:Hide()
-				local overlay3 = _G.CharacterModelFrameBackgroundOverlay or (CharacterModelScene and CharacterModelScene.BackgroundOverlay)
-				if overlay3 then
-					overlay3:Hide()
-				end
 			end
+			HideCharacterModelBackground()
 
 			--hide the backdrop on reputation/currency tab
 			if not self.CharacterFrameOnHideHooked then
@@ -1401,10 +1419,7 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 								end
 							end
 						end
-						local overlay = _G.CharacterModelFrameBackgroundOverlay or (CharacterModelScene and CharacterModelScene.BackgroundOverlay)
-						if overlay then
-							overlay:Hide()
-						end
+						HideCharacterModelBackground()
 					end
 				else
 					if E.db.ElvUI_EltreumUI.skins.expandarmorybg then
@@ -1451,10 +1466,7 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 						else
 							CharacterFrameBackgroundTexture:SetTexCoord(0, 0.716, 0, 1)
 						end
-						local overlay = _G.CharacterModelFrameBackgroundOverlay or (CharacterModelScene and CharacterModelScene.BackgroundOverlay)
-						if overlay then
-							overlay:Hide()
-						end
+						HideCharacterModelBackground()
 						if ElvUI_EltreumUI:SLCheck('char') then
 							if _G.PaperDollFrame.SLE_Armory_BG then
 								if _G.PaperDollFrame.SLE_Armory_BG:IsVisible() then
@@ -1521,10 +1533,7 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 							else
 								CharacterFrameBackgroundTexture:SetTexCoord(0, 0.716, 0, 1)
 							end
-							local overlay = _G.CharacterModelFrameBackgroundOverlay or (CharacterModelScene and CharacterModelScene.BackgroundOverlay)
-							if overlay then
-								overlay:Hide()
-							end
+							HideCharacterModelBackground()
 						end
 					else
 						if E.db.ElvUI_EltreumUI.skins.classicarmory then
@@ -1540,10 +1549,7 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 							else
 								CharacterFrameBackgroundTexture:SetTexCoord(0, 0.5062, 0, 1)
 							end
-							local overlay = _G.CharacterModelFrameBackgroundOverlay or (CharacterModelScene and CharacterModelScene.BackgroundOverlay)
-							if overlay then
-								overlay:Hide()
-							end
+							HideCharacterModelBackground()
 						end
 					end
 					_G.CharacterFrameTitleText:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.armorynamefontsize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
@@ -1595,10 +1601,7 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 							else
 								CharacterFrameBackgroundTexture:SetTexCoord(0, 0.716, 0, 1)
 							end
-							local overlay = _G.CharacterModelFrameBackgroundOverlay or (CharacterModelScene and CharacterModelScene.BackgroundOverlay)
-							if overlay then
-								overlay:Hide()
-							end
+							HideCharacterModelBackground()
 						end
 					else
 						if E.db.ElvUI_EltreumUI.skins.classicarmory then
@@ -2021,12 +2024,8 @@ function ElvUI_EltreumUI:ExpandedCharacterStats()
 
 			if _G.CharacterModelScene then
 				_G.CharacterModelScene.backdrop:Hide()
-				_G.CharacterModelFrameBackgroundTopLeft:Hide()
-				local overlay2 = _G.CharacterModelFrameBackgroundOverlay or (CharacterModelScene and CharacterModelScene.BackgroundOverlay)
-				if overlay2 then
-					overlay2:Hide()
-				end
 			end
+			HideCharacterModelBackground()
 		end
 
 		--fixing the background with expanded panel but no expanded art
