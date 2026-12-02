@@ -1,6 +1,14 @@
 ### 🌌 Next Version
 The future is uncertain
 ___
+### 5.2.3.3
+Added options to disable the coloring of Borders by Class and/or Item Quality  
+Added shadows and borders to the Cooldown Manager  
+Updated Waypoint options to allow better customization  
+Updated the Autoupdate function  
+Fixed an issue with portraits when the unit went offline  
+Fixed a possible error with the Minimap Buttons  
+___
 ### 5.2.3.2
 Fixed an issue with version checking after ElvUI database changes  
 ___

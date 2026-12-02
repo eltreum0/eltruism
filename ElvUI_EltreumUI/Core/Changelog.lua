@@ -27,12 +27,16 @@ Added custom icons to Waypoints
 	ElvUI_EltreumUI.Options.args.changelog.args.updated.inline = true
 	ElvUI_EltreumUI.Options.args.changelog.args.updated.args.description = E.Libs.ACH:Description([[
 Updated Nameplate Threat Gradients to better match ElvUI's threat and Solo Color settings
+Added options to disable the coloring of Borders by Class and/or Item Quality
 Updated many functions to improve performance and reduce memory usage
 Updated Boss unitframe and Nameplate buff vertical positioning
 Updated Rectangle Minimap to properly clip minimap pins
+Updated Waypoint options to allow better customization
 Updated Stats Datatext to better display all stats
+Added shadows and borders to the Cooldown Manager
 Updated Time to Arrive options to Waypoints
 Updated for Retail Patch 12.1.7
+Updated the Autoupdate function
 Updated Chat Loot Icons
 ]], 5, "small", nil, nil, nil, nil, "full")
 
@@ -49,6 +53,8 @@ Fixed an issue where Friendly Nameplates were not correctly being applied
 Fixed a possible issue with Cooldowns when swapping ElvUI profiles
 Fixed an issue with version checking after ElvUI database changes
 Fixed tags not displaying correctly (thanks bosswick)
+Fixed an issue with portraits when the unit went offline
+Fixed a possible error with the Minimap Buttons
 ]], 7, "small", nil, nil, nil, nil, "full")
 
 	--other
