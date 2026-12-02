@@ -4,6 +4,7 @@ local NP = E:GetModule('NamePlates')
 local UF = E:GetModule('UnitFrames')
 local A = E:GetModule('Auras')
 local M = E:GetModule('Misc')
+local AB = E:GetModule('ActionBars')
 local valuecolors = E.myClassColor
 local _G = _G
 local next = _G.next
@@ -11,6 +12,7 @@ local pairs = _G.pairs
 local ipairs = _G.ipairs
 local type = _G.type
 local tostring = _G.tostring
+local select = _G.select
 local unpack = _G.unpack
 local CreateFrame = _G.CreateFrame
 local hooksecurefunc = _G.hooksecurefunc
@@ -771,7 +773,6 @@ local blizzardFrameNames = {
 	"CollectionsJournal", "ColorPickerFrame", "CopyChatFrame", "CovenantPreviewFrame",
 	"DressUpFrame", "DropDownList1", "DropDownList2", "EditModeManagerFrame",
 	"EltruismClickCastingToggle", "EmbeddedItemTooltip", "EquipmentFlyoutFrameButtons",
-	"ExtraActionButton1", "ExtraActionButton2", "ExtraActionButton3",
 	"FriendsFrame", "FriendsFrameTab1", "FriendsFrameTab2", "FriendsFrameTab3", "FriendsFrameTab4", "FriendsFrameTab5",
 	"FriendsTooltip", "GhostFrameContentsFrame", "GossipFrame", "GroupLootHistoryFrame",
 	"GuildInfoFrame", "HelpFrame", "InterfaceOptionsFrame",
@@ -803,10 +804,10 @@ local blizzardFrameNames = {
 	"TokenFramePopup", "TradeFrame", "VideoOptionsFrame", "VoidStorageFrame",
 	"WardrobeFrame", "WeeklyRewardsFrame", "WorldMapTooltip",
 	"WorldStateScoreFrame", "WorldStateScoreFrameTab1", "WorldStateScoreFrameTab2", "WorldStateScoreFrameTab3",
-	"ZoneAbilityFrame", "GameMenuFrame",
+	"GameMenuFrame",
 	"DelvesCompanionConfigurationFrame", "DelvesCompanionAbilityListFrame",
 	"GuildInviteFrame", "CurrencyTransferMenu", "CurrencyTransferLog",
-	"PlayerSpellsFrame", "QuestTimerFrame", "CooldownViewerSettings", "SocialUIFrame",
+	"PlayerSpellsFrame", "QuestTimerFrame", "SocialUIFrame",
 }
 
 local generalElvUIFrameNames = {
@@ -910,13 +911,18 @@ local function ShadowBlizzardNestedFrames(len, shadowDB)
 		ShadowBlizzardTarget(_G.WorldMapFrame.BorderFrame, len, shadowDB)
 		ShadowBlizzardTarget(_G.WorldMapFrame.MiniBorderFrame, len, shadowDB)
 	end
-	if _G.CooldownViewerSettings then
-		if _G.CooldownViewerSettings.SpellsTab then
-			ShadowBlizzardTarget(_G.CooldownViewerSettings.SpellsTab.backdrop, len, shadowDB)
+	if E.Modern and E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager then
+		local settingsFrame = _G.CooldownViewerSettings
+		if settingsFrame then
+			ShadowBlizzardTarget(settingsFrame, len, shadowDB)
+			if settingsFrame.TabButtons then
+				for _, tab in ipairs(settingsFrame.TabButtons) do
+					ShadowBlizzardTarget(tab.backdrop, len, shadowDB)
+				end
+			end
 		end
-		if _G.CooldownViewerSettings.AurasTab then
-			ShadowBlizzardTarget(_G.CooldownViewerSettings.AurasTab.backdrop, len, shadowDB)
-		end
+		ShadowBlizzardTarget(_G.CooldownViewerImportLayoutDialog, len, shadowDB)
+		ShadowBlizzardTarget(_G.CooldownViewerLayoutDialog, len, shadowDB)
 	end
 	if E.private.skins.blizzard.enable and E.private.skins.blizzard.tooltip then
 		if _G.ShoppingTooltip1 then
@@ -1338,6 +1344,104 @@ end
 
 local blizzShadowsRegistered = false
 local timerMonitorRegistered = false
+local extraButtonsShadowHooked = false
+local zoneAbilityShadowHooked = false
+local hookedCooldownShadowViewers = {}
+
+local cooldownViewerNames = {
+	"EssentialCooldownViewer",
+	"UtilityCooldownViewer",
+	"BuffIconCooldownViewer",
+	"BuffBarCooldownViewer",
+}
+
+local function GetCooldownBarBackdrop(bar)
+	if bar.BarBG and bar.BarBG.backdrop then
+		return bar.BarBG.backdrop
+	end
+	for i = 1, bar:GetNumRegions() do
+		local region = select(i, bar:GetRegions())
+		if region and region.backdrop then
+			return region.backdrop
+		end
+	end
+end
+
+local function ApplyCooldownManagerItemShadow(frame, len, shadowDB)
+	if not frame then return end
+	local eltreumDB = E.db.ElvUI_EltreumUI
+	if not eltreumDB then return end
+	local bordersDB = eltreumDB.borders
+	shadowDB = shadowDB or eltreumDB.skins.shadow
+	len = len or shadowDB.length
+	if not (shadowDB.enable and shadowDB.cooldownmanager and not shadowDB.universalshadows and not bordersDB.universalborders and not (bordersDB.borders and bordersDB.cooldownmanager)) then
+		return
+	end
+	if not (E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
+
+	if frame.Bar then
+		if frame.Icon and frame.Icon.Icon and frame.Icon.Icon.backdrop then
+			AddShadow(frame.Icon.Icon.backdrop, len, shadowDB)
+		end
+		local barBackdrop = GetCooldownBarBackdrop(frame.Bar)
+		if barBackdrop then
+			AddShadow(barBackdrop, len, shadowDB)
+		end
+	elseif frame.Icon and frame.Icon.backdrop then
+		AddShadow(frame.Icon.backdrop, len, shadowDB)
+	end
+end
+
+local function SetupCooldownManagerShadows(len, shadowDB)
+	if not (E.Modern and E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
+	for i = 1, #cooldownViewerNames do
+		local viewer = _G[cooldownViewerNames[i]]
+		if viewer and viewer.itemFramePool then
+			for frame in viewer.itemFramePool:EnumerateActive() do
+				ApplyCooldownManagerItemShadow(frame, len, shadowDB)
+			end
+			if not hookedCooldownShadowViewers[viewer] then
+				hooksecurefunc(viewer, "OnAcquireItemFrame", function(_, itemFrame)
+					ApplyCooldownManagerItemShadow(itemFrame)
+				end)
+				hookedCooldownShadowViewers[viewer] = true
+			end
+		end
+	end
+end
+
+local function UpdateExtraButtonShadow(button, len, shadowDB)
+	if not button then return end
+	local eltreumDB = E.db.ElvUI_EltreumUI
+	local bordersDB = eltreumDB.borders
+	local active = E.private.actionbar.enable and E.db.actionbar.extraActionButton.clean and shadowDB.enable and shadowDB.actionbars and not shadowDB.universalshadows and not bordersDB.universalborders and not IsAddOnLoaded("ElvUI_ActionBarMasks") and not IsAddOnLoaded("Masque")
+	if active and button.IsSkinned then
+		local shadow = AddShadow(button, len, shadowDB)
+		if shadow then
+			shadow:Show()
+		end
+	elseif button.shadow then
+		button.shadow:Hide()
+	end
+end
+
+local function UpdateZoneAbilityShadows(len, shadowDB)
+	local zoneFrame = _G.ZoneAbilityFrame
+	if not (zoneFrame and zoneFrame.SpellButtonContainer) then return end
+	local eltreumDB = E.db.ElvUI_EltreumUI
+	local bordersDB = eltreumDB.borders
+	local active = E.private.actionbar.enable and E.db.actionbar.zoneActionButton.clean and shadowDB.enable and shadowDB.actionbars and not shadowDB.universalshadows and not bordersDB.universalborders and not IsAddOnLoaded("ElvUI_ActionBarMasks") and not IsAddOnLoaded("Masque")
+	for spellButton in zoneFrame.SpellButtonContainer:EnumerateActive() do
+		if active and spellButton.IsSkinned then
+			local shadow = AddShadow(spellButton, len, shadowDB)
+			if shadow then
+				shadow:Show()
+			end
+		elseif spellButton.shadow then
+			spellButton.shadow:Hide()
+		end
+	end
+end
 
 --Frame Shadows, turns out ElvUI includes the function
 function ElvUI_EltreumUI:Shadows()
@@ -1639,8 +1743,35 @@ function ElvUI_EltreumUI:Shadows()
 				end
 			end
 
-			--boss
-			AddShadow(_G.BossButton, len, shadowDB)
+			--boss and zone ability buttons
+			if E.Retail or E.Mists then
+				for i = 1, 3 do
+					UpdateExtraButtonShadow(_G["ExtraActionButton"..i], len, shadowDB)
+				end
+				UpdateZoneAbilityShadows(len, shadowDB)
+
+				if not extraButtonsShadowHooked then
+					hooksecurefunc(AB, "ExtraButtons_BossStyle", function(_, button)
+						local db = E.db.ElvUI_EltreumUI.skins.shadow
+						UpdateExtraButtonShadow(button, db.length, db)
+					end)
+					hooksecurefunc(AB, "ExtraButtons_UpdateAlpha", function()
+						local db = E.db.ElvUI_EltreumUI.skins.shadow
+						for i = 1, 3 do
+							UpdateExtraButtonShadow(_G["ExtraActionButton"..i], db.length, db)
+						end
+						UpdateZoneAbilityShadows(db.length, db)
+					end)
+					extraButtonsShadowHooked = true
+				end
+				if _G.ZoneAbilityFrame and not zoneAbilityShadowHooked then
+					hooksecurefunc(_G.ZoneAbilityFrame, "UpdateDisplayedZoneAbilities", function()
+						local db = E.db.ElvUI_EltreumUI.skins.shadow
+						UpdateZoneAbilityShadows(db.length, db)
+					end)
+					zoneAbilityShadowHooked = true
+				end
+			end
 
 			--flyouts
 			for i = 1, 15 do
@@ -1668,6 +1799,11 @@ function ElvUI_EltreumUI:Shadows()
 				end
 			end
 		end
+	end
+
+	------------------------------------------------------------------------------------------------------cooldown manager
+	if E.Modern and shadowDB.cooldownmanager and E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager and not (bordersDB.borders and bordersDB.cooldownmanager) then
+		SetupCooldownManagerShadows(len, shadowDB)
 	end
 
 	------------------------------------------------------------------------------------------------------unitframes
