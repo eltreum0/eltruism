@@ -47,6 +47,7 @@ Fixed the Game Menu window having the wrong height when the Eltruism button is a
 Fixed Rare Nameplates keeping their rare color when already tagged by another player
 Fixed an issue where Friendly Nameplates were not correctly being applied
 Fixed a possible issue with Cooldowns when swapping ElvUI profiles
+Fixed an issue with version checking after ElvUI database changes
 Fixed tags not displaying correctly (thanks bosswick)
 ]], 7, "small", nil, nil, nil, nil, "full")
 

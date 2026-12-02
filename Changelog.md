@@ -1,6 +1,9 @@
 ### 🌌 Next Version
 The future is uncertain
 ___
+### 5.2.3.2
+Fixed an issue with version checking after ElvUI database changes  
+___
 ### 5.2.3.1
 Fixed an issue where Character Panel Skin would fail to hide some Blizzard backgrounds  
 ___
