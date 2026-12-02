@@ -88,6 +88,7 @@ if _G.SuperTrackedFrameMixin then
 	end
 
 	local UpdateTimeToArriveState
+	local UpdateWaypointTextAnchors
 
 	local EltruismNavMixin = {
 		GetTargetAlphaBaseValue = function(self)
@@ -154,6 +155,17 @@ if _G.SuperTrackedFrameMixin then
 		UpdateIcon = function(self)
 			_G.SuperTrackedFrameMixin.UpdateIcon(self)
 			ApplySuperTrackedIcon()
+		end,
+
+		UpdateDistanceText = function(self)
+			if not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.distancetext then
+				self.DistanceText:Hide()
+				if self.clampedChanged then
+					UpdateWaypointTextAnchors()
+				end
+				return
+			end
+			_G.SuperTrackedFrameMixin.UpdateDistanceText(self)
 		end,
 
 		InitializeNavigationFrame = function(self)
@@ -298,6 +310,10 @@ if _G.SuperTrackedFrameMixin then
 	local TimeSinceLastUpdate = 0
 
 	function ElvUI_EltreumUI:SpeedCheckDelayed()
+		if not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.eta then
+			EltruismTimeToArrive.TimeText:SetText("")
+			return
+		end
 		local previousdistance = C_Navigation.GetDistance()
 		local speed = mathabs(EltruismTimeToArrive.SavedDistance - previousdistance)
 		local seconds = 0
@@ -389,21 +405,68 @@ if _G.SuperTrackedFrameMixin then
 		return #questSteps > 0 and tconcat(questSteps, "\n") or ""
 	end
 
+	UpdateWaypointTextAnchors = function()
+		if not SuperTrackedFrame or not EltruismTimeToArrive then return end
+		local db = E.db.ElvUI_EltreumUI.waypoints.waypointetasetting
+		local lineOffset = -(E.db.general.fontSize + 4)
+		local anchorFrame, anchorPoint, yOffset
+
+		if db.distancetext or SuperTrackedFrame.isClamped then
+			anchorFrame, anchorPoint, yOffset = SuperTrackedFrame, "BOTTOM", 7
+		else
+			anchorFrame, anchorPoint, yOffset = SuperTrackedFrame.Icon, "BOTTOM", -8
+		end
+
+		if db.eta then
+			EltruismTimeToArrive.TimeText:ClearAllPoints()
+			EltruismTimeToArrive.TimeText:SetPoint("TOP", anchorFrame, anchorPoint, 0, yOffset)
+			anchorFrame, anchorPoint, yOffset = EltruismTimeToArrive.TimeText, "TOP", lineOffset
+		end
+
+		if db.waypointname and (EltruismTimeToArrive.WaypointText:GetText() or "") ~= "" then
+			EltruismTimeToArrive.WaypointText:ClearAllPoints()
+			EltruismTimeToArrive.WaypointText:SetPoint("TOP", anchorFrame, anchorPoint, 0, yOffset)
+			anchorFrame, anchorPoint, yOffset = EltruismTimeToArrive.WaypointText, "TOP", lineOffset
+		end
+
+		if db.questtext then
+			EltruismTimeToArrive.QuestText:ClearAllPoints()
+			EltruismTimeToArrive.QuestText:SetPoint("TOP", anchorFrame, anchorPoint, 0, yOffset)
+		end
+	end
+
 	local function UpdateSuperTrackedText()
+		local anchorDirty = false
 		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.waypointname then
 			local name = C_SuperTrack.GetSuperTrackedItemName()
 			if not name or name == MAP_PIN then
-				if EltruismTimeToArrive.WaypointText:GetText() ~= "" then
+				if (EltruismTimeToArrive.WaypointText:GetText() or "") ~= "" then
 					EltruismTimeToArrive.WaypointText:SetText("")
+					anchorDirty = true
 				end
 			elseif name ~= EltruismTimeToArrive.WaypointText:GetText() then
+				local wasEmpty = (EltruismTimeToArrive.WaypointText:GetText() or "") == ""
 				EltruismTimeToArrive.WaypointText:SetText(name)
+				if wasEmpty then
+					anchorDirty = true
+				end
 			end
+		elseif (EltruismTimeToArrive.WaypointText:GetText() or "") ~= "" then
+			EltruismTimeToArrive.WaypointText:SetText("")
+			anchorDirty = true
+		end
 
+		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.questtext then
 			local questText = GetSuperTrackedQuestSteps()
 			if questText ~= EltruismTimeToArrive.QuestText:GetText() then
 				EltruismTimeToArrive.QuestText:SetText(questText)
 			end
+		elseif (EltruismTimeToArrive.QuestText:GetText() or "") ~= "" then
+			EltruismTimeToArrive.QuestText:SetText("")
+		end
+
+		if anchorDirty then
+			UpdateWaypointTextAnchors()
 		end
 	end
 
@@ -412,8 +475,13 @@ if _G.SuperTrackedFrameMixin then
 		local instanceType = ElvUI_EltreumUI:IsInInstance(nil, nil, nil, true)
 		if (C_Map.HasUserWaypoint() or C_SuperTrack.IsSuperTrackingAnything()) and (instanceType == "none" or instanceType == "neighborhood") then
 			UpdateSuperTrackedText()
-			TimeSinceLastUpdate = ONUPDATE_INTERVAL
-			EltruismTimeToArrive:SetScript("OnUpdate", ElvUI_EltreumUI.TimeToArriveOnUpdate)
+			if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.eta then
+				TimeSinceLastUpdate = ONUPDATE_INTERVAL
+				EltruismTimeToArrive:SetScript("OnUpdate", ElvUI_EltreumUI.TimeToArriveOnUpdate)
+			else
+				EltruismTimeToArrive:SetScript("OnUpdate", nil)
+				EltruismTimeToArrive.TimeText:SetText("")
+			end
 		else
 			EltruismTimeToArrive:SetScript("OnUpdate", nil)
 			EltruismTimeToArrive.TimeText:SetText("")
@@ -486,11 +554,10 @@ if _G.SuperTrackedFrameMixin then
 		end
 	end
 
-	function ElvUI_EltreumUI:WaypointTimeToArrive()
-		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable then
-			if not SuperTrackedFrame then CreateSuperTrackedFrame() end
-			if not EltruismTimeToArrive then CreateWaypointFrames() end
-			if not EltruismAutopin.AutopinRegistered and E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.autopin then
+	function ElvUI_EltreumUI:UpdateWaypointAutopin()
+		if not EltruismAutopin then return end
+		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable and E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.autopin then
+			if not EltruismAutopin.AutopinRegistered then
 				EltruismAutopin:RegisterEvent("USER_WAYPOINT_UPDATED")
 				EltruismAutopin:RegisterEvent("PLAYER_ENTERING_WORLD") --doesnt seem to fire
 				EltruismAutopin:RegisterEvent("PLAYER_STARTED_MOVING")
@@ -516,6 +583,37 @@ if _G.SuperTrackedFrameMixin then
 				end)
 				EltruismAutopin.AutopinRegistered = true
 			end
+		elseif EltruismAutopin.AutopinRegistered then
+			EltruismAutopin:UnregisterAllEvents()
+			EltruismAutopin:SetScript("OnEvent", nil)
+			EltruismAutopin.AutopinRegistered = nil
+		end
+	end
+
+	function ElvUI_EltreumUI:UpdateWaypointText()
+		if not SuperTrackedFrame or not EltruismTimeToArrive then return end
+		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.classcolortext then
+			SuperTrackedFrame.DistanceText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
+			EltruismTimeToArrive.TimeText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
+			EltruismTimeToArrive.WaypointText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
+		else
+			SuperTrackedFrame.DistanceText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
+			EltruismTimeToArrive.TimeText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
+			EltruismTimeToArrive.WaypointText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
+		end
+
+		if SuperTrackedFrame.navFrame or not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.distancetext then
+			SuperTrackedFrame:UpdateDistanceText()
+		end
+		UpdateTimeToArriveState()
+		UpdateWaypointTextAnchors()
+	end
+
+	function ElvUI_EltreumUI:WaypointTimeToArrive()
+		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable then
+			if not SuperTrackedFrame then CreateSuperTrackedFrame() end
+			if not EltruismTimeToArrive then CreateWaypointFrames() end
+			ElvUI_EltreumUI:UpdateWaypointAutopin()
 
 			--try to fix issue where the MapCanvasPinMixin:SetPassThroughButtons() will throw a taint
 
@@ -546,18 +644,7 @@ if _G.SuperTrackedFrameMixin then
 			EltruismTimeToArrive.TimeText:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 			EltruismTimeToArrive.WaypointText:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 			EltruismTimeToArrive.QuestText:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-			EltruismTimeToArrive.QuestText:ClearAllPoints()
-			EltruismTimeToArrive.QuestText:SetPoint("TOP", EltruismTimeToArrive.WaypointText, "TOP", 0, -(E.db.general.fontSize + 4))
 			EltruismTimeToArrive.QuestText:SetTextColor(1, 1, 1)
-			if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.classcolortext then
-				SuperTrackedFrame.DistanceText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
-				EltruismTimeToArrive.TimeText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
-				EltruismTimeToArrive.WaypointText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
-			else
-				SuperTrackedFrame.DistanceText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
-				EltruismTimeToArrive.TimeText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
-				EltruismTimeToArrive.WaypointText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
-			end
 
 			--update icon and color
 			ElvUI_EltreumUI:UpdateSuperTrackedIcon()
@@ -566,10 +653,24 @@ if _G.SuperTrackedFrameMixin then
 				EltruismTimeToArriveParent:RegisterEvent("USER_WAYPOINT_UPDATED")
 				EltruismTimeToArriveParent:RegisterEvent("WAYPOINT_UPDATE")
 				EltruismTimeToArriveParent:RegisterEvent("SUPER_TRACKING_CHANGED")
-				EltruismTimeToArriveParent:SetScript("OnEvent", UpdateTimeToArriveState)
+				EltruismTimeToArriveParent:RegisterEvent("QUEST_LOG_UPDATE")
+				EltruismTimeToArriveParent:RegisterEvent("QUEST_WATCH_UPDATE")
+				EltruismTimeToArriveParent:RegisterEvent("ZONE_CHANGED_NEW_AREA")
+				EltruismTimeToArriveParent:SetScript("OnEvent", function(_, event)
+					if event == "QUEST_LOG_UPDATE" or event == "QUEST_WATCH_UPDATE" then
+						if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.questtext or E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.waypointname then
+							local instanceType = ElvUI_EltreumUI:IsInInstance(nil, nil, nil, true)
+							if C_SuperTrack.IsSuperTrackingAnything() and (instanceType == "none" or instanceType == "neighborhood") then
+								UpdateSuperTrackedText()
+							end
+						end
+					else
+						UpdateTimeToArriveState()
+					end
+				end)
 				self.TimeToArriveRegistered = true
 			end
-			UpdateTimeToArriveState()
+			ElvUI_EltreumUI:UpdateWaypointText()
 		end
 	end
 
@@ -805,4 +906,6 @@ else --avoid errors when SuperTrackedFrame is nil bc it will error since these f
 	ElvUI_EltreumUI.WaypointTimeToArrive = E.noop
 	ElvUI_EltreumUI.UpdateSuperTrackedIcon = E.noop
 	ElvUI_EltreumUI.UpdateSuperTrackedColor = E.noop
+	ElvUI_EltreumUI.UpdateWaypointText = E.noop
+	ElvUI_EltreumUI.UpdateWaypointAutopin = E.noop
 end

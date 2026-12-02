@@ -224,7 +224,10 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		-- Waypoints
 		E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable = true
 		E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.autopin = true
+		E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.distancetext = true
+		E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.eta = true
 		E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.waypointname = true
+		E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.questtext = true
 		E.db.ElvUI_EltreumUI.waypoints.waytext.enable = true
 		E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.color.enable = true
 
