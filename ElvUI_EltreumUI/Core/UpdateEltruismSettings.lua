@@ -114,7 +114,7 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.skins.shadow.npportraits = true
 		E.db.ElvUI_EltreumUI.skins.shadow.npauras = true
 
-		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.a = 1
+		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.a = 0.7
 		E.db.ElvUI_EltreumUI.nameplates.nameplatelevel = true
 		E.db.ElvUI_EltreumUI.nameplates.friendlynameplatetoggle.friendlynames = false -- turns out blizzard fakes the nameplates and alphas the helthbar, causing huge performance costs
 		E.db.ElvUI_EltreumUI.nameplates.friendlynameplatetoggle.hidefriendly = false -- and this one is the same but with health so make this one off as well
