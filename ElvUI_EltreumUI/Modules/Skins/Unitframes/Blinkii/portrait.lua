@@ -3,6 +3,7 @@ local E = unpack(ElvUI)
 local _G = _G
 local SetPortraitTexture = _G.SetPortraitTexture
 local UnitExists = _G.UnitExists
+local UnitIsConnected = _G.UnitIsConnected
 local tinsert = _G.tinsert
 local UnitGUID = _G.UnitGUID
 local select, strsplit = _G.select, _G.strsplit
@@ -302,6 +303,15 @@ local function CheckRareElite(frame, unit, unitColor)
 	end
 end
 
+local function IsUnitOffline(unit)
+	if not unit or not UnitExists(unit) then return false end
+	local isConnected = UnitIsConnected(unit)
+	if E:NotSecretValue(isConnected) and not isConnected then
+		return true
+	end
+	return false
+end
+
 local function UpdatePortrait(portraitFrame, force)
 	-- get textures
 	portraitFrame.textures = ElvUI_EltreumUI:GetTextures(portraitFrame.settings.texture)
@@ -425,11 +435,17 @@ local function UpdatePortrait(portraitFrame, force)
 
 		if portraitFrame.cornerBorder then portraitFrame.cornerBorder:Hide() end
 	end
+
+	if not force and not (parent and parent.isForced) and IsUnitOffline(portraitFrame.__unit) then
+		portraitFrame:SetAlpha(0)
+	else
+		portraitFrame:SetAlpha(1)
+	end
 end
 
 local castEvents = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP" }
 local empowerEvents = { "UNIT_SPELLCAST_EMPOWER_START", "UNIT_SPELLCAST_EMPOWER_STOP" }
-local partyEvents = { "GROUP_ROSTER_UPDATE", "PARTY_MEMBER_ENABLE", "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
+local partyEvents = { "GROUP_ROSTER_UPDATE", "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
 local unitEventsList = { "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
 local allPortraitUnits = {
 	"Player",
@@ -663,6 +679,13 @@ end
 local function UnitEvent(self, event)
 	local unit = self.__unit
 
+	if not (self.parent and self.parent.isForced) and IsUnitOffline(unit) then
+		self.isCasting = false
+		self:SetAlpha(0)
+		return
+	end
+	self:SetAlpha(1)
+
 	if E.db.ElvUI_EltreumUI.unitframes.portraits.general.desaturation or E.db.ElvUI_EltreumUI.unitframes.portraits.general.deathcolor then self.unit_is_dead = UnitIsDead(unit) end
 
 	if castStopped[event] or (self.isCasting and not CastIcon(self)) then
@@ -691,6 +714,7 @@ local forceUpdateParty = {
 	UNIT_CONNECTION = true,
 	GROUP_ROSTER_UPDATE = true,
 	PARTY_MEMBER_ENABLE = true,
+	PARTY_MEMBER_DISABLE = true,
 	PORTRAITS_UPDATED = true,
 }
 

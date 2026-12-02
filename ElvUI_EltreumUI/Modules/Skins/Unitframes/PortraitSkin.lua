@@ -10,6 +10,8 @@ local UnitClassification = _G.UnitClassification
 local UnitClass = _G.UnitClass
 local UnitReaction = _G.UnitReaction
 local SetPortraitTexture = _G.SetPortraitTexture
+local UnitExists = _G.UnitExists
+local UnitIsConnected = _G.UnitIsConnected
 local type = _G.type
 local notexcoord = {
 	["RELEAF"] = true,
@@ -81,12 +83,27 @@ local function GetDragonOffset(texture, size, invert)
 	return x, y
 end
 
+local function IsUnitOffline(unit)
+	if not unit or not UnitExists(unit) then return false end
+	local isConnected = UnitIsConnected(unit)
+	if E:NotSecretValue(isConnected) and not isConnected then
+		return true
+	end
+	return false
+end
+
 --create and update the portraits
 local modelcheck = CreateFrame("PlayerModel", "EltruismPortraitFixModel")
 local function CreatePorfraitFrameAndTexture(frame,name,invert,update,db)
 	if not frame then return end
 	if not frame.USE_PORTRAIT then return end
 	if not frame.__unit then return end
+
+	if frame.EltruismPortrait and not frame.isForced and IsUnitOffline(frame.__unit) then
+		frame.EltruismPortrait:Hide()
+		frame.EltruismPortraitOffline = true
+		return
+	end
 
 	if db == "party" and E.db.ElvUI_EltreumUI.unitframes.portrait[db].position.align == "RIGHT" then
 		invert = true
@@ -207,6 +224,15 @@ local function CreatePorfraitFrameAndTexture(frame,name,invert,update,db)
 		frame.Portrait:Hide()
 		frame.Portrait:Kill()
 		--frame.Portrait:ClearAllPoints()
+	end
+
+	if not frame.isForced and IsUnitOffline(frame.__unit) then
+		frame.EltruismPortrait:Hide()
+		frame.EltruismPortraitOffline = true
+		return
+	elseif frame.EltruismPortraitOffline then
+		frame.EltruismPortraitOffline = false
+		update = true
 	end
 
 	if isPlayerCustom and E.db.ElvUI_EltreumUI.unitframes.portrait[db].style ~= "ORIGINAL" and E.db.ElvUI_EltreumUI.unitframes.portrait[db].customcircle and E.db.ElvUI_EltreumUI.unitframes.portrait[db].background then
