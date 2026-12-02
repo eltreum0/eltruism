@@ -1140,6 +1140,8 @@ P.ElvUI_EltreumUI = {
 		tankassistlevel = 3,
 
 		tooltipborders = true,
+		tooltipclasscolor = true,
+		tooltipitemquality = true,
 		tooltipsizex = 32.1,
 		tooltipsizey = 32.1,
 		tooltipsize = 20,

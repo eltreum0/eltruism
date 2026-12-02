@@ -2432,7 +2432,7 @@ function ElvUI_EltreumUI:TooltipBorder()
 		end
 
 		local function FixColor()
-			if TT:GetDisplayedUnit(_G.GameTooltip) and E.db.ElvUI_EltreumUI.borders.classcolor then --has unit
+			if TT:GetDisplayedUnit(_G.GameTooltip) and E.db.ElvUI_EltreumUI.borders.classcolor and E.db.ElvUI_EltreumUI.borders.tooltipclasscolor then --has unit
 				local unittp = TT:GetDisplayedUnit(_G.GameTooltip)
 				if not unittp and E:NotSecretValue(unittp) then
 					if UnitExists("targettarget") then
@@ -2457,7 +2457,7 @@ function ElvUI_EltreumUI:TooltipBorder()
 						end
 					end
 				end
-			elseif _G.GameTooltip:GetItem() then --has item
+			elseif _G.GameTooltip:GetItem() and E.db.ElvUI_EltreumUI.borders.tooltipitemquality then --has item
 				local name,itemLink = _G.GameTooltip:GetItem()
 				if not name then return end
 				if not itemLink then return end
