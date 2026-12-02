@@ -445,10 +445,6 @@ function ElvUI_EltreumUI:HandleBlizzardButtons()
 	if addonComp then
 		if db.moveAddonCompartment and not (E.db.general.addonCompartment and E.db.general.addonCompartment.hide) then
 			HideTextureRegions(addonComp:GetRegions())
-			if addonComp.Text then
-				addonComp.Text:FontTemplate(E.media.normFont, 12, E.db.ElvUI_EltreumUI.skins.armoryfontsize or "OUTLINE")
-				addonComp.Text:SetTextColor(E.myClassColor.r, E.myClassColor.g, E.myClassColor.b)
-			end
 			ApplyButtonStyle(addonComp, true)
 		else
 			RestoreBlizzardButton(addonComp)
