@@ -362,7 +362,7 @@ function ElvUI_EltreumUI:SetupLayoutDPS(silent)
 
 	-- Pet
 	E.db["unitframe"]["units"]["pet"]["debuffs"]["countFont"] = "Kimberley"
-	E.db["unitframe"]["units"]["pet"]["smartAuraPosition"] = "FLUID_DEBUFFS_ON_BUFFS"
+	E.db["unitframe"]["units"]["pet"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
 	E.db["unitframe"]["units"]["pet"]["power"]["enable"] = not E.Retail
 	E.db["unitframe"]["units"]["pet"]["castbar"]["width"] = 159
 	E.db["unitframe"]["units"]["pet"]["width"] = 159
@@ -420,6 +420,7 @@ function ElvUI_EltreumUI:SetupLayoutDPS(silent)
 	E.db["unitframe"]["units"]["player"]["raidicon"]["size"] = 20
 	E.db["unitframe"]["units"]["player"]["raidicon"]["xOffset"] = 30
 	E.db["unitframe"]["units"]["player"]["raidicon"]["yOffset"] = 2
+	E.db["unitframe"]["units"]["player"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
 
 	-- Raid 1
 	E.db["unitframe"]["units"]["raid1"]["buffIndicator"]["size"] = 20
