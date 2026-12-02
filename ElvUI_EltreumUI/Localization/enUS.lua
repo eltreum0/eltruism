@@ -71,6 +71,7 @@ L["Add Profession Buttons to Bags"] = true
 L["Add several skins to World of Warcraft, such as Quests, Character Frame, Shadows, other Addons, Role Icons and more"] = true
 L["Add Shadows to Actionbars"] = true
 L["Add Shadows to BigWigs Bars"] = true
+L["Add Shadows to Cooldown Manager"] = true
 L["Add Shadows to frames like Player, target, Chats and others"] = true
 L["Add Shadows to Frames"] = true
 L["Add Shadows to general Blizzard/ElvUI frames"] = true
