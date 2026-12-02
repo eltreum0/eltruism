@@ -25,6 +25,9 @@ local UnitPowerType = _G.UnitPowerType
 local classcolor = E.myClassColor
 local ElvUF = _G.ElvUF
 local type = _G.type
+local hooksecurefunc = _G.hooksecurefunc
+local select = _G.select
+local setmetatable = _G.setmetatable
 --local classcolor2 = {}
 --local classcolor2check = false
 local targetborder,targettargetborder,targetcastbarborder,petborder,playerborder,stanceborder,focuscastbarborder,arenaborder
@@ -1965,6 +1968,140 @@ local function BordersPart2()
 	if E.db.ElvUI_EltreumUI.borders.tooltipborders and E.private.tooltip.enable then
 		ElvUI_EltreumUI:TooltipBorder()
 	end
+
+	--cooldown manager
+	ElvUI_EltreumUI:CooldownManagerBorders()
+end
+
+local cooldownViewerNames = {
+	"EssentialCooldownViewer",
+	"UtilityCooldownViewer",
+	"BuffIconCooldownViewer",
+	"BuffBarCooldownViewer",
+}
+local hookedCooldownBorderViewers = {}
+local cooldownManagerBorders = setmetatable({}, { __mode = "k" })
+local cdmBorderBackdrop = { edgeFile = nil, edgeSize = nil }
+
+local function GetCooldownBarBackdrop(bar)
+	if bar.BarBG and bar.BarBG.backdrop then
+		return bar.BarBG.backdrop
+	end
+	for i = 1, bar:GetNumRegions() do
+		local region = select(i, bar:GetRegions())
+		if region and region.backdrop then
+			return region.backdrop
+		end
+	end
+end
+
+local function ApplyCooldownManagerBorderTarget(backdrop, levelAnchor, bordersDB, tex, edgeSize, sizeX, sizeY, r, g, b)
+	if not backdrop then return end
+	local border = cooldownManagerBorders[backdrop]
+	if not (bordersDB.borders and bordersDB.cooldownmanager) then
+		if border then
+			border:Hide()
+		end
+		return
+	end
+
+	if not border then
+		border = CreateFrame("Frame", nil, backdrop, BackdropTemplateMixin and "BackdropTemplate")
+		border:EnableMouse(false)
+		cooldownManagerBorders[backdrop] = border
+		backdrop.EltruismRegularBorder = true
+	end
+
+	if border.eltruismTexture ~= tex or border.eltruismEdgeSize ~= edgeSize then
+		cdmBorderBackdrop.edgeFile = tex
+		cdmBorderBackdrop.edgeSize = edgeSize
+		border:SetBackdrop(cdmBorderBackdrop)
+		border.eltruismTexture = tex
+		border.eltruismEdgeSize = edgeSize
+	end
+
+	if border.eltruismR ~= r or border.eltruismG ~= g or border.eltruismB ~= b then
+		border:SetBackdropBorderColor(r, g, b, 1)
+		border.eltruismR = r
+		border.eltruismG = g
+		border.eltruismB = b
+	end
+
+	if not border.eltruismPositioned or border.eltruismSizeX ~= sizeX or border.eltruismSizeY ~= sizeY then
+		border:ClearAllPoints()
+		border:SetOutside(backdrop, sizeX, sizeY)
+		border.eltruismPositioned = true
+		border.eltruismSizeX = sizeX
+		border.eltruismSizeY = sizeY
+	end
+
+	local anchorStrata = levelAnchor:GetFrameStrata()
+	local strata = E:NotSecretValue(anchorStrata) and anchorStrata or "MEDIUM"
+	if border.eltruismStrata ~= strata then
+		border:SetFrameStrata(strata)
+		border.eltruismStrata = strata
+	end
+
+	local level = levelAnchor:GetFrameLevel() + 1
+	if border.eltruismLevel ~= level then
+		border:SetFrameLevel(level)
+		border.eltruismLevel = level
+	end
+
+	border:Show()
+
+	if backdrop.shadow then
+		backdrop.shadow:Hide()
+	end
+	if bordersDB.universalborders and backdrop.eltruismuniversalborders then
+		backdrop.eltruismuniversalborders:Kill()
+		backdrop.eltruismuniversalborders = nil
+	end
+end
+
+local function UpdateCooldownManagerItemBorder(frame)
+	if not frame then return end
+	if not (E.Modern and E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
+
+	local bordersDB = E.db.ElvUI_EltreumUI.borders
+	local tex = bordertexture or (bordersDB.texture and E.LSM:Fetch("border", bordersDB.texture))
+	if not tex then
+		tex = E.LSM:Fetch("border", "Eltreum-Border-1")
+	end
+	local edgeSize = bordersDB.cooldownmanagersize
+	local sizeX = bordersDB.cooldownmanagersizex
+	local sizeY = bordersDB.cooldownmanagersizey
+	local r, g, b = classcolor.r, classcolor.g, classcolor.b
+
+	if frame.Bar then
+		if frame.Icon and frame.Icon.Icon and frame.Icon.Icon.backdrop then
+			ApplyCooldownManagerBorderTarget(frame.Icon.Icon.backdrop, frame.Icon, bordersDB, tex, edgeSize, sizeX, sizeY, r, g, b)
+		end
+		local barBackdrop = GetCooldownBarBackdrop(frame.Bar)
+		if barBackdrop then
+			ApplyCooldownManagerBorderTarget(barBackdrop, frame.Bar, bordersDB, tex, edgeSize, sizeX, sizeY, r, g, b)
+		end
+	elseif frame.Icon and frame.Icon.backdrop then
+		ApplyCooldownManagerBorderTarget(frame.Icon.backdrop, frame, bordersDB, tex, edgeSize, sizeX, sizeY, r, g, b)
+	end
+end
+
+function ElvUI_EltreumUI:CooldownManagerBorders()
+	if not (E.Modern and E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
+	for i = 1, #cooldownViewerNames do
+		local viewer = _G[cooldownViewerNames[i]]
+		if viewer and viewer.itemFramePool then
+			for frame in viewer.itemFramePool:EnumerateActive() do
+				UpdateCooldownManagerItemBorder(frame)
+			end
+			if E.db.ElvUI_EltreumUI.borders.cooldownmanager and not hookedCooldownBorderViewers[viewer] then
+				hooksecurefunc(viewer, "OnAcquireItemFrame", function(_, itemFrame)
+					UpdateCooldownManagerItemBorder(itemFrame)
+				end)
+				hookedCooldownBorderViewers[viewer] = true
+			end
+		end
+	end
 end
 
 --Borders on frames
@@ -2748,6 +2885,9 @@ local function SetAllBordersShown(shown)
 	SetBorderHolderShown(raid3borderholder, shown)
 	SetBorderHolderShown(tankborderholder, shown)
 	SetBorderHolderShown(assistborderholder, shown)
+	if not shown or E.db.ElvUI_EltreumUI.borders.cooldownmanager then
+		SetBorderHolderShown(cooldownManagerBorders, shown)
+	end
 
 	for k = 1,6 do
 		local barborderbutton = "EltruismAB"..k.."Border"

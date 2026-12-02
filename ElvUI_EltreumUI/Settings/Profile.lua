@@ -227,6 +227,7 @@ P.ElvUI_EltreumUI = {
 			blizzard = true,
 			tooltip = true,
 			datatexts = true,
+			cooldownmanager = true,
 			universalshadows = false,
 		},
 
@@ -1165,6 +1166,11 @@ P.ElvUI_EltreumUI = {
 		datatextsize = 12,
 		datatextstrata = "HIGH",
 		datatextlevel = 3,
+
+		cooldownmanager = true,
+		cooldownmanagersize = 13,
+		cooldownmanagersizex = 10,
+		cooldownmanagersizey = 10,
 
 		bordercolors = {
 			r = 0.27,
