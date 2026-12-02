@@ -22,7 +22,7 @@
 ## Notes-zhTW: Eltruism 是一個具有 ElvUI 所沒有的設定檔和其他功能的插件
 ## Dependencies: ElvUI
 ## DefaultState: enabled
-## X-Interface: 120105
+## X-Interface: 120107
 ## X-InterfacePTR: 120107
 ## X-InterfaceVanilla: 11509
 ## X-InterfaceTBC: 20506
@@ -32,7 +32,7 @@
 ## X-Tukui-ProjectID: 209
 ## X-Curse-Project-ID: 459494
 ## X-Wago-ID: vEGPqEN1
-## X-ElvUI: 16.02
+## X-ElvUI: 16.03
 
 Init.lua
 Settings\load_settings.xml
