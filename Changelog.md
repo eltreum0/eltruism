@@ -1,6 +1,9 @@
 ### 🌌 Next Version
 The future is uncertain
 ___
+### 5.2.3.1
+Fixed an issue where Character Panel Skin would fail to hide some Blizzard backgrounds  
+___
 ### 5.2.3
 Added quest objective steps below tracked quest Waypoints  
 Added [happiness:discord] to hunter's pet tags in Forever  

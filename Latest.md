@@ -16,6 +16,7 @@ Updated for Retail Patch 12.1.7
 Updated Chat Loot Icons  
 Fixed Cursor Cooldown stopping in place instead of following your cursor while fading out  
 Fixed an issue where some an AI Follower in Retail could have a missing gradient power  
+Fixed an issue where Character Panel Skin would fail to hide some Blizzard backgrounds  
 Fixed the Game Menu window having the wrong height when the Eltruism button is added  
 Fixed Rare Nameplates keeping their rare color when already tagged by another player  
 Fixed an issue where Friendly Nameplates were not correctly being applied  
