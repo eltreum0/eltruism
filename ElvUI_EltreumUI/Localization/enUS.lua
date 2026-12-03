@@ -1852,3 +1852,5 @@ L["Show the distance below the waypoint"] = true
 L["Show the map pin or quest name below the waypoint"] = true
 L["Enable Quest Objective Text"] = true
 L["Show quest objective steps below tracked quest waypoints"] = true
+L["Scroll Direction"] = true
+L["Change the direction that LootText scrolls"] = true

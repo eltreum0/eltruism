@@ -804,6 +804,7 @@ P.ElvUI_EltreumUI = {
 			pet = true,
 			scale = 0.65,
 			strata = "BACKGROUND",
+			direction = "UP",
 			--xOffset = 0,
 			--yOffset = 200,
 			fontsetting = true,

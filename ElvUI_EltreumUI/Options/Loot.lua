@@ -17,6 +17,10 @@ function ElvUI_EltreumUI:LootOptions()
 	ElvUI_EltreumUI.Options.args.loot.args.loottext.args.setting.inline = true
 	ElvUI_EltreumUI.Options.args.loot.args.loottext.args.setting.args.description1 = E.Libs.ACH:Description(L["Show a floating loot text"], 1, nil, nil, nil, nil, nil, "full")
 	ElvUI_EltreumUI.Options.args.loot.args.loottext.args.setting.args.enable = E.Libs.ACH:Toggle(L["Enable"], L["Toggle On and Off"], 9, nil, false, nil, function() return E.db.ElvUI_EltreumUI.loot.loottext.enable end,function(_, value) E.db.ElvUI_EltreumUI.loot.loottext.enable = value E:StaticPopup_Show('CONFIG_RL') end)
+	ElvUI_EltreumUI.Options.args.loot.args.loottext.args.setting.args.direction = E.Libs.ACH:Select(L["Scroll Direction"], L["Change the direction that LootText scrolls"], 10, {
+		["UP"] = L["Up"],
+		["DOWN"] = L["Down"],
+	}, false, nil, function() return E.db.ElvUI_EltreumUI.loot.loottext.direction end, function(_, value) E.db.ElvUI_EltreumUI.loot.loottext.direction = value ElvUI_EltreumUI:UpdateLootText() end, function() return not E.db.ElvUI_EltreumUI.loot.loottext.enable and not E.db.ElvUI_EltreumUI.loot.loottext.combatindicator end)
 	ElvUI_EltreumUI.Options.args.loot.args.loottext.args.types = E.Libs.ACH:Group(L["Text Types"], nil, 1, "tab")
 	ElvUI_EltreumUI.Options.args.loot.args.loottext.args.types.args.honor = E.Libs.ACH:Toggle(_G.HONOR, nil, 1, nil, false, nil, function() return E.db.ElvUI_EltreumUI.loot.loottext.honor end,function(_, value) E.db.ElvUI_EltreumUI.loot.loottext.honor = value end, function() return not E.db.ElvUI_EltreumUI.loot.loottext.enable end)
 	ElvUI_EltreumUI.Options.args.loot.args.loottext.args.types.args.currency = E.Libs.ACH:Toggle(_G.CURRENCY, nil, 1, nil, false, nil, function() return E.db.ElvUI_EltreumUI.loot.loottext.currency end,function(_, value) E.db.ElvUI_EltreumUI.loot.loottext.currency = value end, function() return not E.db.ElvUI_EltreumUI.loot.loottext.enable end)

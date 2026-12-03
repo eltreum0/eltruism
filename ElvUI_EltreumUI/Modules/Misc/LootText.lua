@@ -203,23 +203,39 @@ function EltruismCombatText:AddMessage(message, scrollFunction, r, g, b, _, isSt
 	end
 
 	local startY = self.textLocations.startY or 0
+	local endY = self.textLocations.endY or 160
 	local lowestMessage = startY
+	local useXadjustment = 0
 	local active = self.activeFontStrings
-	for i = 1, #active do
-		local value = active[i]
-		if value ~= fontString and value.yPos and (lowestMessage >= value.yPos - 16 - self.textSpacing) then
-			lowestMessage = value.yPos - 16 - self.textSpacing
+	if startY < endY then
+		--flowing up
+		for i = 1, #active do
+			local value = active[i]
+			if value ~= fontString and value.yPos and (lowestMessage >= value.yPos - 16 - self.textSpacing) then
+				lowestMessage = value.yPos - 16 - self.textSpacing
+			end
+		end
+		if lowestMessage < (startY - self.textOffsetMax) then
+			self.textOffsetAdjustment = self.textOffsetAdjustment * -1
+			useXadjustment = 1
+			lowestMessage = startY - self.textOffsetMax
+		end
+	else
+		--flowing down
+		for i = 1, #active do
+			local value = active[i]
+			if value ~= fontString and value.yPos and (lowestMessage <= value.yPos + 16 + self.textSpacing) then
+				lowestMessage = value.yPos + 16 + self.textSpacing
+			end
+		end
+		if lowestMessage > (startY + self.textOffsetMax) then
+			self.textOffsetAdjustment = self.textOffsetAdjustment * -1
+			useXadjustment = 1
+			lowestMessage = startY + self.textOffsetMax
 		end
 	end
 
-	local useXadjustment = 0
-	if lowestMessage < (startY - self.textOffsetMax) then
-		self.textOffsetAdjustment = self.textOffsetAdjustment * -1
-		useXadjustment = 1
-		lowestMessage = startY - self.textOffsetMax
-	end
-
-	fontString.endY = self.textLocations.endY or 160
+	fontString.endY = endY
 
 	-- Stagger the text if flagged
 	local staggerRange = _G.CombatTextConstants and _G.CombatTextConstants.StaggerRange or defaultStaggerRange
@@ -614,6 +630,7 @@ function ElvUI_EltreumUI:UpdateLootText()
 	local db = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.loot and E.db.ElvUI_EltreumUI.loot.loottext
 	EltruismCombatText:SetScale(db and db.scale or 0.65)
 	EltruismCombatText:SetFrameStrata(db and db.strata or "BACKGROUND")
+	EltruismCombatText.textLocations.endY = (db and db.direction == "DOWN") and -160 or 160
 end
 
 function ElvUI_EltreumUI:LootText()
