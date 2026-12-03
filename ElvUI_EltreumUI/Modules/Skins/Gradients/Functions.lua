@@ -18,6 +18,7 @@ local customBackdropGradients = { normal = {}, invert = {} }
 local defaultPowerGradients = { normal = {}, invert = {}, backdrop = {} }
 local customPowerGradients = { normal = {}, invert = {}, backdrop = {} }
 local cachedCastbars = {}
+local cachedStatusColors = {}
 
 local defaultTableGradients = {}
 local customTableGradients = {}
@@ -41,9 +42,6 @@ local cached_use_custom_names = false
 local cached_bgfade = 0
 local cached_healthalpha = 1
 local cached_backdropalpha = 1
-local deadColorMin, deadColorMax
-local discColorMin, discColorMax
-local tappedColorMin, tappedColorMax
 local fallbackWhite = CreateColor(1, 1, 1, 1)
 
 local unitframegradients = {
@@ -161,6 +159,17 @@ local function SetOrCreateColorPair(targetTbl, k, r1, g1, b1, a1, r2, g2, b2, a2
 	else
 		targetTbl[k] = { CreateColor(r1, g1, b1, a1), CreateColor(r2, g2, b2, a2) }
 	end
+end
+
+local function CacheStatusColors()
+	local colors = E.db.unitframe.colors
+	local alpha = E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.backdropalpha or 1
+	local dead = colors.health_backdrop_dead
+	SetOrCreateColorPair(cachedStatusColors, "dead", E:Clamp(dead.r - 0.3, 0, 1), E:Clamp(dead.g - 0.3, 0, 1), E:Clamp(dead.b - 0.3, 0, 1), alpha, dead.r, dead.g, dead.b, alpha)
+	local disc = colors.disconnected
+	SetOrCreateColorPair(cachedStatusColors, "disconnected", E:Clamp(disc.r - 0.3, 0, 1), E:Clamp(disc.g - 0.3, 0, 1), E:Clamp(disc.b - 0.3, 0, 1), alpha, disc.r, disc.g, disc.b, alpha)
+	local tapped = colors.tapped
+	SetOrCreateColorPair(cachedStatusColors, "tapped", E:Clamp(tapped.r - 0.3, 0, 1), E:Clamp(tapped.g - 0.3, 0, 1), E:Clamp(tapped.b - 0.3, 0, 1), alpha, tapped.r, tapped.g, tapped.b, alpha)
 end
 
 --fill the tabble with the values
@@ -296,7 +305,6 @@ function ElvUI_EltreumUI:GradientColorTableUpdate()
 	local customTex = uf.ufcustomtexture
 	local gm = uf.gradientmode
 	if not customTex or not gm then return end
-	local ufDB = E.db.unitframe
 
 	unitframeclasscustom["WARRIOR"] = tostring(E.LSM:Fetch("statusbar", customTex.warriortexture))
 	unitframeclasscustom["PALADIN"] = tostring(E.LSM:Fetch("statusbar", customTex.paladintexture))
@@ -438,29 +446,7 @@ function ElvUI_EltreumUI:GradientColorTableUpdate()
 		colorupdateframe:UnregisterAllEvents()
 	end
 
-	if E.db and ufDB and ufDB.colors then
-		local dead = ufDB.colors.health_backdrop_dead
-		local alpha = customTex.backdropalpha or 1
-		if dead then
-			local dr, dg, db2 = E:Clamp(dead.r - 0.3, 0, 1), E:Clamp(dead.g - 0.3, 0, 1), E:Clamp(dead.b - 0.3, 0, 1)
-			if deadColorMin then deadColorMin:SetRGBA(dr, dg, db2, alpha) else deadColorMin = CreateColor(dr, dg, db2, alpha) end
-			if deadColorMax then deadColorMax:SetRGBA(dead.r, dead.g, dead.b, alpha) else deadColorMax = CreateColor(dead.r, dead.g, dead.b, alpha) end
-		end
-
-		local disc = ufDB.colors.disconnected
-		if disc then
-			local dcr, dcg, dcb = E:Clamp(disc.r - 0.3, 0, 1), E:Clamp(disc.g - 0.3, 0, 1), E:Clamp(disc.b - 0.3, 0, 1)
-			if discColorMin then discColorMin:SetRGBA(dcr, dcg, dcb, alpha) else discColorMin = CreateColor(dcr, dcg, dcb, alpha) end
-			if discColorMax then discColorMax:SetRGBA(disc.r, disc.g, disc.b, alpha) else discColorMax = CreateColor(disc.r, disc.g, disc.b, alpha) end
-		end
-
-		local tapped = ufDB.colors.tapped
-		if tapped then
-			local tr, tg, tb = E:Clamp(tapped.r - 0.3, 0, 1), E:Clamp(tapped.g - 0.3, 0, 1), E:Clamp(tapped.b - 0.3, 0, 1)
-			if tappedColorMin then tappedColorMin:SetRGBA(tr, tg, tb, alpha) else tappedColorMin = CreateColor(tr, tg, tb, alpha) end
-			if tappedColorMax then tappedColorMax:SetRGBA(tapped.r, tapped.g, tapped.b, alpha) else tappedColorMax = CreateColor(tapped.r, tapped.g, tapped.b, alpha) end
-		end
-	end
+	CacheStatusColors()
 
 	--to make the previews update
 	ElvUI_EltreumUI:CustomTexture("testunit")
@@ -610,15 +596,24 @@ function ElvUI_EltreumUI:GetCastbarGradient(key, invert)
 end
 
 function ElvUI_EltreumUI:GetDeadColors()
-	return deadColorMin, deadColorMax
+	if not cachedStatusColors.dead then
+		CacheStatusColors()
+	end
+	return cachedStatusColors.dead[1], cachedStatusColors.dead[2]
 end
 
 function ElvUI_EltreumUI:GetDisconnectedColors()
-	return discColorMin, discColorMax
+	if not cachedStatusColors.disconnected then
+		CacheStatusColors()
+	end
+	return cachedStatusColors.disconnected[1], cachedStatusColors.disconnected[2]
 end
 
 function ElvUI_EltreumUI:GetTappedColors()
-	return tappedColorMin, tappedColorMax
+	if not cachedStatusColors.tapped then
+		CacheStatusColors()
+	end
+	return cachedStatusColors.tapped[1], cachedStatusColors.tapped[2]
 end
 
 local function GetCachedColors(cache, unitclass, invert, alpha, isBG, customalpha, isHealth)
