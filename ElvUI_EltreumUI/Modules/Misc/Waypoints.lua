@@ -315,6 +315,10 @@ if _G.SuperTrackedFrameMixin then
 			return
 		end
 		local previousdistance = C_Navigation.GetDistance()
+		if not previousdistance or not EltruismTimeToArrive.SavedDistance then
+			EltruismTimeToArrive.TimeText:SetText("***")
+			return
+		end
 		local speed = mathabs(EltruismTimeToArrive.SavedDistance - previousdistance)
 		local seconds = 0
 		local minutes = 0
@@ -517,6 +521,10 @@ if _G.SuperTrackedFrameMixin then
 			--calculate time to arrive
 			local distance = C_Navigation.GetDistance()
 			EltruismTimeToArrive.SavedDistance = distance
+			if not distance then
+				EltruismTimeToArrive.TimeText:SetText("***")
+				return
+			end
 			local seconds = 0
 			local minutes = 0
 			if IsPlayerMoving() or _G.UnitOnTaxi("player") then
