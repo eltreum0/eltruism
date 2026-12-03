@@ -19,14 +19,9 @@ local Enum = _G.Enum
 
 --Setup Power Bar, Prediction and Text
 local EltreumPowerAnchor
-local EltreumPowerBar = CreateFrame("StatusBar","EltruismPowerBar")
-local powerbareffect = CreateFrame("PlayerModel", "EltruismPowerBarEffect")
+local EltreumPowerBar = CreateFrame("StatusBar", "EltruismPowerBar", E.HiddenFrame)
+local powerbareffect = CreateFrame("PlayerModel", "EltruismPowerBarEffect", EltreumPowerBar)
 powerbareffect:Hide()
-powerbareffect.isShownStatus = false
-
-EltreumPowerBar:SetValue(0)
-EltreumPowerBar:Hide() --hide at the start before events
-EltreumPowerBar.isShownStatus = false
 
 EltreumPowerBar:SetValue(0)
 EltreumPowerBar:Hide() --hide at the start before events
@@ -143,7 +138,7 @@ local hexSpells = {
 local function HasPlayerAura(spellID)
 	if not GetPlayerAuraBySpellID then return false end
 	local aura = GetPlayerAuraBySpellID(spellID)
-	if E.IsSecretValue and E:IsSecretValue(aura) then return false end
+	if E:IsSecretValue(aura) then return false end
 	return aura ~= nil
 end
 
@@ -243,7 +238,7 @@ function ElvUI_EltreumUI:PowerPrediction()
 				if checkSpec and (ctype == powerType) then  --sanity check for being the same type
 					if cost and cost > 0 then
 						mainCost = cost
-					elseif cperc and cperc > 0 and not (E.IsSecretValue and E:IsSecretValue(playerPowerMax)) and playerPowerMax and playerPowerMax > 0 then
+					elseif cperc and cperc > 0 and not E:IsSecretValue(playerPowerMax) and playerPowerMax and playerPowerMax > 0 then
 						mainCost = (playerPowerMax * cperc) * 0.01
 					end
 					break
@@ -332,29 +327,42 @@ function ElvUI_EltreumUI:PowerPrediction()
 	end
 end
 
---Main function
-function ElvUI_EltreumUI:NameplatePower(nameplate)
-	--print("nameplate power spam "..math.random(1,99))
-	if not nameplate then
-		if EltreumPowerBar.isShownStatus then
-			EltreumPowerBar:Hide()
-			EltreumPowerBar.isShownStatus = false
-		end
-		if powerbareffect.isShownStatus then
-			powerbareffect:Hide()
-			powerbareffect.isShownStatus = false
-		end
-		EltreumPowerAnchor = nil
+--hide and detach power bar so recycled nameplates don't keep it
+local function HidePowerBar()
+	EltreumPowerAnchor = nil
+	EltreumPowerBar.EltruismLastAnchor = nil
+	EltreumPowerBar.EltruismLastPosY = nil
+	EltreumPowerBar:ClearAllPoints()
+	EltreumPowerBar:Hide()
+	EltreumPowerBar:SetParent(E.HiddenFrame)
+	powerbareffect:Hide()
+	EltreumPowerPrediction:SetValue(0)
+	if EltreumPowerPrediction.isShownStatus then
+		EltreumPowerPrediction:Hide()
+		EltreumPowerPrediction.isShownStatus = false
 	end
+	EltreumPowerPredictionIncoming:SetValue(0)
+	if EltreumPowerPredictionIncoming.isShownStatus then
+		EltreumPowerPredictionIncoming:Hide()
+		EltreumPowerPredictionIncoming.isShownStatus = false
+	end
+end
+
+--Main function
+function ElvUI_EltreumUI:NameplatePower()
+	--print("nameplate power spam "..math.random(1,99))
 	if not E.private.ElvUI_EltreumUI then return end
 	if not E.private.ElvUI_EltreumUI.install_version then return end
 	if not E.private.ElvUI_EltreumUI.nameplatepower then return end
 	local nameplatePowerPrivateDB = E.private.ElvUI_EltreumUI.nameplatepower
 	if not E.db.ElvUI_EltreumUI then return end
 	if E.private.ElvUI_EltreumUI.nameplatepower.enable then
-		if UnitExists("target") and UnitCanAttack("player", "target") and C_NamePlate.GetNamePlateForUnit("target") ~= nil and not UnitIsDead("target") then
-			EltreumPowerAnchor = C_NamePlate.GetNamePlateForUnit("target")
-			EltreumPowerBar:SetParent(EltreumPowerAnchor)
+		local targetPlate = UnitExists("target") and UnitCanAttack("player", "target") and not UnitIsDead("target") and C_NamePlate.GetNamePlateForUnit("target")
+		if targetPlate then
+			EltreumPowerAnchor = targetPlate
+			if EltreumPowerBar:GetParent() ~= targetPlate then
+				EltreumPowerBar:SetParent(targetPlate)
+			end
 
 			local targetClassPower = _G.ElvNP_TargetClassPowerClassPower
 			local targetStagger = _G.ElvNP_TargetClassPowerStagger
@@ -419,7 +427,7 @@ function ElvUI_EltreumUI:NameplatePower(nameplate)
 			end
 
 			--check if max power has changed, update then
-			local isSecretMax = E.IsSecretValue and E:IsSecretValue(playerPowerMax)
+			local isSecretMax = E:IsSecretValue(playerPowerMax)
 			if isSecretMax or (playerPowerMax ~= maxpower) then
 				if not isSecretMax then maxpower = playerPowerMax end
 				--update power prediction
@@ -486,8 +494,8 @@ function ElvUI_EltreumUI:NameplatePower(nameplate)
 					end
 				end
 			else
-				EltreumPowerBar:Hide()
-				powerbareffect:Hide()
+				HidePowerBar()
+				return
 			end
 
 			--add effect to bar
@@ -515,14 +523,10 @@ function ElvUI_EltreumUI:NameplatePower(nameplate)
 					end
 				end
 				powerbareffect:SetInside(EltreumPowerBar:GetStatusBarTexture(), 0, 0)
-				powerbareffect:SetParent(EltreumPowerBar)
 			end
 			ElvUI_EltreumUI:PowerPrediction()
 		else
-			powerbareffect:Hide()
-			EltreumPowerBar:Hide()
-			EltreumPowerAnchor = nil
-			ElvUI_EltreumUI:PowerPrediction()
+			HidePowerBar()
 		end
 	end
 end
@@ -557,16 +561,21 @@ EltruismPowerBarEventsFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
 EltruismPowerBarEventsFrame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
 EltruismPowerBarEventsFrame:SetScript("OnEvent", function(_, event, unit)
 	if not (E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable) then return end
-	if (event == "NAME_PLATE_UNIT_ADDED" or event == "NAME_PLATE_UNIT_REMOVED") and not E:UnitIsUnit(unit, "target") then return end
-	if UnitExists("target") and UnitCanAttack("player", "target") and C_NamePlate.GetNamePlateForUnit("target") ~= nil and not UnitIsDead("target") then
-		ElvUI_EltreumUI:NameplatePower()
-		ElvUI_EltreumUI:NameplatePowerTextUpdate()
-	else
-		EltreumPowerBar:Hide()
-		if powerbareffect then
-			powerbareffect:Hide()
+	if event == "NAME_PLATE_UNIT_REMOVED" then
+		local removedPlate = C_NamePlate.GetNamePlateForUnit(unit)
+		if (EltreumPowerAnchor and removedPlate == EltreumPowerAnchor) or E:UnitIsUnit(unit, "target") then
+			HidePowerBar()
 		end
+		return
+	elseif event == "NAME_PLATE_UNIT_ADDED" then
+		local addedPlate = C_NamePlate.GetNamePlateForUnit(unit)
+		local targetPlate = C_NamePlate.GetNamePlateForUnit("target")
+		if (addedPlate and addedPlate == targetPlate) or (EltreumPowerAnchor and addedPlate == EltreumPowerAnchor) then
+			ElvUI_EltreumUI:NameplatePower()
+		end
+		return
 	end
+	ElvUI_EltreumUI:NameplatePower()
 end)
 
 --update prediction
@@ -583,21 +592,6 @@ EltruismPowerBarPredictionEventsFrame:SetScript("OnEvent", function()
 	ElvUI_EltreumUI:PowerPrediction()
 end)
 
---nameplate events for classic since nameplate range is so small
-if E.Classic then
-	local EltruismPowerBarNameplateEventsFrame = CreateFrame("FRAME")
-	EltruismPowerBarNameplateEventsFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
-	EltruismPowerBarNameplateEventsFrame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
-	EltruismPowerBarNameplateEventsFrame:SetScript("OnEvent", function()
-		if not (E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable) then return end
-		if UnitExists("target") and UnitCanAttack("player", "target") and C_NamePlate.GetNamePlateForUnit("target") ~= nil and not UnitIsDead("target") then
-			ElvUI_EltreumUI:NameplatePower()
-		else
-			EltreumPowerBar:Hide()
-		end
-	end)
-end
-
 --update when model or power type changes (for druids/monks mostly)
 local EltruismPowerBarModelCheck = CreateFrame("FRAME")
 EltruismPowerBarModelCheck:RegisterUnitEvent("UNIT_MODEL_CHANGED", "player")
@@ -605,9 +599,7 @@ EltruismPowerBarModelCheck:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
 EltruismPowerBarModelCheck:SetScript("OnEvent", function()
 	if not (E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable) then return end
 	if UnitExists("target") then
-		ElvUI_EltreumUI:NameplatePowerTextUpdate()
 		ElvUI_EltreumUI:NameplatePower()
-		ElvUI_EltreumUI:PowerPrediction()
 	end
 end)
 
