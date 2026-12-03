@@ -1,4 +1,4 @@
-local E = unpack(ElvUI)
+local E, _, _, P = unpack(ElvUI)
 local UF = E:GetModule('UnitFrames')
 local _G = _G
 local hooksecurefunc = _G.hooksecurefunc
@@ -522,6 +522,22 @@ function ElvUI_EltreumUI:AuraBarRetail(container, button)
 	ElvUI_EltreumUI:UpdateRetailAuraBar(container, button, button.eltruismAuraData)
 end
 
-if not E.Modern then
+function ElvUI_EltreumUI:UpdateRetailAuraBarColors()
+	if not E.Modern or not E.data then return end
+	local colors = E.db.unitframe.colors
+	local classColor = E.myClassColor
+	colors.auraBarBuff.r = classColor.r
+	colors.auraBarBuff.g = classColor.g
+	colors.auraBarBuff.b = classColor.b
+
+	local debuffDefault = P.unitframe.colors.auraBarDebuff
+	colors.auraBarDebuff.r = debuffDefault.r
+	colors.auraBarDebuff.g = debuffDefault.g
+	colors.auraBarDebuff.b = debuffDefault.b
+end
+
+if E.Modern then
+	ElvUI_EltreumUI:SecureHook(E, "UpdateMedia", "UpdateRetailAuraBarColors")
+else
 	ElvUI_EltreumUI:SecureHook(UF, "PostUpdateBar_AuraBars", "AuraBarGradient")
 end
