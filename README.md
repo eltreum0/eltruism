@@ -152,7 +152,6 @@ Eltruism also includes cohesive visual skins for Blizzard and companion addons:
 - SimpleAddonManager
 - Clique
 - SimulationCraft
-- Hekili
 - PallyPower
 - OmniCD & WeakAuras Options (Classic)
 
