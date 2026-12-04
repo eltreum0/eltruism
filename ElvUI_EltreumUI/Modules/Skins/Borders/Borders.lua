@@ -28,6 +28,9 @@ local type = _G.type
 local hooksecurefunc = _G.hooksecurefunc
 local select = _G.select
 local setmetatable = _G.setmetatable
+local C_Timer = _G.C_Timer
+local ShouldAurasBeSecret = _G.C_Secrets and _G.C_Secrets.ShouldAurasBeSecret
+local ShouldCooldownsBeSecret = _G.C_Secrets and _G.C_Secrets.ShouldCooldownsBeSecret
 --local classcolor2 = {}
 --local classcolor2check = false
 local targetborder,targettargetborder,targetcastbarborder,petborder,playerborder,stanceborder,focuscastbarborder,arenaborder
@@ -1982,6 +1985,30 @@ local cooldownViewerNames = {
 local hookedCooldownBorderViewers = {}
 local cooldownManagerBorders = setmetatable({}, { __mode = "k" })
 local cdmBorderBackdrop = { edgeFile = nil, edgeSize = nil }
+local cooldownManagerBordersPending = false
+local cooldownManagerBorderEvents
+
+local function IsCooldownManagerRestricted()
+	return (ShouldCooldownsBeSecret and ShouldCooldownsBeSecret()) or (ShouldAurasBeSecret and ShouldAurasBeSecret())
+end
+
+local function RegisterCooldownManagerRestrictionEvent()
+	if cooldownManagerBorderEvents or not (ShouldCooldownsBeSecret or ShouldAurasBeSecret) then return end
+	cooldownManagerBorderEvents = CreateFrame("Frame")
+	cooldownManagerBorderEvents:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
+	cooldownManagerBorderEvents:SetScript("OnEvent", function()
+		if not cooldownManagerBordersPending or IsCooldownManagerRestricted() then return end
+		cooldownManagerBordersPending = false
+		--delay one tick so ElvUI's CooldownManager restriction handler creates backdrops first
+		C_Timer.After(0, function()
+			if IsCooldownManagerRestricted() then
+				cooldownManagerBordersPending = true
+				return
+			end
+			ElvUI_EltreumUI:CooldownManagerBorders()
+		end)
+	end)
+end
 
 local function GetCooldownBarBackdrop(bar)
 	if bar.BarBG and bar.BarBG.backdrop then
@@ -2062,6 +2089,10 @@ end
 local function UpdateCooldownManagerItemBorder(frame)
 	if not frame then return end
 	if not (E.Modern and E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
+	if IsCooldownManagerRestricted() then
+		cooldownManagerBordersPending = true
+		return
+	end
 
 	local bordersDB = E.db.ElvUI_EltreumUI.borders
 	local tex = bordertexture or (bordersDB.texture and E.LSM:Fetch("border", bordersDB.texture))
@@ -2088,17 +2119,23 @@ end
 
 function ElvUI_EltreumUI:CooldownManagerBorders()
 	if not (E.Modern and E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
+	RegisterCooldownManagerRestrictionEvent()
+	local isRestricted = IsCooldownManagerRestricted()
 	for i = 1, #cooldownViewerNames do
 		local viewer = _G[cooldownViewerNames[i]]
 		if viewer and viewer.itemFramePool then
-			for frame in viewer.itemFramePool:EnumerateActive() do
-				UpdateCooldownManagerItemBorder(frame)
-			end
 			if E.db.ElvUI_EltreumUI.borders.cooldownmanager and not hookedCooldownBorderViewers[viewer] then
 				hooksecurefunc(viewer, "OnAcquireItemFrame", function(_, itemFrame)
 					UpdateCooldownManagerItemBorder(itemFrame)
 				end)
 				hookedCooldownBorderViewers[viewer] = true
+			end
+			if isRestricted then
+				cooldownManagerBordersPending = true
+			else
+				for frame in viewer.itemFramePool:EnumerateActive() do
+					UpdateCooldownManagerItemBorder(frame)
+				end
 			end
 		end
 	end

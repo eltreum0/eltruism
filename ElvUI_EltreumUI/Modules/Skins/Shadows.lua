@@ -16,6 +16,9 @@ local select = _G.select
 local unpack = _G.unpack
 local CreateFrame = _G.CreateFrame
 local hooksecurefunc = _G.hooksecurefunc
+local C_Timer = _G.C_Timer
+local ShouldAurasBeSecret = _G.C_Secrets and _G.C_Secrets.ShouldAurasBeSecret
+local ShouldCooldownsBeSecret = _G.C_Secrets and _G.C_Secrets.ShouldCooldownsBeSecret
 local IsAddOnLoaded = (_G.C_AddOns and _G.C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
 local isMasqueLoaded = (IsAddOnLoaded and IsAddOnLoaded("Masque")) or false
 
@@ -1347,6 +1350,31 @@ local timerMonitorRegistered = false
 local extraButtonsShadowHooked = false
 local zoneAbilityShadowHooked = false
 local hookedCooldownShadowViewers = {}
+local cooldownManagerShadowsPending = false
+local cooldownManagerShadowEvents
+local SetupCooldownManagerShadows
+
+local function IsCooldownManagerRestricted()
+	return (ShouldCooldownsBeSecret and ShouldCooldownsBeSecret()) or (ShouldAurasBeSecret and ShouldAurasBeSecret())
+end
+
+local function RegisterCooldownManagerRestrictionEvent()
+	if cooldownManagerShadowEvents or not (ShouldCooldownsBeSecret or ShouldAurasBeSecret) then return end
+	cooldownManagerShadowEvents = CreateFrame("Frame")
+	cooldownManagerShadowEvents:RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED")
+	cooldownManagerShadowEvents:SetScript("OnEvent", function()
+		if not cooldownManagerShadowsPending or IsCooldownManagerRestricted() then return end
+		cooldownManagerShadowsPending = false
+		--delay one tick so ElvUI's CooldownManager restriction handler creates backdrops first
+		C_Timer.After(0, function()
+			if IsCooldownManagerRestricted() then
+				cooldownManagerShadowsPending = true
+				return
+			end
+			SetupCooldownManagerShadows()
+		end)
+	end)
+end
 
 local cooldownViewerNames = {
 	"EssentialCooldownViewer",
@@ -1378,6 +1406,10 @@ local function ApplyCooldownManagerItemShadow(frame, len, shadowDB)
 		return
 	end
 	if not (E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
+	if IsCooldownManagerRestricted() then
+		cooldownManagerShadowsPending = true
+		return
+	end
 
 	if frame.Bar then
 		if frame.Icon and frame.Icon.Icon and frame.Icon.Icon.backdrop then
@@ -1392,19 +1424,25 @@ local function ApplyCooldownManagerItemShadow(frame, len, shadowDB)
 	end
 end
 
-local function SetupCooldownManagerShadows(len, shadowDB)
+SetupCooldownManagerShadows = function(len, shadowDB)
 	if not (E.Modern and E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager) then return end
+	RegisterCooldownManagerRestrictionEvent()
+	local isRestricted = IsCooldownManagerRestricted()
 	for i = 1, #cooldownViewerNames do
 		local viewer = _G[cooldownViewerNames[i]]
 		if viewer and viewer.itemFramePool then
-			for frame in viewer.itemFramePool:EnumerateActive() do
-				ApplyCooldownManagerItemShadow(frame, len, shadowDB)
-			end
 			if not hookedCooldownShadowViewers[viewer] then
 				hooksecurefunc(viewer, "OnAcquireItemFrame", function(_, itemFrame)
 					ApplyCooldownManagerItemShadow(itemFrame)
 				end)
 				hookedCooldownShadowViewers[viewer] = true
+			end
+			if isRestricted then
+				cooldownManagerShadowsPending = true
+			else
+				for frame in viewer.itemFramePool:EnumerateActive() do
+					ApplyCooldownManagerItemShadow(frame, len, shadowDB)
+				end
 			end
 		end
 	end
