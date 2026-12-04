@@ -19,23 +19,24 @@ local isTooltipGradientEnabled = false
 local GameTooltipTextLeft1 = _G.GameTooltipTextLeft1
 
 --resolve tooltip class or reaction color key
-local function ResolveTooltipColorKey(unit, reaction, isPlayer)
+local function ResolveTooltipColorKey(unit, isPlayer)
 	if isPlayer then
 		local _, classunit = UnitClass(unit)
-		if not classunit or not canaccessvalue(classunit) then return nil end
+		if not canaccessvalue(classunit) or not classunit then return nil end
 		return classunit
 	end
 
-	if reaction then
-		if reaction >= 5 then
-			return "NPCFRIENDLY"
-		elseif reaction == 4 then
-			return "NPCNEUTRAL"
-		elseif reaction == 3 then
-			return "NPCUNFRIENDLY"
-		elseif reaction <= 2 then
-			return "NPCHOSTILE"
-		end
+	local reaction = UnitReaction(unit, "player")
+	if not canaccessvalue(reaction) or not reaction then return nil end
+
+	if reaction >= 5 then
+		return "NPCFRIENDLY"
+	elseif reaction == 4 then
+		return "NPCNEUTRAL"
+	elseif reaction == 3 then
+		return "NPCUNFRIENDLY"
+	elseif reaction <= 2 then
+		return "NPCHOSTILE"
 	end
 
 	return nil
@@ -70,20 +71,19 @@ local function SetTooltipGradient(unit, updateText)
 	if not unit then return end
 	if not isTooltipGradientEnabled and (not E.private.tooltip.enable or not E.db.ElvUI_EltreumUI.skins.gradienttooltip or not E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable) then return end
 	if GameTooltip and GameTooltip:IsForbidden() then return end
-	if not ElvUI_EltreumUI:IsThisASafeSecret() or not canaccessvalue(unit) then return end
+	if not canaccessvalue(unit) then return end
 
 	local isPlayer = UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit))
-	local reaction = not isPlayer and UnitReaction(unit, "player") or nil
-	local colorKey = ResolveTooltipColorKey(unit, reaction, isPlayer)
+	local colorKey = ResolveTooltipColorKey(unit, isPlayer)
 	if not colorKey and isPlayer then return end
 
-	if updateText then
+	if updateText and colorKey then
 		local textLeft1 = GameTooltipTextLeft1 or _G["GameTooltipTextLeft1"]
 		if textLeft1 then
 			GameTooltipTextLeft1 = textLeft1
 			local tooltipname = textLeft1:GetText()
-			if tooltipname and canaccessvalue(tooltipname) then
-				if colorKey and (tooltipname ~= textLeft1.EltruismLastGradientText or colorKey ~= textLeft1.EltruismLastColorKey) then
+			if canaccessvalue(tooltipname) and tooltipname then
+				if tooltipname ~= textLeft1.EltruismLastGradientText or colorKey ~= textLeft1.EltruismLastColorKey then
 					local strippedName = E:StripString(tooltipname)
 					local gradientText = ElvUI_EltreumUI:GradientName(strippedName, colorKey)
 					if gradientText then
@@ -165,8 +165,8 @@ function ElvUI_EltreumUI:TooltipGradient()
 	if GameTooltip and GameTooltip:IsForbidden() then return end
 	if not E.db.ElvUI_EltreumUI then return end
 
-	local fixunit = TT:GetDisplayedUnit(_G.GameTooltip)
-	if fixunit and canaccessvalue(fixunit) then
+	local fixunit = TT:GetUnitToken(GameTooltip)
+	if fixunit then
 		SetTooltipGradient(fixunit, true)
 	end
 end
@@ -179,8 +179,8 @@ function ElvUI_EltreumUI:TooltipStatusBarGradient()
 	if not GameTooltip or GameTooltip:IsForbidden() or not GameTooltip:IsShown() then return end
 	GameTooltipStatusBar = statusBar
 
-	local fixunit = TT:GetDisplayedUnit(GameTooltip)
-	if fixunit and canaccessvalue(fixunit) then
+	local fixunit = TT:GetUnitToken(GameTooltip)
+	if fixunit then
 		SetTooltipGradient(fixunit, false)
 	end
 end
@@ -226,8 +226,8 @@ function ElvUI_EltreumUI:TooltipGradientHook()
 			self:SecureHookScript(_G.GameTooltipStatusBar, 'OnShow', 'TooltipStatusBarGradient')
 		end
 
-		local fixunit = TT:GetDisplayedUnit(_G.GameTooltip)
-		if fixunit and E:NotSecretValue(fixunit) then
+		local fixunit = TT:GetUnitToken(GameTooltip)
+		if fixunit then
 			SetTooltipGradient(fixunit, true)
 		end
 	else
