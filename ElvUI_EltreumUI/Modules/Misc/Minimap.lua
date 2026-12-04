@@ -5,6 +5,7 @@ local valuecolors = E.myClassColor
 local _G = _G
 local CreateFrame = _G.CreateFrame
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
+local C_Minimap = _G.C_Minimap
 local Minimap = _G.Minimap
 local GetPlayerFacing = _G.GetPlayerFacing
 local GetMinimapZoneText = _G.GetMinimapZoneText
@@ -15,8 +16,11 @@ local pairs = _G.pairs
 local hooksecurefunc = _G.hooksecurefunc
 local math = _G.math
 local mathabs = math.abs
+local mathacos = math.acos
+local mathcos = math.cos
 local mathfloor = math.floor
 local mathmax = math.max
+local mathpi = math.pi
 local utf8sub = _G.string.utf8sub
 local strfind = _G.string.find
 local EnumerateFrames = _G.EnumerateFrames
@@ -357,6 +361,51 @@ local hiddenPins = setmetatable({}, { __mode = "k" })
 local overlayClipFrame
 local clippedOverlays = setmetatable({}, { __mode = "k" })
 local lastEnumeratedFrame
+local minimapInsetApplied = false
+
+--inset blizzard objective arrow for rectangle minimap
+local function UpdateMinimapArrowInsets(crop, mapHeight)
+	if not C_Minimap or not C_Minimap.SetMinimapInsetInfo then return end
+
+	local useInsetIDs = _G.MinimapUtil and _G.MinimapUtil.UpdateInsetForFrame
+	if crop <= 0 then
+		if minimapInsetApplied then
+			if useInsetIDs then
+				for i = 1, 32 do
+					C_Minimap.ClearMinimapInsetInfo("EltruismRectInset" .. i)
+				end
+			else
+				C_Minimap.ClearMinimapInsetInfo()
+			end
+			minimapInsetApplied = false
+		end
+		return
+	end
+
+	local ratio = E:Clamp((mapHeight - (crop * 2) - 4) / mapHeight, 0.1, 0.99)
+	if useInsetIDs then
+		local arc = mathacos(ratio)
+		local step = arc / 8
+		local fullCircle = mathpi * 2
+		local id = 0
+		for i = 1, 8 do
+			local startAngle = (i - 1) * step
+			local endAngle = i * step
+			local scalar = E:Clamp(ratio / mathcos((startAngle + endAngle) * 0.5), 0.1, 1)
+			id = id + 1
+			C_Minimap.SetMinimapInsetInfo("EltruismRectInset" .. id, startAngle, endAngle, scalar, false)
+			id = id + 1
+			C_Minimap.SetMinimapInsetInfo("EltruismRectInset" .. id, fullCircle - endAngle, fullCircle - startAngle, scalar, false)
+			id = id + 1
+			C_Minimap.SetMinimapInsetInfo("EltruismRectInset" .. id, mathpi - endAngle, mathpi - startAngle, scalar, false)
+			id = id + 1
+			C_Minimap.SetMinimapInsetInfo("EltruismRectInset" .. id, mathpi + startAngle, mathpi + endAngle, scalar, false)
+		end
+	else
+		C_Minimap.SetMinimapInsetInfo(0, (mathpi * 2) - 0.001, ratio)
+	end
+	minimapInsetApplied = true
+end
 
 local skippedPinFrames = {
 	["MinimapBackdrop"] = true,
@@ -451,6 +500,19 @@ local function OnPinShow(self)
 	end
 end
 
+local function ClipMinimapOverlay(frame)
+	local level = frame:GetFrameLevel()
+	local origClips = frame:DoesClipChildren()
+	if clippedOverlays[frame] == nil then
+		clippedOverlays[frame] = origClips
+	end
+	frame:SetParent(overlayClipFrame)
+	frame:SetFrameLevel(mathmax(level, overlayClipFrame:GetFrameLevel() + 1))
+	if origClips then
+		frame:SetClipsChildren(false)
+	end
+end
+
 local function ApplyPinClip(pin, yOfs)
 	if clipHalfHeight <= 0 then
 		if pin.EltruismHidden then
@@ -465,6 +527,9 @@ local function ApplyPinClip(pin, yOfs)
 		end
 	end
 	if yOfs then
+		if overlayClipFrame and pin:GetParent() == Minimap and not pin:IsProtected() then
+			ClipMinimapOverlay(pin)
+		end
 		local shouldShow = mathabs(yOfs * pin:GetScale()) <= clipHalfHeight
 		if shouldShow == (pin.EltruismHidden == true) then
 			SetMinimapPinShown(pin, shouldShow)
@@ -485,7 +550,7 @@ local function OnPinSetPoint(self, point, arg2, arg3, arg4, arg5)
 			yOfs = arg5
 		elseif arg2 == Minimap and type(arg4) == "number" then
 			yOfs = arg4
-		elseif type(arg2) == "number" and type(arg3) == "number" and self:GetParent() == Minimap then
+		elseif type(arg2) == "number" and type(arg3) == "number" and (self:GetParent() == Minimap or self:GetParent() == overlayClipFrame) then
 			yOfs = arg3
 		end
 		if yOfs then
@@ -545,19 +610,6 @@ local function IsFullMinimapOverlay(frame)
 	return mathabs(x1 or 0) <= 1 and mathabs(y1 or 0) <= 1 and mathabs(x2 or 0) <= 1 and mathabs(y2 or 0) <= 1
 end
 
-local function ClipMinimapOverlay(frame)
-	local level = frame:GetFrameLevel()
-	local origClips = frame:DoesClipChildren()
-	if clippedOverlays[frame] == nil then
-		clippedOverlays[frame] = origClips
-	end
-	frame:SetParent(overlayClipFrame)
-	frame:SetFrameLevel(mathmax(level, overlayClipFrame:GetFrameLevel() + 1))
-	if origClips then
-		frame:SetClipsChildren(false)
-	end
-end
-
 local function HookMinimapPin(pin)
 	hookedPins[pin] = true
 	hooksecurefunc(pin, "SetAlpha", OnPinSetAlpha)
@@ -569,14 +621,18 @@ end
 local function ProcessMinimapChild(child)
 	if not IsSkippedMinimapChild(child) then
 		if overlayClipFrame and IsFullMinimapOverlay(child) then
+			local isNew = clippedOverlays[child] == nil
 			ClipMinimapOverlay(child)
+			return isNew
 		elseif not hookedPins[child] and child:GetNumPoints() <= 1 then
 			HookMinimapPin(child)
+			return true
 		end
 	end
+	return false
 end
 
-local function ScanMinimapViaEnumerate(full, grew)
+local function ScanMinimapViaEnumerate(full, expectedNew)
 	local startFrame = (not full) and lastEnumeratedFrame or nil
 	local found = 0
 	local frame = EnumerateFrames(startFrame)
@@ -585,14 +641,15 @@ local function ScanMinimapViaEnumerate(full, grew)
 		if (not E.Modern and not frame:IsForbidden()) or (E.Modern and frame:CanBeAccessedInContext()) then
 			local parent = frame:GetParent()
 			if E:NotSecretValue(parent) and parent == Minimap then
-				ProcessMinimapChild(frame)
-				found = found + 1
+				if ProcessMinimapChild(frame) then
+					found = found + 1
+				end
 			end
 		end
 		frame = EnumerateFrames(frame)
 	end
-	if not full and startFrame and grew and found == 0 then
-		ScanMinimapViaEnumerate(true, false)
+	if not full and startFrame and expectedNew > 0 and found < expectedNew then
+		ScanMinimapViaEnumerate(true, 0)
 	end
 end
 
@@ -601,14 +658,14 @@ local function ScanMinimapPins(force)
 	if not force and numChildren == lastMinimapChildCount then
 		return
 	end
-	local grew = numChildren > lastMinimapChildCount
+	local expectedNew = numChildren - lastMinimapChildCount
 	if numChildren <= MAX_DIRECT_CHILDREN then
 		local children = { Minimap:GetChildren() }
 		for i = 1, #children do
 			ProcessMinimapChild(children[i])
 		end
 	else
-		ScanMinimapViaEnumerate(force, grew)
+		ScanMinimapViaEnumerate(force, expectedNew)
 	end
 	lastMinimapChildCount = Minimap:GetNumChildren()
 end
@@ -639,6 +696,7 @@ function ElvUI_EltreumUI:UpdateMinimapPinClip()
 		clipHalfHeight = 0
 		lastMinimapChildCount = 0
 		lastEnumeratedFrame = nil
+		UpdateMinimapArrowInsets(0)
 		if pinClipActive then
 			pinClipFrame:UnregisterAllEvents()
 			pinClipFrame:SetScript("OnUpdate", nil)
@@ -667,6 +725,7 @@ function ElvUI_EltreumUI:UpdateMinimapPinClip()
 
 	local mapHeight = Minimap:GetHeight() or E.MinimapSize or 140
 	clipHalfHeight = ((mapHeight - (crop * 2)) * 0.5) - 2
+	UpdateMinimapArrowInsets(crop, mapHeight)
 
 	local targetLevel = Minimap:GetFrameLevel() + 2
 	if not overlayClipFrame then
