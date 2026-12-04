@@ -43,8 +43,8 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	E.db["movers"]["ElvAB_4"] = "BOTTOM,ElvUIParent,BOTTOM,0,175"
 	E.db["movers"]["PetAB"] = "BOTTOM,ElvUIParent,BOTTOM,-319,146"
 	E.db["movers"]["ElvUF_PetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-318,223"
-	E.db["movers"]["ElvUF_PlayerCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-280,265"
-	E.db["movers"]["ElvUF_TargetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,280,265"
+	E.db["movers"]["ElvUF_PlayerCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-270,265"
+	E.db["movers"]["ElvUF_TargetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,269,265"
 	E.db["movers"]["ShiftAB"] = "BOTTOM,ElvUIParent,BOTTOM,0,157"
 	E.db["movers"]["TotemTrackerMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,301"
 	E.db["movers"]["AdditionalPowerMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,260" --due to new monk/druid in mop
@@ -53,6 +53,16 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	E.db["movers"]["ThreatBarMover"] = "TOP,ElvUIParent,TOP,0,-43"
 	E.db["movers"]["PlayerPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-222,292"
 	E.db["movers"]["TargetPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,222,292"
+	E.db["movers"]["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-203"
+	E.db["movers"]["BuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-213,-43"
+	E.db["movers"]["DebuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-213,-133"
+	E.db["movers"]["ElvUIBagMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-1,23"
+	E.db["movers"]["MinimapMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-42"
+	E.db["movers"]["MoverEltruismInstanceDifficulty"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-116,-10"
+	E.db["movers"]["MoverEltruismLootText"] = "BOTTOM,ElvUIParent,BOTTOM,0,281"
+	E.db["movers"]["MoverEltruismMinimapLocation"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-7,-32"
+	E.db["movers"]["QueueStatusMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-126"
+	E.db["movers"]["VehicleLeaveButton"] = "TOPRIGHT,UIParent,TOPRIGHT,-182,-134"
 
 	-- UnitFrames
 	-- Focus
@@ -94,11 +104,11 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	-- Player
 	E.db["unitframe"]["units"]["player"]["CombatIcon"]["xOffset"] = 20
 	E.db["unitframe"]["units"]["player"]["RestIcon"]["anchorPoint"] = "LEFT"
-	E.db["unitframe"]["units"]["player"]["RestIcon"]["xOffset"] = 11
-	E.db["unitframe"]["units"]["player"]["RestIcon"]["yOffset"] = 16
+	E.db["unitframe"]["units"]["player"]["RestIcon"]["xOffset"] = 13
+	E.db["unitframe"]["units"]["player"]["RestIcon"]["yOffset"] = 33
 	E.db["unitframe"]["units"]["player"]["aurabar"]["height"] = 15
 	E.db["unitframe"]["units"]["player"]["aurabar"]["yOffset"] = 15
-	E.db["unitframe"]["units"]["player"]["aurabar"]["spacing"] = 17
+	E.db["unitframe"]["units"]["player"]["aurabar"]["spacing"] = 10
 	E.db["unitframe"]["units"]["player"]["castbar"]["customTextFont"]["enable"] = true
 	E.db["unitframe"]["units"]["player"]["castbar"]["customTimeFont"]["enable"] = true
 	E.db["unitframe"]["units"]["player"]["castbar"]["height"] = 10
@@ -107,6 +117,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	E.db["unitframe"]["units"]["player"]["castbar"]["iconYOffset"] = 5
 	E.db["unitframe"]["units"]["player"]["castbar"]["yOffsetText"] = 4
 	E.db["unitframe"]["units"]["player"]["castbar"]["yOffsetTime"] = 4
+	E.db["unitframe"]["units"]["player"]["castbar"]["width"] = 250
 	E.db["unitframe"]["units"]["player"]["classbar"]["enable"] = false
 	if E.db["unitframe"]["units"]["player"]["customTexts"] then
 		if E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumHealth"] then
@@ -139,7 +150,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	E.db["unitframe"]["units"]["target"]["CombatIcon"]["xOffset"] = -20
 	E.db["unitframe"]["units"]["target"]["aurabar"]["yOffset"] = 20
 	E.db["unitframe"]["units"]["target"]["aurabar"]["height"] = 15
-	E.db["unitframe"]["units"]["target"]["aurabar"]["spacing"] = 17
+	E.db["unitframe"]["units"]["target"]["aurabar"]["spacing"] = 10
 	E.db["unitframe"]["units"]["target"]["buffs"]["spacing"] = 7
 	E.db["unitframe"]["units"]["target"]["castbar"]["customTextFont"]["enable"] = true
 	E.db["unitframe"]["units"]["target"]["castbar"]["customTimeFont"]["enable"] = true
@@ -150,6 +161,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	E.db["unitframe"]["units"]["target"]["castbar"]["yOffsetText"] = 4
 	E.db["unitframe"]["units"]["target"]["castbar"]["yOffsetTime"] = 4
 	E.db["unitframe"]["units"]["target"]["castbar"]["iconPosition"] = "RIGHT"
+	E.db["unitframe"]["units"]["target"]["castbar"]["width"] = 250
 	if E.db["unitframe"]["units"]["target"]["customTexts"] then
 		if E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetHealth"] then
 			E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetHealth"]["attachTextTo"] = "Frame"
@@ -293,6 +305,16 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	E.db["ElvUI_EltreumUI"]["borders"]["yplayercast"] = 40
 	E.db["ElvUI_EltreumUI"]["borders"]["ytarget"] = 39
 	E.db["ElvUI_EltreumUI"]["borders"]["ytargettarget"] = 39
+
+	--new
+	E.db["ElvUI_EltreumUI"]["otherstuff"]["rectangleMinimap"]["enable"] = true
+	E.db["ElvUI_EltreumUI"]["unitframes"]["gradientmode"]["nporientation"] = "HORIZONTAL"
+	E.db["auras"]["buffs"]["height"] = 22
+	E.db["auras"]["buffs"]["size"] = 32
+	E.db["auras"]["buffs"]["keepSizeRatio"] = false
+	E.db["auras"]["debuffs"]["height"] = 22
+	E.db["auras"]["debuffs"]["size"] = 32
+	E.db["auras"]["debuffs"]["keepSizeRatio"] = false
 
 	--E:UpdateLayout()
 	--E:UpdateUnitFrames()
