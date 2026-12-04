@@ -315,6 +315,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	E.db["auras"]["debuffs"]["height"] = 22
 	E.db["auras"]["debuffs"]["size"] = 32
 	E.db["auras"]["debuffs"]["keepSizeRatio"] = false
+	E.db["general"]["minimap"]["icons"]["mail"]["xOffset"] = 8
 
 	--E:UpdateLayout()
 	--E:UpdateUnitFrames()
