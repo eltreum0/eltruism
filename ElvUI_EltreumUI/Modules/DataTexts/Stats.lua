@@ -131,6 +131,30 @@ local GetPvpPowerHealing = _G.GetPvpPowerHealing
 local canaccessvalue = _G.canaccessvalue
 local UnitDefense = _G.UnitDefense or _G.UnitDefenseSkill
 local BreakUpLargeNumbers = _G.BreakUpLargeNumbers
+local AbbreviateNumbers = _G.AbbreviateNumbers
+
+local mp5AbbrevConfig = E.Modern and {
+	breakpointData = {
+		{
+			breakpoint = 0,
+			abbreviation = "",
+			fractionDivisor = 1,
+			significandDivisor = 0.2,
+			abbreviationIsGlobal = false,
+		},
+	},
+}
+local speedAbbrevConfig = E.Modern and {
+	breakpointData = {
+		{
+			breakpoint = 0,
+			abbreviation = "",
+			fractionDivisor = 1,
+			significandDivisor = _G.BASE_MOVEMENT_SPEED * 0.01,
+			abbreviationIsGlobal = false,
+		},
+	},
+}
 
 local invBaseSpeed = 100 / _G.BASE_MOVEMENT_SPEED
 local versatilityLabel = E:ShortenString(STATS.STAT_VERSATILITY, 4)
@@ -141,10 +165,10 @@ local avoidanceLabel = E:ShortenString(STATS.STAT_AVOIDANCE, 5)
 
 --prebuild format strings on valuecolor changes to avoid allocations per update
 local cachedHex, naText
-local tooltipNumFormat, tooltipPctFormat, tooltipFloatFormat, tooltipSecFormat, tooltipSpeedFormat, tooltipVersFormat, tooltipExpFormat, tooltipResilFormat, tooltipBreakdownFormat
-local stat1Format, stat1CritNA, stat1HasteNA, stat1BothNA
-local stat2Format, stat2FirstNA, stat2SecondNA, stat2BothNA
-local stat3Format, stat3DodgeNA, stat3ClassicFormat
+local tooltipNumFormat, tooltipPctFormat, tooltipFloatFormat, tooltipSecFormat, tooltipSpeedFormat, tooltipSpeedStrFormat, tooltipVersFormat, tooltipExpFormat, tooltipResilFormat, tooltipBreakdownFormat
+local stat1Format, stat1HasteNA
+local stat2Format, stat2SecondNA
+local stat3Format, stat3ClassicFormat
 
 local function ValueColorUpdate(_, hex)
 	if cachedHex == hex then return end
@@ -156,6 +180,7 @@ local function ValueColorUpdate(_, hex)
 	tooltipFloatFormat = hex.."%.2f|r"
 	tooltipSecFormat = hex.."%.2fs|r"
 	tooltipSpeedFormat = hex.."%.0f%%|r"
+	tooltipSpeedStrFormat = hex.."%s%%|r"
 	tooltipVersFormat = hex.."%.2f%% / %.2f%%|r"
 	tooltipExpFormat = hex.."%d (%.2f%%)|r"
 	tooltipResilFormat = hex.."%s (%.2f%%)|r"
@@ -164,17 +189,13 @@ local function ValueColorUpdate(_, hex)
 	local critPrefix = STATS.CRIT_ABBR..": "..hex
 	local hastePrefix = "|r "..STATS.STAT_HASTE..": "..hex
 	stat1Format = critPrefix.."%.1f%%"..hastePrefix.."%.1f%%|r"
-	stat1CritNA = critPrefix.."%s"..hastePrefix.."%.1f%%|r"
 	stat1HasteNA = critPrefix.."%.1f%%"..hastePrefix.."%s|r"
-	stat1BothNA = critPrefix.."%s"..hastePrefix.."%s|r"
 
 	if E.Retail then
 		local masteryPrefix = STATS.STAT_MASTERY..": "..hex
 		local versPrefix = "|r "..versatilityLabel..": "..hex
 		stat2Format = masteryPrefix.."%.2f%%"..versPrefix.."%.1f%%|r"
-		stat2FirstNA = masteryPrefix.."%s"..versPrefix.."%.1f%%|r"
 		stat2SecondNA = masteryPrefix.."%.2f%%"..versPrefix.."%s|r"
-		stat2BothNA = masteryPrefix.."%s"..versPrefix.."%s|r"
 	elseif E.Mists then
 		stat2Format = STATS.STAT_MASTERY..": "..hex.."%.2f%%|r "..STATS.HIT..": "..hex.."%.1f%%|r"
 	else
@@ -188,7 +209,6 @@ local function ValueColorUpdate(_, hex)
 		local armorPrefix = armorLabel..": "..hex
 		local dodgePrefix = "|r "..dodgeLabel..": "..hex
 		stat3Format = armorPrefix.."%s"..dodgePrefix.."%.2f%%|r"
-		stat3DodgeNA = armorPrefix.."%s"..dodgePrefix.."%s|r"
 	else
 		stat3ClassicFormat = avoidanceLabel..": "..hex.."%.2f%%|r "..defenseLabel..": "..hex.."%d|r"
 	end
@@ -323,19 +343,44 @@ end
 
 --stat helpers
 local function FormatStatNumber(value)
+	if E.Modern then
+		return BreakUpLargeNumbers(value)
+	end
 	return (value >= 1000 or value <= -1000) and BreakUpLargeNumbers(value) or value
+end
+
+local function FormatShortStatNumber(value)
+	return E.Modern and E:AbbreviateNumbers(value, E.Abbreviate.short) or E:ShortValue(value)
+end
+
+local lastRetailUseSpellCrit
+local function GetRetailCrit()
+	local crit = GetCritChance()
+	local spellCrit = GetSpellCritChance()
+	if canaccessvalue(crit) and canaccessvalue(spellCrit) then
+		lastRetailUseSpellCrit = spellCrit > crit
+	end
+	if lastRetailUseSpellCrit ~= nil then
+		return lastRetailUseSpellCrit and spellCrit or crit
+	end
+	local statType = GetCombatStatType()
+	return (statType == "SPELL" or statType == "HEAL") and spellCrit or crit
+end
+
+local lastRetailUseRangedHaste
+local function GetRetailHaste()
+	local haste = GetHaste()
+	local rangedHaste = GetRangedHaste()
+	if canaccessvalue(haste) and canaccessvalue(rangedHaste) then
+		lastRetailUseRangedHaste = rangedHaste > haste
+	end
+	return lastRetailUseRangedHaste and rangedHaste or haste
 end
 
 local function GetTotalAttackPower(ranged)
 	local basePower, posBuff, negBuff = (ranged and UnitRangedAttackPower or UnitAttackPower)("player")
-	if E.Modern then
-		if not canaccessvalue(basePower) then
-			return basePower
-		elseif not canaccessvalue(posBuff) then
-			return posBuff
-		elseif not canaccessvalue(negBuff) then
-			return negBuff
-		end
+	if E.Modern and (not canaccessvalue(basePower) or not canaccessvalue(posBuff) or not canaccessvalue(negBuff)) then
+		return
 	end
 	return basePower + posBuff + negBuff
 end
@@ -345,7 +390,7 @@ local function GetBestSpellDamage()
 	for i = 2, 7 do
 		local schoolDamage = GetSpellBonusDamage(i)
 		if E.Modern and not canaccessvalue(schoolDamage) then
-			return schoolDamage
+			return
 		elseif not maxDamage or schoolDamage > maxDamage then
 			maxDamage = schoolDamage
 		end
@@ -368,12 +413,8 @@ local function GetHitValue(statType)
 		rating = GetCombatRatingBonus(6)
 		hitMod = GetHitModifier()
 	end
-	if E.Modern then
-		if not canaccessvalue(rating) then
-			return rating
-		elseif not canaccessvalue(hitMod) then
-			return hitMod
-		end
+	if E.Modern and (not canaccessvalue(rating) or not canaccessvalue(hitMod)) then
+		return
 	end
 	return rating + hitMod
 end
@@ -381,10 +422,8 @@ end
 local function GetTotalRangedHaste()
 	if E.Forever then
 		local baseHaste, ammoHaste = GetRangedHaste()
-		if not canaccessvalue(baseHaste) then
-			return baseHaste
-		elseif ammoHaste and not canaccessvalue(ammoHaste) then
-			return ammoHaste
+		if not canaccessvalue(baseHaste) or not canaccessvalue(ammoHaste) then
+			return
 		end
 		return baseHaste + (ammoHaste or 0)
 	end
@@ -398,33 +437,43 @@ local function AddUnitStatLine(statIndex, showBreakdown)
 	local label = statLabels[statIndex]
 	if showBreakdown and (not E.Modern or (canaccessvalue(basestat) and canaccessvalue(currentstat) and canaccessvalue(statbuff) and canaccessvalue(statnerf))) then
 		DT.tooltip:AddDoubleLine(label, stringformat(tooltipBreakdownFormat, FormatStatNumber(currentstat), FormatStatNumber(basestat - statbuff - statnerf), FormatStatNumber(statbuff), FormatStatNumber(mathabs(statnerf))), 1, 1, 1)
-	elseif not E.Modern or canaccessvalue(currentstat) then
-		DT.tooltip:AddDoubleLine(label, stringformat(tooltipNumFormat, FormatStatNumber(currentstat)), 1, 1, 1)
 	else
-		DT.tooltip:AddDoubleLine(label, naText, 1, 1, 1)
+		DT.tooltip:AddDoubleLine(label, stringformat(tooltipNumFormat, FormatStatNumber(currentstat)), 1, 1, 1)
 	end
 end
 
 local function AddNumberLine(label, value)
-	if not E.Modern or canaccessvalue(value) then
-		DT.tooltip:AddDoubleLine(label, stringformat(tooltipNumFormat, FormatStatNumber(value)), 1, 1, 1)
-	else
-		DT.tooltip:AddDoubleLine(label, naText, 1, 1, 1)
-	end
+	DT.tooltip:AddDoubleLine(label, stringformat(tooltipNumFormat, FormatStatNumber(value)), 1, 1, 1)
 end
 
 local function AddPercentLine(label, value)
-	if not E.Modern or canaccessvalue(value) then
-		DT.tooltip:AddDoubleLine(label, stringformat(tooltipPctFormat, value), 1, 1, 1)
+	DT.tooltip:AddDoubleLine(label, stringformat(tooltipPctFormat, value), 1, 1, 1)
+end
+
+local function AddOptionalNumberLine(label, value)
+	if value then
+		AddNumberLine(label, value)
 	else
 		DT.tooltip:AddDoubleLine(label, naText, 1, 1, 1)
 	end
 end
 
+local function AddOptionalPercentLine(label, value)
+	if value then
+		AddPercentLine(label, value)
+	else
+		DT.tooltip:AddDoubleLine(label, naText, 1, 1, 1)
+	end
+end
+
+local cachedHasMana
 local function AddResourceRegenLines()
 	local powerType = UnitPowerType("player")
 	local maxMana = UnitPowerMax("player", 0)
-	if ((not E.Modern or canaccessvalue(maxMana)) and maxMana > 0) or powerType == 0 then
+	if not E.Modern or canaccessvalue(maxMana) then
+		cachedHasMana = maxMana > 0
+	end
+	if cachedHasMana or powerType == 0 then
 		local baseRegen, combatRegen = GetManaRegen()
 		if not E.Modern or (canaccessvalue(baseRegen) and canaccessvalue(combatRegen)) then
 			baseRegen = mathfloor(baseRegen * 5)
@@ -435,35 +484,21 @@ local function AddResourceRegenLines()
 				AddNumberLine(LABELS.MANA_REGEN, baseRegen)
 				AddNumberLine(LABELS.MANA_REGEN_COMBAT, combatRegen)
 			end
+		elseif E.Retail then
+			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN, stringformat(tooltipNumFormat, AbbreviateNumbers(combatRegen, mp5AbbrevConfig)), 1, 1, 1)
 		else
-			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN, naText, 1, 1, 1)
-			if not E.Retail then
-				DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN_COMBAT, naText, 1, 1, 1)
-			end
+			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN, stringformat(tooltipNumFormat, AbbreviateNumbers(baseRegen, mp5AbbrevConfig)), 1, 1, 1)
+			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN_COMBAT, stringformat(tooltipNumFormat, AbbreviateNumbers(combatRegen, mp5AbbrevConfig)), 1, 1, 1)
 		end
 	end
 	if powerType == 3 then
-		local regen = GetPowerRegen()
-		if not E.Modern or canaccessvalue(regen) then
-			DT.tooltip:AddDoubleLine(LABELS.STAT_ENERGY_REGEN, stringformat(tooltipFloatFormat, regen), 1, 1, 1)
-		else
-			DT.tooltip:AddDoubleLine(LABELS.STAT_ENERGY_REGEN, naText, 1, 1, 1)
-		end
+		DT.tooltip:AddDoubleLine(LABELS.STAT_ENERGY_REGEN, stringformat(tooltipFloatFormat, GetPowerRegen()), 1, 1, 1)
 	elseif powerType == 2 then
-		local regen = GetPowerRegen()
-		if not E.Modern or canaccessvalue(regen) then
-			DT.tooltip:AddDoubleLine(LABELS.STAT_FOCUS_REGEN, stringformat(tooltipFloatFormat, regen), 1, 1, 1)
-		else
-			DT.tooltip:AddDoubleLine(LABELS.STAT_FOCUS_REGEN, naText, 1, 1, 1)
-		end
+		DT.tooltip:AddDoubleLine(LABELS.STAT_FOCUS_REGEN, stringformat(tooltipFloatFormat, GetPowerRegen()), 1, 1, 1)
 	end
 	if E.myclass == "DEATHKNIGHT" then
 		local _, runeDuration = GetRuneCooldown(1)
-		if not E.Modern or canaccessvalue(runeDuration) then
-			DT.tooltip:AddDoubleLine(LABELS.STAT_RUNE_REGEN, stringformat(tooltipSecFormat, runeDuration), 1, 1, 1)
-		else
-			DT.tooltip:AddDoubleLine(LABELS.STAT_RUNE_REGEN, naText, 1, 1, 1)
-		end
+		DT.tooltip:AddDoubleLine(LABELS.STAT_RUNE_REGEN, stringformat(tooltipSecFormat, runeDuration), 1, 1, 1)
 	end
 end
 
@@ -484,7 +519,7 @@ local function AddMovementSpeedLine()
 	if not E.Modern or canaccessvalue(speed) then
 		DT.tooltip:AddDoubleLine(LABELS.STAT_MOVEMENT_SPEED, stringformat(tooltipSpeedFormat, speed * invBaseSpeed), 1, 1, 1)
 	else
-		DT.tooltip:AddDoubleLine(LABELS.STAT_MOVEMENT_SPEED, naText, 1, 1, 1)
+		DT.tooltip:AddDoubleLine(LABELS.STAT_MOVEMENT_SPEED, stringformat(tooltipSpeedStrFormat, AbbreviateNumbers(speed, speedAbbrevConfig)), 1, 1, 1)
 	end
 end
 
@@ -515,9 +550,6 @@ local function EltruismStatsDatatextOnEnter()
 	DT.tooltip:ClearLines()
 
 	if E.Retail then
-		local crit = GetCritChance()
-		local spellCrit = GetSpellCritChance()
-		local retailCrit = (canaccessvalue(crit) and canaccessvalue(spellCrit)) and mathmax(crit, spellCrit) or (canaccessvalue(crit) and spellCrit or crit)
 		local versRatingDmg, versBonusDmg = GetCombatRatingBonus(29), GetVersatilityBonus(29)
 		local versRatingDef, versBonusDef = GetCombatRatingBonus(31), GetVersatilityBonus(31)
 		local _, effectiveArmor = UnitArmor("player")
@@ -535,8 +567,8 @@ local function EltruismStatsDatatextOnEnter()
 		--enhancements
 		DT.tooltip:AddLine(" ")
 		DT.tooltip:AddLine(STATS.STAT_CATEGORY_ENHANCEMENTS)
-		AddPercentLine(LABELS.STAT_CRITICAL_STRIKE, retailCrit)
-		AddPercentLine(LABELS.STAT_HASTE, GetHaste())
+		AddPercentLine(LABELS.STAT_CRITICAL_STRIKE, GetRetailCrit())
+		AddPercentLine(LABELS.STAT_HASTE, GetRetailHaste())
 		AddPercentLine(LABELS.STAT_MASTERY, GetMasteryEffect())
 		if canaccessvalue(versRatingDmg) and canaccessvalue(versBonusDmg) and canaccessvalue(versRatingDef) and canaccessvalue(versBonusDef) then
 			DT.tooltip:AddDoubleLine(LABELS.STAT_VERSATILITY, stringformat(tooltipVersFormat, versRatingDmg + versBonusDmg, versRatingDef + versBonusDef), 1, 1, 1)
@@ -568,8 +600,8 @@ local function EltruismStatsDatatextOnEnter()
 		--melee
 		DT.tooltip:AddLine(" ")
 		DT.tooltip:AddLine(STATS.STAT_CATEGORY_MELEE)
-		AddNumberLine(LABELS.MELEE_ATTACK_POWER, GetTotalAttackPower(false))
-		AddPercentLine(LABELS.HIT_MELEE, GetHitValue("MELEE"))
+		AddOptionalNumberLine(LABELS.MELEE_ATTACK_POWER, GetTotalAttackPower(false))
+		AddOptionalPercentLine(LABELS.HIT_MELEE, GetHitValue("MELEE"))
 		AddPercentLine(LABELS.STAT_CRITICAL_STRIKE, GetCritChance())
 		AddPercentLine(LABELS.STAT_HASTE, GetMeleeHaste())
 		if E.TBC or E.Wrath then
@@ -586,17 +618,17 @@ local function EltruismStatsDatatextOnEnter()
 		--ranged
 		DT.tooltip:AddLine(" ")
 		DT.tooltip:AddLine(STATS.STAT_CATEGORY_RANGED)
-		AddNumberLine(LABELS.RANGED_ATTACK_POWER, GetTotalAttackPower(true))
-		AddPercentLine(LABELS.HIT_RANGED, GetHitValue("RANGED"))
+		AddOptionalNumberLine(LABELS.RANGED_ATTACK_POWER, GetTotalAttackPower(true))
+		AddOptionalPercentLine(LABELS.HIT_RANGED, GetHitValue("RANGED"))
 		AddPercentLine(LABELS.STAT_CRITICAL_STRIKE, GetRangedCritChance())
-		AddPercentLine(LABELS.STAT_HASTE, GetTotalRangedHaste())
+		AddOptionalPercentLine(LABELS.STAT_HASTE, GetTotalRangedHaste())
 
 		--spell
 		DT.tooltip:AddLine(" ")
 		DT.tooltip:AddLine(STATS.STAT_CATEGORY_SPELL)
 		AddSpellDamageLines()
 		AddNumberLine(LABELS.STAT_SPELLHEALING, GetSpellBonusHealing())
-		AddPercentLine(LABELS.HIT_SPELL, GetHitValue("SPELL"))
+		AddOptionalPercentLine(LABELS.HIT_SPELL, GetHitValue("SPELL"))
 		AddPercentLine(LABELS.STAT_CRITICAL_STRIKE, spellCrit)
 		AddPercentLine(LABELS.STAT_HASTE, UnitSpellHaste("player"))
 		if not E.Mists then
@@ -698,45 +730,21 @@ end
 --haste and crit datatext
 local function EltruismStatsDatatext1(dt)
 	if E.Retail then
-		local critChance = GetCritChance()
-		local spellCritChance = GetSpellCritChance()
-		local retailHaste = GetHaste()
-		local rangedHaste = GetRangedHaste()
-		local canAccessCrit = canaccessvalue(critChance) and canaccessvalue(spellCritChance)
-		local canAccessHaste = canaccessvalue(retailHaste) and canaccessvalue(rangedHaste)
-		if canAccessCrit and canAccessHaste then
-			dt.text:SetFormattedText(stat1Format, mathmax(critChance, spellCritChance), mathmax(retailHaste, rangedHaste))
-		elseif canAccessHaste then
-			dt.text:SetFormattedText(stat1CritNA, STATS.NOT_APPLICABLE, mathmax(retailHaste, rangedHaste))
-		elseif canAccessCrit then
-			dt.text:SetFormattedText(stat1HasteNA, mathmax(critChance, spellCritChance), STATS.NOT_APPLICABLE)
-		else
-			dt.text:SetFormattedText(stat1BothNA, STATS.NOT_APPLICABLE, STATS.NOT_APPLICABLE)
-		end
+		dt.text:SetFormattedText(stat1Format, GetRetailCrit(), GetRetailHaste())
 	else
 		local statType = GetCombatStatType()
-		local critValue, hasteValue
 		if statType == "RANGED" then
-			critValue = GetRangedCritChance()
-			hasteValue = GetTotalRangedHaste()
+			local rangedHaste = GetTotalRangedHaste()
+			if rangedHaste then
+				dt.text:SetFormattedText(stat1Format, GetRangedCritChance(), rangedHaste)
+			else
+				dt.text:SetFormattedText(stat1HasteNA, GetRangedCritChance(), STATS.NOT_APPLICABLE)
+			end
 		elseif statType == "SPELL" or statType == "HEAL" then
-			critValue = E.Modern and GetSpellCritChance() or mathmax(GetSpellCritChance(2), GetSpellCritChance(3), GetSpellCritChance(4), GetSpellCritChance(5), GetSpellCritChance(6), GetSpellCritChance(7))
-			hasteValue = UnitSpellHaste("player")
+			local critValue = E.Modern and GetSpellCritChance() or mathmax(GetSpellCritChance(2), GetSpellCritChance(3), GetSpellCritChance(4), GetSpellCritChance(5), GetSpellCritChance(6), GetSpellCritChance(7))
+			dt.text:SetFormattedText(stat1Format, critValue, UnitSpellHaste("player"))
 		else
-			critValue = GetCritChance()
-			hasteValue = GetMeleeHaste()
-		end
-
-		local canAccessCrit = not E.Modern or canaccessvalue(critValue)
-		local canAccessHaste = not E.Modern or canaccessvalue(hasteValue)
-		if canAccessCrit and canAccessHaste then
-			dt.text:SetFormattedText(stat1Format, critValue, hasteValue)
-		elseif canAccessHaste then
-			dt.text:SetFormattedText(stat1CritNA, STATS.NOT_APPLICABLE, hasteValue)
-		elseif canAccessCrit then
-			dt.text:SetFormattedText(stat1HasteNA, critValue, STATS.NOT_APPLICABLE)
-		else
-			dt.text:SetFormattedText(stat1BothNA, STATS.NOT_APPLICABLE, STATS.NOT_APPLICABLE)
+			dt.text:SetFormattedText(stat1Format, GetCritChance(), GetMeleeHaste())
 		end
 	end
 end
@@ -752,44 +760,39 @@ local function EltruismStatsDatatext2(dt)
 		local versBonusDmg = GetVersatilityBonus(29)
 		local versRatingDef = GetCombatRatingBonus(31)
 		local versBonusDef = GetVersatilityBonus(31)
-		local canAccessMastery = canaccessvalue(masteryEffect)
-		local canAccessVers = canaccessvalue(versRatingDmg) and canaccessvalue(versBonusDmg) and canaccessvalue(versRatingDef) and canaccessvalue(versBonusDef)
-		if canAccessMastery and canAccessVers then
+		if canaccessvalue(versRatingDmg) and canaccessvalue(versBonusDmg) and canaccessvalue(versRatingDef) and canaccessvalue(versBonusDef) then
 			dt.text:SetFormattedText(stat2Format, masteryEffect, mathmax(versRatingDmg + versBonusDmg, versRatingDef + versBonusDef))
-		elseif canAccessVers then
-			dt.text:SetFormattedText(stat2FirstNA, STATS.NOT_APPLICABLE, mathmax(versRatingDmg + versBonusDmg, versRatingDef + versBonusDef))
-		elseif canAccessMastery then
-			dt.text:SetFormattedText(stat2SecondNA, masteryEffect, STATS.NOT_APPLICABLE)
 		else
-			dt.text:SetFormattedText(stat2BothNA, STATS.NOT_APPLICABLE, STATS.NOT_APPLICABLE)
+			dt.text:SetFormattedText(stat2SecondNA, masteryEffect, STATS.NOT_APPLICABLE)
 		end
 	else
 		local statType = GetCombatStatType()
 		local hitVal = GetHitValue((statType == "HEAL") and "SPELL" or statType)
-		local canAccessHit = not E.Modern or canaccessvalue(hitVal)
 
 		if E.Mists then
 			dt.text:SetFormattedText(stat2Format, GetMasteryEffect(), hitVal)
 		else
 			--power
-			local power
+			local powerDisplay
 			if statType == "RANGED" then
-				power = GetTotalAttackPower(true)
+				local power = GetTotalAttackPower(true)
+				powerDisplay = power and FormatShortStatNumber(power) or STATS.NOT_APPLICABLE
 			elseif statType == "MELEE" then
-				power = GetTotalAttackPower(false)
+				local power = GetTotalAttackPower(false)
+				powerDisplay = power and FormatShortStatNumber(power) or STATS.NOT_APPLICABLE
 			elseif statType == "HEAL" then
 				local spellDmg = GetBestSpellDamage()
 				local spellHeal = GetSpellBonusHealing()
-				if not E.Modern or (canaccessvalue(spellDmg) and canaccessvalue(spellHeal)) then
-					power = mathmax(spellDmg, spellHeal)
+				if spellDmg and (not E.Modern or canaccessvalue(spellHeal)) then
+					powerDisplay = FormatShortStatNumber(mathmax(spellDmg, spellHeal))
 				else
-					power = spellHeal
+					powerDisplay = FormatShortStatNumber(spellHeal)
 				end
 			else
-				power = GetBestSpellDamage()
+				local power = GetBestSpellDamage()
+				powerDisplay = power and FormatShortStatNumber(power) or STATS.NOT_APPLICABLE
 			end
-			local powerDisplay = (not E.Modern or canaccessvalue(power)) and FormatStatNumber(power) or STATS.NOT_APPLICABLE
-			if canAccessHit then
+			if hitVal then
 				dt.text:SetFormattedText(stat2Format, powerDisplay, hitVal)
 			else
 				dt.text:SetFormattedText(stat2SecondNA, powerDisplay, STATS.NOT_APPLICABLE)
@@ -806,12 +809,7 @@ local function EltruismStatsDatatext3(dt)
 		local dodgeChance = GetDodgeChance()
 		--armor
 		local _, effectiveArmor = UnitArmor("player")
-		local armorDisplay = canaccessvalue(effectiveArmor) and FormatStatNumber(effectiveArmor) or STATS.NOT_APPLICABLE
-		if canaccessvalue(dodgeChance) then
-			dt.text:SetFormattedText(stat3Format, armorDisplay, dodgeChance)
-		else
-			dt.text:SetFormattedText(stat3DodgeNA, armorDisplay, STATS.NOT_APPLICABLE)
-		end
+		dt.text:SetFormattedText(stat3Format, FormatShortStatNumber(effectiveArmor), dodgeChance)
 	else
 		--defense
 		local baseDef, armorDef = UnitDefense("player")
