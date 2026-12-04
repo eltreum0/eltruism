@@ -194,7 +194,7 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.skins.simulationcraft = true
 		E.db.ElvUI_EltreumUI.skins.warpdeplete = true
 		E.db.ElvUI_EltreumUI.skins.bagsync = true
-		E.db.ElvUI_EltreumUI.skins.hekili = true
+		--E.db.ElvUI_EltreumUI.skins.hekili = true
 		E.db.ElvUI_EltreumUI.skins.omnicd = true
 		E.db.ElvUI_EltreumUI.skins.cell = true
 		E.db.ElvUI_EltreumUI.skins.dbm = true
