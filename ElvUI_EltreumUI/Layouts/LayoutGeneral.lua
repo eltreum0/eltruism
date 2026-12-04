@@ -2006,6 +2006,10 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	E.db["unitframe"]["units"]["target"]["buffs"]["height"] = 25
 	E.db["unitframe"]["units"]["target"]["buffs"]["keepSizeRatio"] = false
 	E.db["unitframe"]["units"]["target"]["buffs"]["maxDuration"] = 1200
+	E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]["group1"]["maxDuration"] = 1200
+	E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]["group2"]["maxDuration"] = 1200
+	E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]["group3"]["maxDuration"] = 1200
+	E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]["group4"]["maxDuration"] = 1200
 	E.db["unitframe"]["units"]["target"]["buffs"]["sizeOverride"] = 30
 	E.db["unitframe"]["units"]["target"]["buffs"]["sortDirection"] = "ASCENDING"
 	E.db["unitframe"]["units"]["target"]["buffs"]["spacing"] = 2

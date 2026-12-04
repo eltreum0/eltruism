@@ -79,7 +79,7 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 			E.db["unitframe"]["units"]["party"]["healPrediction"]["enable"] = true
 			E.db["general"]["itemLevel"]["totalLevelFontSize"] = E.Modern and 22 or 12
 			if E.Modern then
-				E.db["movers"]["ObjectiveFrameMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-245"
+				E.db["movers"]["ObjectiveFrameMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-4,254"
 			end
 
 			--update actionbar paging
@@ -102,7 +102,6 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 				E.db["unitframe"]["units"]["target"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
 				E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["enable"] = true
 				E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["filter"] = "HELPFUL"
-				E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["maxDuration"] = 300
 				E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["candidates"]["nameplateShowPersonal"] = 1
 				E.db["unitframe"]["units"]["pet"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
 				E.db["unitframe"]["units"]["focus"]["healPrediction"]["enable"] = true
@@ -145,6 +144,13 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 					end
 				end
 			end
+
+			--max duration for buffs
+			E.db["unitframe"]["units"]["target"]["buffs"]["maxDuration"] = 1200
+			E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]["group1"]["maxDuration"] = 1200
+			E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]["group2"]["maxDuration"] = 1200
+			E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]["group3"]["maxDuration"] = 1200
+			E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"]["group4"]["maxDuration"] = 1200
 
 			ElvUI_EltreumUI:Print(L["Settings for ElvUI were updated."])
 		end
