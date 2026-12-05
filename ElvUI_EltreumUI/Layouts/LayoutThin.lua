@@ -7,6 +7,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	ElvUI_EltreumUI:ResolutionOutline()
 	ElvUI_EltreumUI:UpdateEltruismSettings()
 
+	E.db.ElvUI_EltreumUI.unitframes.thinmode = true
 	E.db.ElvUI_EltreumUI.unitframes.thinmodeaurabars = true
 
 	E.db["ElvUI_EltreumUI"]["borders"]["borderautoadjust"] = false
@@ -91,7 +92,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	E.db["unitframe"]["units"]["focus"]["power"]["position"] = "CENTER"
 	E.db["unitframe"]["units"]["focus"]["power"]["xOffset"] = 0
 	E.db["unitframe"]["units"]["focus"]["power"]["yOffset"] = -10
-	E.db["unitframe"]["units"]["focus"]["name"]["text_format"] = "[name:eltruism:gradientshort] [eltruism:ReleafIconOutline:player] [eltruism:raidmarker]"
+	E.db["unitframe"]["units"]["focus"]["name"]["text_format"] = "[name:eltruism:gradientshort] [eltruism:Releafgradient:player] [eltruism:raidmarker]"
 
 	-- Party
 	E.db["unitframe"]["units"]["party"]["height"] = 35
@@ -309,7 +310,6 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 
 	--new
 	E.db["ElvUI_EltreumUI"]["otherstuff"]["rectangleMinimap"]["enable"] = true
-	E.db["ElvUI_EltreumUI"]["unitframes"]["gradientmode"]["nporientation"] = "HORIZONTAL"
 	E.db["auras"]["buffs"]["height"] = 22
 	E.db["auras"]["buffs"]["size"] = 32
 	E.db["auras"]["buffs"]["keepSizeRatio"] = false

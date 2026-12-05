@@ -12,6 +12,7 @@ local GetCVarDefault = _G.C_CVar and _G.C_CVar.GetCVarDefault or _G.GetCVarDefau
 
 function ElvUI_EltreumUI:SetupGeneralLayout()
 	if not E.db.movers then E.db.movers = {} end
+	E.db.ElvUI_EltreumUI.unitframes.thinmode = false
 	local width = GetPhysicalScreenSize()
 	-- Setup UI Scale
 	E.global["general"]["UIScale"] = 0.71111111111111
