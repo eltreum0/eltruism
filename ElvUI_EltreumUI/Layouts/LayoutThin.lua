@@ -131,6 +131,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 			E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumName"]["enable"] = true
 			E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumName"]["xOffset"] = 0
 			E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumName"]["yOffset"] = 12
+			E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumName"]["text_format"] = "[name:eltruism:gradient] [eltruism:Releafgradient:player] [eltruism:raidmarker]"
 		end
 		if E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPower"] then
 			E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPower"]["attachTextTo"] = "Frame"
@@ -173,7 +174,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 			E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetName"]["size"] = 14
 			E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetName"]["xOffset"] = 0
 			E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetName"]["yOffset"] = 12
-			E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetName"]["text_format"] = "[eltruism:raidmarker] [eltruism:ReleafIconOutline:player] [eltruism:difficulty][name:eltruism:gradientshort]"
+			E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetName"]["text_format"] = "[eltruism:raidmarker] [eltruism:Releafgradient:player] [eltruism:difficulty][name:eltruism:gradientshort]"
 		end
 		if E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetPower"] then
 			E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetPower"]["attachTextTo"] = "Frame"
