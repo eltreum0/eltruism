@@ -276,6 +276,7 @@ if _G.SuperTrackedFrameMixin then
 	local function CreateSuperTrackedFrame()
 		local frame = CreateFrame("Frame", "EltruismSuperTrackedFrame", E.UIParent)
 		frame:SetFrameStrata("BACKGROUND")
+		frame:SetFrameLevel(0)
 		frame:SetSize(100, 100)
 		frame:Hide()
 
