@@ -1852,6 +1852,13 @@ L["Show the distance below the waypoint"] = "Muestra la distancia debajo del pun
 L["Show the map pin or quest name below the waypoint"] = "Muestra el nombre del marcador de mapa o de la misión debajo del punto de ruta"
 L["Enable Quest Objective Text"] = "Activar texto de objetivos de misión"
 L["Show quest objective steps below tracked quest waypoints"] = "Muestra los pasos de objetivos de misión debajo de los puntos de ruta de misiones en seguimiento"
+L["Scroll Direction"] = "Dirección de desplazamiento"
+L["Change the direction that LootText scrolls"] = "Cambia la dirección en la que se desplaza LootText"
+L["Loss of Control"] = "Pérdida de control"
+L["Click to Announce Loss of Control"] = "Clic para anunciar Pérdida de control"
+L["Click the Loss of Control icon to announce the effect in chat"] = "Haz clic en el icono de Pérdida de control para anunciar el efecto en el chat"
+L["Auto"] = "Automático"
+L["Choose the chat channel for the Loss of Control announcement"] = "Elige el canal de chat para el anuncio de Pérdida de control"
 
 local L_esMX = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "esMX")
 if L_esMX then
