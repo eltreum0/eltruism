@@ -7,8 +7,7 @@
 	<Script file='Actionbars/Actionbars.lua'/>
 	<Script file='Addons/MeetingHorn.lua'/>
 	<Script file='Addons/PallyPower.lua'/>
-	<Script file='Borders/Borders.lua'/>
-	<Script file='Borders/BorderAdjust.lua'/>
+	<Include file='Borders/load_borders.xml'/>
 	<Script file='Character/CharacterPanelIcons.lua'/>
 	<Script file='Character/CharacterPanelSkin.lua'/>
 	<Script file='Character/ItemLevels.lua'/>

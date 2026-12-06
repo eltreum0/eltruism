@@ -362,29 +362,31 @@ function ElvUI_EltreumUI:PLAYER_LEVEL_UP()
 	end
 end
 
-local profileShadowPending = false
-local shadowUpdateGen = 0
+local profileSkinPending = false
+local skinUpdateGen = 0
 
-local function RunScheduledShadowUpdate(gen)
-	if gen ~= shadowUpdateGen then return end
+local function RunScheduledSkinUpdate(gen)
+	if gen ~= skinUpdateGen then return end
+	ElvUI_EltreumUI:UpdateBorders()
 	ElvUI_EltreumUI:UpdateShadows()
 end
 
-local function ScheduleShadowUpdate(delay)
-	shadowUpdateGen = shadowUpdateGen + 1
-	E:Delay(delay or 0.2, RunScheduledShadowUpdate, shadowUpdateGen)
+local function ScheduleSkinUpdate(delay)
+	skinUpdateGen = skinUpdateGen + 1
+	E:Delay(delay or 0.2, RunScheduledSkinUpdate, skinUpdateGen)
 end
 
 function ElvUI_EltreumUI:OnElvUIProfileChanged()
 	if not self.PEWInitialized then return end
-	profileShadowPending = true
+	profileSkinPending = true
 	ElvUI_EltreumUI:InvalidateAuraShadows()
+	ElvUI_EltreumUI:InvalidateAuraBorders()
 end
 
 function ElvUI_EltreumUI:OnElvUIUpdateEnd()
-	if not profileShadowPending then return end
-	profileShadowPending = false
-	ScheduleShadowUpdate(0.2)
+	if not profileSkinPending then return end
+	profileSkinPending = false
+	ScheduleSkinUpdate(0.2)
 end
 
 function ElvUI_EltreumUI:PLAYER_REGEN_ENABLED(event)
@@ -466,14 +468,11 @@ end
 
 local GetActiveTalentGroup = _G.GetActiveTalentGroup
 local currenttalentclassic = (E.ClassicSOD or E.TBC or E.Wrath) and GetActiveTalentGroup and GetActiveTalentGroup() or 0
-local function DelayedBorderAdjust()
-	ElvUI_EltreumUI:BorderAdjust()
-end
-local function DelayedBorders()
-	ElvUI_EltreumUI:Borders()
-end
-local function DelayedShowHideBorders()
-	ElvUI_EltreumUI:ShowHideBorders()
+local function DelayedSpecBorderAdjust()
+	if E.db.ElvUI_EltreumUI.borders.borders and E.db.ElvUI_EltreumUI.borders.borderautoadjust then
+		ElvUI_EltreumUI:BorderAdjust()
+		ElvUI_EltreumUI:UpdateBorders()
+	end
 end
 local function DelayedExpandedCharacterStats()
 	ElvUI_EltreumUI:ExpandedCharacterStats()
@@ -489,15 +488,13 @@ local function RefreshOnSpecChange()
 		ElvUI_EltreumUI:SetGroupRoleClassic()
 		if E.Modern or (E.ClassicSOD or E.Mists or E.TBC or E.Wrath) then
 			ElvUI_EltreumUI:NamePlateOptions()
-			ScheduleShadowUpdate(0.5)
+			ScheduleSkinUpdate(0.5)
 			if E.private.nameplates.enable then
 				ElvUI_EltreumUI:UpdateNPwithoutBar()
 			end
-			if E.db.ElvUI_EltreumUI.borders.borders then
-				E:Delay(2, DelayedBorderAdjust)
-				E:Delay(2, DelayedBorders)
+			if E.db.ElvUI_EltreumUI.borders.borders and E.db.ElvUI_EltreumUI.borders.borderautoadjust then
+				E:Delay(2, DelayedSpecBorderAdjust)
 			end
-			E:Delay(2, DelayedShowHideBorders)
 			E:Delay(0.5, DelayedExpandedCharacterStats)
 		end
 	end
@@ -608,7 +605,7 @@ function ElvUI_EltreumUI:Initialize()
 	end
 	--register the plugin config
 	EP:RegisterPlugin(addon, ElvUI_EltreumUI.Configtable,false,ElvUI_EltreumUI.Version)
-	--update shadows when ElvUI profile changes
+	--update shadows and borders when ElvUI profile changes
 	E.data.RegisterCallback(ElvUI_EltreumUI, 'OnProfileChanged', 'OnElvUIProfileChanged')
 	E.data.RegisterCallback(ElvUI_EltreumUI, 'OnProfileCopied', 'OnElvUIProfileChanged')
 	E.data.RegisterCallback(ElvUI_EltreumUI, 'OnProfileReset', 'OnElvUIProfileChanged')
