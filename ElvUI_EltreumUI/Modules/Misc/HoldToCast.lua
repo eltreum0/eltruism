@@ -91,6 +91,7 @@ local BONUS_STATE_CONDITIONS = "[bonusbar:1] 7; [bonusbar:2] 8; [bonusbar:3] 9; 
 
 local SECURE_UPDATE = [[
 	local isBar1, newstate, bf = self:GetAttribute("htc-isbar1"), self:GetAttribute("state-htcpage"), self:GetFrameRef("bindingFrame")
+	if newstate == nil then return end
 	local curMode, targetMode, mismatch = self:GetAttribute("htc-mode") or "home", "cleared", false
 
 	if not isBar1 and newstate == "home" then
@@ -383,10 +384,13 @@ local function ClearAllBindings(clearAttrs)
 			UnregisterStateDriver(pb.sf, "htcbonus")
 			pb.active = false
 		end
+		pb.sf:SetAttribute("state-htcpage", nil)
+		pb.sf:SetAttribute("state-htcbonus", nil)
+		pb.sf:SetAttribute("htc-mode", "cleared")
+		pb.sf:SetAttribute("htc-mismatch", false)
 		pb.mode, pb.page = "cleared", 0
 		if clearAttrs then
 			pb.sf:SetAttribute("htc-bind-count", 0)
-			pb.sf:SetAttribute("htc-mode", "cleared")
 			ClearTrailingAttrs(pb.sf, 1, pb.lastCount)
 			pb.lastCount = 0
 		end
