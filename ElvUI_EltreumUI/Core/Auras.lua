@@ -187,10 +187,10 @@ local EltruismModernEverythingEnemyDebuffGroups = {
 }
 
 local EltruismModernPlayerBuffs = {
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||PLAYER||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', useBlocklist = true },
-	{ filter = 'HELPFUL||!PLAYER||!EXTERNAL_DEFENSIVE', maxDuration = 300, useBlocklist = true },
+	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||BIG_DEFENSIVE||PLAYER||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, useBlocklist = true },
+	{ filter = 'HELPFUL||!PLAYER||!EXTERNAL_DEFENSIVE', maxDuration = 3600, useBlocklist = true },
 	{ filter = 'HELPFUL||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_IN_COMBAT', maxDuration = 300, useBlocklist = true },
 }
 
@@ -220,61 +220,61 @@ local minimalModernNameplateNPCBuffs = {
 }
 
 local EltruismModernNameplateNPCBuffs = {
-	{ filter = 'HELPFUL', candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT', candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT', candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
+	{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
+	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+	{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
+	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
 }
 
 local EltruismModernTargetBuffs = {
-	{ filter = 'HELPFUL', candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT', candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT', candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||!IMPORTANT', candidates = { isFromPlayerOrPlayerPet = true, isBossOrRoleAura = 1, isStealable = 1 } },
+	{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
+	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+	{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
+	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 3600, candidates = { isFromPlayerOrPlayerPet = true, isBossOrRoleAura = 1, isStealable = 1 } },
 	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1, isFromPlayerOrPlayerPet = 1 }, useBlocklist = true },
 }
 
 local EltruismModernFocusBuffs = {
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||RAID||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
+	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
+	{ filter = 'HELPFUL||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+	{ filter = 'HELPFUL||IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
+	{ filter = 'HELPFUL||RAID||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
+	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
 	{ filter = 'HELPFUL||!RAID||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
 }
 
 local EltruismModernBossBuffs = {
-	{ filter = 'HELPFUL', candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT', candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT', candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!IMPORTANT', candidates = { isBossOrRoleAura = 1, isStealable = 1 } },
+	{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
+	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+	{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
+	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!IMPORTANT', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 } },
 	{ filter = 'HELPFUL||!IMPORTANT||!RAID_IN_COMBAT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
 	{ filter = 'HELPFUL||RAID_IN_COMBAT||!PLAYER||!IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
 }
 
 local EltruismModernArenaBuffs = {
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', candidates = { isStealable = true }, useBlocklist = true },
-	{ filter = 'HELPFUL||RAID||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', candidates = { isStealable = 1 }, useBlocklist = true },
+	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 3600, candidates = { isStealable = true }, useBlocklist = true },
+	{ filter = 'HELPFUL||RAID||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
 	{ filter = 'HELPFUL||!RAID||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
 }
 
 local EltruismModernNameplatePlayerBuffs = {
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', candidates = { isStealable = true }, useBlocklist = true },
+	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 3600, candidates = { isStealable = true }, useBlocklist = true },
 	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
 }
 
 local EltruismModernNameplateFriendlyBuffs = {
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||!RAID_IN_COMBAT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, useBlocklist = true },
+	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+	{ filter = 'HELPFUL||!RAID_IN_COMBAT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 3600, useBlocklist = true },
 	{ filter = 'HELPFUL||RAID_IN_COMBAT||!PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, useBlocklist = true },
 }
 
