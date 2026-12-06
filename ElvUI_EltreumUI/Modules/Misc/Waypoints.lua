@@ -94,9 +94,6 @@ if _G.SuperTrackedFrameMixin then
 		GetTargetAlphaBaseValue = function(self)
 			if not C_SuperTrack.IsSuperTrackingAnything() then return 0 end
 
-			local instanceType = ElvUI_EltreumUI:IsInInstance(nil, nil, nil, true)
-			if instanceType ~= "none" and instanceType ~= "neighborhood" then return 0 end
-
 			local d = C_Navigation.GetDistance()
 			if not d or d <= 0 then return 0 end
 
@@ -119,15 +116,17 @@ if _G.SuperTrackedFrameMixin then
 		end,
 
 		GetTargetAlpha = function(self)
-			if not self.navFrame or not self.navFrame:GetCenter() then return 0 end
+			if not self.navFrame or not self.navFrame:GetCenter() then
+				return 0
+			end
 
 			if self.transparentUntil and self.transparentUntil > GetTime() then
 				return 0
 			end
 			self.transparentUntil = nil
 
-			local additionalFade = 1.0
-			if self:IsMouseOver() then
+			local targetAlpha = self:GetTargetAlphaBaseValue()
+			if targetAlpha > 0 and self:IsMouseOver() then
 				local mouseX, mouseY = GetCursorPosition()
 				local scale = UIParent:GetEffectiveScale()
 				mouseX = mouseX / scale
@@ -135,10 +134,33 @@ if _G.SuperTrackedFrameMixin then
 				local centerX, centerY = self:GetCenter()
 				self.mouseToNavVec:SetXY(mouseX - centerX, mouseY - centerY)
 				local mouseToNavDistanceSq = self.mouseToNavVec:GetLengthSquared()
-				additionalFade = ClampedPercentageBetween(mouseToNavDistanceSq, 0, self.navFrameRadiusSq * 2)
+				targetAlpha = targetAlpha * ClampedPercentageBetween(mouseToNavDistanceSq, 0, self.navFrameRadiusSq * 2)
 			end
 
-			return FrameDeltaLerp(self:GetAlpha(), self:GetTargetAlphaBaseValue() * additionalFade, 0.1)
+			local currentAlpha = self.currentAlpha
+			if currentAlpha == targetAlpha then
+				return targetAlpha
+			end
+
+			local alpha = FrameDeltaLerp(currentAlpha, targetAlpha, 0.1)
+			if mathabs(alpha - targetAlpha) < 0.004 then
+				alpha = targetAlpha
+			end
+			return alpha
+		end,
+
+		UpdateAlpha = function(self)
+			local alpha = self:GetTargetAlpha()
+			if alpha ~= self.currentAlpha then
+				self.currentAlpha = alpha
+				self:SetAlpha(alpha)
+			end
+		end,
+
+		ForceTransparentUntil = function(self, time)
+			self.currentAlpha = 0
+			self:SetAlpha(0)
+			self.transparentUntil = time
 		end,
 
 		UpdateOnUpdateState = function(self)
@@ -147,6 +169,7 @@ if _G.SuperTrackedFrameMixin then
 				self:SetScript("OnUpdate", self.OnUpdate)
 			else
 				self:SetScript("OnUpdate", nil)
+				self.currentAlpha = 0
 				self:SetAlpha(0)
 			end
 			UpdateTimeToArriveState()
@@ -187,6 +210,7 @@ if _G.SuperTrackedFrameMixin then
 			self:ClearAllPoints()
 			self.navFrame = nil
 			self:SetScript("OnUpdate", nil)
+			self.currentAlpha = 0
 			self:SetAlpha(0)
 		end,
 
@@ -226,6 +250,7 @@ if _G.SuperTrackedFrameMixin then
 			self:RegisterEvent("PLAYER_ENTERING_WORLD")
 			self:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 			self:SetScript("OnEvent", self.OnEvent)
+			self.currentAlpha = 0
 			self:SetAlpha(0)
 			self:Show()
 			self:CheckInitializeNavigationFrame()
