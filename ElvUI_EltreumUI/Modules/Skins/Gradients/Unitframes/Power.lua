@@ -558,14 +558,6 @@ function ElvUI_EltreumUI:GradientStagger()
 			end)
 			_G["ElvUF_Player_Stagger"].EltruismHook = true
 		end
-		if _G["ElvNP_TargetClassPowerStagger"] and not _G["ElvNP_TargetClassPowerStagger"].EltruismHook then
-			hooksecurefunc(_G["ElvNP_TargetClassPowerStagger"], "SetStatusBarColor", function(npstagger,r,g,b)
-				fallbackMin:SetRGBA(E:Clamp(r - 0.5, 0, 1), E:Clamp(g - 0.5, 0, 1), E:Clamp(b - 0.5, 0, 1), 1)
-				fallbackMax:SetRGBA(E:Clamp(r + 0.2, 0, 1), E:Clamp(g + 0.2, 0, 1), E:Clamp(b + 0.2, 0, 1), 1)
-				npstagger:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientationpower, fallbackMin, fallbackMax)
-			end)
-			_G["ElvNP_TargetClassPowerStagger"].EltruismHook = true
-		end
 	end
 end
 ElvUI_EltreumUI:SecureHook(UF, "Construct_Stagger", "GradientStagger")
