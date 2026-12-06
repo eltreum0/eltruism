@@ -163,6 +163,9 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 		if E.Forever then
 			ElvUI_EltreumUI:RangedSwingTimerHide() --hides blizzard ranged swing timer when no swing timer is active
 		end
+		if E.Modern or E.Mists then
+			ElvUI_EltreumUI:LossOfControlAnnounce() --announces loss of control text when clicking the icon
+		end
 		ElvUI_EltreumUI:SkinQuests() --skins quest objective frame to be class colored
 		ElvUI_EltreumUI:WorldMapScale() -- set world map scale
 		if E.private.nameplates.enable then

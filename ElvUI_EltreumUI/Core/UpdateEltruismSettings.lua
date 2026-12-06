@@ -45,6 +45,9 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		--use hold to cast
 		E.db.ElvUI_EltreumUI.otherstuff.holdtocast.enable = true
 
+		--enable loss of control click
+		E.db.ElvUI_EltreumUI.otherstuff.lossofcontrolannounce.enable = true
+
 		--castbar gradient
 		E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbar = true
 		E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbarnoninterruptible = true
@@ -55,6 +58,9 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.sizex = 150
 		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.posy = 14
 		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.a = 0.7
+
+		--update nameplate direction to horizontal
+		--E.db.ElvUI_EltreumUI.unitframes.gradientmode.nporientation = "HORIZONTAL"
 
 		--glow defaults
 		E.db.ElvUI_EltreumUI.glow.gradient = true
@@ -108,6 +114,9 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.restedoverlap = true
 		E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow = true
 		E.db.ElvUI_EltreumUI.nameplates.auras.enable = true
+
+		--update nameplate direction to horizontal
+		--E.db.ElvUI_EltreumUI.unitframes.gradientmode.nporientation = "HORIZONTAL"
 
 		-- Unitframes
 		E.db.ElvUI_EltreumUI.unitframes.gradientmode.texture = "ElvUI Norm1"
@@ -248,6 +257,7 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.loot.lootautoclose = true
 
 		-- Misc
+		E.db.ElvUI_EltreumUI.otherstuff.lossofcontrolannounce.enable = true
 		E.db.ElvUI_EltreumUI.otherstuff.autorole = true
 		E.db.ElvUI_EltreumUI.otherstuff.bagProfessionIcons = true
 		E.db.ElvUI_EltreumUI.otherstuff.rangedswinghide = true

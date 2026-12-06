@@ -2364,6 +2364,10 @@ P.ElvUI_EltreumUI = {
 		bagProfessionIcons = false,
 		ClickCastingShortcut = true,
 		rangedswinghide = false,
+		lossofcontrolannounce = {
+			enable = false,
+			channel = "AUTO",
+		},
 		holdtocast = {
 			enable = false,
 			convertMacros = true,

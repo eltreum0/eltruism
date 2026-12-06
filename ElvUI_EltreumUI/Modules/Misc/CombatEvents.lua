@@ -1,4 +1,4 @@
-local E = unpack(ElvUI)
+local E, L = unpack(ElvUI)
 local _G = _G
 local GetCVar = _G.C_CVar and _G.C_CVar.GetCVar or _G.GetCVar
 local PlayMusic = _G.PlayMusic
@@ -17,6 +17,11 @@ local hooksecurefunc = _G.hooksecurefunc
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local CreateFrame = _G.CreateFrame
 local mathabs = math.abs
+local SendChatMessage = _G.C_ChatInfo and _G.C_ChatInfo.SendChatMessage or _G.SendChatMessage
+local IsInGroup = _G.IsInGroup
+local IsInRaid = _G.IsInRaid
+local LE_PARTY_CATEGORY_INSTANCE = _G.LE_PARTY_CATEGORY_INSTANCE
+local GetTime = _G.GetTime
 local dontstop = 0
 local dontstopboss = 0
 local dontstopduel = 0
@@ -276,5 +281,150 @@ function ElvUI_EltreumUI:RangedSwingTimerHide()
 				swingtimerloader:UnregisterAllEvents()
 			end
 		end)
+	end
+end
+
+--announce loss of control text when clicking on the LossOfControlFrame icon
+local locButton
+local lastCCError
+local lastAnnounceTime = 0
+local ccErrorMap
+
+local function GetCCErrorMap()
+	if not ccErrorMap then
+		ccErrorMap = {
+			[_G.SPELL_FAILED_SILENCED] = _G.LOSS_OF_CONTROL_DISPLAY_SILENCE,
+			[_G.SPELL_FAILED_STUNNED] = _G.LOSS_OF_CONTROL_DISPLAY_STUN,
+			[_G.ERR_ATTACK_STUNNED] = _G.LOSS_OF_CONTROL_DISPLAY_STUN,
+			[_G.ERR_GENERIC_STUNNED] = _G.LOSS_OF_CONTROL_DISPLAY_STUN,
+			[_G.SPELL_FAILED_FLEEING] = _G.LOSS_OF_CONTROL_DISPLAY_FEAR,
+			[_G.SPELL_FAILED_CONFUSED] = _G.LOSS_OF_CONTROL_DISPLAY_CONFUSE,
+			[_G.ERR_ATTACK_CONFUSED] = _G.LOSS_OF_CONTROL_DISPLAY_CONFUSE,
+			[_G.SPELL_FAILED_PACIFIED] = _G.LOSS_OF_CONTROL_DISPLAY_PACIFY,
+			[_G.ERR_ATTACK_PACIFIED] = _G.LOSS_OF_CONTROL_DISPLAY_PACIFY,
+			[_G.SPELL_FAILED_CHARMED] = _G.LOSS_OF_CONTROL_DISPLAY_CHARM,
+			[_G.ERR_ATTACK_CHARMED] = _G.LOSS_OF_CONTROL_DISPLAY_CHARM,
+			[_G.SPELL_FAILED_ROOTED] = _G.LOSS_OF_CONTROL_DISPLAY_ROOT,
+			[_G.SPELL_FAILED_INTERRUPTED] = _G.LOSS_OF_CONTROL_DISPLAY_INTERRUPT,
+			[_G.SPELL_FAILED_INTERRUPTED_COMBAT] = _G.LOSS_OF_CONTROL_DISPLAY_INTERRUPT,
+			[_G.ERR_CANT_USE_DISARMED] = _G.LOSS_OF_CONTROL_DISPLAY_DISARM,
+		}
+	end
+	return ccErrorMap
+end
+
+local function GetLossOfControlChannel(choice)
+	if choice == "SAY" or choice == "YELL" or choice == "EMOTE" then
+		return choice
+	end
+
+	local inInstanceGroup = IsInGroup(LE_PARTY_CATEGORY_INSTANCE)
+	local inRaid = IsInRaid()
+	local inGroup = IsInGroup()
+	if not E.Classic and ElvUI_EltreumUI:IsInInstance(nil, nil, nil, true) == "arena" then
+		inRaid = false
+	end
+
+	if choice == "AUTO" then
+		if inInstanceGroup then
+			return "INSTANCE_CHAT"
+		elseif inRaid then
+			return "RAID"
+		elseif inGroup then
+			return "PARTY"
+		else
+			return "SAY"
+		end
+	elseif choice == "RAID" then
+		if inInstanceGroup then
+			return "INSTANCE_CHAT"
+		elseif inRaid then
+			return "RAID"
+		elseif inGroup then
+			return "PARTY"
+		end
+	elseif choice == "PARTY" then
+		if inInstanceGroup then
+			return "INSTANCE_CHAT"
+		elseif inGroup and not inRaid then
+			return "PARTY"
+		end
+	elseif choice == "RAID_ONLY" then
+		if inRaid then
+			return inInstanceGroup and "INSTANCE_CHAT" or "RAID"
+		end
+	end
+end
+
+local function GetLossOfControlText(locFrame)
+	local text = locFrame.AbilityName:GetText()
+	if text and E:NotSecretValue(text) and text ~= "" then
+		return text
+	elseif lastCCError then
+		return lastCCError
+	else
+		return _G.HUD_EDIT_MODE_LOSS_OF_CONTROL_LABEL or L["Loss of Control"]
+	end
+end
+
+function ElvUI_EltreumUI:LossOfControlAnnounce()
+	if not (E.Modern or E.Mists) then return end
+	local db = E.db.ElvUI_EltreumUI.otherstuff.lossofcontrolannounce
+	local locFrame = _G.LossOfControlFrame
+	if not locFrame then return end
+
+	if not db.enable then
+		if locButton then
+			locButton:Hide()
+		end
+		return
+	end
+
+	if not locButton then
+		locButton = CreateFrame("Button", "EltruismLossOfControlButton", locFrame)
+		locButton:SetAllPoints(locFrame.Icon)
+		locButton:SetFrameLevel(locFrame:GetFrameLevel() + 5)
+
+		local highlight = locButton:CreateTexture(nil, "HIGHLIGHT")
+		highlight:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+		highlight:SetBlendMode("ADD")
+		highlight:SetAlpha(0.35)
+		highlight:SetAllPoints(locButton)
+
+		locButton:SetScript("OnMouseDown", function(_, button)
+			if button ~= "LeftButton" or locFrame.isInEditMode then return end
+
+			local now = GetTime()
+			if now - lastAnnounceTime < 1 then return end
+
+			local channel = GetLossOfControlChannel(E.db.ElvUI_EltreumUI.otherstuff.lossofcontrolannounce.channel)
+			if channel then
+				lastAnnounceTime = now
+				SendChatMessage(GetLossOfControlText(locFrame), channel)
+			end
+		end)
+
+		if E.Modern then
+			locButton:SetScript("OnShow", function()
+				locButton:RegisterEvent("UI_ERROR_MESSAGE")
+			end)
+			locButton:SetScript("OnHide", function()
+				locButton:UnregisterEvent("UI_ERROR_MESSAGE")
+				lastCCError = nil
+			end)
+			locButton:SetScript("OnEvent", function(_, _, _, msg)
+				if msg and E:NotSecretValue(msg) then
+					local mapped = GetCCErrorMap()[msg]
+					if mapped then
+						lastCCError = mapped
+					end
+				end
+			end)
+		end
+	end
+
+	locButton:Show()
+	if E.Modern and locButton:IsVisible() then
+		locButton:RegisterEvent("UI_ERROR_MESSAGE")
 	end
 end
