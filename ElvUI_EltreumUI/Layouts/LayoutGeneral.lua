@@ -168,7 +168,7 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	ElvUI_EltreumUI:SetActionBarPaging(4)
 
 	--aura filtering
-	ElvUI_EltreumUI:SetupAllAuras("Minimal")
+	ElvUI_EltreumUI:SetupAllAuras('Eltruism', true)
 
 	-- Auras
 	E.db["auras"]["buffs"]["barColor"]["b"] = 0.86666476726532
@@ -492,9 +492,6 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 
 	--hide permanent auras
 	E.db["unitframe"]["units"]["target"]["aurabar"]["isAuraPermanentPlayer"] = true
-
-	--setup eltruism aura filters
-	ElvUI_EltreumUI:SetupAllAuras('Eltruism', true)
 
 	E.db["unitframe"]["units"]["target"]["auras"]["tooltipAnchorType"] = "ANCHOR_CURSOR"
 	E.db["unitframe"]["units"]["target"]["auras"]["tooltipAnchorX"] = 0
