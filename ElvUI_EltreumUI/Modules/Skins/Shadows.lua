@@ -810,7 +810,7 @@ local blizzardFrameNames = {
 	"GameMenuFrame",
 	"DelvesCompanionConfigurationFrame", "DelvesCompanionAbilityListFrame",
 	"GuildInviteFrame", "CurrencyTransferMenu", "CurrencyTransferLog",
-	"PlayerSpellsFrame", "QuestTimerFrame", "SocialUIFrame","ShardTransferImminentMinimizeButton", "ShardTransferImminentFrame"
+	"PlayerSpellsFrame", "QuestTimerFrame", "SocialUIFrame","ShardTransferImminentMinimizeButton", "ShardTransferImminentFrame", "LFGBrowseSearchEntryTooltip"
 }
 
 local generalElvUIFrameNames = {
