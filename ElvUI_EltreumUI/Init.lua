@@ -362,6 +362,31 @@ function ElvUI_EltreumUI:PLAYER_LEVEL_UP()
 	end
 end
 
+local profileShadowPending = false
+local shadowUpdateGen = 0
+
+local function RunScheduledShadowUpdate(gen)
+	if gen ~= shadowUpdateGen then return end
+	ElvUI_EltreumUI:UpdateShadows()
+end
+
+local function ScheduleShadowUpdate(delay)
+	shadowUpdateGen = shadowUpdateGen + 1
+	E:Delay(delay or 0.2, RunScheduledShadowUpdate, shadowUpdateGen)
+end
+
+function ElvUI_EltreumUI:OnElvUIProfileChanged()
+	if not self.PEWInitialized then return end
+	profileShadowPending = true
+	ElvUI_EltreumUI:InvalidateAuraShadows()
+end
+
+function ElvUI_EltreumUI:OnElvUIUpdateEnd()
+	if not profileShadowPending then return end
+	profileShadowPending = false
+	ScheduleShadowUpdate(0.2)
+end
+
 function ElvUI_EltreumUI:PLAYER_REGEN_ENABLED(event)
 	if E.Retail and ElvUI_EltreumUI.Spec == 0 then
 		ElvUI_EltreumUI:UpdateSpec()
@@ -464,7 +489,7 @@ local function RefreshOnSpecChange()
 		ElvUI_EltreumUI:SetGroupRoleClassic()
 		if E.Modern or (E.ClassicSOD or E.Mists or E.TBC or E.Wrath) then
 			ElvUI_EltreumUI:NamePlateOptions()
-			ElvUI_EltreumUI:Shadows()
+			ScheduleShadowUpdate(0.5)
 			if E.private.nameplates.enable then
 				ElvUI_EltreumUI:UpdateNPwithoutBar()
 			end
@@ -583,6 +608,11 @@ function ElvUI_EltreumUI:Initialize()
 	end
 	--register the plugin config
 	EP:RegisterPlugin(addon, ElvUI_EltreumUI.Configtable,false,ElvUI_EltreumUI.Version)
+	--update shadows when ElvUI profile changes
+	E.data.RegisterCallback(ElvUI_EltreumUI, 'OnProfileChanged', 'OnElvUIProfileChanged')
+	E.data.RegisterCallback(ElvUI_EltreumUI, 'OnProfileCopied', 'OnElvUIProfileChanged')
+	E.data.RegisterCallback(ElvUI_EltreumUI, 'OnProfileReset', 'OnElvUIProfileChanged')
+	ElvUI_EltreumUI:SecureHook(E, 'UpdateEnd', 'OnElvUIUpdateEnd')
 	--Register Events
 	ElvUI_EltreumUI:RegisterEvent('ENCOUNTER_START') --for quests and combat music
 	ElvUI_EltreumUI:RegisterEvent('ENCOUNTER_END') --for quests and combat music

@@ -1,0 +1,8 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file='Core.lua'/>
+	<Script file='Blizzard.lua'/>
+	<Script file='Unitframes.lua'/>
+	<Script file='ActionbarsAndPanels.lua'/>
+	<Script file='Nameplates.lua'/>
+	<Script file='Auras.lua'/>
+</Ui>
