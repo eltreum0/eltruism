@@ -1232,6 +1232,123 @@ function ElvUI_EltreumUI:ToggleFader()
 	E.db["unitframe"]["units"]["raidpet"]["fader"]["range"] = true
 end
 
+-- Alternate DPS party layout
+function ElvUI_EltreumUI:AlternativeGroupsDPS()
+	if ElvDB.profileKeys[E.mynameRealm] and ElvDB.profileKeys[E.mynameRealm]:match("Eltreum DPS/Tank") then
+		if not E.db.movers then E.db.movers = {} end
+		E.db["movers"]["ElvUF_PartyMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,199,-258"
+		E.db["movers"]["ElvUF_Raid1Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,4,-432"
+		E.db["movers"]["ElvUF_Raid2Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,104,-328"
+		E.db["movers"]["ElvUF_Raid3Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,7,-321"
+		E.db["unitframe"]["units"]["raid1"]["numGroups"] = 4
+		E.db["unitframe"]["units"]["raid1"]["height"] = 30
+		E.db["unitframe"]["units"]["raid1"]["growthDirection"] = "DOWN_LEFT"
+		--E.db["unitframe"]["units"]["raid1"]["groupSpacing"] = 10
+		E.db["unitframe"]["units"]["raid1"]["groupSpacing"] = 2
+		--E.db["unitframe"]["units"]["raid1"]["groupsPerRowCol"] = 2
+		E.db["unitframe"]["units"]["raid1"]["groupsPerRowCol"] = 1
+		--E.db["unitframe"]["units"]["raid1"]["horizontalSpacing"] = 25
+		E.db["unitframe"]["units"]["raid1"]["horizontalSpacing"] = 3
+		E.db["unitframe"]["units"]["raid1"]["verticalSpacing"] = 3
+		E.db["unitframe"]["units"]["raid1"]["width"] = 120
+		E.db["unitframe"]["units"]["raid2"]["groupsPerRowCol"] = 2
+		E.db["unitframe"]["units"]["raid3"]["groupSpacing"] = 5
+		E.db["unitframe"]["units"]["raid3"]["groupsPerRowCol"] = 2
+		E.db["unitframe"]["units"]["raid3"]["growthDirection"] = "DOWN_RIGHT"
+		E.db["unitframe"]["units"]["raid3"]["height"] = 30
+		E.db["unitframe"]["units"]["raid3"]["horizontalSpacing"] = 2
+		E.db["unitframe"]["units"]["raid3"]["width"] = 120
+		E.db["unitframe"]["units"]["raid3"]["verticalSpacing"] = 3
+
+		ElvUI_EltreumUI:Print(L["Alternative Group, Raid and Raid40 layout has been set"])
+
+		E.db.ElvUI_EltreumUI.otherstuff.alternativegroups = true
+
+		E:UpdateLayout()
+		E:UpdateUnitFrames()
+		E:UpdateMoverPositions()
+	else
+		ElvUI_EltreumUI:Print(L["The alternative layout was made for the Eltruism DPS/Tank profile, please switch to it to use it"])
+	end
+end
+
+-- Original DPS party layout
+function ElvUI_EltreumUI:OriginalGroupsDPS()
+	if ElvDB.profileKeys[E.mynameRealm] and ElvDB.profileKeys[E.mynameRealm]:match("Eltreum DPS/Tank") then
+		if not E.db.movers then E.db.movers = {} end
+		E.db["movers"]["ElvUF_PartyMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,4,-247"
+		E.db["movers"]["ElvUF_Raid1Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,0,1"
+		E.db["movers"]["ElvUF_Raid2Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,0,1"
+		E.db["movers"]["ElvUF_Raid3Mover"] = "TOPLEFT,ElvUIParent,TOPLEFT,0,1"
+		E.db["unitframe"]["units"]["raid1"]["numGroups"] = 4
+		E.db["unitframe"]["units"]["raid1"]["height"] = 28
+		E.db["unitframe"]["units"]["raid1"]["groupSpacing"] = 6
+		E.db["unitframe"]["units"]["raid1"]["groupsPerRowCol"] = 4
+		E.db["unitframe"]["units"]["raid1"]["horizontalSpacing"] = 0
+		E.db["unitframe"]["units"]["raid1"]["verticalSpacing"] = 3
+		E.db["unitframe"]["units"]["raid1"]["growthDirection"] = "DOWN_RIGHT"
+		E.db["unitframe"]["units"]["raid1"]["width"] = 120
+		E.db["unitframe"]["units"]["raid3"]["height"] = 28
+		E.db["unitframe"]["units"]["raid3"]["groupSpacing"] = 6
+		E.db["unitframe"]["units"]["raid3"]["groupsPerRowCol"] = 4
+		E.db["unitframe"]["units"]["raid3"]["growthDirection"] = "DOWN_RIGHT"
+		E.db["unitframe"]["units"]["raid3"]["height"] = 29
+		E.db["unitframe"]["units"]["raid3"]["horizontalSpacing"] = 2
+		E.db["unitframe"]["units"]["raid3"]["width"] = 120
+		E.db["unitframe"]["units"]["raid3"]["verticalSpacing"] = 3
+
+		ElvUI_EltreumUI:Print(L["Original Group, Raid and Raid40 layout has been set"])
+
+		E.db.ElvUI_EltreumUI.otherstuff.alternativegroups = false
+
+		E:UpdateLayout()
+		E:UpdateUnitFrames()
+		E:UpdateMoverPositions()
+	else
+		ElvUI_EltreumUI:Print(L["The original layout was made for the Eltruism DPS/Tank profile, please switch to it to use it"])
+	end
+end
+
+--a more grey and less dark background
+function ElvUI_EltreumUI:GreyBg()
+	E.db["general"]["backdropcolor"]["b"] = 0.098039215686275
+	E.db["general"]["backdropcolor"]["g"] = 0.098039215686275
+	E.db["general"]["backdropcolor"]["r"] = 0.098039215686275
+	E.db["general"]["backdropfadecolor"]["a"] = 0.80000001192093
+	E.db["general"]["backdropfadecolor"]["b"] = 0.13725490196078
+	E.db["general"]["backdropfadecolor"]["g"] = 0.13725490196078
+	E.db["general"]["backdropfadecolor"]["r"] = 0.13725490196078
+
+	E.db.ElvUI_EltreumUI.unitframes.greybackground = true
+	--E:UpdateMediaItems()
+	ElvUI_EltreumUI:Print("ElvUI set to Grey Background")
+end
+
+--the traditional black/dark background
+function ElvUI_EltreumUI:BlackBg()
+	E.db["general"]["backdropcolor"]["b"] = 0.098039215686275
+	E.db["general"]["backdropcolor"]["g"] = 0.098039215686275
+	E.db["general"]["backdropcolor"]["r"] = 0.098039215686275
+	E.db["general"]["backdropfadecolor"]["a"] = 0.70000001788139
+	E.db["general"]["backdropfadecolor"]["b"] = 0
+	E.db["general"]["backdropfadecolor"]["g"] = 0
+	E.db["general"]["backdropfadecolor"]["r"] = 0
+
+	E.db.ElvUI_EltreumUI.unitframes.greybackground = false
+	--E:UpdateMediaItems()
+	ElvUI_EltreumUI:Print("ElvUI set to Black Background")
+end
+
+function ElvUI_EltreumUI:CheckBackground()
+	if not E.db.ElvUI_EltreumUI.unitframes.greybackground then
+		ElvUI_EltreumUI:GreyBg()
+	elseif E.db.ElvUI_EltreumUI.unitframes.greybackground then
+		ElvUI_EltreumUI:BlackBg()
+	else
+		ElvUI_EltreumUI:GreyBg()
+	end
+end
+
 --cursor positioning with frame-capped throttle
 local GetCursorPosition = _G.GetCursorPosition
 local GetTime = _G.GetTime

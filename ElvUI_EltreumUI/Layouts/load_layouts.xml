@@ -1,4 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file='LayoutCVars.lua'/>
+	<Script file='LayoutPrivateGlobalDT.lua'/>
 	<Script file='LayoutGeneral.lua'/>
 	<Script file='LayoutHealer.lua'/>
 	<Script file='LayoutDPS.lua'/>
