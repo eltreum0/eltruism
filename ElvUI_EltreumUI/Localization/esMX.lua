@@ -1859,6 +1859,11 @@ L["Click to Announce Loss of Control"] = "Clic para anunciar Pérdida de control
 L["Click the Loss of Control icon to announce the effect in chat"] = "Haz clic en el icono de Pérdida de control para anunciar el efecto en el chat"
 L["Auto"] = "Automático"
 L["Choose the chat channel for the Loss of Control announcement"] = "Elige el canal de chat para el anuncio de Pérdida de control"
+L["Swing Timer"] = "Temporizador de ataque"
+L["Hide Main Hand Swing Timer"] = "Ocultar temporizador de mano principal"
+L["Hides the Blizzard Main Hand Swing Timer when no swing timer is active"] = "Oculta el temporizador de mano principal de Blizzard cuando no hay ningún temporizador activo"
+L["Hide Off Hand Swing Timer"] = "Ocultar temporizador de mano secundaria"
+L["Hides the Blizzard Off Hand Swing Timer when no swing timer is active"] = "Oculta el temporizador de mano secundaria de Blizzard cuando no hay ningún temporizador activo"
 
 local L_esMX = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "esMX")
 if L_esMX then
