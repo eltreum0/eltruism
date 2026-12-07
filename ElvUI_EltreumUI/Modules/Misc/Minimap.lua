@@ -13,6 +13,7 @@ local Enum = _G.Enum
 local InCombatLockdown = _G.InCombatLockdown
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local pairs = _G.pairs
+local select = _G.select
 local hooksecurefunc = _G.hooksecurefunc
 local math = _G.math
 local mathabs = math.abs
@@ -361,6 +362,7 @@ local hiddenPins = setmetatable({}, { __mode = "k" })
 local overlayClipFrame
 local clippedOverlays = setmetatable({}, { __mode = "k" })
 local lastEnumeratedFrame
+local isScanningPins = false
 local minimapInsetApplied = false
 
 --inset blizzard objective arrow for rectangle minimap
@@ -501,6 +503,7 @@ local function OnPinShow(self)
 end
 
 local function ClipMinimapOverlay(frame)
+	local wasMinimapChild = not isScanningPins and frame:GetParent() == Minimap
 	local level = frame:GetFrameLevel()
 	local origClips = frame:DoesClipChildren()
 	if clippedOverlays[frame] == nil then
@@ -510,6 +513,9 @@ local function ClipMinimapOverlay(frame)
 	frame:SetFrameLevel(mathmax(level, overlayClipFrame:GetFrameLevel() + 1))
 	if origClips then
 		frame:SetClipsChildren(false)
+	end
+	if wasMinimapChild and lastMinimapChildCount > 0 then
+		lastMinimapChildCount = lastMinimapChildCount - 1
 	end
 end
 
@@ -619,12 +625,19 @@ local function HookMinimapPin(pin)
 end
 
 local function ProcessMinimapChild(child)
+	if hookedPins[child] then
+		if overlayClipFrame and child:GetNumPoints() == 1 then
+			ApplyPinClip(child)
+			return child:GetParent() == overlayClipFrame
+		end
+		return false
+	end
 	if not IsSkippedMinimapChild(child) then
 		if overlayClipFrame and IsFullMinimapOverlay(child) then
 			local isNew = clippedOverlays[child] == nil
 			ClipMinimapOverlay(child)
 			return isNew
-		elseif not hookedPins[child] and child:GetNumPoints() <= 1 then
+		elseif child:GetNumPoints() <= 1 then
 			HookMinimapPin(child)
 			return true
 		end
@@ -648,8 +661,15 @@ local function ScanMinimapViaEnumerate(full, expectedNew)
 		end
 		frame = EnumerateFrames(frame)
 	end
-	if not full and startFrame and expectedNew > 0 and found < expectedNew then
+	if not full and startFrame and (expectedNew <= 0 or found < expectedNew) then
 		ScanMinimapViaEnumerate(true, 0)
+	end
+end
+
+local function ProcessMinimapChildren(...)
+	for i = 1, select("#", ...) do
+		local child = select(i, ...)
+		ProcessMinimapChild(child)
 	end
 end
 
@@ -658,8 +678,11 @@ local function ScanMinimapPins(force)
 	if not force and numChildren == lastMinimapChildCount then
 		return
 	end
+	isScanningPins = true
 	local expectedNew = numChildren - lastMinimapChildCount
-	if numChildren <= MAX_DIRECT_CHILDREN then
+	if numChildren <= 128 then
+		ProcessMinimapChildren(Minimap:GetChildren())
+	elseif numChildren <= MAX_DIRECT_CHILDREN then
 		local children = { Minimap:GetChildren() }
 		for i = 1, #children do
 			ProcessMinimapChild(children[i])
@@ -667,6 +690,7 @@ local function ScanMinimapPins(force)
 	else
 		ScanMinimapViaEnumerate(force, expectedNew)
 	end
+	isScanningPins = false
 	lastMinimapChildCount = Minimap:GetNumChildren()
 end
 
@@ -800,6 +824,9 @@ function ElvUI_EltreumUI:UpdateRectangleMinimap()
 			self.rectangleMinimapInset = nil
 			Minimap:SetHitRectInsets(0, 0, 0, 0)
 			Minimap:SetClampRectInsets(0, 0, 0, 0)
+			if M.MinimapClickHandler then
+				M.MinimapClickHandler:SetHitRectInsets(0, 0, 0, 0)
+			end
 			if _G.MinimapMover then
 				_G.MinimapMover:SetClampRectInsets(0, 0, 0, 0)
 			end
@@ -845,6 +872,9 @@ function ElvUI_EltreumUI:UpdateRectangleMinimap()
 
 	Minimap:SetMaskTexture(maskPath)
 	Minimap:SetHitRectInsets(0, 0, crop, crop)
+	if M.MinimapClickHandler then
+		M.MinimapClickHandler:SetHitRectInsets(0, 0, crop, crop)
+	end
 	Minimap:SetClampedToScreen(true)
 	Minimap:SetClampRectInsets(0, 0, 0, 0)
 	Minimap:ClearAllPoints()
