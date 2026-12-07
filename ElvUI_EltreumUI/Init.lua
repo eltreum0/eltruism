@@ -154,7 +154,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 			end
 			ElvUI_EltreumUI:SkinProfessions() --makes professions wider
 		end
-		if not (E.Classic or E.TBC or E.Wrath or E.Forever) then
+		if not (E.Classic or E.TBC or E.Wrath) then
 			ElvUI_EltreumUI:DungeonRoleIcons() -- add spec icons to the lfg frame
 		end
 		if not (E.Retail or E.Mists or E.Cata) then

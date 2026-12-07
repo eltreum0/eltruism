@@ -1,4 +1,5 @@
 local E = unpack(ElvUI)
+local S = E:GetModule('Skins')
 local _G = _G
 local select = _G.select
 local GetClassInfo =_G.GetClassInfo
@@ -7,12 +8,22 @@ local hooksecurefunc = _G.hooksecurefunc
 local tremove = _G.tremove
 local ipairs = _G.ipairs
 local C_LFGList = _G.C_LFGList
+local C_AccountServices = _G.C_AccountServices
 local GetCurrentRegion = _G.GetCurrentRegion
 local C_ChallengeMode = _G.C_ChallengeMode
+local UnitGUID = _G.UnitGUID
 local table = _G.table
 local tsort = table.sort
+local tconcat = table.concat
 local unpack = _G.unpack
 local pairs = _G.pairs
+local CreateFrame = _G.CreateFrame
+local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
+local min = _G.math.min
+local wipe = _G.wipe
+local strfind = _G.string.find
+local strmatch = _G.string.match
+local strsub = _G.string.sub
 
 --region table adapted from https://wago.io/JhmeKOgMw
 local REGION_COLORED = {
@@ -178,6 +189,20 @@ local REALMS = {
 	},
 }
 
+local FOREVER_SERVERS = {
+	[1] = {
+		["6796"] = "US-E",
+		["6929"] = "US-E",
+		["6931"] = "US-E",
+		["6933"] = "US-E",
+		["6794"] = "US-P",
+		["6921"] = "US-P",
+		["6923"] = "US-P",
+		["6925"] = "US-P",
+		["6797"] = "OCE",
+	},
+}
+
 local LFG_LIST_INACTIVE_STATUSES = {
 	["cancelled"] = true,
 	["failed"] = true,
@@ -193,6 +218,305 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 	if E.db.ElvUI_EltreumUI.skins.groupfinderSpecIcons then
 		if self.DungeonRoleIconsHooked then return end
 		self.DungeonRoleIconsHooked = true
+
+		if E.Forever then
+			--forever lfg
+			local roleTextures
+			if E.db.ElvUI_EltreumUI.otherstuff.eltruismroleicons and E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == "CUSTOM" and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank ~= "" and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer ~= "" and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps ~= "" then
+				roleTextures = {
+					TANK = [[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank,
+					HEALER = [[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer,
+					DAMAGER = [[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps,
+				}
+			else
+				local roleStyle = (E.db.ElvUI_EltreumUI.otherstuff.eltruismroleicons and E.db.ElvUI_EltreumUI.otherstuff.roleiconstype) or "ELTRUISM"
+				if roleStyle == "CUSTOM" then
+					roleStyle = "ELTRUISM"
+				end
+				roleTextures = {
+					TANK = 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..roleStyle..'\\Tank.tga',
+					HEALER = 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..roleStyle..'\\Healer.tga',
+					DAMAGER = 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..roleStyle..'\\DPS.tga',
+				}
+			end
+
+			local roleIndex = { TANK = 1, HEALER = 2, DAMAGER = 3 }
+			local classIndex = {}
+			for i = 1, #_G.CLASS_SORT_ORDER do
+				classIndex[_G.CLASS_SORT_ORDER[i]] = i
+			end
+			local atlasToRole = {
+				["groupfinder-icon-role-large-tank"] = "TANK",
+				["groupfinder-icon-role-large-heal"] = "HEALER",
+				["groupfinder-icon-role-large-dps"] = "DAMAGER",
+			}
+			local foreverServers = FOREVER_SERVERS[GetCurrentRegion()]
+			local unknownServers = {}
+			local partymembers = {}
+			local lfgloader
+
+			local function GetDebugString()
+				local parts = {}
+				parts[#parts + 1] = "R:"..GetCurrentRegion()
+				parts[#parts + 1] = "P:"..UnitGUID("player")
+
+				local _, locID, dcID = C_AccountServices.GetPreferredPlaySettings()
+				parts[#parts + 1] = "Play:"..(locID or 0)..","..(dcID or 0)
+
+				local dcIDs, dcNames = C_AccountServices.GetPreferredDatacenterLocalities()
+				if dcIDs and #dcIDs > 0 then
+					local dcParts = {}
+					for i = 1, #dcIDs do
+						dcParts[i] = dcIDs[i].."="..dcNames[i]
+					end
+					parts[#parts + 1] = "DC:"..tconcat(dcParts, ",")
+				end
+
+				local locIDs, locNames = C_AccountServices.GetPreferredLocales()
+				if locIDs and #locIDs > 0 then
+					local locParts = {}
+					for i = 1, #locIDs do
+						locParts[i] = locIDs[i].."="..locNames[i]
+					end
+					parts[#parts + 1] = "LOC:"..tconcat(locParts, ",")
+				end
+
+				local prefixes = {}
+				local counts = {}
+				local _, results = C_LFGList.GetFilteredSearchResults()
+				for i = 1, #results do
+					local info = C_LFGList.GetSearchResultInfo(results[i])
+					if info then
+						local id, hex = strmatch(info.partyGUID, "Party%-(%d+)%-%d+%-(%x+)")
+						if id then
+							prefixes[id] = strsub(hex, 1, 7)
+							counts[id] = (counts[id] or 0) + 1
+						end
+					end
+				end
+				for id, prefix in pairs(unknownServers) do
+					if not prefixes[id] then
+						prefixes[id] = prefix
+						counts[id] = 0
+					end
+				end
+
+				local sortedIDs = {}
+				for id in pairs(prefixes) do
+					sortedIDs[#sortedIDs + 1] = id
+				end
+				tsort(sortedIDs)
+
+				local idParts = {}
+				for i = 1, #sortedIDs do
+					local id = sortedIDs[i]
+					idParts[i] = id.."="..prefixes[id].."("..counts[id]..")"
+				end
+				parts[#parts + 1] = "IDs:"..tconcat(idParts, ",")
+
+				return tconcat(parts, " | ")
+			end
+
+			local function HookForeverLFG()
+				--debug button for unknown server ids
+				local debugButton = CreateFrame("Button", "EltruismLFGDebugButton", _G.LFGBrowseFrame, "UIPanelButtonTemplate")
+				debugButton:SetSize(165, 22)
+				debugButton:SetPoint("TOP", _G.LFGBrowseFrame, "BOTTOM", 0, -2)
+				debugButton:SetText("Copy Unknown Server IDs")
+				S:HandleButton(debugButton)
+				debugButton:Hide()
+				debugButton:SetScript("OnClick", function()
+					E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, GetDebugString())
+				end)
+				debugButton:SetScript("OnEnter", function()
+					_G.GameTooltip:SetOwner(debugButton, "ANCHOR_BOTTOM")
+					_G.GameTooltip:AddLine("Unknown Forever server ID(s) found in Group Finder.")
+					_G.GameTooltip:AddLine("Click to open a copyable debug string.", 1, 1, 1)
+					_G.GameTooltip:Show()
+				end)
+				debugButton:SetScript("OnLeave", function()
+					_G.GameTooltip:Hide()
+				end)
+
+				--role icons
+				hooksecurefunc("LFGBrowseUtil_MapRoleStatesToRoleIcons", function(iconArray, isTank, isHealer, isDPS)
+					local roleButtonIndex = 1
+					if isTank then
+						iconArray[roleButtonIndex]:SetTexture(roleTextures.TANK)
+						iconArray[roleButtonIndex]:SetTexCoord(0, 1, 0, 1)
+						roleButtonIndex = roleButtonIndex + 1
+					end
+					if isHealer then
+						iconArray[roleButtonIndex]:SetTexture(roleTextures.HEALER)
+						iconArray[roleButtonIndex]:SetTexCoord(0, 1, 0, 1)
+						roleButtonIndex = roleButtonIndex + 1
+					end
+					if isDPS then
+						iconArray[roleButtonIndex]:SetTexture(roleTextures.DAMAGER)
+						iconArray[roleButtonIndex]:SetTexCoord(0, 1, 0, 1)
+					end
+				end)
+
+				hooksecurefunc("LFGBrowseSearchEntryTooltip_UpdateAndShow", function(tooltip)
+					for frame in tooltip.memberPool:EnumerateActive() do
+						local role = atlasToRole[frame.Role:GetAtlas()]
+						if role then
+							frame.Role:SetTexture(roleTextures[role])
+							frame.Role:SetTexCoord(0, 1, 0, 1)
+						end
+					end
+				end)
+
+				hooksecurefunc("LFGBrowseSearchEntry_Update", function(entry)
+					local enumerate = entry.DataDisplay.Enumerate
+					if enumerate.EltruismClass then
+						for i = 1, 5 do
+							if enumerate.EltruismClass[i] then
+								enumerate.EltruismClass[i]:Hide()
+								enumerate.EltruismRole[i]:Hide()
+							end
+						end
+					end
+
+					if not entry.resultID then return end
+					local resultInfo = C_LFGList.GetSearchResultInfo(entry.resultID)
+					if not resultInfo then return end
+					local isDelisted = resultInfo.isDelisted
+
+					--region and server id
+					if E.db.ElvUI_EltreumUI.skins.groupfinderDungeonScore then
+						local serverID, hex = strmatch(resultInfo.partyGUID, "Party%-(%d+)%-%d+%-(%x+)")
+						if serverID then
+							local regionKey = foreverServers and foreverServers[serverID]
+							local region
+							if regionKey then
+								if E.db.ElvUI_EltreumUI.skins.groupfinderIconStyle == "TEXT" then
+									region = REGION_COLORED[regionKey]
+								elseif regionKey == "US-E" then
+									region = REGION_FLAG["US-E"].."E"
+								elseif regionKey == "US-P" then
+									region = REGION_FLAG["US-P"].."W"
+								else
+									region = REGION_FLAG[regionKey]
+								end
+							else
+								region = "???"
+								if not unknownServers[serverID] then
+									unknownServers[serverID] = strsub(hex, 1, 7)
+								end
+								debugButton:Show()
+							end
+							region = region.." ("..serverID..")"
+
+							local activityText = entry.ActivityName:GetText()
+							if activityText and activityText ~= "" and not strfind(activityText, region, 1, true) then
+								entry.ActivityName:SetFormattedText("%s %s", region, activityText)
+							end
+						end
+					end
+
+					--solo
+					if resultInfo.numMembers == 1 then
+						local memberInfo = C_LFGList.GetSearchResultPlayerInfo(entry.resultID, 1)
+						if memberInfo and entry.ClassIcon:IsShown() then
+							entry.ClassIcon:SetTexture(ElvUI_EltreumUI:GetClassIcons("GRADIENT", memberInfo.classFilename, false, "64", true))
+							entry.ClassIcon:SetTexCoord(0, 1, 0, 1)
+						end
+					end
+
+					--raid role counts
+					if entry.DataDisplay.RoleCount:IsShown() then
+						local rolecount = entry.DataDisplay.RoleCount
+						local alpha = isDelisted and 0.5 or 1
+						rolecount.TankIcon:SetTexture(roleTextures.TANK)
+						rolecount.TankIcon:SetTexCoord(0, 1, 0, 1)
+						rolecount.TankIcon:SetSize(18, 18)
+						rolecount.TankIcon:SetAlpha(alpha)
+						rolecount.HealerIcon:SetTexture(roleTextures.HEALER)
+						rolecount.HealerIcon:SetTexCoord(0, 1, 0, 1)
+						rolecount.HealerIcon:SetSize(18, 18)
+						rolecount.HealerIcon:SetAlpha(alpha)
+						rolecount.DamagerIcon:SetTexture(roleTextures.DAMAGER)
+						rolecount.DamagerIcon:SetTexCoord(0, 1, 0, 1)
+						rolecount.DamagerIcon:SetSize(18, 18)
+						rolecount.DamagerIcon:SetAlpha(alpha)
+					end
+
+					--group class and role icons
+					if enumerate:IsShown() then
+						local _, maxNumPlayers = _G.LFGBrowseUtil_GetBestDisplayTypeForActivityIDs(resultInfo.activityIDs)
+						wipe(partymembers)
+						for i = 1, resultInfo.numMembers do
+							local playerInfo = C_LFGList.GetSearchResultPlayerInfo(entry.resultID, i)
+							if playerInfo then
+								local role, class = playerInfo.assignedRole, playerInfo.classFilename
+								partymembers[#partymembers + 1] = { roleIndex[role] or 4, classIndex[class] or 99, class, role }
+							end
+						end
+
+						tsort(partymembers, function(a, b)
+							if a[1] ~= b[1] then
+								return a[1] < b[1]
+							else
+								return a[2] < b[2]
+							end
+						end)
+
+						enumerate.EltruismClass = enumerate.EltruismClass or {}
+						enumerate.EltruismRole = enumerate.EltruismRole or {}
+						local totalSlots = min(maxNumPlayers, #enumerate.Icons)
+						for i = 1, #partymembers do
+							local iconIndex = totalSlots - i + 1
+							if iconIndex < 1 then break end
+
+							local slotIcon = enumerate.Icons[iconIndex]
+							slotIcon:Hide()
+
+							if not enumerate.EltruismClass[iconIndex] then
+								enumerate.EltruismClass[iconIndex] = enumerate:CreateTexture(nil, "ARTWORK")
+								enumerate.EltruismClass[iconIndex]:SetSize(22, 22)
+								enumerate.EltruismClass[iconIndex]:SetPoint("CENTER", slotIcon, "CENTER", 0, -6)
+								enumerate.EltruismRole[iconIndex] = enumerate:CreateTexture(nil, "OVERLAY")
+								enumerate.EltruismRole[iconIndex]:SetSize(12, 12)
+								enumerate.EltruismRole[iconIndex]:SetPoint("BOTTOM", enumerate.EltruismClass[iconIndex], "TOP", 0, 1)
+							end
+
+							enumerate.EltruismClass[iconIndex]:SetTexture(ElvUI_EltreumUI:GetClassIcons("GRADIENT", partymembers[i][3], false, "64", true))
+							enumerate.EltruismClass[iconIndex]:SetTexCoord(0, 1, 0, 1)
+							enumerate.EltruismClass[iconIndex]:SetDesaturated(isDelisted)
+							enumerate.EltruismClass[iconIndex]:SetAlpha(isDelisted and 0.5 or 1)
+							enumerate.EltruismClass[iconIndex]:Show()
+
+							local roleTex = roleTextures[partymembers[i][4]]
+							if roleTex then
+								enumerate.EltruismRole[iconIndex]:SetTexture(roleTex)
+								enumerate.EltruismRole[iconIndex]:SetTexCoord(0, 1, 0, 1)
+								enumerate.EltruismRole[iconIndex]:SetDesaturated(isDelisted)
+								enumerate.EltruismRole[iconIndex]:SetAlpha(isDelisted and 0.5 or 1)
+								enumerate.EltruismRole[iconIndex]:Show()
+							else
+								enumerate.EltruismRole[iconIndex]:Hide()
+							end
+						end
+					end
+				end)
+			end
+
+			if IsAddOnLoaded("Blizzard_GroupFinder_VanillaStyle") then
+				HookForeverLFG()
+			else
+				lfgloader = CreateFrame("Frame")
+				lfgloader:RegisterEvent("ADDON_LOADED")
+				lfgloader:SetScript("OnEvent", function(_, _, addon)
+					if addon == "Blizzard_GroupFinder_VanillaStyle" then
+						HookForeverLFG()
+						lfgloader:UnregisterAllEvents()
+					end
+				end)
+			end
+
+			return
+		end
 		local role_order = _G.LFG_LIST_GROUP_DATA_ROLE_ORDER
 		local class_order = _G.LFG_LIST_GROUP_DATA_CLASS_ORDER
 		local raidClassColors = _G.RAID_CLASS_COLORS
