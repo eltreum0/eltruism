@@ -322,7 +322,6 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	--E:UpdateUnitFrames()
 	--E:UpdateActionBars()
 	--E:UpdateMoverPositions()
-	E:StaticPopup_Show('CONFIG_RL')
 
 	ElvUI_EltreumUI:Print("Thin Layout applied")
 end
