@@ -2363,6 +2363,8 @@ P.ElvUI_EltreumUI = {
 		},
 		bagProfessionIcons = false,
 		ClickCastingShortcut = true,
+		mainhandswinghide = false,
+		offhandswinghide = false,
 		rangedswinghide = false,
 		lossofcontrolannounce = {
 			enable = false,

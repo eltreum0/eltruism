@@ -161,7 +161,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 			ElvUI_EltreumUI:DynamicClassicDatatext() --toggles datatext for warlocks/hunters to show soulshards/ammo
 		end
 		if E.Forever then
-			ElvUI_EltreumUI:RangedSwingTimerHide() --hides blizzard ranged swing timer when no swing timer is active
+			ElvUI_EltreumUI:SwingTimerHide() --hides blizzard swing timers when no swing timer is active
 		end
 		if E.Modern or E.Mists then
 			ElvUI_EltreumUI:LossOfControlAnnounce() --announces loss of control text when clicking the icon

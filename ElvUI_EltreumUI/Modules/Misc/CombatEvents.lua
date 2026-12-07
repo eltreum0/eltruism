@@ -228,56 +228,81 @@ function ElvUI_EltreumUI:DatatextHide(event)
 	end
 end
 
---hide blizzard ranged swing timer when no swing timer is active
-local function UpdateRangedSwingAlpha(frame)
-	local show = (not E.db.ElvUI_EltreumUI.otherstuff.rangedswinghide) or frame:HasSwingTimer() or (EditModeManagerFrame and EditModeManagerFrame:IsEditModeActive())
+--hide blizzard swing timers when no swing timer is active
+local swingTimerConfigs = {
+	{ frameName = "SwingTimerMainHandFrame", key = "mainhandswinghide" },
+	{ frameName = "SwingTimerOffHandFrame", key = "offhandswinghide" },
+	{ frameName = "SwingTimerRangedFrame", key = "rangedswinghide" },
+}
+local swingTimerMethods = { "ApplyRangePresentation", "ResetSwingTimer", "ClearSwingTimer", "UpdateShownState", "OnEditModeEnter", "OnEditModeExit" }
+
+local function UpdateSwingTimerAlpha(frame)
+	local show = (not E.db.ElvUI_EltreumUI.otherstuff[frame.eltruismSwingHideKey]) or frame:HasSwingTimer() or (EditModeManagerFrame and EditModeManagerFrame:IsEditModeActive())
 	local targetAlpha = show and (frame.eltruismShownAlpha or 1) or 0
 	if mathabs(frame:GetAlpha() - targetAlpha) > 0.01 then
 		frame:SetAlpha(targetAlpha)
 	end
 end
 
-local function HookRangedSwingTimer()
-	local frame = _G.SwingTimerRangedFrame
-	if not frame or frame.EltruismRangedHideHooked then return end
-	frame.EltruismRangedHideHooked = true
+local function OnSwingTimerOpacityUpdate(self)
+	local alpha = self:GetAlpha()
+	if alpha and alpha > 0 then self.eltruismShownAlpha = alpha end
+	UpdateSwingTimerAlpha(self)
+end
+
+local function HookSwingTimer(frame, key)
+	frame.eltruismSwingHideKey = key
+	if frame.EltruismSwingHideHooked then
+		UpdateSwingTimerAlpha(frame)
+		return
+	end
+	frame.EltruismSwingHideHooked = true
 
 	local initialAlpha = frame:GetAlpha()
 	frame.eltruismShownAlpha = (initialAlpha and initialAlpha > 0) and initialAlpha or 1
 
-	for _, method in ipairs({ "ApplyRangePresentation", "ResetSwingTimer", "ClearSwingTimer", "UpdateShownState", "OnEditModeEnter", "OnEditModeExit" }) do
+	for _, method in ipairs(swingTimerMethods) do
 		if frame[method] then
-			hooksecurefunc(frame, method, UpdateRangedSwingAlpha)
+			hooksecurefunc(frame, method, UpdateSwingTimerAlpha)
 		end
 	end
 	if frame.UpdateSystemSettingOpacity then --preserve edit mode opacity setting
-		hooksecurefunc(frame, "UpdateSystemSettingOpacity", function(self)
-			local alpha = self:GetAlpha()
-			if alpha and alpha > 0 then self.eltruismShownAlpha = alpha end
-			UpdateRangedSwingAlpha(self)
-		end)
+		hooksecurefunc(frame, "UpdateSystemSettingOpacity", OnSwingTimerOpacityUpdate)
 	end
-	UpdateRangedSwingAlpha(frame)
+	UpdateSwingTimerAlpha(frame)
+end
+
+local function ApplySwingTimerHides()
+	local otherstuff = E.db.ElvUI_EltreumUI.otherstuff
+	for _, config in ipairs(swingTimerConfigs) do
+		local frame = _G[config.frameName]
+		if frame then
+			if otherstuff[config.key] then
+				HookSwingTimer(frame, config.key)
+			elseif frame.EltruismSwingHideHooked then
+				UpdateSwingTimerAlpha(frame)
+			end
+		end
+	end
 end
 
 local swingtimerloader
-function ElvUI_EltreumUI:RangedSwingTimerHide()
+function ElvUI_EltreumUI:SwingTimerHide()
 	if not E.Forever then return end
-	if not E.db.ElvUI_EltreumUI.otherstuff.rangedswinghide then
-		if _G.SwingTimerRangedFrame and _G.SwingTimerRangedFrame.EltruismRangedHideHooked then
-			UpdateRangedSwingAlpha(_G.SwingTimerRangedFrame)
-		end
+	local otherstuff = E.db.ElvUI_EltreumUI.otherstuff
+	if not (otherstuff.mainhandswinghide or otherstuff.offhandswinghide or otherstuff.rangedswinghide) then
+		ApplySwingTimerHides()
 		return
 	end
 
 	if IsAddOnLoaded("Blizzard_SwingTimer") then
-		HookRangedSwingTimer()
+		ApplySwingTimerHides()
 	elseif not swingtimerloader then
 		swingtimerloader = CreateFrame("Frame")
 		swingtimerloader:RegisterEvent("ADDON_LOADED")
 		swingtimerloader:SetScript("OnEvent", function(_, _, addon)
 			if addon == "Blizzard_SwingTimer" then
-				HookRangedSwingTimer()
+				ApplySwingTimerHides()
 				swingtimerloader:UnregisterAllEvents()
 			end
 		end)

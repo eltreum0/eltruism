@@ -28,7 +28,9 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.iconPack = "Eltruism"
 		E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embed = true
 
-		--forever ranged swing timer
+		--forever swing timers
+		E.db.ElvUI_EltreumUI.otherstuff.mainhandswinghide = true
+		E.db.ElvUI_EltreumUI.otherstuff.offhandswinghide = true
 		E.db.ElvUI_EltreumUI.otherstuff.rangedswinghide = true
 
 		--enable auto role
@@ -260,6 +262,8 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.otherstuff.lossofcontrolannounce.enable = true
 		E.db.ElvUI_EltreumUI.otherstuff.autorole = true
 		E.db.ElvUI_EltreumUI.otherstuff.bagProfessionIcons = true
+		E.db.ElvUI_EltreumUI.otherstuff.mainhandswinghide = true
+		E.db.ElvUI_EltreumUI.otherstuff.offhandswinghide = true
 		E.db.ElvUI_EltreumUI.otherstuff.rangedswinghide = true
 		E.db.ElvUI_EltreumUI.otherstuff.holdtocast.enable = true
 		E.db.ElvUI_EltreumUI.otherstuff.partyraiddeath.bgdisable = true
