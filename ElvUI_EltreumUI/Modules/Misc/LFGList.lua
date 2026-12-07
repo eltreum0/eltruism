@@ -201,16 +201,6 @@ local FOREVER_SERVERS = {
 		["6925"] = "US-P",
 		["6797"] = "OCE",
 	},
-	[3] = {
-		["6841"] = "GB",
-		["6937"] = "GB",
-		["6939"] = "GB",
-		["6941"] = "GB",
-		["6855"] = "GB",
-		["6945"] = "GB",
-		["6947"] = "GB",
-		["6949"] = "GB",
-	},
 }
 
 local LFG_LIST_INACTIVE_STATUSES = {
@@ -222,6 +212,20 @@ local LFG_LIST_INACTIVE_STATUSES = {
 	["declined_delisted"] = true,
 	["declined_full"] = true,
 }
+
+local foreverLFGDebug = false
+local foreverDebugButton
+
+function ElvUI_EltreumUI:ToggleForeverLFGDebug()
+	foreverLFGDebug = not foreverLFGDebug
+	ElvUI_EltreumUI:Print("Forever LFG debug "..(foreverLFGDebug and "enabled" or "disabled"))
+	if foreverDebugButton then
+		foreverDebugButton:SetShown(foreverLFGDebug)
+	end
+	if _G.LFGBrowseFrame and _G.LFGBrowseFrame:IsShown() then
+		_G.LFGBrowseFrame:UpdateResults()
+	end
+end
 
 --LFG Spec Icons, based on https://wago.io/cFpgwuLe0
 function ElvUI_EltreumUI:DungeonRoleIcons()
@@ -331,22 +335,22 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 
 			local function HookForeverLFG()
 				--debug button for unknown server ids
-				local debugButton = CreateFrame("Button", "EltruismLFGDebugButton", _G.LFGBrowseFrame, "UIPanelButtonTemplate")
-				debugButton:SetSize(165, 22)
-				debugButton:SetPoint("TOP", _G.LFGBrowseFrame, "BOTTOM", 0, -2)
-				debugButton:SetText("Copy Unknown Server IDs")
-				S:HandleButton(debugButton)
-				debugButton:Hide()
-				debugButton:SetScript("OnClick", function()
+				foreverDebugButton = CreateFrame("Button", "EltruismLFGDebugButton", _G.LFGBrowseFrame, "UIPanelButtonTemplate")
+				foreverDebugButton:SetSize(165, 22)
+				foreverDebugButton:SetPoint("TOP", _G.LFGBrowseFrame, "BOTTOM", 0, -2)
+				foreverDebugButton:SetText("Copy LFG Server IDs")
+				S:HandleButton(foreverDebugButton)
+				foreverDebugButton:SetShown(foreverLFGDebug)
+				foreverDebugButton:SetScript("OnClick", function()
 					E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, GetDebugString())
 				end)
-				debugButton:SetScript("OnEnter", function()
-					_G.GameTooltip:SetOwner(debugButton, "ANCHOR_BOTTOM")
-					_G.GameTooltip:AddLine("Unknown Forever server ID(s) found in Group Finder.")
+				foreverDebugButton:SetScript("OnEnter", function()
+					_G.GameTooltip:SetOwner(foreverDebugButton, "ANCHOR_BOTTOM")
+					_G.GameTooltip:AddLine("Forever LFG debug mode is enabled.")
 					_G.GameTooltip:AddLine("Click to open a copyable debug string.", 1, 1, 1)
 					_G.GameTooltip:Show()
 				end)
-				debugButton:SetScript("OnLeave", function()
+				foreverDebugButton:SetScript("OnLeave", function()
 					_G.GameTooltip:Hide()
 				end)
 
@@ -358,9 +362,6 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 							local id, hex = strmatch(info.partyGUID, "Party%-(%d+)%-%d+%-(%x+)")
 							if id then
 								seenServers[id] = strsub(hex, 1, 7)
-								if not (foreverServers and foreverServers[id]) then
-									debugButton:Show()
-								end
 							end
 						end
 					end
@@ -412,7 +413,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 					local isDelisted = resultInfo.isDelisted
 
 					--region and server id
-					if E.db.ElvUI_EltreumUI.skins.groupfinderDungeonScore then
+					if (foreverServers and E.db.ElvUI_EltreumUI.skins.groupfinderDungeonScore) or foreverLFGDebug then
 						local serverID, hex = strmatch(resultInfo.partyGUID, "Party%-(%d+)%-%d+%-(%x+)")
 						if serverID then
 							local regionKey = foreverServers and foreverServers[serverID]
@@ -427,16 +428,20 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 								else
 									region = REGION_FLAG[regionKey]
 								end
-							else
+							elseif foreverLFGDebug then
 								region = "???"
 								seenServers[serverID] = strsub(hex, 1, 7)
-								debugButton:Show()
 							end
-							region = region.." ("..serverID..")"
 
-							local activityText = entry.ActivityName:GetText()
-							if activityText and activityText ~= "" and not strfind(activityText, region, 1, true) then
-								entry.ActivityName:SetFormattedText("%s %s", region, activityText)
+							if region then
+								if foreverLFGDebug then
+									region = region.." ("..serverID..")"
+								end
+
+								local activityText = entry.ActivityName:GetText()
+								if activityText and activityText ~= "" and not strfind(activityText, region, 1, true) then
+									entry.ActivityName:SetFormattedText("%s %s", region, activityText)
+								end
 							end
 						end
 					end
