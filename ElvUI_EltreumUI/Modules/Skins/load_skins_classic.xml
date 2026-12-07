@@ -8,10 +8,7 @@
 	<Script file='Addons/MeetingHorn.lua'/>
 	<Script file='Addons/PallyPower.lua'/>
 	<Include file='Borders/load_borders.xml'/>
-	<Script file='Character/CharacterPanelIcons.lua'/>
-	<Script file='Character/CharacterPanelSkin.lua'/>
-	<Script file='Character/ItemLevels.lua'/>
-	<Script file='Character/Sockets.lua'/>
+	<Include file='Character/load_character_classic.xml'/>
 	<Script file='Nameplates/Nameplates.lua'/>
 	<Script file='Nameplates/Powerbar.lua'/>
 	<Script file='Nameplates/ClassificationIcons.lua'/>

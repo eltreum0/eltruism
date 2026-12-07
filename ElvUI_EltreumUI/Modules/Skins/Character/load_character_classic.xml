@@ -1,0 +1,10 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file='CharacterPanelIcons.lua'/>
+	<Script file='Character.lua'/>
+	<Script file='MistsForever.lua'/>
+	<Script file='Classic.lua'/>
+	<Script file='ItemQuality.lua'/>
+	<Script file='Inspect.lua'/>
+	<Script file='ItemLevels.lua'/>
+	<Script file='Sockets.lua'/>
+</Ui>

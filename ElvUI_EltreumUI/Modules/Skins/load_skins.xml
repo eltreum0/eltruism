@@ -7,8 +7,7 @@
 	<Script file='Actionbars/Actionbars.lua'/>
 	<Script file='Addons/WarpDeplete.lua'/>
 	<Include file='Borders/load_borders.xml'/>
-	<Script file='Character/CharacterPanelIcons.lua'/>
-	<Script file='Character/CharacterPanelSkin.lua'/>
+	<Include file='Character/load_character.xml'/>
 	<Script file='Nameplates/Nameplates.lua'/>
 	<Script file='Nameplates/Powerbar.lua'/>
 	<Script file='Nameplates/ClassificationIcons.lua'/>
