@@ -201,6 +201,13 @@ local FOREVER_SERVERS = {
 		["6925"] = "US-P",
 		["6797"] = "OCE",
 	},
+	[3] = {
+		["6841"] = "GB",
+		["6937"] = "GB",
+		["6939"] = "GB",
+		["6941"] = "GB",
+		--cluster 2 (000007C/D): 6855, 6945, 6947, 6949
+	},
 }
 
 local LFG_LIST_INACTIVE_STATUSES = {
@@ -251,7 +258,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 				["groupfinder-icon-role-large-dps"] = "DAMAGER",
 			}
 			local foreverServers = FOREVER_SERVERS[GetCurrentRegion()]
-			local unknownServers = {}
+			local seenServers = {}
 			local partymembers = {}
 			local lfgloader
 
@@ -283,18 +290,20 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 
 				local prefixes = {}
 				local counts = {}
-				local _, results = C_LFGList.GetFilteredSearchResults()
+				local _, results = C_LFGList.GetSearchResults()
 				for i = 1, #results do
 					local info = C_LFGList.GetSearchResultInfo(results[i])
 					if info then
 						local id, hex = strmatch(info.partyGUID, "Party%-(%d+)%-%d+%-(%x+)")
 						if id then
-							prefixes[id] = strsub(hex, 1, 7)
+							local prefix = strsub(hex, 1, 7)
+							prefixes[id] = prefix
+							seenServers[id] = prefix
 							counts[id] = (counts[id] or 0) + 1
 						end
 					end
 				end
-				for id, prefix in pairs(unknownServers) do
+				for id, prefix in pairs(seenServers) do
 					if not prefixes[id] then
 						prefixes[id] = prefix
 						counts[id] = 0
@@ -336,6 +345,22 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 				end)
 				debugButton:SetScript("OnLeave", function()
 					_G.GameTooltip:Hide()
+				end)
+
+				hooksecurefunc(_G.LFGBrowseFrame, "UpdateResultList", function()
+					local _, results = C_LFGList.GetSearchResults()
+					for i = 1, #results do
+						local info = C_LFGList.GetSearchResultInfo(results[i])
+						if info then
+							local id, hex = strmatch(info.partyGUID, "Party%-(%d+)%-%d+%-(%x+)")
+							if id then
+								seenServers[id] = strsub(hex, 1, 7)
+								if not (foreverServers and foreverServers[id]) then
+									debugButton:Show()
+								end
+							end
+						end
+					end
 				end)
 
 				--role icons
@@ -401,9 +426,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 								end
 							else
 								region = "???"
-								if not unknownServers[serverID] then
-									unknownServers[serverID] = strsub(hex, 1, 7)
-								end
+								seenServers[serverID] = strsub(hex, 1, 7)
 								debugButton:Show()
 							end
 							region = region.." ("..serverID..")"
