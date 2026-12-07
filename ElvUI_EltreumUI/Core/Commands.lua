@@ -107,6 +107,9 @@ local function CommandList(unknown)
 		print("|cff82B4ff/!key and /!keys|r - Links your keystone in chat")
 		print("|cff82B4ff/eltruism holdtocast|r - Toggles Hold to Cast fix (/eltruism holdtocastdiag for diagnostics or /eltruism holdtocastrestore to restore macros)")
 	end
+	if E.Forever then
+		print("|cff82B4ff/eltruism foreverlfgdebug|r - Toggles Forever LFG server ID debug display")
+	end
 	print("|cff82B4ff/eltruism background|r - Toggles between grey and black background")
 	print("|cff82B4ff/eltruism chat|r - Toggles chat between dark and transparent modes")
 end
@@ -424,6 +427,8 @@ function ElvUI_EltreumUI:RunCommands(message)
 		E.db.ElvUI_EltreumUI.otherstuff.holdtocast.enable = not E.db.ElvUI_EltreumUI.otherstuff.holdtocast.enable
 		ElvUI_EltreumUI:HoldToCast()
 		ElvUI_EltreumUI:Print("Hold to Cast fix " .. (E.db.ElvUI_EltreumUI.otherstuff.holdtocast.enable and "enabled" or "disabled"))
+	elseif E.Forever and message == 'foreverlfgdebug' then
+		ElvUI_EltreumUI:ToggleForeverLFGDebug()
 	elseif message == 'help' then
 		CommandList()
 	else
