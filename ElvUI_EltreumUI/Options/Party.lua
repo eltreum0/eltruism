@@ -13,7 +13,7 @@ function ElvUI_EltreumUI:PartyOptions()
 	ElvUI_EltreumUI.Options.args.party.args.general.args.autocombatlog = E.Libs.ACH:Toggle(L["Enable Automatic Combat Log"], nil, 8, nil, false, "full", function() return E.db.ElvUI_EltreumUI.cvars.combatlog end, function(_, value) E.db.ElvUI_EltreumUI.cvars.combatlog = value end)
 	ElvUI_EltreumUI.Options.args.party.args.general.args.description4 = E.Libs.ACH:Description(_G.DUNGEONS_BUTTON, 9, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", E.Classic)
 	ElvUI_EltreumUI.Options.args.party.args.general.args.groupfinderSpecIcons = E.Libs.ACH:Toggle(E.Retail and L["Add Spec Icons to the Group Finder Listing"] or L["Add Class Icons to the Group Finder Listing"], nil, 10, nil, false, "full", function() return E.db.ElvUI_EltreumUI.skins.groupfinderSpecIcons end, function(_, value) E.db.ElvUI_EltreumUI.skins.groupfinderSpecIcons = value E:StaticPopup_Show('CONFIG_RL') end, nil, E.Classic)
-	ElvUI_EltreumUI.Options.args.party.args.general.args.groupfinderDungeonScore = E.Libs.ACH:Toggle(E.Retail and L["Add Dungeon Score to Group Finder Listing"] or L["Flags"], nil, 11, nil, false, "full", function() return E.db.ElvUI_EltreumUI.skins.groupfinderDungeonScore end, function(_, value) E.db.ElvUI_EltreumUI.skins.groupfinderDungeonScore = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.skins.groupfinderSpecIcons end, not E.Modern)
+	ElvUI_EltreumUI.Options.args.party.args.general.args.groupfinderDungeonScore = E.Libs.ACH:Toggle(E.Retail and L["Add Dungeon Score to Group Finder Listing"] or L["Flags"], nil, 11, nil, false, "full", function() return E.db.ElvUI_EltreumUI.skins.groupfinderDungeonScore end, function(_, value) E.db.ElvUI_EltreumUI.skins.groupfinderDungeonScore = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.skins.groupfinderSpecIcons end, not E.Retail and not (E.Forever and _G.GetCurrentRegion() == 1))
 	ElvUI_EltreumUI.Options.args.party.args.general.args.groupfinderSpecIconsType = E.Libs.ACH:Select(L["Style"], nil, 12, {
 		["SPEC"] = L["Spec"],
 		["CLASS"] = _G.CLASS,
@@ -22,7 +22,7 @@ function ElvUI_EltreumUI:PartyOptions()
 	ElvUI_EltreumUI.Options.args.party.args.general.args.groupfinderIconStyle = E.Libs.ACH:Select(L["Country Style"], nil, 12, {
 		["TEXT"] = L["Text"],
 		["FLAG"] = L["Flag"],
-	}, false, nil, function() return E.db.ElvUI_EltreumUI.skins.groupfinderIconStyle end, function(_, value) E.db.ElvUI_EltreumUI.skins.groupfinderIconStyle = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.skins.groupfinderSpecIcons end, not E.Modern)
+	}, false, nil, function() return E.db.ElvUI_EltreumUI.skins.groupfinderIconStyle end, function(_, value) E.db.ElvUI_EltreumUI.skins.groupfinderIconStyle = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.skins.groupfinderSpecIcons end, not E.Retail and not (E.Forever and _G.GetCurrentRegion() == 1))
 	ElvUI_EltreumUI.Options.args.party.args.general.args.groupfinderIconStyle.style = "radio"
 
 	ElvUI_EltreumUI.Options.args.party.args.instances = E.Libs.ACH:Group(L["Instance Texts"], nil, 2, "tab")
