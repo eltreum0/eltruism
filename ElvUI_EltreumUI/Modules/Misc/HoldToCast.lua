@@ -30,7 +30,7 @@ local maxAccountMacros = _G.Constants.MacroConsts.MAX_ACCOUNT_MACROS
 local C_ActionBar = _G.C_ActionBar
 local GetActionText = C_ActionBar.GetActionText
 local GetTempShapeshiftBarIndex = C_ActionBar.GetTempShapeshiftBarIndex
-local ActionBarController = _G.ActionBarController
+local MainActionBar = _G.MainActionBar
 local IsHouseEditorActive = _G.C_HouseEditor.IsHouseEditorActive
 local IsInsidePlot = _G.C_Housing.IsInsidePlot
 local C_CVar = _G.C_CVar
@@ -73,7 +73,7 @@ local modSpecToBit = {
 }
 
 --Frames are created lazily on first enable, reusable caches avoid allocations in hot paths
-local bindingFrameOthers, eventFrame
+local bindingFrameOthers, eventFrame, mainPageFrame
 local pagedBars, barSnap = {}, {}
 local barBoundMap, activeBarMap, actionButtonOwnerBars, barButtons = {}, {}, {}, {}
 local boundKeys, spellCache, macroByName, activeBarsTmp, modCombos, modNextCombos = {}, {}, {}, {}, {}, {}
@@ -81,13 +81,35 @@ local diagState = {}
 
 local initialized, hooked, isApplying, isSyncing = false, false, false, false
 local pendingUpdate, pendingSlotSync, pendingDisable, macroEventsRegistered = false, false, false, false
-local bindingsActive, othersBound, housingMode, spellbookDeferred = false, false, false, false
+local bindingsActive, othersBound, housingMode, spellbookDeferred, mainPageActive = false, false, false, false, false
 local spellbookRetries = 0
 local zoneTimer, slotSyncTimer, spellbookRetryTimer, configSyncTimer
 
 local ApplyBindings, SyncMacrosAndRanks
 
 local BONUS_STATE_CONDITIONS = "[bonusbar:1] 7; [bonusbar:2] 8; [bonusbar:3] 9; [bonusbar:4] 10; [bonusbar:5] 11; [shapeshift] 12; [bar:2] 2; [bar:3] 3; [bar:4] 4; [bar:5] 5; [bar:6] 6; 1"
+
+--Drives MainActionBar's actionpage attribute securely without re-enabling Blizzard's ActionBarController
+local MAIN_PAGE_CONDITIONS = "[vehicleui] vehicle; [overridebar] override; [possessbar] possess; [shapeshift] shapeshift; [bar:2] 2; [bar:3] 3; [bar:4] 4; [bar:5] 5; [bar:6] 6; [bonusbar:1] 7; [bonusbar:2] 8; [bonusbar:3] 9; [bonusbar:4] 10; [bonusbar:5] 11; 1"
+
+local SECURE_MAIN_PAGE_UPDATE = [[
+	local mainBar = self:GetFrameRef("mainActionBar")
+	local page
+	if HasVehicleActionBar() then
+		page = GetVehicleBarIndex()
+	elseif HasOverrideActionBar() then
+		page = GetOverrideBarIndex()
+	elseif HasTempShapeshiftActionBar() then
+		page = GetTempShapeshiftBarIndex()
+	elseif HasBonusActionBar() and GetActionBarPage() == 1 then
+		page = GetBonusBarIndex()
+	else
+		page = GetActionBarPage()
+	end
+	if mainBar:GetAttribute("actionpage") ~= page then
+		mainBar:SetAttribute("actionpage", page)
+	end
+]]
 
 local SECURE_UPDATE = [[
 	local isBar1, newstate, bf = self:GetAttribute("htc-isbar1"), self:GetAttribute("state-htcpage"), self:GetFrameRef("bindingFrame")
@@ -377,6 +399,11 @@ end
 
 local function ClearAllBindings(clearAttrs)
 	if bindingFrameOthers then ClearOverrideBindings(bindingFrameOthers) end
+	if mainPageActive then
+		UnregisterStateDriver(mainPageFrame, "htcmainpage")
+		mainPageFrame:SetAttribute("state-htcmainpage", nil)
+		mainPageActive = false
+	end
 	for _, pb in pairs(pagedBars) do
 		ClearOverrideBindings(pb.bf)
 		if pb.active then
@@ -768,13 +795,6 @@ SyncMacrosAndRanks = function()
 	return convertedCount, upgradedCount
 end
 
-local function EnableBlizzardBarEvents()
-	ActionBarController:RegisterEvent("ACTIONBAR_PAGE_CHANGED")
-	ActionBarController:RegisterEvent("UPDATE_BONUS_ACTIONBAR")
-	ActionBarController:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
-	ActionBarController:RegisterEvent("UPDATE_OVERRIDE_ACTIONBAR")
-end
-
 ApplyBindings = function(skipSync)
 	if isApplying then return end
 	if InCombatLockdown() then
@@ -805,14 +825,25 @@ ApplyBindings = function(skipSync)
 	if not skipSync then SyncMacrosAndRanks() end
 
 	SetAllBindings(db)
+	local needMainPage = false
 	for _, barNum in ipairs(supportedBars) do
 		local snap = barSnap[barNum]
 		if snap and snap.enabled and (barNum == 1 or snap.paging ~= "") then
 			local pb = pagedBars[barNum]
 			pb.active = true
+			needMainPage = true
 			RegisterStateDriver(pb.sf, "htcpage", GetBarPagingConditions(barNum, snap.paging ~= "" and snap.paging or nil))
 			RegisterStateDriver(pb.sf, "htcbonus", BONUS_STATE_CONDITIONS)
 		end
+	end
+	if needMainPage then
+		if not mainPageFrame then
+			mainPageFrame = CreateFrame("Frame", "EltruismHoldToCastMainPage", E.UIParent, "SecureHandlerStateTemplate")
+			mainPageFrame:SetFrameRef("mainActionBar", MainActionBar)
+			mainPageFrame:SetAttribute("_onstate-htcmainpage", SECURE_MAIN_PAGE_UPDATE)
+		end
+		mainPageActive = true
+		RegisterStateDriver(mainPageFrame, "htcmainpage", MAIN_PAGE_CONDITIONS)
 	end
 
 	isApplying = false
@@ -823,7 +854,6 @@ local function RunZoneReapply()
 	zoneTimer = nil
 	local db = GetDB()
 	if db and db.enable then
-		EnableBlizzardBarEvents()
 		ApplyBindings()
 	end
 end
@@ -1284,7 +1314,6 @@ function ElvUI_EltreumUI:HoldToCast(isZoning)
 	UpdateMacroEvents(db)
 	eventFrame:SetScript("OnEvent", OnEvent)
 
-	EnableBlizzardBarEvents()
 	ApplyBindings()
 	initialized = true
 
