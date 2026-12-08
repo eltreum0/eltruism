@@ -14,7 +14,9 @@ local stringlower = string.lower
 local stringformat = string.format
 local type = _G.type
 local C_EditMode = _G.C_EditMode
-local tonumber = _G.tonumber
+local EditModeManagerFrame = _G.EditModeManagerFrame
+local InCombatLockdown = _G.InCombatLockdown
+local tinsert = _G.table.insert
 local ChatFrame_RemoveChannel = _G.ChatFrame_RemoveChannel or _G.ChatFrameMixin.RemoveChannel
 local FCF_OpenNewWindow = _G.FCF_OpenNewWindow
 local ChatFrame_RemoveAllMessageGroups = _G.ChatFrame_RemoveAllMessageGroups or _G.ChatFrameMixin.RemoveAllMessageGroups
@@ -347,62 +349,93 @@ function ElvUI_EltreumUI:ResizeInstall()
 	_G.PluginInstallFrame.Desc1:SetPoint("TOP", _G.PluginInstallFrame.SubTitle, "BOTTOM", 0, -30)
 end
 
+local pendingEditMode
+local function OnEditModeLayoutsUpdated()
+	ElvUI_EltreumUI:UnregisterEvent('EDIT_MODE_LAYOUTS_UPDATED')
+	local fix = pendingEditMode
+	pendingEditMode = nil
+	ElvUI_EltreumUI:NewRetailEditModeLayout(fix)
+end
+
 --create new edit mode layout and switch to it to prevent possible issues with movers/taints
 function ElvUI_EltreumUI:NewRetailEditModeLayout(objectivetrackerfix)
-	if not (C_EditMode and C_EditMode.GetLayouts and C_EditMode.SaveLayouts and C_EditMode.SetActiveLayout and _G.EditModePresetLayoutManager) then
+	if not (C_EditMode and EditModeManagerFrame) or InCombatLockdown() then
 		return
 	end
 
-	local layoutstable = C_EditMode.GetLayouts()
-	local presets = _G.EditModePresetLayoutManager:GetCopyOfPresetLayouts()
-	local numPresets = #presets
-	if not layoutstable.layouts then
-		layoutstable = {}
-		layoutstable.layouts = presets
-	end
-	local layoutGlobalText = _G.EDIT_MODE_LAYOUT_HYPERLINK_TEXT or _G.HUD_EDIT_MODE_TITLE
-	local taintpreventlayout = presets[1] --wait thats the table
-	taintpreventlayout.layoutType = Enum.EditModeLayoutType.Account
-	taintpreventlayout.layoutName = "EltruismTaintPreventer"
-
-	if objectivetrackerfix then
-		if not layoutstable.layouts[1] then --they dont have a custom profile, add my own to fix the objective frame anchor
-			layoutstable.layouts[1] = taintpreventlayout
-			layoutstable.activeLayout = numPresets + 1 --preset layouts count towards the activeLayout index
-			C_EditMode.SaveLayouts(layoutstable) --if not called then layout wont apply because its not saved
-			C_EditMode.SetActiveLayout(layoutstable.activeLayout)
+	local layoutInfo = EditModeManagerFrame.layoutInfo
+	if not layoutInfo then --wait for edit mode to load to avoid duplicates
+		if pendingEditMode == nil then
+			pendingEditMode = objectivetrackerfix or false
+			ElvUI_EltreumUI:RegisterEvent('EDIT_MODE_LAYOUTS_UPDATED', OnEditModeLayoutsUpdated)
+		elseif not objectivetrackerfix then
+			pendingEditMode = false
 		end
-	else
-		if layoutstable.layouts[1] then
-			local alreadyimported = false
-			for i = 1, #layoutstable.layouts do
-				if layoutstable.layouts[i].layoutName == "EltruismTaintPreventer" then
-					alreadyimported = true
-					layoutstable.layouts[i] = taintpreventlayout
-					layoutstable.activeLayout = numPresets + i
-					C_EditMode.SetActiveLayout(layoutstable.activeLayout)
-					ElvUI_EltreumUI:Print(stringformat(_G.HUD_EDIT_MODE_LAYOUT_APPLIED, taintpreventlayout.layoutName))
-					break
-				end
+		return
+	end
+
+	local layouts = layoutInfo.layouts
+	local existingIndex
+	local numPresets, numAccount, numCharacter = 0, 0, 0
+	for i = 1, #layouts do
+		local layout = layouts[i]
+		local layoutType = layout.layoutType
+		if layoutType == Enum.EditModeLayoutType.Preset then
+			numPresets = numPresets + 1
+		elseif layoutType == Enum.EditModeLayoutType.Account then
+			numAccount = numAccount + 1
+		elseif layoutType == Enum.EditModeLayoutType.Character then
+			numCharacter = numCharacter + 1
+		end
+		if layout.layoutName == "EltruismTaintPreventer" then
+			if not existingIndex or (layoutType == Enum.EditModeLayoutType.Account and layouts[existingIndex].layoutType ~= Enum.EditModeLayoutType.Account) then
+				existingIndex = i
 			end
-			if not alreadyimported then
-				--local numlayouts = Enum.EditModePresetLayoutsMeta.NumValues
-				local numlayouts = #layoutstable.layouts + 1
-				--tinsert(layoutstable.layouts, numlayouts + 1, taintpreventlayout)
-				layoutstable.layouts[tonumber(numlayouts)] = taintpreventlayout
-				--layoutstable.activeLayout = numlayouts + 1
-				layoutstable.activeLayout = numPresets + numlayouts
-				C_EditMode.SaveLayouts(layoutstable) --if not called then layout wont apply because its not saved
-				C_EditMode.SetActiveLayout(layoutstable.activeLayout)
-				ElvUI_EltreumUI:Print(stringformat(L["Importing %s"], layoutGlobalText))
+		end
+	end
+
+	if existingIndex then
+		if objectivetrackerfix then
+			if layoutInfo.activeLayout <= numPresets then
+				C_EditMode.SetActiveLayout(existingIndex)
 			end
 		else
-			layoutstable.layouts[1] = taintpreventlayout
-			layoutstable.activeLayout = numPresets + 1 --preset layouts count towards the activeLayout index
-			C_EditMode.SaveLayouts(layoutstable) --if not called then layout wont apply because its not saved
-			C_EditMode.SetActiveLayout(layoutstable.activeLayout)
-			ElvUI_EltreumUI:Print(stringformat(L["Importing %s"], layoutGlobalText))
+			if layoutInfo.activeLayout ~= existingIndex then
+				C_EditMode.SetActiveLayout(existingIndex)
+			end
+			ElvUI_EltreumUI:Print(stringformat(_G.HUD_EDIT_MODE_LAYOUT_APPLIED, "EltruismTaintPreventer"))
 		end
+		return
+	end
+
+	if objectivetrackerfix and (numAccount > 0 or numCharacter > 0) then
+		return
+	end
+
+	local maxLayouts = _G.Constants.EditModeConsts.EditModeMaxLayoutsPerType
+	local layoutType = Enum.EditModeLayoutType.Account
+	local insertIndex = numAccount + 1
+	if numAccount >= maxLayouts then
+		if numCharacter >= maxLayouts then
+			return
+		end
+		layoutType = Enum.EditModeLayoutType.Character
+		insertIndex = numAccount + numCharacter + 1
+	end
+
+	local layoutstable = C_EditMode.GetLayouts()
+	local preset = _G.EditModePresetLayoutManager.presetLayoutInfo[1]
+	tinsert(layoutstable.layouts, insertIndex, {
+		layoutName = "EltruismTaintPreventer",
+		layoutType = layoutType,
+		interfaceStyle = preset.interfaceStyle,
+		systems = preset.systems,
+	})
+
+	C_EditMode.SaveLayouts(layoutstable) --if not called then layout wont apply because its not saved
+	C_EditMode.OnLayoutAdded(numPresets + insertIndex, true, false)
+	if not objectivetrackerfix then
+		ElvUI_EltreumUI:Print(stringformat(L["Importing %s"], _G.EDIT_MODE_LAYOUT_HYPERLINK_TEXT or _G.HUD_EDIT_MODE_TITLE))
 	end
 end
 
