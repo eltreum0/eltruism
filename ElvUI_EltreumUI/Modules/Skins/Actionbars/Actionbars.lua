@@ -579,7 +579,7 @@ function ElvUI_EltreumUI:SkillGlow()
 					if TimeSinceLastUpdate >= ONUPDATE_INTERVAL then
 						TimeSinceLastUpdate = 0
 						if E.db.ElvUI_EltreumUI.glow.totem1 then
-							if not _G["ElvUF_PlayerTotem2"]:IsShown() then
+							if not _G["ElvUF_PlayerTotem2"].totemDuration then
 								if not totemglow1._EltruismGlowing then
 									ElvUI_EltreumUI:CustomGlowStart(totemglow1, totem1glowcolor, 8)
 								end
@@ -588,7 +588,7 @@ function ElvUI_EltreumUI:SkillGlow()
 							end
 						end
 						if E.db.ElvUI_EltreumUI.glow.totem2 then
-							if not _G["ElvUF_PlayerTotem1"]:IsShown() then
+							if not _G["ElvUF_PlayerTotem1"].totemDuration then
 								if not totemglow2._EltruismGlowing then
 									ElvUI_EltreumUI:CustomGlowStart(totemglow2, totem2glowcolor, 8)
 								end
@@ -597,7 +597,7 @@ function ElvUI_EltreumUI:SkillGlow()
 							end
 						end
 						if E.db.ElvUI_EltreumUI.glow.totem3 then
-							if not _G["ElvUF_PlayerTotem3"]:IsShown() then
+							if not _G["ElvUF_PlayerTotem3"].totemDuration then
 								if not totemglow3._EltruismGlowing then
 									ElvUI_EltreumUI:CustomGlowStart(totemglow3, totem3glowcolor, 8)
 								end
@@ -606,7 +606,7 @@ function ElvUI_EltreumUI:SkillGlow()
 							end
 						end
 						if E.db.ElvUI_EltreumUI.glow.totem4 then
-							if not _G["ElvUF_PlayerTotem4"]:IsShown() then
+							if not _G["ElvUF_PlayerTotem4"].totemDuration then
 								if not totemglow4._EltruismGlowing then
 									ElvUI_EltreumUI:CustomGlowStart(totemglow4, totem4glowcolor, 8)
 								end
