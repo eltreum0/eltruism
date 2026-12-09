@@ -386,9 +386,18 @@ local function SkinFollowTheArrowMainFrame(main)
 			scrollFrame = child
 			scrollChild = child:GetScrollChild()
 		elseif child:IsObjectType('Button') then
+			local regionText
 			for _, r in pairs({ child:GetRegions() }) do
-				if r:IsObjectType('FontString') and E.LSM:Fetch('font', E.db.general.font) then
-					r:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+				if r:IsObjectType('FontString') then
+					local rText = r:GetText()
+					if E.LSM:Fetch('font', E.db.general.font) then
+						r:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+					end
+					if rText and rText:find('v0') then
+						r:Hide()
+					elseif rText == 'Prev' or rText == 'Next' then
+						regionText = rText
+					end
 				end
 			end
 
@@ -412,6 +421,12 @@ local function SkinFollowTheArrowMainFrame(main)
 					end
 				end
 
+			--text-only prev button
+			elseif not text and regionText == 'Prev' then
+				child:ClearAllPoints()
+				child:SetPoint('TOPRIGHT', main, 'TOPRIGHT', -84, -4)
+				child:SetFrameLevel(main:GetFrameLevel() + 10)
+
 			--next button
 			elseif text == 'Next' then
 				nextBtn = child
@@ -421,6 +436,10 @@ local function SkinFollowTheArrowMainFrame(main)
 						ElvUI_EltreumUI:CreateFastShadow(child, E.db.ElvUI_EltreumUI.skins.shadow.length)
 					end
 				end
+
+			--text-only next button
+			elseif not text and regionText == 'Next' then
+				child:SetFrameLevel(main:GetFrameLevel() + 10)
 
 			--sync / refresh button
 			elseif child._icon
