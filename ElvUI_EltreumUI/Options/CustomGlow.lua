@@ -2,6 +2,7 @@ local E, _, _, P = unpack(ElvUI)
 local L = E.Libs.ACL:GetLocale('ElvUI', E.global.general.locale)
 local _G = _G
 local tonumber = _G.tonumber
+local allowTotems = E.Wrath or E.Forever
 
 -- Eltruism Custom Glow options
 function ElvUI_EltreumUI:CustomGlowOptions()
@@ -16,12 +17,12 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableuf = E.Libs.ACH:Toggle(L["Enable on Unitframes"], L["Add a glow when Unitframes have a debuff"], 4, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.enableUFs end,function(_, value) E.db.ElvUI_EltreumUI.glow.enableUFs = value E:StaticPopup_Show('CONFIG_RL') end)
 	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enablenp = E.Libs.ACH:Toggle(L["Enable on Nameplate"], L["Add a glow when buffs or debuffs are expiring on nameplates"], 5, nil, false,"full",function() return E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow end,function(_, value) E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow = value E:StaticPopup_Show('CONFIG_RL') end)
 	ElvUI_EltreumUI.Options.args.customglow.args.general.args.debufftimer = E.Libs.ACH:Range(L["Debuff Timer"], L["Time at which the glow will start"], 6, { min = 1, max = 30, step = 1 }, "full", function() return E.db.ElvUI_EltreumUI.glow.numberdebuff end, function(_, value) E.db.ElvUI_EltreumUI.glow.numberdebuff = value end, function() return not E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow end)
-	ElvUI_EltreumUI.Options.args.customglow.args.general.args.description2 = E.Libs.ACH:Description(L["Shaman Totems"], 7, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem = E.Libs.ACH:Toggle(L["Enable on Shaman Totems"], nil, 8, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.enabletotem end,function(_, value) E.db.ElvUI_EltreumUI.glow.enabletotem = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable end, E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem1 = E.Libs.ACH:Toggle(L["Enable on Shaman Fire Totem"], nil, 9, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.totem1 end,function(_, value) E.db.ElvUI_EltreumUI.glow.totem1 = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem2 = E.Libs.ACH:Toggle(L["Enable on Shaman Earth Totem"], nil, 9, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.totem2 end,function(_, value) E.db.ElvUI_EltreumUI.glow.totem2 = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem3 = E.Libs.ACH:Toggle(L["Enable on Shaman Water Totem"], nil, 9, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.totem3 end,function(_, value) E.db.ElvUI_EltreumUI.glow.totem3 = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem4 = E.Libs.ACH:Toggle(L["Enable on Shaman Air Totem"], nil, 9, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.totem4 end,function(_, value) E.db.ElvUI_EltreumUI.glow.totem4 = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
+	ElvUI_EltreumUI.Options.args.customglow.args.general.args.description2 = E.Libs.ACH:Description(L["Shaman Totems"], 7, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem = E.Libs.ACH:Toggle(L["Enable on Shaman Totems"], nil, 8, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.enabletotem end,function(_, value) E.db.ElvUI_EltreumUI.glow.enabletotem = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable end, not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem1 = E.Libs.ACH:Toggle(L["Enable on Shaman Fire Totem"], nil, 9, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.totem1 end,function(_, value) E.db.ElvUI_EltreumUI.glow.totem1 = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem2 = E.Libs.ACH:Toggle(L["Enable on Shaman Earth Totem"], nil, 9, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.totem2 end,function(_, value) E.db.ElvUI_EltreumUI.glow.totem2 = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem3 = E.Libs.ACH:Toggle(L["Enable on Shaman Water Totem"], nil, 9, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.totem3 end,function(_, value) E.db.ElvUI_EltreumUI.glow.totem3 = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.general.args.enableshamantotem4 = E.Libs.ACH:Toggle(L["Enable on Shaman Air Totem"], nil, 9, nil, false,"full",function() return E.db.ElvUI_EltreumUI.glow.totem4 end,function(_, value) E.db.ElvUI_EltreumUI.glow.totem4 = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
 	ElvUI_EltreumUI.Options.args.customglow.args.general.args.description3 = E.Libs.ACH:Description(" ", 10, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
 
 	local procoptions = {
@@ -107,9 +108,9 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 			local glowcustomcolornp = E.db.ElvUI_EltreumUI.glow.glowcustomcolornp
 			glowcustomcolornp.r, glowcustomcolornp.g, glowcustomcolornp.b = r, g, b E:StaticPopup_Show('CONFIG_RL')
 		end, function() return E.db.ElvUI_EltreumUI.glow.colorclassnp or not E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow end)
-	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totemtypecolordesc = E.Libs.ACH:Description(L["Totem Colors"], 10, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totemtypecolors = E.Libs.ACH:Toggle(L["Use Type Colors"], L["Toggle Totem to use it's own Type Colors"], 11, nil, false,nil,function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor end,function(_, value) E.db.ElvUI_EltreumUI.glow.totemtypecolor = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem1 = E.Libs.ACH:Description(L["Shaman Fire Totem"], 12, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", E.Modern)
+	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totemtypecolordesc = E.Libs.ACH:Description(L["Totem Colors"], 10, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totemtypecolors = E.Libs.ACH:Toggle(L["Use Type Colors"], L["Toggle Totem to use it's own Type Colors"], 11, nil, false,nil,function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor end,function(_, value) E.db.ElvUI_EltreumUI.glow.totemtypecolor = value E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem1 = E.Libs.ACH:Description(L["Shaman Fire Totem"], 12, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", not allowTotems)
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem1customcolor = E.Libs.ACH:Color(L["Custom Color"], nil, 13, false, nil, function()
 		local glowtotem1customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem1customcolor
 		local d = P.ElvUI_EltreumUI.glow.glowtotem1customcolor
@@ -118,8 +119,8 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 		function(_, r, g, b)
 			local glowtotem1customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem1customcolor
 			glowtotem1customcolor.r, glowtotem1customcolor.g, glowtotem1customcolor.b = r, g, b E:StaticPopup_Show('CONFIG_RL')
-		end, function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor or not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem2 = E.Libs.ACH:Description(L["Shaman Earth Totem"], 14, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", E.Modern)
+		end, function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor or not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem2 = E.Libs.ACH:Description(L["Shaman Earth Totem"], 14, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", not allowTotems)
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem2customcolor = E.Libs.ACH:Color(L["Custom Color"], nil, 15, false, nil, function()
 		local glowtotem2customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem2customcolor
 		local d = P.ElvUI_EltreumUI.glow.glowtotem2customcolor
@@ -128,8 +129,8 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 		function(_, r, g, b)
 			local glowtotem2customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem2customcolor
 			glowtotem2customcolor.r, glowtotem2customcolor.g, glowtotem2customcolor.b = r, g, b E:StaticPopup_Show('CONFIG_RL')
-		end, function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor or not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem3 = E.Libs.ACH:Description(L["Shaman Water Totem"], 16, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", E.Modern)
+		end, function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor or not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem3 = E.Libs.ACH:Description(L["Shaman Water Totem"], 16, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", not allowTotems)
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem3customcolor = E.Libs.ACH:Color(L["Custom Color"], nil, 18, false, nil, function()
 		local glowtotem3customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem3customcolor
 		local d = P.ElvUI_EltreumUI.glow.glowtotem3customcolor
@@ -138,8 +139,8 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 		function(_, r, g, b)
 			local glowtotem3customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem3customcolor
 			glowtotem3customcolor.r, glowtotem3customcolor.g, glowtotem3customcolor.b = r, g, b E:StaticPopup_Show('CONFIG_RL')
-		end, function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor or not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
-	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem4 = E.Libs.ACH:Description(L["Shaman Air Totem"], 19, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", E.Modern)
+		end, function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor or not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
+	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem4 = E.Libs.ACH:Description(L["Shaman Air Totem"], 19, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", not allowTotems)
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem4customcolor = E.Libs.ACH:Color(L["Custom Color"], nil, 21, false, nil, function()
 		local glowtotem4customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem4customcolor
 		local d = P.ElvUI_EltreumUI.glow.glowtotem4customcolor
@@ -148,7 +149,7 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 		function(_, r, g, b)
 			local glowtotem4customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem4customcolor
 			glowtotem4customcolor.r, glowtotem4customcolor.g, glowtotem4customcolor.b = r, g, b E:StaticPopup_Show('CONFIG_RL')
-		end, function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor or not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, E.Modern)
+		end, function() return E.db.ElvUI_EltreumUI.glow.totemtypecolor or not E.db.ElvUI_EltreumUI.glow.enable or not E.db.ElvUI_EltreumUI.glow.enabletotem end, not allowTotems)
 
 	-- Gradient Settings
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.gradientdesc = E.Libs.ACH:Description(L["Color Gradient"], 22, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
