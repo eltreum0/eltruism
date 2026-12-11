@@ -89,49 +89,64 @@ function ElvUI_EltreumUI:CooldownColors()
 	end
 end
 
+local bgUnitFrameGroups = { "party", "raid1", "raid2", "raid3" }
+local pendingArenaBGUnitframes = false
+
 --hide raid/party/arena frames in bgs/arenas bc of battlegroundenemies/gladiusEX or similar
 function ElvUI_EltreumUI:ArenaBattlegroundGroupUnitframes()
-	if E.private.unitframe.enable then
-		local instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
-		if E.db.ElvUI_EltreumUI.unitframes.bgunitframes then
-			if instanceType == "pvp" then
-				E.db["unitframe"]["units"]["party"]["visibility"] = "hide"
-				E.db["unitframe"]["units"]["raid1"]["visibility"] = "hide"
-				E.db["unitframe"]["units"]["raid2"]["visibility"] = "hide"
-				E.db["unitframe"]["units"]["raid3"]["visibility"] = "hide"
-			elseif instanceType == "arena" then
-				E.db["unitframe"]["units"]["party"]["visibility"] = "hide"
-				if E.db.ElvUI_EltreumUI.unitframes.arenaunitframes then
-					E.db["unitframe"]["units"]["arena"]["enable"] = false
-				end
-			else
-				E.db["unitframe"]["units"]["party"]["visibility"] = "[@raid6,exists][@party1,noexists] hide;show"
+	if not E.private.unitframe.enable then return end
+	if not (E.db.ElvUI_EltreumUI.unitframes.bgunitframes or E.db.ElvUI_EltreumUI.unitframes.arenaunitframes) then return end
+
+	if InCombatLockdown() then
+		pendingArenaBGUnitframes = true
+		return
+	end
+	pendingArenaBGUnitframes = false
+
+	local instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
+	local UF = E:GetModule('UnitFrames')
+
+	if E.db.ElvUI_EltreumUI.unitframes.bgunitframes then
+		if instanceType == "pvp" then
+			E.db["unitframe"]["units"]["party"]["visibility"] = "hide"
+			E.db["unitframe"]["units"]["raid1"]["visibility"] = "hide"
+			E.db["unitframe"]["units"]["raid2"]["visibility"] = "hide"
+			E.db["unitframe"]["units"]["raid3"]["visibility"] = "hide"
+		elseif instanceType == "arena" then
+			E.db["unitframe"]["units"]["party"]["visibility"] = "hide"
+		else
+			E.db["unitframe"]["units"]["party"]["visibility"] = "[@raid6,exists][@party1,noexists] hide;show"
+			if E.Retail then
 				E.db["unitframe"]["units"]["raid1"]["visibility"] = "[@raid6,noexists][@raid21,exists] hide;show"
 				E.db["unitframe"]["units"]["raid2"]["visibility"] = "[@raid21,noexists][@raid31,exists] hide;show"
 				E.db["unitframe"]["units"]["raid3"]["visibility"] = "[@raid31,noexists] hide;show"
-				if E.db.ElvUI_EltreumUI.unitframes.arenaunitframes then
-					E.db["unitframe"]["units"]["arena"]["enable"] = true
-				end
-			end
-			--E:UpdateUnitFrames()
-		end
-		if E.db.ElvUI_EltreumUI.unitframes.arenaunitframes then
-			local UF = E:GetModule('UnitFrames')
-			UF:CreateAndUpdateUFGroup('arena', 5)
-			if instanceType == "arena" then
-				_G["ElvUF_Arena1"]:Hide()
-				_G["ElvUF_Arena2"]:Hide()
-				_G["ElvUF_Arena3"]:Hide()
-				_G["ElvUF_Arena4"]:Hide()
-				_G["ElvUF_Arena5"]:Hide()
-			elseif (instanceType == "pvp") then
-				_G["ElvUF_Arena1"]:Hide()
-				_G["ElvUF_Arena2"]:Hide()
-				_G["ElvUF_Arena3"]:Hide()
-				_G["ElvUF_Arena4"]:Hide()
-				_G["ElvUF_Arena5"]:Hide()
+			else
+				E.db["unitframe"]["units"]["raid1"]["visibility"] = "[@raid6,noexists][@raid11,exists] hide;show"
+				E.db["unitframe"]["units"]["raid2"]["visibility"] = "[@raid11,noexists][@raid26,exists] hide;show"
+				E.db["unitframe"]["units"]["raid3"]["visibility"] = "[@raid26,noexists] hide;show"
 			end
 		end
+
+		for _, group in ipairs(bgUnitFrameGroups) do
+			if UF[group] then
+				UF:CreateAndUpdateHeaderGroup(group, nil, nil, nil, true)
+			end
+		end
+	end
+
+	if E.db.ElvUI_EltreumUI.unitframes.arenaunitframes and not E.Classic then
+		if instanceType == "arena" or instanceType == "pvp" then
+			E.db["unitframe"]["units"]["arena"]["enable"] = false
+		else
+			E.db["unitframe"]["units"]["arena"]["enable"] = true
+		end
+		UF:CreateAndUpdateUFGroup('arena', 5)
+	end
+end
+
+function ElvUI_EltreumUI:FlushPendingArenaBGUnitframes()
+	if pendingArenaBGUnitframes then
+		ElvUI_EltreumUI:ArenaBattlegroundGroupUnitframes()
 	end
 end
 

@@ -395,6 +395,7 @@ function ElvUI_EltreumUI:PLAYER_REGEN_ENABLED(event)
 	end
 	ElvUI_EltreumUI:CombatMusic(event)
 	ElvUI_EltreumUI:FlushPendingGroupRole()
+	ElvUI_EltreumUI:FlushPendingArenaBGUnitframes()
 	ElvUI_EltreumUI:BlizzCombatText()
 	ElvUI_EltreumUI:QuestCombat(event)
 	ElvUI_EltreumUI:MinimapHide(event)
