@@ -623,7 +623,9 @@ local blizzardFrameNames = {
 	"GameMenuFrame",
 	"DelvesCompanionConfigurationFrame", "DelvesCompanionAbilityListFrame",
 	"GuildInviteFrame", "CurrencyTransferMenu", "CurrencyTransferLog",
-	"PlayerSpellsFrame", "QuestTimerFrame", "SocialUIFrame","ShardTransferImminentMinimizeButton", "ShardTransferImminentFrame", "LFGBrowseSearchEntryTooltip"
+	"PlayerSpellsFrame", "QuestTimerFrame", "SocialUIFrame","ShardTransferImminentMinimizeButton", "ShardTransferImminentFrame", "LFGBrowseSearchEntryTooltip",
+	"MultiCastActionButton1", "MultiCastActionButton2", "MultiCastActionButton3", "MultiCastActionButton4", "MultiCastFlyoutButton1", "MultiCastFlyoutButton2",
+	"MultiCastFlyoutButton3", "MultiCastFlyoutButton4", "MultiCastFlyoutFrameCloseButton", "MultiCastFlyoutFrameOpenButton",
 }
 
 local generalElvUIFrameNames = {
