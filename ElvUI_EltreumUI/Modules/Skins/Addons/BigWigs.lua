@@ -1,400 +1,260 @@
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 local _G = _G
-local tostring = _G.tostring
-local pairs = _G.pairs
+local abs = _G.math.abs
+local min = _G.math.min
+local max = _G.math.max
+local hooksecurefunc = _G.hooksecurefunc
+local CreateColor = _G.CreateColor
 
-do
+local bwMin = CreateColor(1, 1, 1, 1)
+local bwMax = CreateColor(1, 1, 1, 1)
 
-	--gradient bigwigs bars
-	function ElvUI_EltreumUI:EltruismBigWigs()
-		if E.db.ElvUI_EltreumUI.skins.bigwigs then
-			local candy = _G.LibStub("LibCandyBar-3.0")
-			local currentprofile = _G.BigWigs3DB["profileKeys"][E.mynameRealm]
+local isBarHooked = false
+local styleRegistered = false
+local queueHooked = false
 
-			--fix db since colors are missing
-			if _G.BigWigs3DB["namespaces"] then
-				if not _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"] then
-					_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"] = {}
-					_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"] = {}
-					_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile] = {
-						["barColor"] = {
-							["BigWigs_Plugins_Colors"] = {
-								["default"] = {
-									0.5098039507865906, -- [1]
-									0.7019608020782471, -- [2]
-									1, -- [3]
-								},
-							},
-						},
-						["barEmphasized"] = {
-							["BigWigs_Plugins_Colors"] = {
-								["default"] = {
-									0.7098039388656616, -- [1]
-									0.03529411926865578, -- [2]
-									0.03529411926865578, -- [3]
-								},
-							},
-						},
-					}
-				end
-				_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"] = _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"] or {}
-				if not _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile] then
-					_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile] = {
-						["barColor"] = {
-							["BigWigs_Plugins_Colors"] = {
-								["default"] = {
-									0.5098039507865906, -- [1]
-									0.7019608020782471, -- [2]
-									1, -- [3]
-								},
-							},
-						},
-						["barEmphasized"] = {
-							["BigWigs_Plugins_Colors"] = {
-								["default"] = {
-									0.7098039388656616, -- [1]
-									0.03529411926865578, -- [2]
-									0.03529411926865578, -- [3]
-								},
-							},
-						},
-					}
-				end
-				if not _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barColor"] then
-					_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barColor"] = {
-						["BigWigs_Plugins_Colors"] = {
-							["default"] = {
-								0.5098039507865906, -- [1]
-								0.7019608020782471, -- [2]
-								1, -- [3]
-							},
-						},
-					}
-				end
-				if not _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barEmphasized"] then
-					_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barEmphasized"] = {
-						["BigWigs_Plugins_Colors"] = {
-							["default"] = {
-								0.7098039388656616, -- [1]
-								0.03529411926865578, -- [2]
-								0.03529411926865578, -- [3]
-							},
-						},
-					}
-				end
-			end
+local colorsPlugin
+local normR, normG, normB
+local emphR, emphG, emphB
 
-			function candy.barPrototype:SetColor(...)
-				self.candyBarBar:SetStatusBarColor(...)
-				local r,g,b = self.candyBarBar:GetStatusBarColor()
+local function UpdateColorCache()
+	if not colorsPlugin then
+		colorsPlugin = _G.BigWigs and _G.BigWigs:GetPlugin("Colors", true)
+	end
+	if colorsPlugin and colorsPlugin.db then
+		normR, normG, normB = colorsPlugin:GetColor("barColor")
+		emphR, emphG, emphB = colorsPlugin:GetColor("barEmphasized")
+	end
+end
 
-				if E.db.ElvUI_EltreumUI.skins.bigwigscustomcolor then
-					currentprofile = _G.BigWigs3DB["profileKeys"][E.mynameRealm]
-					r = tostring(r)
-					g = tostring(g)
-					b = tostring(b)
+local function ApplyGradient(bar, r, g, b)
+	if not bar.data or not bar.data["bigwigs:anchor"] then return end
 
-					--so there is something strange going on where if not converted to string the values are not equal, guess wow drops some decimal places and rounds them differently so tostring is used to avoid that issue
-					local r1 = tostring(_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barColor"]["BigWigs_Plugins_Colors"]["default"][1])
-					local g1 = tostring(_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barColor"]["BigWigs_Plugins_Colors"]["default"][2])
-					local b1 = tostring(_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barColor"]["BigWigs_Plugins_Colors"]["default"][3])
-					local r2 = tostring(_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barEmphasized"]["BigWigs_Plugins_Colors"]["default"][1])
-					local g2 = tostring(_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barEmphasized"]["BigWigs_Plugins_Colors"]["default"][2])
-					local b2 = tostring(_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Colors"]["profiles"][currentprofile]["barEmphasized"]["BigWigs_Plugins_Colors"]["default"][3])
+	local skinsDB = E.db.ElvUI_EltreumUI.skins
+	local orientation = E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation
 
-					if (r == r1 and g == g1 and b == b1) then -- its normal bar
-						self.candyBarBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, {r=E.db.ElvUI_EltreumUI.skins.bigwigscustomnormalr1,g= E.db.ElvUI_EltreumUI.skins.bigwigscustomnormalg1,b= E.db.ElvUI_EltreumUI.skins.bigwigscustomnormalb1,a= 0.7}, {r=E.db.ElvUI_EltreumUI.skins.bigwigscustomnormalr2,g=E.db.ElvUI_EltreumUI.skins.bigwigscustomnormalg2,b=E.db.ElvUI_EltreumUI.skins.bigwigscustomnormalb2,a= 0.7})
-					elseif (r == r2 and g == g2 and b == b2) then --its emphasized bar
-						self.candyBarBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, {r=E.db.ElvUI_EltreumUI.skins.bigwigscustomemphasizedr1,g= E.db.ElvUI_EltreumUI.skins.bigwigscustomemphasizedg1,b= E.db.ElvUI_EltreumUI.skins.bigwigscustomemphasizedb1,a= 0.7}, {r=E.db.ElvUI_EltreumUI.skins.bigwigscustomemphasizedr2,g=E.db.ElvUI_EltreumUI.skins.bigwigscustomemphasizedg2,b=E.db.ElvUI_EltreumUI.skins.bigwigscustomemphasizedb2,a= 0.7})
-					else -- its something else
-						self.candyBarBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, {r=r-0.4,g= g-0.4,b= b-0.4,a= 0.7}, {r=r+0.2,g=g+0.2,b=b+0.2,a= 0.7})
-					end
-				else
-					self.candyBarBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, {r=r-0.4,g= g-0.4,b= b-0.4,a= 0.7}, {r=r+0.2,g=g+0.2,b=b+0.2,a= 0.7})
-				end
+	if skinsDB.bigwigscustomcolor then
+		if not normR then
+			UpdateColorCache()
+		end
+		if normR and abs(r - normR) < 0.005 and abs(g - normG) < 0.005 and abs(b - normB) < 0.005 then
+			bwMin:SetRGBA(skinsDB.bigwigscustomnormalr1, skinsDB.bigwigscustomnormalg1, skinsDB.bigwigscustomnormalb1, 0.7)
+			bwMax:SetRGBA(skinsDB.bigwigscustomnormalr2, skinsDB.bigwigscustomnormalg2, skinsDB.bigwigscustomnormalb2, 0.7)
+		elseif emphR and abs(r - emphR) < 0.005 and abs(g - emphG) < 0.005 and abs(b - emphB) < 0.005 then
+			bwMin:SetRGBA(skinsDB.bigwigscustomemphasizedr1, skinsDB.bigwigscustomemphasizedg1, skinsDB.bigwigscustomemphasizedb1, 0.7)
+			bwMax:SetRGBA(skinsDB.bigwigscustomemphasizedr2, skinsDB.bigwigscustomemphasizedg2, skinsDB.bigwigscustomemphasizedb2, 0.7)
+		else
+			bwMin:SetRGBA(max(0, r - 0.4), max(0, g - 0.4), max(0, b - 0.4), 0.7)
+			bwMax:SetRGBA(min(1, r + 0.2), min(1, g + 0.2), min(1, b + 0.2), 0.7)
+		end
+	else
+		bwMin:SetRGBA(max(0, r - 0.4), max(0, g - 0.4), max(0, b - 0.4), 0.7)
+		bwMax:SetRGBA(min(1, r + 0.2), min(1, g + 0.2), min(1, b + 0.2), 0.7)
+	end
 
-				if E.db.ElvUI_EltreumUI.skins.shadow.bigwigs and not E.db.ElvUI_EltreumUI.borders.universalborders then
-					if not self.candyBarBar.shadow then
-						ElvUI_EltreumUI:CreateFastShadow(self.candyBarBar, E.db.ElvUI_EltreumUI.skins.shadow.length)
-					end
-					if not self.candyBarIconFrameBackdrop.shadow then
-						ElvUI_EltreumUI:CreateFastShadow(self.candyBarIconFrameBackdrop, E.db.ElvUI_EltreumUI.skins.shadow.length)
-					end
-				end
-			end
+	bar.candyBarBar:GetStatusBarTexture():SetGradient(orientation, bwMin, bwMax)
+
+	local shadowDB = skinsDB.shadow
+	if shadowDB.bigwigs and not E.db.ElvUI_EltreumUI.borders.universalborders and not shadowDB.universalshadows then
+		if not bar.candyBarBar.shadow then
+			ElvUI_EltreumUI:CreateFastShadow(bar.candyBarBar, shadowDB.length, shadowDB)
+		end
+		if not bar.candyBarIconFrameBackdrop.shadow then
+			ElvUI_EltreumUI:CreateFastShadow(bar.candyBarIconFrameBackdrop, shadowDB.length, shadowDB)
 		end
 	end
-	S:AddCallbackForAddon('BigWigs_Plugins', "EltruismBigWigs", ElvUI_EltreumUI.EltruismBigWigs)
+end
 
-	--from BigWigs's bars file, modified ElvUI Skin
-	function ElvUI_EltreumUI:BigWigsStyle()
-		local function removeStyle(bar)
-			local bd = bar.candyBarBackdrop
-			bd:Hide()
-			if bd.iborder then
-				bd.iborder:Hide()
-				bd.oborder:Hide()
-			end
+--gradient bigwigs bars
+function ElvUI_EltreumUI:EltruismBigWigs()
+	if not E.db.ElvUI_EltreumUI.skins.bigwigs or isBarHooked then return end
+	local candy = _G.LibStub("LibCandyBar-3.0")
 
-			local tex = bar:Get("bigwigs:restoreicon")
-			if tex then
-				bar:SetIcon(tex)
-				bar:Set("bigwigs:restoreicon", nil)
+	isBarHooked = true
+	UpdateColorCache()
 
-				local iconBd = bar.candyBarIconFrameBackdrop
-				iconBd:Hide()
-				if iconBd.iborder then
-					iconBd.iborder:Hide()
-					iconBd.oborder:Hide()
-				end
-			end
+	_G.BigWigsLoader.RegisterMessage("EltruismBigWigsColors", "BigWigs_UpdateColors", UpdateColorCache)
+	_G.BigWigsLoader.RegisterMessage("EltruismBigWigsColors", "BigWigs_ProfileUpdate", UpdateColorCache)
+
+	hooksecurefunc(candy.barPrototype, "SetColor", ApplyGradient)
+end
+S:AddCallbackForAddon('BigWigs_Plugins', "EltruismBigWigs", ElvUI_EltreumUI.EltruismBigWigs)
+
+local function StyleBackdrop(frame)
+	if frame:IsShown() then
+		frame:SetTemplate("Transparent", nil, true)
+		if not E.PixelMode and not E.db.ElvUI_EltreumUI.borders.universalborders and frame.iborder then
+			frame.iborder:Show()
+			frame.oborder:Show()
 		end
+	end
+end
 
-		local function styleBar(bar)
-			local bd = bar.candyBarBackdrop
+local function HideBorders(frame)
+	if frame.iborder then
+		frame.iborder:Hide()
+		frame.oborder:Hide()
+	end
+end
 
-			bd:SetTemplate("Transparent")
-			--bd:SetOutside(bar)
-			bd:SetPoint('TOPLEFT', bar, 'TOPLEFT', 0, 0.2)
-			bd:SetPoint('BOTTOMRIGHT', bar, 'BOTTOMRIGHT', 0, -1.5)
+local function styleBar(bar)
+	StyleBackdrop(bar.candyBarBackdrop)
+	StyleBackdrop(bar.candyBarIconFrameBackdrop)
+end
 
-			if not E.PixelMode and bd.iborder then
-				bd.iborder:Show()
-				bd.oborder:Show()
-			end
+local function removeStyle(bar)
+	HideBorders(bar.candyBarBackdrop)
+	HideBorders(bar.candyBarIconFrameBackdrop)
+end
 
-			local tex = bar:GetIcon()
-			if tex then
-				local icon = bar.candyBarIconFrame
-				bar:SetIcon(nil)
-				icon:SetTexture(tex)
-				icon:Show()
-				if bar.iconPosition == "RIGHT" then --icon position
-					icon:SetPoint("BOTTOMLEFT", bar, "BOTTOMRIGHT", E.PixelMode and 1 or 5, 0)
-				else
-					icon:SetPoint("BOTTOMRIGHT", bar, "BOTTOMLEFT", E.PixelMode and -5 or -10, 0)
-				end
-				icon:SetSize(bar:GetHeight()*1.5, bar:GetHeight()*1.5) --icon size
-				bar:Set("bigwigs:restoreicon", tex)
+--register custom bar styles using bigwigs barDecorationEnabled API (secret-safe)
+function ElvUI_EltreumUI:BigWigsStyle()
+	if styleRegistered then return end
+	local BigWigsAPI = _G.BigWigsAPI
 
-				local iconBd = bar.candyBarIconFrameBackdrop
+	styleRegistered = true
 
-				iconBd:SetTemplate("Transparent")
-				iconBd:SetOutside(bar.candyBarIconFrame)
-				if not E.PixelMode and iconBd.iborder then
-					iconBd.iborder:Show()
-					iconBd.oborder:Show()
-				end
-				iconBd:Show()
-			end
-
-			bd:Show()
-		end
-
-		--vertical bars attempt with icon on the bar texture, multiple bars made this not happen
-		--[[
-		local function styleBarVertical(bar)
-			local bd = bar.candyBarBackdrop
-
-			bd:SetTemplate("Transparent")
-			bd:SetOutside(bar)
-			if not E.PixelMode and bd.iborder then
-				bd.iborder:Show()
-				bd.oborder:Show()
-			end
-
-			local tex = bar:GetIcon()
-			if tex then
-				local icon = bar.candyBarIconFrame
-
-				local width, height = bar:GetSize()
-				bar:SetSize(height,width)
-				bar.candyBarBar:SetSize(height,width)
-				bar.candyBarBar:SetOrientation("VERTICAL")
-				--bar:SetOrientation("VERTICAL")
-
-				E:SetSmoothing(bar.candyBarBar,true)
-
-				bar.candyBarDuration:ClearAllPoints()
-				bar.candyBarDuration:SetPoint("CENTER", bar.candyBarBar:GetStatusBarTexture(), "TOP")
-				--print(bar.candyBarIconFrame:GetObjectType()) -- texture
-
-				bar.candyBarLabel:ClearAllPoints()
-				bar.candyBarLabel:SetPoint("RIGHT", bar.candyBarBar, "LEFT")
-
-				bar:SetIcon(nil)
-				icon:SetTexture(tex)
-				icon:Show()
-				icon:SetSize(bar:GetWidth()*1.5, bar:GetWidth()*1.5) --icon size
-				bar:Set("bigwigs:restoreicon", tex)
-
-				--set icon to the statusbar
-				icon:ClearAllPoints()
-				icon:SetPoint("CENTER", bar.candyBarBar:GetStatusBarTexture(), "TOP")
-				--icon:SetDrawLayer('HIGHLIGHT',1)
-				--bar:SetFrameStrata("BACKGROUND")
-
-				local iconBd = bar.candyBarIconFrameBackdrop
-
-				iconBd:SetTemplate("Transparent")
-				iconBd:SetOutside(bar.candyBarIconFrame)
-				if not E.PixelMode and iconBd.iborder then
-					iconBd.iborder:Show()
-					iconBd.oborder:Show()
-				end
-				iconBd:Show()
-			end
-
-			bd:Show()
-		end
-		]]
-
-		_G.BigWigsAPI:RegisterBarStyle("Eltruism", {
+	if not BigWigsAPI:GetBarStyle("Eltruism") then
+		BigWigsAPI:RegisterBarStyle("Eltruism", {
 			apiVersion = 1,
 			version = 10,
-			barSpacing = E.PixelMode and 20 or 15, --bar space
-			barHeight = 15, --bar height
+			barDecorationEnabled = true,
+			barSpacing = E.PixelMode and 6 or 8,
+			barHeight = 22,
+			expBarHeight = 24,
+			barHeightOffset = -7,
+			expBarHeightOffset = -7,
+			borderName = "Solid",
+			borderColor = { 0, 0, 0, 1 },
+			borderOffset = 1,
+			borderSize = 1,
+			backgroundName = "Solid",
+			backgroundColor = { 0.06, 0.06, 0.06, 0.8 },
+			detachedIcon = true,
+			iconOffset = E.PixelMode and 4 or 6,
+			spellIndicatorsOffset = E.PixelMode and 6 or 8,
 			ApplyStyle = styleBar,
 			BarStopped = removeStyle,
 			GetStyleName = function() return "|TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\tinylogo.tga:14:14:0:0|t |cff82B4ffEltruism|r" end,
 		})
+	end
 
-		local function styleBar2(bar)
-			local bd = bar.candyBarBackdrop
-
-			bd:SetTemplate("Transparent")
-			--bd:SetOutside(bar)
-			bd:SetPoint('TOPLEFT', bar, 'TOPLEFT', 0, 0.2)
-			bd:SetPoint('BOTTOMRIGHT', bar, 'BOTTOMRIGHT', 0, -1.5)
-
-			if not E.PixelMode and bd.iborder then
-				bd.iborder:Show()
-				bd.oborder:Show()
-			end
-
-			local tex = bar:GetIcon()
-			if tex then
-				local icon = bar.candyBarIconFrame
-				bar:SetIcon(nil)
-				icon:SetTexture(tex)
-				icon:Show()
-				if bar.iconPosition == "RIGHT" then --icon position
-					icon:SetPoint("BOTTOMLEFT", bar, "BOTTOMRIGHT", E.PixelMode and 1 or 5, 0)
-				else
-					icon:SetPoint("BOTTOMRIGHT", bar, "BOTTOMLEFT", E.PixelMode and -5 or -10, 0)
-				end
-				icon:SetSize(bar:GetHeight()*1.5, bar:GetHeight()*1.5) --icon size
-				bar:Set("bigwigs:restoreicon", tex)
-
-				local iconBd = bar.candyBarIconFrameBackdrop
-
-				iconBd:SetTemplate("Transparent")
-				iconBd:SetOutside(bar.candyBarIconFrame)
-				if not E.PixelMode and iconBd.iborder then
-					iconBd.iborder:Show()
-					iconBd.oborder:Show()
-				end
-				iconBd:Show()
-			end
-
-			--bw offsets fonts down, use font height to offset it back up
-			local _, fontHeightLabel = bar.candyBarLabel:GetFont()
-			local _, fontHeightDuration = bar.candyBarDuration:GetFont()
-
-			bar.candyBarLabel:ClearAllPoints()
-			bar.candyBarLabel:SetPoint("TOPLEFT", bar.candyBarBar, "TOPLEFT", 0, 2+fontHeightLabel)
-
-			bar.candyBarDuration:ClearAllPoints()
-			bar.candyBarDuration:SetPoint("TOPRIGHT", bar.candyBarBar, "TOPRIGHT", 0, 2+fontHeightDuration)
-
-			bd:Show()
-		end
-
-		_G.BigWigsAPI:RegisterBarStyle("Eltruism Top Text", {
+	if not BigWigsAPI:GetBarStyle("Eltruism Top Text") then
+		BigWigsAPI:RegisterBarStyle("Eltruism Top Text", {
 			apiVersion = 1,
 			version = 10,
-			barSpacing = E.PixelMode and 20 or 15, --bar space
-			barHeight = 15, --bar height
-			ApplyStyle = styleBar2,
+			barDecorationEnabled = true,
+			barSpacing = E.PixelMode and 8 or 10,
+			barHeight = 22,
+			expBarHeight = 24,
+			barHeightOffset = -10,
+			expBarHeightOffset = -10,
+			borderName = "Solid",
+			borderColor = { 0, 0, 0, 1 },
+			borderOffset = 1,
+			borderSize = 1,
+			backgroundName = "Solid",
+			backgroundColor = { 0.06, 0.06, 0.06, 0.8 },
+			detachedIcon = true,
+			iconOffset = E.PixelMode and 4 or 6,
+			textOffsetY = 12,
+			timeOffsetY = 12,
+			spellIndicatorsOffset = E.PixelMode and 6 or 8,
+			ApplyStyle = styleBar,
 			BarStopped = removeStyle,
 			GetStyleName = function() return "|TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\tinylogo.tga:14:14:0:0|t |cff82B4ffEltruism Top Text|r" end,
 		})
 	end
-	S:AddCallbackForAddon('BigWigs_Plugins', "EltruismBigWigsStyle", ElvUI_EltreumUI.BigWigsStyle)
 
-	--so queue timer doesnt use candybar...
-	--from bigwigs core.lua line 90, seems like bigwigs exposes frames being created
-	--then on line 1259 of loader.lua
-	--public:SendMessage("BigWigs_FrameCreated", timerBar, "QueueTimer")
-	function ElvUI_EltreumUI:BigWigsQueue()
-		if E.db.ElvUI_EltreumUI.skins.bigwigs then
-			_G.BigWigsLoader.RegisterMessage("Eltruism","BigWigs_FrameCreated", function(_, frame, bar)
-				if bar == "QueueTimer" then
-					S:HandleStatusBar(frame)
-					local width = _G.LFGDungeonReadyPopup:GetWidth()
-					frame:SetWidth(width)
-					frame:SetHeight(18)
-					if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-						frame:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsCustom(E.myclass, false, false))
-					else
-						frame:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColors(E.myclass, false, false))
-					end
-					frame.text:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-					if E.db.ElvUI_EltreumUI.skins.shadow.bigwigs and not E.db.ElvUI_EltreumUI.borders.universalborders then
-						frame:SetWidth(width-1)
-						if not frame.shadow then
-							ElvUI_EltreumUI:CreateFastShadow(frame, E.db.ElvUI_EltreumUI.skins.shadow.length)
-						end
-					end
-				end
-			end)
-		end
+	--also hook bars if BigWigs_Plugins is bundled (unpacked git checkout)
+	if _G.BigWigs and _G.LibStub("LibCandyBar-3.0", true) then
+		ElvUI_EltreumUI:EltruismBigWigs()
 	end
-	S:AddCallbackForAddon('BigWigs', "EltruismBigWigsQueue", ElvUI_EltreumUI.BigWigsQueue)
-
-	function ElvUI_EltreumUI:ElWigo()
-		if E.db.ElvUI_EltreumUI.skins.bigwigs then
-			local ElWigoAddon = E.Libs.AceAddon:GetAddon("ElWigo")
-			_G.hooksecurefunc(ElWigoAddon,"spawnIcon", function()
-				for i = 1, 4 do
-					local elwigobars = {_G["ElWigoBar"..i]}
-					for _, frame in pairs(elwigobars) do
-						if frame then
-
-							if not frame.EltruismSkin then
-								S:HandleFrame(frame)
-								if E.db.ElvUI_EltreumUI.skins.shadow.bigwigs and not E.db.ElvUI_EltreumUI.borders.universalborders then
-									if not frame.shadow then
-										ElvUI_EltreumUI:CreateFastShadow(frame, E.db.ElvUI_EltreumUI.skins.shadow.length)
-									end
-								end
-								frame.EltruismSkin = true
-							end
-
-							if frame.frames and #frame.frames ~= 0 then
-								for framenumber = 1, #frame.frames do
-									local iconparent = frame.frames[framenumber]
-									if iconparent then
-										--iconparent:SetTemplate()
-										iconparent:CreateBackdrop()
-										if iconparent.icon then --crop icon
-											iconparent.icon:SetTexCoord(0.08,0.92,0.08,0.92)
-										end
-										if E.db.ElvUI_EltreumUI.skins.shadow.bigwigs and not E.db.ElvUI_EltreumUI.borders.universalborders then
-											if not iconparent.shadow then
-												ElvUI_EltreumUI:CreateFastShadow(iconparent, E.db.ElvUI_EltreumUI.skins.shadow.length)
-											end
-										end
-									end
-								end
-							end
-						end
-					end
-				end
-			end)
-		end
-	end
-	S:AddCallbackForAddon('elWigo', "EltruismElWigo", ElvUI_EltreumUI.ElWigo)
-
 end
+S:AddCallbackForAddon('BigWigs', "EltruismBigWigsStyle", ElvUI_EltreumUI.BigWigsStyle)
+
+--skin queue timer bar (from Tools/LFGTimer.lua)
+function ElvUI_EltreumUI:BigWigsQueue()
+	if not E.db.ElvUI_EltreumUI.skins.bigwigs or queueHooked then return end
+
+	queueHooked = true
+	_G.BigWigsLoader.RegisterMessage("Eltruism", "BigWigs_FrameCreated", function(_, frame, bar)
+		if bar == "QueueTimer" then
+			S:HandleStatusBar(frame)
+
+			local shadowDB = E.db.ElvUI_EltreumUI.skins.shadow
+			local bordersDB = E.db.ElvUI_EltreumUI.borders
+			local wantShadow = shadowDB.bigwigs and not bordersDB.universalborders and not shadowDB.universalshadows
+			local width = _G.LFGDungeonReadyPopup:GetWidth()
+			frame:SetSize(wantShadow and (width - 1) or width, 18)
+
+			if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
+				frame:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsCustom(E.myclass, false, false))
+			else
+				frame:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColors(E.myclass, false, false))
+			end
+
+			frame.text:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+			frame.text:ClearAllPoints()
+			if frame.text.GetUnboundedStringWidthForText then
+				local halfWidth = frame.text:GetUnboundedStringWidthForText("|TInterface\\AddOns\\BigWigs\\Media\\Icons\\minimap_raid:0:0|t40.0") / 2
+				frame.text:SetPoint("LEFT", frame, "CENTER", -halfWidth, 0)
+			else
+				frame.text:SetPoint("CENTER", frame, "CENTER", 0, 0)
+			end
+
+			if wantShadow and not frame.shadow then
+				ElvUI_EltreumUI:CreateFastShadow(frame, shadowDB.length, shadowDB)
+			end
+		end
+	end)
+end
+S:AddCallbackForAddon('BigWigs', "EltruismBigWigsQueue", ElvUI_EltreumUI.BigWigsQueue)
+
+--skin elwigo
+--[[function ElvUI_EltreumUI:ElWigo()
+	if not E.db.ElvUI_EltreumUI.skins.bigwigs or elWigoHooked then return end
+	local ElWigoAddon = E.Libs.AceAddon:GetAddon("ElWigo", true)
+	if not ElWigoAddon then return end
+
+	elWigoHooked = true
+	local tc1, tc2, tc3, tc4 = unpack(E.TexCoords)
+
+	hooksecurefunc(ElWigoAddon, "spawnIcon", function()
+		local shadowDB = E.db.ElvUI_EltreumUI.skins.shadow
+		local bordersDB = E.db.ElvUI_EltreumUI.borders
+		local wantShadow = shadowDB.bigwigs and not bordersDB.universalborders and not shadowDB.universalshadows
+
+		for i = 1, 4 do
+			local frame = _G["ElWigoBar" .. i]
+			if frame then
+				if not frame.EltruismSkin then
+					S:HandleFrame(frame)
+					if wantShadow and not frame.shadow then
+						ElvUI_EltreumUI:CreateFastShadow(frame, shadowDB.length, shadowDB)
+					end
+					frame.EltruismSkin = true
+				end
+
+				if frame.frames then
+					for j = 1, #frame.frames do
+						local iconparent = frame.frames[j]
+						if iconparent and not iconparent.EltruismSkin then
+							iconparent:CreateBackdrop()
+							if iconparent.icon then
+								iconparent.icon:SetTexCoord(tc1, tc2, tc3, tc4)
+							end
+							if wantShadow and not iconparent.shadow then
+								ElvUI_EltreumUI:CreateFastShadow(iconparent, shadowDB.length, shadowDB)
+							end
+							iconparent.EltruismSkin = true
+						end
+					end
+				end
+			end
+		end
+	end)
+end
+S:AddCallbackForAddon('elWigo', "EltruismElWigo", ElvUI_EltreumUI.ElWigo)
+]]
