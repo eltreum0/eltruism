@@ -1,48 +1,67 @@
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 local _G = _G
+local min = _G.math.min
+local max = _G.math.max
 local hooksecurefunc = _G.hooksecurefunc
-local pairs = _G.pairs
+local CreateColor = _G.CreateColor
+
+local wdMin = CreateColor(1, 1, 1, 1)
+local wdMax = CreateColor(1, 1, 1, 1)
+local isHooked = false
+
+local function ApplyGradient(statusBar, r, g, b, a)
+	local alpha = (a and a < 1) and a or E.db.general.backdropfadecolor.a
+	wdMin:SetRGBA(max(0, r - 0.4), max(0, g - 0.4), max(0, b - 0.4), alpha)
+	wdMax:SetRGBA(min(1, r + 0.2), min(1, g + 0.2), min(1, b + 0.2), alpha)
+	statusBar:GetStatusBarTexture():SetGradient('HORIZONTAL', wdMin, wdMax)
+end
+
+local function SkinStatusBar(statusBar)
+	if statusBar.EltruismHook then return end
+	ApplyGradient(statusBar, statusBar:GetStatusBarColor())
+	hooksecurefunc(statusBar, 'SetStatusBarColor', ApplyGradient)
+	statusBar.EltruismHook = true
+end
+
+local function SkinProgressBar(progressBar, shadowDB)
+	SkinStatusBar(progressBar.bar)
+	if progressBar.overlayBar then
+		SkinStatusBar(progressBar.overlayBar)
+	end
+
+	local barFrame = progressBar.frame
+	if shadowDB.enable and not barFrame.shadow then
+		local offset = shadowDB.length - 1
+		ElvUI_EltreumUI:CreateFastShadow(barFrame, shadowDB.length, shadowDB)
+		barFrame.shadow:ClearAllPoints()
+		barFrame.shadow:SetPoint('TOPLEFT', barFrame, 'TOPLEFT', -offset, offset)
+		barFrame.shadow:SetPoint('BOTTOMRIGHT', barFrame, 'BOTTOMRIGHT', offset, -offset)
+	end
+end
+
+local function SkinWarpDeplete(wd)
+	if wd.EltruismSkinned then return end
+
+	local shadowDB = E.db.ElvUI_EltreumUI.skins.shadow
+	for i = 1, #wd.bars do
+		SkinProgressBar(wd.bars[i], shadowDB)
+	end
+	SkinProgressBar(wd.forces, shadowDB)
+
+	wd.EltruismSkinned = true
+end
 
 --skin WarpDeplete
 function ElvUI_EltreumUI:EltruismWarpDeplete()
-	if E.db.ElvUI_EltreumUI.skins.warpdeplete then
-		local WarpDeplete = E.Libs.AceAddon:GetAddon("WarpDeplete")
+	if not E.db.ElvUI_EltreumUI.skins.warpdeplete or isHooked then return end
 
-		--like bugsack the frame is not generated on load
-		if not _G["WarpDepleteFrame"].isHooked then
-			hooksecurefunc(WarpDeplete, 'Show', function()
-				if not _G["WarpDepleteFrame"].isSkinned then
-					for _, v in pairs{_G["WarpDepleteBars"]:GetChildren()} do
-						--print(v:GetObjectType())
-						for _, j in pairs{v:GetChildren()} do
-							if j:IsObjectType('StatusBar') then
-								local r1,g1,b1 = j:GetStatusBarColor()
-								j:GetStatusBarTexture():SetGradient("HORIZONTAL", {r=r1 - 0.4,g= g1 - 0.4,b= b1 - 0.4,a= E.db.general.backdropfadecolor.a}, {r=r1 + 0.2,g= g1 + 0.2,b= b1 + 0.2,a= E.db.general.backdropfadecolor.a})
-								if not j.EltruismHook then --hook so it updates later
-									hooksecurefunc(j,"SetStatusBarColor", function(_,r,g,b)
-										j:GetStatusBarTexture():SetGradient("HORIZONTAL", {r=r - 0.4,g= g - 0.4,b= b - 0.4,a= E.db.general.backdropfadecolor.a}, {r=r + 0.2,g= g + 0.2,b= b + 0.2,a= E.db.general.backdropfadecolor.a})
-									end)
-									j.EltruismHook = true
-								end
-							end
-						end
-
-						--v:CreateBackdrop('Transparent')
-						if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-							if v and not v.shadow then
-								ElvUI_EltreumUI:CreateFastShadow(v, E.db.ElvUI_EltreumUI.skins.shadow.length)
-								v.shadow:ClearAllPoints()
-								v.shadow:SetPoint("TOPLEFT", v, "TOPLEFT", -E.db.ElvUI_EltreumUI.skins.shadow.length+1, E.db.ElvUI_EltreumUI.skins.shadow.length-1)
-								v.shadow:SetPoint("BOTTOMRIGHT", v, "BOTTOMRIGHT", E.db.ElvUI_EltreumUI.skins.shadow.length-1, -E.db.ElvUI_EltreumUI.skins.shadow.length+1)
-							end
-						end
-					end
-					_G["WarpDepleteFrame"].isSkinned = true
-				end
-			end)
-			_G["WarpDepleteFrame"].isHooked = true
-		end
+	local WarpDeplete = E.Libs.AceAddon:GetAddon('WarpDeplete')
+	isHooked = true
+	if WarpDeplete.bars then
+		SkinWarpDeplete(WarpDeplete)
+	else
+		hooksecurefunc(WarpDeplete, 'InitRender', SkinWarpDeplete)
 	end
 end
-S:AddCallbackForAddon('WarpDeplete', "EltruismWarpDeplete", ElvUI_EltreumUI.EltruismWarpDeplete)
+S:AddCallbackForAddon('WarpDeplete', 'EltruismWarpDeplete', ElvUI_EltreumUI.EltruismWarpDeplete)
