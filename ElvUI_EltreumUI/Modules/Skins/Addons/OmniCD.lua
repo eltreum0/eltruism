@@ -3,6 +3,35 @@ local S = E:GetModule('Skins')
 local _G = _G
 local hooksecurefunc = _G.hooksecurefunc
 
+local function SyncBorderLeftColor(borderRight, r, g, b)
+	local statusBar = borderRight:GetParent()
+	if not statusBar then return end
+	if not statusBar.borderLeft then
+		statusBar.borderLeft = statusBar:CreateTexture()
+		statusBar.borderLeft:SetPoint("TOPLEFT", statusBar, "TOPLEFT", 0, 0)
+		statusBar.borderLeft:SetPoint("BOTTOMLEFT", statusBar, "BOTTOMLEFT", 0, 0)
+	end
+	statusBar.borderLeft:SetColorTexture(r, g, b)
+end
+
+local function OnOmniCDBGVertexColor(bar)
+	local class = bar:GetParent():GetParent().class
+	if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
+		bar:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom(class))
+	else
+		bar:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors(class))
+	end
+end
+
+local function OnOmniCDCastingBarColor(bar)
+	local class = bar:GetParent():GetParent().class
+	if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
+		bar:GetStatusBarTexture():SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom(class))
+	else
+		bar:GetStatusBarTexture():SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors(class))
+	end
+end
+
 --omnicd interrupt/statusbars and icons
 function ElvUI_EltreumUI:EltruismOmniCD()
 	if E.db.ElvUI_EltreumUI.skins.omnicd then
@@ -23,11 +52,6 @@ function ElvUI_EltreumUI:EltruismOmniCD()
 
 		--omnicd shadows
 		if E.db.ElvUI_EltreumUI.skins.omnicdshadows then
-			hooksecurefunc(OmniCD.Party.BarFrameIconMixin,"SetBorder",function(icon)
-				if not icon.shadow then
-					ElvUI_EltreumUI:CreateFastShadow(icon, 2) --prevent shadow overlap
-				end
-			end)
 			hooksecurefunc(OmniCD.Party.BarFrameIconMixin,"SetExIconName",function(icon)
 				if not icon.shadow then
 					ElvUI_EltreumUI:CreateFastShadow(icon, 2) --prevent shadow overlap
@@ -37,10 +61,9 @@ function ElvUI_EltreumUI:EltruismOmniCD()
 
 		--interrupt bars shadows/gradient/position
 		hooksecurefunc(OmniCD.Party.BarFrameIconMixin,"SetBorder",function(icon)
-
 			if E.db.ElvUI_EltreumUI.skins.omnicdshadows then
 				if not icon.shadow then
-					ElvUI_EltreumUI:CreateFastShadow(icon, 3) --prevent shadow overlap
+					ElvUI_EltreumUI:CreateFastShadow(icon, 2) --prevent shadow overlap
 				end
 			end
 
@@ -48,53 +71,30 @@ function ElvUI_EltreumUI:EltruismOmniCD()
 				--shadows
 				if E.db.ElvUI_EltreumUI.skins.omnicdshadows then
 					--omnicd name bar mode disables the BG now instead, so we need a check for that instead of the profile now
-					if icon.statusBar and (not nameBar) and not icon.statusBar.shadow then
+					if (not nameBar) and not icon.statusBar.shadow then
 						ElvUI_EltreumUI:CreateFastShadow(icon.statusBar, E.db.ElvUI_EltreumUI.skins.shadow.length)
 					end
-					if not icon.shadow then
-						ElvUI_EltreumUI:CreateFastShadow(icon, E.db.ElvUI_EltreumUI.skins.shadow.length)
+				end
+
+				--fix overlap and hook border/statusbar once per icon
+				if not icon.EltruismBorderHook then
+					icon.statusBar:ClearAllPoints()
+					icon.statusBar:SetPoint("LEFT", icon, "RIGHT", (E.db.ElvUI_EltreumUI.skins.shadow.length*2)+1, 0)
+					if icon.statusBar.CastingBar then
+						S:HandleStatusBar(icon.statusBar.CastingBar)
 					end
-				end
 
-				--fix overlap
-				icon.statusBar:ClearAllPoints()
-				icon.statusBar:SetPoint("LEFT", icon, "RIGHT", (E.db.ElvUI_EltreumUI.skins.shadow.length*2)+1, 0)
-				if icon.statusBar.CastingBar then
-					S:HandleStatusBar(icon.statusBar.CastingBar)
-				end
-
-				--recreate the left border, which doesn't exist anymore
-				if icon.statusBar.borderRight and icon.statusBar.borderRight.SetColorTexture then
-					hooksecurefunc(icon.statusBar.borderRight,"SetColorTexture", function(_,r,g,b)
-						if not icon.statusBar then return end
-						if not icon.statusBar.borderLeft then
-							icon.statusBar.borderLeft = icon.statusBar:CreateTexture()
-							icon.statusBar.borderLeft:SetColorTexture(OmniCD.db.icons.borderColor.r, OmniCD.db.icons.borderColor.g, OmniCD.db.icons.borderColor.b)
-							icon.statusBar.borderLeft:SetPoint("TOPLEFT", icon.statusBar, "TOPLEFT", 0, 0)
-							icon.statusBar.borderLeft:SetPoint("BOTTOMLEFT", icon.statusBar, "BOTTOMLEFT", 0, 0)
-							icon.statusBar.borderLeft:SetColorTexture(r, g, b)
-						else
-							icon.statusBar.borderLeft:SetColorTexture(r, g, b)
-						end
-					end)
+					--recreate the left border, which doesn't exist anymore
+					if icon.statusBar.borderRight and icon.statusBar.borderRight.SetColorTexture then
+						hooksecurefunc(icon.statusBar.borderRight,"SetColorTexture", SyncBorderLeftColor)
+					end
+					icon.EltruismBorderHook = true
 				end
 
 				--gradient on the BG
 				if icon.class and not icon.EltruismHook then
-					hooksecurefunc(icon.statusBar.BG,"SetVertexColor", function(bar)
-						if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-							bar:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom(bar:GetParent():GetParent().class))
-						else
-							bar:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors(bar:GetParent():GetParent().class))
-						end
-					end)
-					hooksecurefunc(icon.statusBar.CastingBar,"SetStatusBarColor", function(bar2)
-						if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-							bar2:GetStatusBarTexture():SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom(bar2:GetParent():GetParent().class))
-						else
-							bar2:GetStatusBarTexture():SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors(bar2:GetParent():GetParent().class))
-						end
-					end)
+					hooksecurefunc(icon.statusBar.BG,"SetVertexColor", OnOmniCDBGVertexColor)
+					hooksecurefunc(icon.statusBar.CastingBar,"SetStatusBarColor", OnOmniCDCastingBarColor)
 					icon.EltruismHook = true
 				end
 			end
