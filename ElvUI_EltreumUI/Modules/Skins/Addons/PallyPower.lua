@@ -1,559 +1,488 @@
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 local _G = _G
-local unpack = _G.unpack
 local CreateFrame = _G.CreateFrame
 local InCombatLockdown = _G.InCombatLockdown
+local hooksecurefunc = _G.hooksecurefunc
 
---based on old addonskins skin
-function ElvUI_EltreumUI:EltruismPallyPower()
-	if E.db.ElvUI_EltreumUI.skins.pallypower and (E.Classic or E.Forever) then
-		if InCombatLockdown() then return end
-		local PallyPower = _G.PallyPower
-		local PALLYPOWER_MAXCLASSES = _G.PALLYPOWER_MAXCLASSES
-		local PALLYPOWER_MAXPERCLASS = _G.PALLYPOWER_MAXPERCLASS
-		local PallyPowerBlessingsFrame = _G.PallyPowerBlessingsFrame
-		local PallyPowerBlessingsFrameCloseButton = _G.PallyPowerBlessingsFrameCloseButton
-		local PallyPowerAnchor = _G.PallyPowerAnchor
-		local PallyPowerAura = _G.PallyPowerAura
-		local PallyPowerAuraIcon = _G.PallyPowerAuraIcon
-		local PallyPowerAuto = _G.PallyPowerAuto
-		local PallyPowerAutoIcon = _G.PallyPowerAutoIcon
-		local PallyPowerBlessingsFrameAutoAssign = _G.PallyPowerBlessingsFrameAutoAssign
-		local PallyPowerBlessingsFrameClear = _G.PallyPowerBlessingsFrameClear
-		local PallyPowerBlessingsFrameFreeAssign = _G.PallyPowerBlessingsFrameFreeAssign
-		local PallyPowerBlessingsFrameOptions = _G.PallyPowerBlessingsFrameOptions
-		local PallyPowerBlessingsFramePreset = _G.PallyPowerBlessingsFramePreset
-		local PallyPowerBlessingsFrameRefresh = _G.PallyPowerBlessingsFrameRefresh
-		local PallyPowerBlessingsFrameReport = _G.PallyPowerBlessingsFrameReport
-		local PallyPowerRF = _G.PallyPowerRF
-		local PallyPowerRFIcon = _G.PallyPowerRFIcon
-		local PallyPowerRFIconSeal = _G.PallyPowerRFIconSeal
-		local PallyPowerFrame = _G.PallyPowerFrame
-		local PallyPowerC1 = _G.PallyPowerC1
-		local PallyPowerC2 = _G.PallyPowerC2
-		local PallyPowerC3 = _G.PallyPowerC3
-		local PallyPowerC4 = _G.PallyPowerC4
-		local PallyPowerC5 = _G.PallyPowerC5
-		local PallyPowerC6 = _G.PallyPowerC6
-		local PallyPowerC7 = _G.PallyPowerC7
-		local PallyPowerC8 = _G.PallyPowerC8
-		local PallyPowerC9 = _G.PallyPowerC9
-		local PallyPowerC10 = _G.PallyPowerC10
+local isSkinned = false
+local barButtons = {}
+local gridRows = {}
+local gridSyncPending = false
+local barLayoutPending = false
+local lastAnchorTarget
+local lastTopLeftBtn
+local lastBottomRightBtn
 
-		--from old addonskins
-		PallyPowerBlessingsFrame:StripTextures()
-		--PallyPowerBlessingsFrame:SetTemplate('Transparent', nil, true)
-		PallyPowerBlessingsFrame:SetTemplate("Transparent", E.media.normTex, true)
-		S:HandleCloseButton(PallyPowerBlessingsFrameCloseButton)
-		S:HandleButton(PallyPowerBlessingsFrameAutoAssign)
-		S:HandleButton(PallyPowerBlessingsFrameClear)
-		S:HandleButton(PallyPowerBlessingsFrameRefresh)
-		S:HandleButton(PallyPowerBlessingsFrameOptions)
-		S:HandleButton(PallyPowerBlessingsFrameReport)
-		S:HandleButton(PallyPowerBlessingsFramePreset)
-		S:HandleCheckBox(PallyPowerBlessingsFrameFreeAssign)
+--apply elvui template while preserving pallypower status colors and native aura transparent backdrops
+local function ApplyButtonTemplate(frame)
+	local r, g, b, a = frame:GetBackdropColor()
+	frame:SetTemplate("Transparent", E.media.normTex, true)
+	if r and not (r == 1 and g == 1 and b == 1 and a == 1) then
+		frame:SetBackdropColor(r, g, b, a)
+	end
+end
 
-		--[[_G.L_DropDownList1:StripTextures()
-		_G.L_DropDownList1:SetTemplate('Default')
-		_G.L_DropDownList2:StripTextures()
-		_G.L_DropDownList2:SetTemplate('Default')]]
-
-		--PallyPowerAura:SetTemplate("Transparent", nil, true)
-		PallyPowerAura:SetTemplate("Transparent", E.media.normTex, true)
-		PallyPowerAuraIcon:SetTexCoord(unpack(E.TexCoords))
-		if E.db.ElvUI_EltreumUI.skins.shadow.enable and not PallyPowerAura.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
-			ElvUI_EltreumUI:CreateFastShadow(PallyPowerAura, E.db.ElvUI_EltreumUI.skins.shadow.length)
-			if PallyPowerAura.shadow then
-				PallyPowerAura.shadow:ClearAllPoints()
-				PallyPowerAura.shadow:SetPoint("BOTTOMLEFT", PallyPowerAuraIcon,"BOTTOMLEFT", -3, -3)
-				PallyPowerAura.shadow:SetPoint("TOPLEFT", PallyPowerAuraIcon,"TOPLEFT", -3, 3)
-				PallyPowerAura.shadow:SetPoint("BOTTOMRIGHT", PallyPowerAuraIcon,"BOTTOMRIGHT", 3, -3)
-				PallyPowerAura.shadow:SetPoint("TOPRIGHT", PallyPowerAuraIcon,"TOPRIGHT", 3, 3)
-				PallyPowerAura.shadow:SetParent(PallyPowerAura)
-			end
-			E:Delay(0, function()
-				if PallyPowerAuraIcon:GetTexture() ~= nil then
-					PallyPowerAura.shadow:Show()
-				else
-					PallyPowerAura.shadow:Hide()
-				end
-			end)
+--only toggle visibility when state actually changes
+local function SetIconShadowShown(shadow, hasTex)
+	local shown = hasTex ~= nil and hasTex ~= ""
+	if shadow.EltruismShown ~= shown then
+		shadow.EltruismShown = shown
+		if shown then
+			shadow:Show()
+		else
+			shadow:Hide()
 		end
+	end
+end
 
-		--PallyPowerAuto:SetTemplate("Transparent", nil, true)
-		PallyPowerAuto:SetTemplate("Transparent", E.media.normTex, true)
-		if E.db.ElvUI_EltreumUI.skins.shadow.enable and not PallyPowerAuto.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
-			ElvUI_EltreumUI:CreateFastShadow(PallyPowerAuto, E.db.ElvUI_EltreumUI.skins.shadow.length)
-			if PallyPowerAuto.shadow then
-				PallyPowerAuto.shadow:ClearAllPoints()
-				PallyPowerAuto.shadow:SetPoint("BOTTOMLEFT", PallyPowerAutoIcon,"BOTTOMLEFT", -3, -3)
-				PallyPowerAuto.shadow:SetPoint("TOPLEFT", PallyPowerAutoIcon,"TOPLEFT", -3, 3)
-				PallyPowerAuto.shadow:SetPoint("BOTTOMRIGHT", PallyPowerAutoIcon,"BOTTOMRIGHT", 3, -3)
-				PallyPowerAuto.shadow:SetPoint("TOPRIGHT", PallyPowerAutoIcon,"TOPRIGHT", 3, 3)
-				PallyPowerAuto.shadow:SetParent(PallyPowerAuto)
+--create a shadow tightly anchored to an icon texture
+local function CreateIconShadow(owner, icon, shadowLen, shadowDB, pass)
+	local shadow = ElvUI_EltreumUI:CreateFastShadow(owner, shadowLen, shadowDB, nil, pass)
+	shadow:ClearAllPoints()
+	shadow:SetPoint("BOTTOMLEFT", icon, "BOTTOMLEFT", -3, -3)
+	shadow:SetPoint("TOPLEFT", icon, "TOPLEFT", -3, 3)
+	shadow:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", 3, -3)
+	shadow:SetPoint("TOPRIGHT", icon, "TOPRIGHT", 3, 3)
+	shadow:SetParent(owner)
+	shadow.EltruismCustomAnchor = true
+	SetIconShadowShown(shadow, icon:GetTexture())
+	return shadow
+end
+
+--sync icon shadow automatically when its texture changes
+local function HookIconTextureShadow(icon, shadow)
+	if icon.EltruismShadowHook then return end
+	hooksecurefunc(icon, "SetTexture", function(_, tex)
+		SetIconShadowShown(shadow, tex)
+	end)
+	icon.EltruismShadowHook = true
+end
+
+--sync shadows for visible paladin rows in the blessings grid
+local function SyncGridShadows()
+	gridSyncPending = false
+	for i = 1, #gridRows do
+		local row = gridRows[i]
+		if row.frame:IsShown() then
+			SetIconShadowShown(row.auraShadow, row.auraIcon:GetTexture())
+			for c = 1, #row.classShadows do
+				SetIconShadowShown(row.classShadows[c], row.classIcons[c]:GetTexture())
 			end
 		end
+	end
+end
 
-		PallyPowerRF:SetTemplate("Transparent", E.media.normTex, true)
-		PallyPowerAuto:SetTemplate("Transparent", E.media.normTex, true)
-		PallyPowerRFIcon:SetTexCoord(unpack(E.TexCoords))
-		PallyPowerRFIconSeal:SetTexCoord(unpack(E.TexCoords))
+--coalesce multiple click/show events in the same frame into one delayed sync
+local function ScheduleGridShadowSync()
+	if gridSyncPending then return end
+	gridSyncPending = true
+	E:Delay(0, SyncGridShadows)
+end
 
-		if E.db.ElvUI_EltreumUI.skins.shadow.enable and not PallyPowerRF.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
-			ElvUI_EltreumUI:CreateFastShadow(PallyPowerRF, E.db.ElvUI_EltreumUI.skins.shadow.length)
-			if PallyPowerRF.shadow then
-				PallyPowerRF.shadow:ClearAllPoints()
-				PallyPowerRF.shadow:SetPoint("BOTTOMLEFT", PallyPowerRFIconSeal,"BOTTOMLEFT", -3, -3)
-				PallyPowerRF.shadow:SetPoint("TOPLEFT", PallyPowerRFIconSeal,"TOPLEFT", -3, 3)
-				PallyPowerRF.shadow:SetPoint("BOTTOMRIGHT", PallyPowerRFIconSeal,"BOTTOMRIGHT", 3, -3)
-				PallyPowerRF.shadow:SetPoint("TOPRIGHT", PallyPowerRFIconSeal,"TOPRIGHT", 3, 3)
-				PallyPowerRF.shadow:SetParent(PallyPowerRF)
-			end
+--apply elvui template to all bar buttons (also re-runs when pallypower reapplies its skin)
+local function SkinBarButtons()
+	if InCombatLockdown() then return end
+	local PallyPower = _G.PallyPower
+	local maxClasses = _G.PALLYPOWER_MAXCLASSES
+	local maxPerClass = _G.PALLYPOWER_MAXPERCLASS
+
+	ApplyButtonTemplate(_G.PallyPowerAura)
+	ApplyButtonTemplate(_G.PallyPowerRF)
+	ApplyButtonTemplate(_G.PallyPowerAuto)
+
+	for i = 1, maxClasses do
+		ApplyButtonTemplate(PallyPower.classButtons[i])
+		if PallyPower.oathButtons and PallyPower.oathButtons[i] then
+			ApplyButtonTemplate(PallyPower.oathButtons[i])
 		end
-		--because we need 2 shadows
-		if E.db.ElvUI_EltreumUI.skins.shadow.enable and not PallyPowerAnchor.shadow and PallyPowerRFIcon:GetTexture() ~= nil and not E.db.ElvUI_EltreumUI.borders.universalborders then
-			ElvUI_EltreumUI:CreateFastShadow(PallyPowerAnchor, E.db.ElvUI_EltreumUI.skins.shadow.length)
-			if PallyPowerAnchor.shadow then
-				PallyPowerAnchor.shadow:ClearAllPoints()
-				PallyPowerAnchor.shadow:SetPoint("BOTTOMLEFT", PallyPowerRFIcon,"BOTTOMLEFT", -3, -3)
-				PallyPowerAnchor.shadow:SetPoint("TOPLEFT", PallyPowerRFIcon,"TOPLEFT", -3, 3)
-				PallyPowerAnchor.shadow:SetPoint("BOTTOMRIGHT", PallyPowerRFIcon,"BOTTOMRIGHT", 3, -3)
-				PallyPowerAnchor.shadow:SetPoint("TOPRIGHT", PallyPowerRFIcon,"TOPRIGHT", 3, 3)
-				PallyPowerAnchor.shadow:SetParent(PallyPowerRF)
-			end
+		local pButtons = PallyPower.playerButtons[i]
+		for j = 1, maxPerClass do
+			ApplyButtonTemplate(pButtons[j])
 		end
+	end
+end
 
-		--hide the double lines
-		if E.Mists or E.TBC or E.Wrath then
-			PallyPowerRF.TopEdge:Kill()
+--switch oath timer frame between standalone box and embedded inside aura button
+local function SyncOathTimerMode(ot, hasBackdrop)
+	if ot.EltruismBackdropHook then return end
+	ot.EltruismBackdropHook = true
+
+	local shadowDB = E.db.ElvUI_EltreumUI.skins.shadow
+	local bordersDB = E.db.ElvUI_EltreumUI.borders
+	local wantBarShadows = shadowDB.enable and not bordersDB.universalborders and not shadowDB.universalshadows
+
+	if hasBackdrop then
+		ApplyButtonTemplate(ot)
+		if ot.eltruismbgtexture and E.db.ElvUI_EltreumUI.skins.elvui.SetTemplate then
+			ot.eltruismbgtexture:Show()
 		end
-		PallyPowerRF.BottomEdge:Kill()
-
-		--update for new pallypower
-		for i = 1, PALLYPOWER_MAXCLASSES do
-			local button = PallyPower.classButtons[i]
-			--button:SetTemplate("Transparent", nil, true)
-			button:SetTemplate("Transparent", E.media.normTex, true)
-
-			--_G[button:GetName().."ClassIcon"]:SetTexCoord(unpack(E.TexCoords))
-			_G[button:GetName().."BuffIcon"]:SetTexCoord(unpack(E.TexCoords))
-			if E.db.ElvUI_EltreumUI.skins.shadow.enable and not button.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
-				ElvUI_EltreumUI:CreateFastShadow(button, E.db.ElvUI_EltreumUI.skins.shadow.length)
-				button.shadow:ClearAllPoints()
-				button.shadow:SetPoint("BOTTOMLEFT", _G[button:GetName().."BuffIcon"],"BOTTOMLEFT", -3, -3)
-				button.shadow:SetPoint("TOPLEFT", _G[button:GetName().."BuffIcon"],"TOPLEFT", -3, 3)
-				button.shadow:SetPoint("BOTTOMRIGHT", _G[button:GetName().."BuffIcon"],"BOTTOMRIGHT", 3, -3)
-				button.shadow:SetPoint("TOPRIGHT", _G[button:GetName().."BuffIcon"],"TOPRIGHT", 3, 3)
-				button.shadow:SetParent(button)
-			end
-
-			for j = 1, PALLYPOWER_MAXPERCLASS do
-				--PallyPower.playerButtons[i][j]:SetTemplate("Transparent", nil, true)
-				PallyPower.playerButtons[i][j]:SetTemplate("Transparent", E.media.normTex, true)
-			end
+		if not bordersDB.universalborders then
+			if ot.iborder then ot.iborder:Show() end
+			if ot.oborder then ot.oborder:Show() end
 		end
-
-		for i = 1, PALLYPOWER_MAXCLASSES do
-			for j = 1, 8 do
-				if _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"] then
-					_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"]:SetTexCoord(unpack(E.TexCoords))
-					if not E.db.ElvUI_EltreumUI.borders.universalborders then
-						if E.db.ElvUI_EltreumUI.skins.shadow.enable and not _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow then
-							ElvUI_EltreumUI:CreateFastShadow(_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i], E.db.ElvUI_EltreumUI.skins.shadow.length)
-							_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:ClearAllPoints()
-							_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:SetPoint("BOTTOMLEFT", _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"],"BOTTOMLEFT", -3, -3)
-							_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:SetPoint("BOTTOMRIGHT", _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"],"BOTTOMRIGHT", 3, -3)
-							_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:SetPoint("TOPLEFT", _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"],"TOPLEFT", -3, 3)
-							_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:SetPoint("TOPRIGHT", _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"],"TOPRIGHT", 3, 3)
-							if _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"]:GetTexture() ~= nil then
-								_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:Show()
-							else
-								_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:Hide()
-							end
-						end
-						_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i]:HookScript("OnClick", function()
-							E:Delay(0, function()
-								if _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow then
-									if _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"]:GetTexture() ~= nil then
-										_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:Show()
-									else
-										_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:Hide()
-									end
-								end
-							end)
-						end)
-					end
-				end
-				if _G["PallyPowerBlessingsFramePlayer"..j.."Icon"..i] then
-					_G["PallyPowerBlessingsFramePlayer"..j.."Icon"..i]:SetTexCoord(unpack(E.TexCoords))
-				end
-				if _G["PallyPowerBlessingsFramePlayer"..j.."AIcon"..i] then
-					_G["PallyPowerBlessingsFramePlayer"..j.."AIcon"..i]:SetTexCoord(unpack(E.TexCoords))
-				end
-				if _G["PallyPowerBlessingsFramePlayer"..j.."CIcon"..i] then
-					_G["PallyPowerBlessingsFramePlayer"..j.."CIcon"..i]:SetTexCoord(unpack(E.TexCoords))
-				end
-			end
-		end
-
-		for i = 1, PALLYPOWER_MAXCLASSES do
-			if _G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeaderIcon"] then
-				_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeaderIcon"]:SetTexCoord(unpack(E.TexCoords))
-				if E.db.ElvUI_EltreumUI.skins.shadow.enable and not _G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"].shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
-					ElvUI_EltreumUI:CreateFastShadow(_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"], E.db.ElvUI_EltreumUI.skins.shadow.length)
-					_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"].shadow:ClearAllPoints()
-					_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"].shadow:SetPoint("BOTTOMLEFT", _G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeaderIcon"],"BOTTOMLEFT", -3, -3)
-					_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"].shadow:SetPoint("TOPLEFT", _G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeaderIcon"],"TOPLEFT", -3, 3)
-					_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"].shadow:SetPoint("BOTTOMRIGHT", _G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeaderIcon"],"BOTTOMRIGHT", 3, -3)
-					_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"].shadow:SetPoint("TOPRIGHT", _G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeaderIcon"],"TOPRIGHT", 3, 3)
-					_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"].shadow:SetParent(_G["PallyPowerBlessingsFrameAuraGroup"..i.."AuraHeader"])
-				end
-			end
-
-			for j = 1, 8 do
-				if _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"] then
-					_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"]:SetTexCoord(unpack(E.TexCoords))
-					if not E.db.ElvUI_EltreumUI.borders.universalborders then
-						if E.db.ElvUI_EltreumUI.skins.shadow.enable and not _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow then
-							if _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"]:GetTexture() ~= nil then
-								ElvUI_EltreumUI:CreateFastShadow(_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i], E.db.ElvUI_EltreumUI.skins.shadow.length)
-								_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:ClearAllPoints()
-								_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:SetPoint("BOTTOMLEFT", _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"],"BOTTOMLEFT", -3, -3)
-								_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:SetPoint("TOPLEFT", _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"],"TOPLEFT", -3, 3)
-								_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:SetPoint("BOTTOMRIGHT", _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"],"BOTTOMRIGHT", 3, -3)
-								_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:SetPoint("TOPRIGHT", _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"],"TOPRIGHT", 3, 3)
-								_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:SetParent(_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i])
-							end
-						end
-						_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i]:HookScript("OnClick", function()
-							E:Delay(0, function()
-								if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-									if _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"]:GetTexture() ~= nil then
-										_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:Show()
-										if PallyPowerAura.shadow then
-											PallyPowerAura.shadow:Show()
-										end
-									else
-										_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:Hide()
-										if PallyPowerAura.shadow then
-											PallyPowerAura.shadow:Hide()
-										end
-									end
-								end
-							end)
-						end)
-					end
-				end
-			end
-		end
-
-		--add shadow
-		if E.db.ElvUI_EltreumUI.skins.shadow.enable and not PallyPowerBlessingsFrame.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
-			ElvUI_EltreumUI:CreateFastShadow(PallyPowerBlessingsFrame, E.db.ElvUI_EltreumUI.skins.shadow.length)
-		end
-
-		--better point
-		PallyPowerAnchor:ClearAllPoints()
-		E:Delay(0, function()
-			if PallyPowerAura and PallyPowerAura:IsShown() then
-				PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-10,10)
+		if wantBarShadows then
+			if not ot.shadow then
+				ElvUI_EltreumUI:CreateFastShadow(ot, shadowDB.length, shadowDB)
 			else
-				PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
+				ot.shadow:Show()
 			end
+			if ot.iconShadow then
+				ot.iconShadow:Hide()
+				ot.iconShadow.EltruismShown = false
+			end
+		end
+	else
+		if ot.iborder then ot.iborder:Hide() end
+		if ot.oborder then ot.oborder:Hide() end
+		if ot.eltruismbgtexture then ot.eltruismbgtexture:Hide() end
+		if ot.eltruismuniversalborders then ot.eltruismuniversalborders:Hide() end
+		if ot.shadow then ot.shadow:Hide() end
+		if wantBarShadows then
+			if not ot.iconShadow then
+				ot.iconShadow = CreateIconShadow(ot, ot.icon, shadowDB.length, shadowDB, true)
+			else
+				SetIconShadowShown(ot.iconShadow, ot.icon:GetTexture())
+			end
+		end
+	end
+
+	ot.EltruismBackdropHook = nil
+end
+
+--update drag handle anchor and bounding shadow across all 8 layouts
+local function UpdateBarLayout()
+	barLayoutPending = false
+	local topLeftBtn, bottomRightBtn
+	local minX, maxY, maxX, minY
+
+	for i = 1, #barButtons do
+		local btn = barButtons[i]
+		if btn:IsShown() then
+			local _, _, _, x, y = btn:GetPoint(1)
+			x = x or 0
+			y = y or 0
+			if not topLeftBtn or x < minX or (x == minX and y > maxY) then
+				topLeftBtn = btn
+				minX = x
+				maxY = y
+			end
+			if not bottomRightBtn or x > maxX or (x == maxX and y < minY) then
+				bottomRightBtn = btn
+				maxX = x
+				minY = y
+			end
+		end
+	end
+
+	if not InCombatLockdown() and topLeftBtn and lastAnchorTarget ~= topLeftBtn then
+		local anchor = _G.PallyPowerAnchor
+		anchor:ClearAllPoints()
+		anchor:SetPoint("TOPLEFT", topLeftBtn, "TOPLEFT", -10, 10)
+		lastAnchorTarget = topLeftBtn
+	end
+
+	local shadowDB = E.db.ElvUI_EltreumUI.skins.shadow
+	local bordersDB = E.db.ElvUI_EltreumUI.borders
+	if shadowDB.enable and not bordersDB.universalborders and not shadowDB.universalshadows then
+		local frame = _G.PallyPowerFrame
+		if not topLeftBtn then
+			if frame.shadow and frame.shadow:IsShown() then
+				frame.shadow:Hide()
+			end
+			lastTopLeftBtn = nil
+			lastBottomRightBtn = nil
+		elseif lastTopLeftBtn ~= topLeftBtn or lastBottomRightBtn ~= bottomRightBtn or not frame.shadow or not frame.shadow:IsShown() then
+			local shadow = frame.shadow
+			if not shadow then
+				shadow = ElvUI_EltreumUI:CreateFastShadow(frame, shadowDB.length, shadowDB)
+				shadow:SetParent(frame)
+				shadow:SetFrameStrata("LOW")
+				shadow:SetFrameLevel(1)
+				shadow.EltruismCustomAnchor = true
+			end
+			shadow:ClearAllPoints()
+			shadow:SetPoint("TOPLEFT", topLeftBtn, "TOPLEFT", -3, 3)
+			shadow:SetPoint("BOTTOMRIGHT", bottomRightBtn, "BOTTOMRIGHT", 3, -3)
+			shadow:Show()
+			lastTopLeftBtn = topLeftBtn
+			lastBottomRightBtn = bottomRightBtn
+		end
+	end
+
+	if #gridRows > 0 and _G.PallyPowerBlessingsFrame:IsShown() then
+		ScheduleGridShadowSync()
+	end
+end
+
+--defer hover show/hide updates so all secure child class buttons finish updating first
+local function ScheduleBarLayoutUpdate()
+	if barLayoutPending then return end
+	barLayoutPending = true
+	E:Delay(0, UpdateBarLayout)
+end
+
+local function SkinPallyPower()
+	if isSkinned then return end
+	isSkinned = true
+
+	local PallyPower = _G.PallyPower
+	local maxClasses = _G.PALLYPOWER_MAXCLASSES
+	local maxPerClass = _G.PALLYPOWER_MAXPERCLASS
+	local shadowDB = E.db.ElvUI_EltreumUI.skins.shadow
+	local bordersDB = E.db.ElvUI_EltreumUI.borders
+	local shadowLen = shadowDB.length
+	local wantGridShadows = shadowDB.enable and not bordersDB.universalborders
+	local wantBarShadows = wantGridShadows and not shadowDB.universalshadows
+
+	--blessings assignment frame
+	local blessingsFrame = _G.PallyPowerBlessingsFrame
+	blessingsFrame:StripTextures()
+	blessingsFrame:SetTemplate("Transparent")
+	S:HandleCloseButton(_G.PallyPowerBlessingsFrameCloseButton)
+	S:HandleButton(_G.PallyPowerBlessingsFrameAutoAssign)
+	S:HandleButton(_G.PallyPowerBlessingsFrameClear)
+	S:HandleButton(_G.PallyPowerBlessingsFrameRefresh)
+	S:HandleButton(_G.PallyPowerBlessingsFrameOptions)
+	S:HandleButton(_G.PallyPowerBlessingsFrameReport)
+	S:HandleButton(_G.PallyPowerBlessingsFramePreset)
+	S:HandleCheckBox(_G.PallyPowerBlessingsFrameFreeAssign)
+
+	if wantBarShadows and not blessingsFrame.shadow then
+		ElvUI_EltreumUI:CreateFastShadow(blessingsFrame, shadowLen, shadowDB)
+	end
+
+	--main bar buttons
+	SkinBarButtons()
+	hooksecurefunc(PallyPower, "ApplySkin", SkinBarButtons)
+
+	local auraBtn = _G.PallyPowerAura
+	local auraIcon = _G.PallyPowerAuraIcon
+	local rfBtn = _G.PallyPowerRF
+	local rfIcon = _G.PallyPowerRFIcon
+	local rfSealIcon = _G.PallyPowerRFIconSeal
+	local autoBtn = _G.PallyPowerAuto
+	local autoIcon = _G.PallyPowerAutoIcon
+
+	auraIcon:SetTexCoords()
+	rfIcon:SetTexCoords()
+	rfSealIcon:SetTexCoords()
+	autoIcon:SetTexCoords()
+
+	if wantBarShadows then
+		if not auraBtn.shadow then
+			CreateIconShadow(auraBtn, auraIcon, shadowLen, shadowDB)
+		end
+		HookIconTextureShadow(auraIcon, auraBtn.shadow)
+
+		if not autoBtn.shadow then
+			CreateIconShadow(autoBtn, autoIcon, shadowLen, shadowDB)
+		end
+
+		if not rfBtn.shadow then
+			CreateIconShadow(rfBtn, rfSealIcon, shadowLen, shadowDB)
+		end
+		if not rfBtn.rfIconShadow then
+			rfBtn.rfIconShadow = CreateIconShadow(rfBtn, rfIcon, shadowLen, shadowDB, true)
+		end
+		hooksecurefunc(PallyPower, "RFAssign", function()
+			SetIconShadowShown(rfBtn.rfIconShadow, rfIcon:GetTexture())
 		end)
-		PallyPowerAnchor:SetFrameLevel(10)
+		hooksecurefunc(PallyPower, "SealAssign", function()
+			SetIconShadowShown(rfBtn.shadow, rfSealIcon:GetTexture())
+		end)
+	end
 
-		--shadow update function
-		local function UpdateShadows()
-			if InCombatLockdown() then return end
-			if not PallyPowerFrame.shadow then
-				ElvUI_EltreumUI:CreateFastShadow(PallyPowerFrame, E.db.ElvUI_EltreumUI.skins.shadow.length)
-				PallyPowerFrame.shadow:SetParent(PallyPowerRF)
+	barButtons[1] = auraBtn
+	barButtons[2] = rfBtn
+	barButtons[3] = autoBtn
+
+	for i = 1, maxClasses do
+		local cBtn = PallyPower.classButtons[i]
+		local cName = cBtn:GetName()
+		local cBuffIcon = _G[cName .. "BuffIcon"]
+		cBuffIcon:SetTexCoords()
+
+		if wantBarShadows then
+			if not cBtn.shadow then
+				CreateIconShadow(cBtn, cBuffIcon, shadowLen, shadowDB)
 			end
-			if PallyPowerFrame.shadow then
-				if PallyPowerC1 and PallyPowerC1:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC1, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC2 and PallyPowerC2:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC2, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC3 and PallyPowerC3:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC3, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC4 and PallyPowerC4:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC4, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC5 and PallyPowerC5:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC5, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC6 and PallyPowerC6:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC6, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC7 and PallyPowerC7:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC7, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC8 and PallyPowerC8:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC8, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC9 and PallyPowerC9:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC9, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC10 and PallyPowerC10:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					else
-						PallyPowerAnchor:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-10,10)
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerC1, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerC10, "BOTTOMRIGHT",3,-3)
-				end
-				if PallyPowerC1 and not PallyPowerC1:IsShown() then
-					PallyPowerFrame.shadow:ClearAllPoints()
-					if PallyPowerAura and PallyPowerAura:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAura, "TOPLEFT",-3,3)
-					elseif PallyPowerRF and PallyPowerRF:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerRF, "TOPLEFT",-3,3)
-					elseif PallyPowerAuto and PallyPowerAuto:IsShown() then
-						PallyPowerFrame.shadow:SetPoint("TOPLEFT", PallyPowerAuto, "TOPLEFT",-3,3)
-					end
-					PallyPowerFrame.shadow:SetPoint("BOTTOMRIGHT", PallyPowerAuto, "BOTTOMRIGHT",3,-3)
-				end
-				ElvUI_EltreumUI:ShadowColor(PallyPowerFrame.shadow)
+			HookIconTextureShadow(cBuffIcon, cBtn.shadow)
+		end
+
+		if PallyPower.oathButtons and PallyPower.oathButtons[i] then
+			local oBtn = PallyPower.oathButtons[i]
+			local oIcon = _G["PallyPowerO" .. i .. "BuffIcon"]
+			oIcon:SetTexCoords()
+			if wantBarShadows and not oBtn.shadow then
+				CreateIconShadow(oBtn, oIcon, shadowLen, shadowDB)
 			end
 		end
 
-		--main shadow
-		if not E.db.ElvUI_EltreumUI.borders.universalborders then
-			local shadowupdate = CreateFrame("FRAME")
-			shadowupdate:RegisterEvent("GROUP_ROSTER_UPDATE")
-			shadowupdate:RegisterEvent("GROUP_JOINED")
-			shadowupdate:RegisterEvent("PLAYER_ENTERING_WORLD")
-			shadowupdate:RegisterEvent("ZONE_CHANGED")
-			shadowupdate:RegisterEvent("ZONE_CHANGED_INDOORS")
-			shadowupdate:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-			shadowupdate:SetScript("OnEvent",function()
-				if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-					UpdateShadows()
-				end
-			end)
+		for j = 1, maxPerClass do
+			_G[cName .. "P" .. j .. "BuffIcon"]:SetTexCoords()
 		end
 
-		if PallyPowerC10 and not E.db.ElvUI_EltreumUI.borders.universalborders then
-			PallyPowerC10:HookScript("OnShow", function()
-				if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-					UpdateShadows()
-				end
-			end)
-		end
+		barButtons[3 + i] = cBtn
+	end
 
-		local function toggle()
-			for i = 1, PALLYPOWER_MAXCLASSES do
-				for j = 1, 8 do
-					if _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow then
-						E:Delay(0, function()
-							if _G["PallyPowerBlessingsFramePlayer"..j.."Class"..i.."Icon"]:GetTexture() ~= nil then
-								_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:Show()
-							else
-								_G["PallyPowerBlessingsFramePlayer"..j.."Class"..i].shadow:Hide()
-							end
-						end)
-					end
-					if _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i] and _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow then
-						E:Delay(0, function()
-							if _G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i.."Icon"]:GetTexture() ~= nil then
-								_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:Show()
-							else
-								_G["PallyPowerBlessingsFramePlayer"..j.."Aura"..i].shadow:Hide()
-							end
-						end)
-					end
-				end
+	--oath of light timer (forever)
+	local oathTimer = PallyPower.oathTimer
+	if oathTimer then
+		oathTimer.icon:SetTexCoords()
+		hooksecurefunc(oathTimer, "SetBackdrop", function(self, backdrop)
+			SyncOathTimerMode(self, backdrop ~= nil)
+		end)
+		SyncOathTimerMode(oathTimer, oathTimer:GetBackdrop() ~= nil)
+	end
+
+	--drag handle
+	local anchor = _G.PallyPowerAnchor
+	anchor:SetFrameLevel(10)
+	anchor:GetNormalTexture():SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\circle_mask")
+	anchor:GetNormalTexture():SetVertexColor(0, 1, 0)
+	anchor:GetCheckedTexture():SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\circle_mask")
+	anchor:GetCheckedTexture():SetVertexColor(1, 0, 0)
+
+	--blessings grid icons and shadows
+	local auraHeader = _G.PallyPowerBlessingsFrameAuraGroup1AuraHeader
+	local auraHeaderIcon = _G.PallyPowerBlessingsFrameAuraGroup1AuraHeaderIcon
+	if auraHeaderIcon then
+		auraHeaderIcon:SetTexCoords()
+		if wantGridShadows and not auraHeader.shadow then
+			CreateIconShadow(auraHeader, auraHeaderIcon, shadowLen, shadowDB)
+		end
+	end
+
+	for i = 1, maxClasses do
+		local classGroupPrefix = "PallyPowerBlessingsFrameClassGroup" .. i .. "PlayerButton"
+		for j = 1, maxPerClass do
+			local pbIcon = _G[classGroupPrefix .. j .. "Icon"]
+			if pbIcon then
+				pbIcon:SetTexCoords()
+			end
+		end
+	end
+
+	for j = 1, maxPerClass do
+		local prefix = "PallyPowerBlessingsFramePlayer" .. j
+		local rowFrame = _G[prefix]
+
+		for k = 1, 6 do
+			local icon = _G[prefix .. "Icon" .. k]
+			if icon then
+				icon:SetTexCoords()
+			end
+		end
+		for k = 1, 3 do
+			local aIcon = _G[prefix .. "AIcon" .. k]
+			if aIcon then
+				aIcon:SetTexCoords()
+			end
+		end
+		for k = 1, 2 do
+			local cIcon = _G[prefix .. "CIcon" .. k]
+			if cIcon then
+				cIcon:SetTexCoords()
 			end
 		end
 
-		if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then
-			PallyPowerBlessingsFrame:HookScript("OnShow", function()
-				toggle()
-			end)
+		local rowAuraBtn = _G[prefix .. "Aura1"]
+		local rowAuraIcon = _G[prefix .. "Aura1Icon"]
+		rowAuraIcon:SetTexCoords()
 
-			PallyPowerBlessingsFrameClear:HookScript("OnClick", function()
-				toggle()
-			end)
-
-			PallyPowerBlessingsFrameAutoAssign:HookScript("OnClick", function()
-				toggle()
-			end)
+		local rowAuraShadow
+		if wantGridShadows then
+			rowAuraShadow = rowAuraBtn.shadow or CreateIconShadow(rowAuraBtn, rowAuraIcon, shadowLen, shadowDB)
+			rowAuraBtn:HookScript("OnClick", ScheduleGridShadowSync)
+			rowAuraBtn:HookScript("OnMouseWheel", ScheduleGridShadowSync)
 		end
 
-		--crop icon
-		if _G["PallyPowerAutoIcon"] then
-			_G["PallyPowerAutoIcon"]:SetTexCoord(unpack(E.TexCoords))
+		local classShadows = {}
+		local classIcons = {}
+		for i = 1, maxClasses do
+			local cellBtn = _G[prefix .. "Class" .. i]
+			local cellIcon = _G[prefix .. "Class" .. i .. "Icon"]
+			cellIcon:SetTexCoords()
+
+			if wantGridShadows then
+				local cellShadow = cellBtn.shadow or CreateIconShadow(cellBtn, cellIcon, shadowLen, shadowDB)
+				cellBtn:HookScript("OnClick", ScheduleGridShadowSync)
+				cellBtn:HookScript("OnMouseWheel", ScheduleGridShadowSync)
+				classShadows[i] = cellShadow
+				classIcons[i] = cellIcon
+			end
 		end
 
-		--change toggle texture
-		PallyPowerAnchor:GetNormalTexture():SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\circle_mask")
-		PallyPowerAnchor:GetNormalTexture():SetVertexColor(0,1,0)
-		PallyPowerAnchor:GetCheckedTexture():SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\circle_mask")
-		PallyPowerAnchor:GetCheckedTexture():SetVertexColor(1,0,0)
+		if wantGridShadows then
+			gridRows[j] = {
+				frame = rowFrame,
+				auraShadow = rowAuraShadow,
+				auraIcon = rowAuraIcon,
+				classShadows = classShadows,
+				classIcons = classIcons,
+			}
+		end
+	end
 
-		--use new icons
-		PallyPower.ClassIcons = PallyPower.isWrath and {
-			[1] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"WARRIOR",false,"128",true),
-			[2] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"ROGUE",false,"128",true),
-			[3] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"PRIEST",false,"128",true),
-			[4] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"DRUID",false,"128",true),
-			[5] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"PALADIN",false,"128",true),
-			[6] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"HUNTER",false,"128",true),
-			[7] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"MAGE",false,"128",true),
-			[8] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"WARLOCK",false,"128",true),
-			[9] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"SHAMAN",false,"128",true),
-			[10] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"DEATHKNIGHT",false,"128",true),
-		} or PallyPower.isBCC and {
-			[1] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"WARRIOR",false,"128",true),
-			[2] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"ROGUE",false,"128",true),
-			[3] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"PRIEST",false,"128",true),
-			[4] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"DRUID",false,"128",true),
-			[5] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"PALADIN",false,"128",true),
-			[6] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"HUNTER",false,"128",true),
-			[7] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"MAGE",false,"128",true),
-			[8] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"WARLOCK",false,"128",true),
-			[9] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"SHAMAN",false,"128",true),
-		} or {
-			[1] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"WARRIOR",false,"128",true),
-			[2] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"ROGUE",false,"128",true),
-			[3] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"PRIEST",false,"128",true),
-			[4] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"DRUID",false,"128",true),
-			[5] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"PALADIN",false,"128",true),
-			[6] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"HUNTER",false,"128",true),
-			[7] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"MAGE",false,"128",true),
-			[8] = ElvUI_EltreumUI:GetClassIcons(E.db.ElvUI_EltreumUI.skins.classiconsstyle,"WARLOCK",false,"128",true),
-			[9] = "Interface\\Icons\\Ability_Mount_JungleTiger"
-		}
+	if wantGridShadows then
+		blessingsFrame:HookScript("OnShow", ScheduleGridShadowSync)
+		_G.PallyPowerBlessingsFrameClear:HookScript("OnClick", ScheduleGridShadowSync)
+		_G.PallyPowerBlessingsFrameAutoAssign:HookScript("OnClick", ScheduleGridShadowSync)
+		_G.PallyPowerBlessingsFramePreset:HookScript("OnClick", ScheduleGridShadowSync)
+		_G.PallyPowerBlessingsFrameRefresh:HookScript("OnClick", ScheduleGridShadowSync)
+	end
+
+	--use eltruism class icons
+	local classIconStyle = E.db.ElvUI_EltreumUI.skins.classiconsstyle
+	local classIcons = {}
+	for i = 1, maxClasses do
+		local class = PallyPower.ClassID[i]
+		if class == "PET" then
+			classIcons[i] = "Interface\\Icons\\Ability_Mount_JungleTiger"
+		else
+			classIcons[i] = ElvUI_EltreumUI:GetClassIcons(classIconStyle, class, false, "128", true)
+		end
+	end
+	PallyPower.ClassIcons = classIcons
+
+	for i = 1, maxClasses do
+		local cBtn = PallyPower.classButtons[i]
+		local classID = cBtn:GetAttribute("classID")
+		if classID and classID > 0 and classIcons[classID] then
+			_G[cBtn:GetName() .. "ClassIcon"]:SetTexture(classIcons[classID])
+		end
+	end
+
+	--hooks for main bar shadow and anchor updates
+	hooksecurefunc(PallyPower, "UpdateLayout", UpdateBarLayout)
+	hooksecurefunc(PallyPower, "OnDisable", function()
+		if _G.PallyPowerFrame.shadow then
+			_G.PallyPowerFrame.shadow:Hide()
+		end
+		lastTopLeftBtn = nil
+		lastBottomRightBtn = nil
+	end)
+	PallyPower.classButtons[1]:HookScript("OnShow", ScheduleBarLayoutUpdate)
+	PallyPower.classButtons[1]:HookScript("OnHide", ScheduleBarLayoutUpdate)
+
+	UpdateBarLayout()
+end
+
+--skin pallypower
+function ElvUI_EltreumUI:EltruismPallyPower()
+	if E.db.ElvUI_EltreumUI.skins.pallypower and (E.Classic or E.TBC or E.Wrath or E.Forever) then
+		if InCombatLockdown() then
+			local combatFrame = CreateFrame("FRAME")
+			combatFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+			combatFrame:SetScript("OnEvent", function(frame)
+				frame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+				frame:SetScript("OnEvent", nil)
+				SkinPallyPower()
+			end)
+			return
+		end
+		SkinPallyPower()
 	end
 end
 S:AddCallbackForAddon('PallyPower', 'EltruismPallyPower', ElvUI_EltreumUI.EltruismPallyPower)
