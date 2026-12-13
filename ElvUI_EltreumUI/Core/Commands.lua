@@ -104,11 +104,13 @@ local function CommandList(unknown)
 		else
 			print("|cff82B4ff/eway and /ewaypoint|r - Sets a map waypoint with the supplied coordinates")
 		end
-		print("|cff82B4ff/!key and /!keys|r - Links your keystone in chat")
 		print("|cff82B4ff/eltruism holdtocast|r - Toggles Hold to Cast fix (/eltruism holdtocastdiag for diagnostics or /eltruism holdtocastrestore to restore macros)")
 	end
 	if E.Forever then
 		print("|cff82B4ff/eltruism foreverlfgdebug|r - Toggles Forever LFG server ID debug display")
+	end
+	if E.Retail then
+		print("|cff82B4ff/!key and /!keys|r - Links your keystone in chat")
 	end
 	print("|cff82B4ff/eltruism background|r - Toggles between grey and black background")
 	print("|cff82B4ff/eltruism chat|r - Toggles chat between dark and transparent modes")
