@@ -59,63 +59,70 @@ ElvUI_EltreumUI.IsUnitDeadHelper = IsUnitDeadHelper
 function ElvUI_EltreumUI:UpdateCachedHealthTagTextures()
 	if E.db and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.otherstuff then
 		local hpicons = E.db.ElvUI_EltreumUI.otherstuff
-		deadtexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Dead\dead%s%s|t]], tostring(hpicons.hpstatusdeadicon), escapeSequence)
-		dctexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Disconnect\dc%s%s|t]], tostring(hpicons.hpstatusdcicon), escapeSequence)
-		ghosttexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Ghost\ghost%s%s|t]], tostring(hpicons.ghosttagicon), escapeSequence)
+		if hpicons.hpstatusdeadicon ~= "NONE" then
+			deadtexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Dead\dead%s%s|t]], tostring(hpicons.hpstatusdeadicon), escapeSequence)
+		else
+			deadtexture = L["Dead"]
+		end
+		if hpicons.hpstatusdcicon ~= "NONE" then
+			dctexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Disconnect\dc%s%s|t]], tostring(hpicons.hpstatusdcicon), escapeSequence)
+		else
+			dctexture = L["Offline"]
+		end
+		if hpicons.ghosttagicon ~= "NONE" then
+			ghosttexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Ghost\ghost%s%s|t]], tostring(hpicons.ghosttagicon), escapeSequence)
+		else
+			ghosttexture = ElvUI_EltreumUI:SpellInfoShapeshift(8326)
+		end
 	end
 end
 
-local function CheckUnitStatus(unit)
+local function CheckUnitStatus(unit, needHealth)
 	local isConnected = UnitIsConnected(unit)
 	if E:NotSecretValue(isConnected) and not isConnected then
-		if E.db.ElvUI_EltreumUI.otherstuff.hpstatusdcicon ~= "NONE" then
-			return dctexture
-		else
-			return L["Offline"]
-		end
+		return dctexture
 	end
-	local feign = UnitIsFeignDeath(unit)
-	if not (E:NotSecretValue(feign) and feign) then
-		local ghost = UnitIsGhost(unit)
-		if E:NotSecretValue(ghost) and ghost then
-			if E.db.ElvUI_EltreumUI.otherstuff.ghosttagicon ~= "NONE" then
+
+	local deadOrGhost = UnitIsDeadOrGhost(unit)
+	if E:NotSecretValue(deadOrGhost) and deadOrGhost then
+		local feign = UnitIsFeignDeath(unit)
+		if not (E:NotSecretValue(feign) and feign) then
+			local ghost = UnitIsGhost(unit)
+			if E:NotSecretValue(ghost) and ghost then
 				return ghosttexture
-			else
-				return ElvUI_EltreumUI:SpellInfoShapeshift(8326)
 			end
-		elseif unit and UnitExists(unit) then
-			local dead = UnitIsDead(unit)
-			local deadOrGhost = UnitIsDeadOrGhost(unit)
-			local health = UnitHealth(unit)
-			if (E:NotSecretValue(dead) and dead) or (E:NotSecretValue(deadOrGhost) and deadOrGhost) or (health and E:NotSecretValue(health) and health <= 0) then
-				if E.db.ElvUI_EltreumUI.otherstuff.hpstatusdeadicon ~= "NONE" then
-					return deadtexture
-				else
-					return L["Dead"]
-				end
-			end
-			return nil, health
+			return deadtexture
 		end
 	end
-	return nil, UnitHealth(unit)
+
+	if needHealth == false then
+		return nil
+	end
+
+	local health = UnitHealth(unit)
+	if health and E:NotSecretValue(health) and health <= 0 then
+		local feign = UnitIsFeignDeath(unit)
+		if not (E:NotSecretValue(feign) and feign) then
+			return deadtexture
+		end
+	end
+	return nil, health
 end
 
 function ElvUI_EltreumUI:LoadHealthTags()
 	ElvUI_EltreumUI:UpdateCachedHealthTagTextures()
 
 	--tag that only shows the icon, due to secrets
-	E:AddTag("eltruism:status", "UNIT_HEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_NAME_UPDATE UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
-		local status = CheckUnitStatus(unit)
-		return status
+	E:AddTag("eltruism:status", "UNIT_HEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+		return CheckUnitStatus(unit, false)
 	end)
 	E:AddTagInfo("eltruism:status", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays a status symbol. Can be customized in Eltruism > Media"])
 
 	--HP tag that switches to a dead symbol or dc symbol depending on the unit status, based on elvui
-	E:AddTag("eltruism:hpstatus", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_NAME_UPDATE UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+	E:AddTag("eltruism:hpstatus", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
 		local status, cur = CheckUnitStatus(unit)
 		if status then return status end
 
-		local maxhp = UnitHealthMax(unit)
 		if E.Modern then
 			if E:NotSecretValue(cur) then
 				return format('%s - %.1f%%', AbbreviateNumbers(cur, E.Abbreviate.short), UnitHealthPercent(unit, true, ScaleTo100))
@@ -123,17 +130,17 @@ function ElvUI_EltreumUI:LoadHealthTags()
 				return AbbreviateNumbers(cur, E.Abbreviate.short)
 			end
 		else
+			local maxhp = UnitHealthMax(unit)
 			return E:GetFormattedText('CURRENT_PERCENT', cur, maxhp, nil, true)
 		end
 	end)
 	E:AddTagInfo("eltruism:hpstatus", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays HP - % and a status symbol. Can be customized in Eltruism > Media"])
 
 	--same as previous tag but with | instead of -
-	E:AddTag("eltruism:hpstatus:line", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_NAME_UPDATE UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+	E:AddTag("eltruism:hpstatus:line", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
 		local status, cur = CheckUnitStatus(unit)
 		if status then return status end
 
-		local maxhp = UnitHealthMax(unit)
 		if E.Modern then
 			if E:NotSecretValue(cur) then
 				return format('%s | %.1f%%', AbbreviateNumbers(cur, E.Abbreviate.short), UnitHealthPercent(unit, true, ScaleTo100))
@@ -141,6 +148,7 @@ function ElvUI_EltreumUI:LoadHealthTags()
 				return AbbreviateNumbers(cur, E.Abbreviate.short)
 			end
 		else
+			local maxhp = UnitHealthMax(unit)
 			local perc = cur / maxhp * 100
 			return format('%s | %.1f%%', E:ShortValue(cur, 0), perc)
 		end
@@ -148,11 +156,10 @@ function ElvUI_EltreumUI:LoadHealthTags()
 	E:AddTagInfo("eltruism:hpstatus:line", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays HP | % and a status symbol. Can be customized in Eltruism > Media"])
 
 	--reverse of the hpstatus, uses modified elvui tag code
-	E:AddTag("eltruism:hpstatus:reverse", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_NAME_UPDATE UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+	E:AddTag("eltruism:hpstatus:reverse", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
 		local status, cur = CheckUnitStatus(unit)
 		if status then return status end
 
-		local maxhp = UnitHealthMax(unit)
 		if E.Modern then
 			if E:NotSecretValue(cur) then
 				return format('%.1f%% - %s', UnitHealthPercent(unit, true, ScaleTo100), AbbreviateNumbers(cur, E.Abbreviate.short))
@@ -160,6 +167,7 @@ function ElvUI_EltreumUI:LoadHealthTags()
 				return AbbreviateNumbers(cur, E.Abbreviate.short)
 			end
 		else
+			local maxhp = UnitHealthMax(unit)
 			if not maxhp or maxhp == 0 then maxhp = 1 end
 			if cur == maxhp then
 				return E:ShortValue(cur, nil)
@@ -171,7 +179,7 @@ function ElvUI_EltreumUI:LoadHealthTags()
 	E:AddTagInfo("eltruism:hpstatus:reverse", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays % - HP and a status symbol. Can be customized in Eltruism > Media"])
 
 	--no percentage value of other HP tag that switches to a dead symbol or dc symbol depending on the unit status, based on elvui
-	E:AddTag("eltruism:hpstatusnopc", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_NAME_UPDATE UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+	E:AddTag("eltruism:hpstatusnopc", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
 		local status, cur = CheckUnitStatus(unit)
 		if status then return status end
 
@@ -184,14 +192,14 @@ function ElvUI_EltreumUI:LoadHealthTags()
 	E:AddTagInfo("eltruism:hpstatusnopc", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays shortvalue HP and a status symbol from Releaf for players. Usage: [eltruism:hpstatusnopc{number,number}]"])
 
 	--perhp with status icons
-	E:AddTag("eltruism:perhpstatus", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_NAME_UPDATE UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
-		local status, cur = CheckUnitStatus(unit)
+	E:AddTag("eltruism:perhpstatus", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+		local status, cur = CheckUnitStatus(unit, not E.Modern)
 		if status then return status end
 
-		local maxhp = UnitHealthMax(unit)
 		if E.Modern then
 			return format('%d%%', UnitHealthPercent(unit, true, ScaleTo100))
 		else
+			local maxhp = UnitHealthMax(unit)
 			if maxhp == 0 then
 				return 0
 			else
@@ -202,40 +210,29 @@ function ElvUI_EltreumUI:LoadHealthTags()
 	E:AddTagInfo("eltruism:perhpstatus", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays percentage health with status icons"])
 
 	--HP tag that switches to a dead symbol or dc symbol depending on the unit status, based on elvui
-	E:AddTag("eltruism:hpstatus:gradient", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_NAME_UPDATE UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+	E:AddTag("eltruism:hpstatus:gradient", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
 		local status, cur = CheckUnitStatus(unit)
 		if status then return status end
 
-		local isTarget
-		if not E.Modern then
-			isTarget = E:UnitIsUnit(unit,"target") and not unit:match("nameplate") and not unit:match("party")
-		else
-			isTarget = false
-		end
-		local value
 		if E.Modern then
 			if E:NotSecretValue(cur) then
-				value = format('%s - %.1f%%', AbbreviateNumbers(cur, E.Abbreviate.short), UnitHealthPercent(unit, true, ScaleTo100))
+				return format('%s - %.1f%%', AbbreviateNumbers(cur, E.Abbreviate.short), UnitHealthPercent(unit, true, ScaleTo100))
 			else
-				value = AbbreviateNumbers(cur, E.Abbreviate.short)
+				return AbbreviateNumbers(cur, E.Abbreviate.short)
 			end
-		else
-			local max = UnitHealthMax(unit)
-			value = E:GetFormattedText('CURRENT_PERCENT', cur, max, nil, true)
 		end
-		local lengthOK = false
-		if not E.Modern then
-			lengthOK = stringlen(value) > 2 and true or false
+
+		local isTarget = (unit == "target")
+		local max = UnitHealthMax(unit)
+		local value = E:GetFormattedText('CURRENT_PERCENT', cur, max, nil, true)
+		if stringlen(value) <= 2 then
+			return value
 		end
 		if not UnitIsPlayer(unit) and not (E.Retail and UnitInPartyIsAI(unit)) then --npc
 			local reaction = UnitReaction(unit, "player")
 			local reactionClass = reaction and reactionToGradient[reaction]
 			if reactionClass then
-				if not E.Modern and lengthOK then
-					return ElvUI_EltreumUI:GradientName(value, reactionClass, isTarget)
-				else
-					return value
-				end
+				return ElvUI_EltreumUI:GradientName(value, reactionClass, isTarget)
 			end
 			return value
 		else
@@ -243,45 +240,30 @@ function ElvUI_EltreumUI:LoadHealthTags()
 			if not unitClass or not E:NotSecretValue(unitClass) then
 				return value
 			end
-			if not E.Modern and lengthOK then
-				return ElvUI_EltreumUI:GradientName(value, unitClass, isTarget)
-			else
-				return value
-			end
+			return ElvUI_EltreumUI:GradientName(value, unitClass, isTarget)
 		end
 	end)
 	E:AddTagInfo("eltruism:hpstatus:gradient", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays HP - % and a status symbol. Can be customized in Eltruism > Media"])
 
 	--no percentage value of other HP tag that switches to a dead symbol or dc symbol depending on the unit status, based on elvui
-	E:AddTag("eltruism:hpstatusnopc:gradient", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_NAME_UPDATE UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+	E:AddTag("eltruism:hpstatusnopc:gradient", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
 		local status, cur = CheckUnitStatus(unit)
 		if status then return status end
 
-		local isTarget
-		if not E.Modern then
-			isTarget = E:UnitIsUnit(unit,"target") and not unit:match("nameplate") and not unit:match("party")
-		else
-			isTarget = false
-		end
-		local value
 		if E.Modern then
-			value = AbbreviateNumbers(cur, E.Abbreviate.short)
-		else
-			value = E:ShortValue(cur, tostring(E.db.general.decimalLength or 1))
+			return AbbreviateNumbers(cur, E.Abbreviate.short)
 		end
-		local lengthOK = false
-		if not E.Modern then
-			lengthOK = stringlen(value) > 2 and true or false
+
+		local isTarget = (unit == "target")
+		local value = E:ShortValue(cur, tostring(E.db.general.decimalLength or 1))
+		if stringlen(value) <= 2 then
+			return value
 		end
-		if not UnitIsPlayer(unit) and not (E.Retail and UnitInPartyIsAI(unit)) then --npc
+		if not UnitIsPlayer(unit) then --npc
 			local reaction = UnitReaction(unit, "player")
 			local reactionClass = reaction and reactionToGradient[reaction]
 			if reactionClass then
-				if not E.Modern and lengthOK then
-					return ElvUI_EltreumUI:GradientName(value, reactionClass, isTarget)
-				else
-					return value
-				end
+				return ElvUI_EltreumUI:GradientName(value, reactionClass, isTarget)
 			end
 			return value
 		else
@@ -289,45 +271,30 @@ function ElvUI_EltreumUI:LoadHealthTags()
 			if not unitClass or not E:NotSecretValue(unitClass) then
 				return value
 			end
-			if not E.Modern and lengthOK then
-				return ElvUI_EltreumUI:GradientName(value, unitClass, isTarget)
-			else
-				return value
-			end
+			return ElvUI_EltreumUI:GradientName(value, unitClass, isTarget)
 		end
 	end)
 	E:AddTagInfo("eltruism:hpstatusnopc:gradient", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays shortvalue HP and a status symbol from Releaf for players. Usage: [eltruism:hpstatusnopc{number,number}]"])
 
 	--no percentage value of other HP tag that switches to a dead symbol or dc symbol depending on the unit status, based on elvui
-	E:AddTag("eltruism:longhpstatusnopc:gradient", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_NAME_UPDATE UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+	E:AddTag("eltruism:longhpstatusnopc:gradient", "UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
 		local status, cur = CheckUnitStatus(unit)
 		if status then return status end
 
-		local isTarget
-		if not E.Modern then
-			isTarget = E:UnitIsUnit(unit,"target") and not unit:match("nameplate") and not unit:match("party")
-		else
-			isTarget = false
-		end
-		local value
 		if E.Modern then
-			value = BreakUpLargeNumbers(cur)
-		else
-			value = tostring(cur)
+			return BreakUpLargeNumbers(cur)
 		end
-		local lengthOK = false
-		if not E.Modern then
-			lengthOK = stringlen(value) > 2 and true or false
+
+		local isTarget = (unit == "target")
+		local value = tostring(cur)
+		if stringlen(value) <= 2 then
+			return value
 		end
 		if not UnitIsPlayer(unit) and not (E.Retail and UnitInPartyIsAI(unit)) then --npc
 			local reaction = UnitReaction(unit, "player")
 			local reactionClass = reaction and reactionToGradient[reaction]
 			if reactionClass then
-				if not E.Modern and lengthOK then
-					return ElvUI_EltreumUI:GradientName(value, reactionClass, isTarget)
-				else
-					return value
-				end
+				return ElvUI_EltreumUI:GradientName(value, reactionClass, isTarget)
 			end
 			return value
 		else
@@ -335,11 +302,7 @@ function ElvUI_EltreumUI:LoadHealthTags()
 			if not unitClass or not E:NotSecretValue(unitClass) then
 				return value
 			end
-			if not E.Modern and lengthOK then
-				return ElvUI_EltreumUI:GradientName(value, unitClass, isTarget)
-			else
-				return value
-			end
+			return ElvUI_EltreumUI:GradientName(value, unitClass, isTarget)
 		end
 	end)
 	E:AddTagInfo("eltruism:longhpstatusnopc:gradient", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays HP and a status symbol from Releaf for players"])
@@ -495,7 +458,7 @@ function ElvUI_EltreumUI:LoadHealthTags()
 		end)
 		E:AddTagInfo("eltruism:hpdeficitpc", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays health lost in shortvalue and current health percentage"])
 
-		E:AddTag("eltruism:effectivehp", "UNIT_HEALTH UNIT_TARGET", function()
+		E:AddTag("eltruism:effectivehp", "UNIT_MAXHEALTH UNIT_STATS UNIT_TARGET", function()
 			local armor = UnitArmor("player")
 			local dr
 			if UnitExists("target") then

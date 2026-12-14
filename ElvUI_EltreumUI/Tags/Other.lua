@@ -21,7 +21,6 @@ local UnitClass = _G.UnitClass
 local UnitIsPlayer = _G.UnitIsPlayer
 local IsInRaid = _G.IsInRaid
 local GetShapeshiftForm = _G.GetShapeshiftForm
-local tostring = _G.tostring
 local UnitBattlePetLevel = _G.UnitBattlePetLevel
 local UnitIsBattlePetCompanion = _G.UnitIsBattlePetCompanion
 local UnitIsWildBattlePet = _G.UnitIsWildBattlePet
@@ -43,43 +42,28 @@ local GetClassColor = _G.C_ClassColor and _G.C_ClassColor.GetClassColor or _G.Ge
 local format = _G.format
 
 --ty a lot azilroka
-local stanceID = {
-	DEATHKNIGHT = {
-		[1] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,1),
-		[2] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,2),
-		[3] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,3),
-	},
-	PALADIN = {
-		[1] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,1),
-		[2] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,2),
-		[3] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,3),
-		[4] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,4),
-		[5] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,5),
-		[6] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,6),
-		[7] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,7),
-	},
-	WARRIOR = {
-		[1] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,1),
-		[2] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,2),
-		[3] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,3),
-		[4] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,4), --gladiator?
-	},
-	HUNTER = {
-		[1] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,1),
-		[2] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,2),
-		[3] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,3),
-		[4] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,4),
-		[5] = ElvUI_EltreumUI:SpellInfoShapeshift(nil,5),
-	},
+local stanceCounts = {
+	DEATHKNIGHT = 3,
+	PALADIN = 7,
+	WARRIOR = 4,
+	HUNTER = 5,
 }
+local myStances
+local myStanceCount = stanceCounts[E.myclass]
+if myStanceCount then
+	myStances = {}
+	for i = 1, myStanceCount do
+		myStances[i] = ElvUI_EltreumUI:SpellInfoShapeshift(nil, i)
+	end
+end
 
 --because in retail talent changes can occur more freely and change known stances, refresh table
 local function refreshstance()
 	stanceBackup = 0
-	if not stanceID[E.myclass] then return end
+	if not myStances then return end
 
-	for i = 1, #stanceID[E.myclass] do
-		stanceID[E.myclass][i] = ElvUI_EltreumUI:SpellInfoShapeshift(nil, i)
+	for i = 1, myStanceCount do
+		myStances[i] = ElvUI_EltreumUI:SpellInfoShapeshift(nil, i)
 	end
 end
 
@@ -147,14 +131,12 @@ function ElvUI_EltreumUI:LoadOtherTags()
 
 	--Difficulty color for npcs in classic/tbc
 	E:AddTag('eltruism:difficulty', 'UNIT_NAME_UPDATE', function(unit)
+		if not (E.Mists or E.TBC or E.Wrath or E.Classic) then return end
+		--make sure its not a player as to not overwrite class colors
+		if UnitIsPlayer(unit) or not UnitCanAttack("player", unit) or not UnitIsEnemy("player", unit) then return end
 
 		--obtain the levels
-		local targetlevel
-		if E.Modern then
-			targetlevel = UnitEffectiveLevel(unit)
-		else
-			targetlevel = UnitLevel(unit)
-		end
+		local targetlevel = UnitLevel(unit)
 		local playerlevel = UnitLevel("player")
 
 		--calculate the difference
@@ -163,35 +145,22 @@ function ElvUI_EltreumUI:LoadOtherTags()
 			classification = "worldboss"
 		end
 
+		if classification == "worldboss" then
+			return "|cFFFF0000"
+		end
+
 		--obtain the difference between target and player and fix in case its out of bounds
 		local difference = (targetlevel - playerlevel)
 		local printdifference
 		if difference > 5 then
-			printdifference = "5"
+			printdifference = 5
 		elseif difference < -9 then
-			printdifference = "-9"
+			printdifference = -9
 		else
-			printdifference = tostring(difference)
+			printdifference = difference
 		end
 
-		--make sure its not a player as to not overwrite class colors
-		if not UnitIsPlayer(unit) and UnitCanAttack("player", unit) then
-			if UnitIsEnemy("player", unit) then
-				if classification ~= "worldboss" then
-					if E.Mists or E.TBC or E.Wrath or E.Classic then
-						return (ElvUI_EltreumUI:eltruismdif(printdifference))
-					else
-						return
-					end
-				elseif classification == "worldboss" then
-					if E.Mists or E.TBC or E.Wrath or E.Classic then
-						return ("|cFFFF0000")
-					else
-						return
-					end
-				end
-			end
-		end
+		return ElvUI_EltreumUI:eltruismdif(printdifference)
 	end)
 	E:AddTagInfo('eltruism:difficulty', ElvUI_EltreumUI.Name.." "..L["Miscellaneous"], L["Colors NPC name according to their difficulty compared to the player"])
 
@@ -213,22 +182,22 @@ function ElvUI_EltreumUI:LoadOtherTags()
 			classification = "worldboss"
 		end
 
+		if classification == "worldboss" then
+			return "|cFFFF0000"
+		end
+
 		--obtain the difference between target and player and fix in case its out of bounds
 		local difference = (targetlevel - playerlevel)
 		local printdifference
 		if difference > 5 then
-			printdifference = "5"
+			printdifference = 5
 		elseif difference < -9 then
-			printdifference = "-9"
+			printdifference = -9
 		else
-			printdifference = tostring(difference)
+			printdifference = difference
 		end
 
-		if classification ~= "worldboss" then
-			return (ElvUI_EltreumUI:eltruismdif(printdifference))
-		elseif classification == "worldboss" then
-			return ("|cFFFF0000")
-		end
+		return ElvUI_EltreumUI:eltruismdif(printdifference)
 	end)
 	E:AddTagInfo('eltruism:difficulty:all', ElvUI_EltreumUI.Name.." "..L["Miscellaneous"], L["Colors NPC name according to their difficulty compared to the player"])
 
@@ -275,28 +244,36 @@ function ElvUI_EltreumUI:LoadOtherTags()
 	end)
 	E:AddTagInfo("eltruism:smartlevel", ElvUI_EltreumUI.Name.." "..L["Miscellaneous"], L["Shows level difference when it exists for NPCs and players, hides for players if same level"])
 
-	E:AddTag("eltruism:stance", 1, function()
+	E.oUF.Tags.SharedEvents.UPDATE_SHAPESHIFT_FORM = true
+	E.oUF.Tags.SharedEvents.UPDATE_SHAPESHIFT_FORMS = true
+
+	E:AddTag("eltruism:stance", 'UPDATE_SHAPESHIFT_FORM UPDATE_SHAPESHIFT_FORMS', function()
+		if not myStances then return end
 		local stance = GetShapeshiftForm()
 		if stanceBackup ~= stance then
 			refreshstance()
 			stanceBackup = stance
 		end
-		local stanceInfo = stanceID[E.myclass] and stanceID[E.myclass][stance]
-		if stanceInfo then
-			return stanceInfo, tostring(stance)
-		end
+		return myStances[stance]
 	end)
 	E:AddTagInfo("eltruism:stance", ElvUI_EltreumUI.Name.." "..L["Miscellaneous"], L["Shows the current stance of the player"])
 
 	if E.Mists or E.Wrath then
-		E:AddTag("eltruism:presencecolor", 1, function()
+		local presenceSpells = {
+			[1] = { 48266, "|cFFff4040" },
+			[2] = { 48263, "|cFF40ffff" },
+			[3] = { 48265, "|cFF40ff40" },
+		}
+		local presenceStrings = {}
+		E:AddTag("eltruism:presencecolor", 'UPDATE_SHAPESHIFT_FORM UPDATE_SHAPESHIFT_FORMS', function()
 			local stance = GetShapeshiftForm()
-			if stance == 1 then
-				return "|cFFff4040"..ElvUI_EltreumUI:EltruismSpellInfo(48266).."|r"
-			elseif stance == 2 then
-				return "|cFF40ffff"..ElvUI_EltreumUI:EltruismSpellInfo(48263).."|r"
-			elseif stance == 3 then
-				return "|cFF40ff40"..ElvUI_EltreumUI:EltruismSpellInfo(48265).."|r"
+			local cached = presenceStrings[stance]
+			if cached then return cached end
+			local info = presenceSpells[stance]
+			if info then
+				cached = info[2]..ElvUI_EltreumUI:EltruismSpellInfo(info[1]).."|r"
+				presenceStrings[stance] = cached
+				return cached
 			end
 		end)
 		E:AddTagInfo("eltruism:presencecolor", ElvUI_EltreumUI.Name.." "..L["Miscellaneous"], L["Shows the current presence with color"])
@@ -350,34 +327,30 @@ function ElvUI_EltreumUI:LoadOtherTags()
 		--plays a sound for healers when they have low mana, has anti spam
 		local manaspam = false
 		E:AddTag("eltruism:lowmana", 'UNIT_POWER_FREQUENT', function(unit,_,args)
-			local percentage = strsplit(':', args or '')
-			if percentage == nil then
-				percentage = 1
-			end
-			if E:UnitIsUnit("player", unit) then
-				local role
-				if E.Modern then
-					local currentSpec = GetSpecialization()
-					if currentSpec ~= nil then
-						role = GetSpecializationRole(currentSpec)
-					end
-				elseif E.Mists or E.TBC or E.Wrath then
-					role = UnitGroupRolesAssigned("player")
+			if not E:UnitIsUnit("player", unit) then return end
+			local role
+			if E.Modern then
+				local currentSpec = GetSpecialization()
+				if currentSpec ~= nil then
+					role = GetSpecializationRole(currentSpec)
 				end
-				if role == 'HEALER' or E.Classic then
-					local currentFraction = UnitPower("player") / UnitPowerMax("player")
-					local threshold = tonumber(percentage) * 0.01
+			elseif E.Mists or E.TBC or E.Wrath then
+				role = UnitGroupRolesAssigned("player")
+			end
+			if role == 'HEALER' or E.Classic then
+				local percentage = strsplit(':', args or '')
+				local currentFraction = UnitPower("player") / UnitPowerMax("player")
+				local threshold = (tonumber(percentage) or 1) * 0.01
 
-					if currentFraction < threshold then
-						if not manaspam then
-							DoEmote("OOM")
-							manaspam = true
-						end
-						return ""
-					elseif currentFraction > threshold then
-						manaspam = false
-						return ""
+				if currentFraction < threshold then
+					if not manaspam then
+						DoEmote("OOM")
+						manaspam = true
 					end
+					return ""
+				elseif currentFraction > threshold then
+					manaspam = false
+					return ""
 				end
 			end
 		end)
@@ -386,24 +359,20 @@ function ElvUI_EltreumUI:LoadOtherTags()
 		--emote when low on health
 		local hpspam = false
 		E:AddTag("eltruism:lowhealth", "UNIT_HEALTH UNIT_MAXHEALTH", function(unit,_,args)
-			local percentage = strsplit(':', args or '')
-			if percentage == nil then
-				percentage = 1
-			end
-			if E:UnitIsUnit("player", unit) then --player
-				if not UnitIsDead("player") then
-					local currentFraction = UnitHealth("player") / UnitHealthMax("player")
-					local threshold = tonumber(percentage) * 0.01
-					if currentFraction < threshold then
-						if not hpspam then
-							DoEmote("OOM")
-							hpspam = true
-						end
-						return ""
-					elseif currentFraction > threshold then
-						hpspam = false
-						return ""
+			if not E:UnitIsUnit("player", unit) then return end --player
+			if not UnitIsDead("player") then
+				local percentage = strsplit(':', args or '')
+				local currentFraction = UnitHealth("player") / UnitHealthMax("player")
+				local threshold = (tonumber(percentage) or 1) * 0.01
+				if currentFraction < threshold then
+					if not hpspam then
+						DoEmote("OOM")
+						hpspam = true
 					end
+					return ""
+				elseif currentFraction > threshold then
+					hpspam = false
+					return ""
 				end
 			end
 		end)

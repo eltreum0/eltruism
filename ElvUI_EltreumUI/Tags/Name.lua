@@ -22,6 +22,28 @@ local stringlen = string.len
 local stringupper = string.upper
 local tonumber = _G.tonumber
 
+local reactionToGradient = {
+	[1] = "NPCHOSTILE",
+	[2] = "NPCHOSTILE",
+	[3] = "NPCUNFRIENDLY",
+	[4] = "NPCNEUTRAL",
+	[5] = "NPCFRIENDLY",
+	[6] = "NPCFRIENDLY",
+	[7] = "NPCFRIENDLY",
+	[8] = "NPCFRIENDLY",
+}
+
+local reactionToClassColor = {
+	[1] = "HOSTILE",
+	[2] = "HOSTILE",
+	[3] = "UNFRIENDLY",
+	[4] = "NEUTRAL",
+	[5] = "FRIENDLY",
+	[6] = "FRIENDLY",
+	[7] = "FRIENDLY",
+	[8] = "FRIENDLY",
+}
+
 --from elvui, modified for gradient
 do
 	local function EltruismGetTitleNPC(unit, custom)
@@ -36,31 +58,12 @@ do
 		local ttLower = E:NotSecretValue(ttText) and ttText and strlower(ttText)
 		if ttLower and not strfind(ttLower, LEVEL) and not strfind(ttText,LEVEL) then
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if not custom then
-					if reaction >= 5 then
-						ttText = ElvUI_EltreumUI:GradientName(ttText, "NPCFRIENDLY", nil, true)
-					elseif reaction == 4 then
-						ttText = ElvUI_EltreumUI:GradientName(ttText, "NPCNEUTRAL", nil, true)
-					elseif reaction == 3 then
-						ttText = ElvUI_EltreumUI:GradientName(ttText, "NPCUNFRIENDLY", nil, true)
-					elseif reaction == 2 or reaction == 1 then
-						ttText = ElvUI_EltreumUI:GradientName(ttText, "NPCHOSTILE", nil, true)
-					end
-					return ttText
-				else
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				if custom then
 					ttText = format(custom, ttText)
-					if reaction >= 5 then
-						ttText = ElvUI_EltreumUI:GradientName(ttText, "NPCFRIENDLY", nil, true)
-					elseif reaction == 4 then
-						ttText = ElvUI_EltreumUI:GradientName(ttText, "NPCNEUTRAL", nil, true)
-					elseif reaction == 3 then
-						ttText = ElvUI_EltreumUI:GradientName(ttText, "NPCUNFRIENDLY", nil, true)
-					elseif reaction == 2 or reaction == 1 then
-						ttText = ElvUI_EltreumUI:GradientName(ttText, "NPCHOSTILE", nil, true)
-					end
-					return ttText
 				end
+				return ElvUI_EltreumUI:GradientName(ttText, reactionKey, nil, true)
 			end
 		end
 	end
@@ -138,16 +141,12 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if E.Forever and surname then
 			name = format("%s %s", name, surname)
 		end
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
+		local isTarget = (not E.Modern and unit == "target") or false
 		if args then
 			isTarget = nil
 		end
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		local isPlayer = UnitIsPlayer(unit)
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -156,18 +155,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientName(name, unitClass,isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -181,21 +173,17 @@ function ElvUI_EltreumUI:LoadNameTags()
 		end
 		if not name then return end
 		local length = tonumber(args) or 16
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
+		local isTarget = (not E.Modern and unit == "target") or false
+		local isPlayer = UnitIsPlayer(unit)
 		if ElvUI_EltreumUI:IsThisASafeSecret(name,true) then
 			if stringlen(name) > length then --first for npcs with multiple names/titles
-				name = ElvUI_EltreumUI:ShortenString(name, length,nil,nil,UnitIsPlayer(unit))
+				name = ElvUI_EltreumUI:ShortenString(name, length,nil,nil,isPlayer)
 			end
 			if stringlen(name) > length then --second for players
 				name = E:ShortenString(name, length)
 			end
 		end
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -204,18 +192,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientName(name, unitClass, isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -233,13 +214,9 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if ElvUI_EltreumUI:IsThisASafeSecret(namecheck,true) then
 			name = stringupper(namecheck)
 		end
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		local isTarget = (not E.Modern and unit == "target") or false
+		local isPlayer = UnitIsPlayer(unit)
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -248,18 +225,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientName(name, unitClass,isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -275,22 +245,18 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if not namecheck then return end
 		local name = namecheck
 		local length = tonumber(args) or 16
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
+		local isTarget = (not E.Modern and unit == "target") or false
+		local isPlayer = UnitIsPlayer(unit)
 		if ElvUI_EltreumUI:IsThisASafeSecret(name,true) then
 			name = stringupper(namecheck)
 			if stringlen(name) > length then --first for npcs with multiple names/titles
-				name = ElvUI_EltreumUI:ShortenString(name, length,nil,nil,UnitIsPlayer(unit))
+				name = ElvUI_EltreumUI:ShortenString(name, length,nil,nil,isPlayer)
 			end
 			if stringlen(name) > length then --second for players
 				name = E:ShortenString(name, length)
 			end
 		end
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -299,18 +265,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientName(name, unitClass, isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -322,20 +281,17 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if E.Forever and surname then
 			targetName = targetName.." "..surname
 		end
-		local name = Translit:Transliterate(targetName)
-		if not name then return end
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
+		if not targetName then return end
+		local name = targetName
+		local isTarget = (not E.Modern and unit == "target") or false
+		local isPlayer = UnitIsPlayer(unit)
 		if ElvUI_EltreumUI:IsThisASafeSecret(name,true) then
+			name = Translit:Transliterate(targetName)
 			if args then
 				local length = tonumber(args)
 				if length then
 					if stringlen(name) > length then --first for npcs with multiple names/titles
-						name = ElvUI_EltreumUI:ShortenString(name, length,nil,nil,UnitIsPlayer(unit))
+						name = ElvUI_EltreumUI:ShortenString(name, length,nil,nil,isPlayer)
 					end
 					if stringlen(name) > length then --second for players
 						name = E:ShortenString(name, length)
@@ -343,7 +299,7 @@ function ElvUI_EltreumUI:LoadNameTags()
 				end
 			end
 		end
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -352,18 +308,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientName(name, unitClass, isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -376,19 +325,15 @@ function ElvUI_EltreumUI:LoadNameTags()
 			targetName = targetName.." "..surname
 		end
 		local name = targetName
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
+		local isTarget = (not E.Modern and unit == "target") or false
+		local isPlayer = UnitIsPlayer(unit)
 		if ElvUI_EltreumUI:IsThisASafeSecret(name,true) then
 			name = Translit:Transliterate(targetName)
 			if name and stringlen(name) > 16 then
-				name = ElvUI_EltreumUI:ShortenString(name, 16,nil,nil,UnitIsPlayer(unit))
+				name = ElvUI_EltreumUI:ShortenString(name, 16,nil,nil,isPlayer)
 			end
 		end
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -397,18 +342,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientName(name, unitClass, isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -428,18 +366,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return hex..UnitPVPName(unit).."|r"
 			end
 			return ElvUI_EltreumUI:GradientName(UnitPVPName(unit), unitClass,nil,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY",nil,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL",nil,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY",nil,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE",nil,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, nil, true)
 			end
 		end
 	end)
@@ -490,12 +421,7 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if E.Forever and surname then
 			name = format("%s %s", name, surname)
 		end
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
+		local isTarget = (not E.Modern and unit == "target") or false
 		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
@@ -505,18 +431,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientNameDefaultColors(name, unitClass,isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientNameDefaultColors(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientNameDefaultColors(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientNameDefaultColors(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientNameDefaultColors(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientNameDefaultColors(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -528,18 +447,14 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if E.Forever and surname then
 			name = format("%s %s", name, surname)
 		end
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
+		local isTarget = (not E.Modern and unit == "target") or false
+		local isPlayer = UnitIsPlayer(unit)
 		if ElvUI_EltreumUI:IsThisASafeSecret(name,true) then
 			if name and stringlen(name) > 16 then
-				name = ElvUI_EltreumUI:ShortenString(name, 16,nil,nil,UnitIsPlayer(unit))
+				name = ElvUI_EltreumUI:ShortenString(name, 16,nil,nil,isPlayer)
 			end
 		end
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -548,18 +463,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientNameDefaultColors(name, unitClass, isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientNameDefaultColors(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientNameDefaultColors(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientNameDefaultColors(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientNameDefaultColors(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientNameDefaultColors(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -574,17 +482,18 @@ function ElvUI_EltreumUI:LoadNameTags()
 		end
 		if not namecheck then return end
 		local name = namecheck
+		local isPlayer = UnitIsPlayer(unit)
 		if ElvUI_EltreumUI:IsThisASafeSecret(namecheck,true) and ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
 			name = stringupper(namecheck)
 			local length = tonumber(args) or 16
 			if stringlen(name) > length then --first for npcs with multiple names/titles
-				name = ElvUI_EltreumUI:ShortenString(name, length,nil,nil,UnitIsPlayer(unit))
+				name = ElvUI_EltreumUI:ShortenString(name, length,nil,nil,isPlayer)
 			end
 			if stringlen(name) > length then --second for players
 				name = E:ShortenString(name, length)
 			end
 		end
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -593,18 +502,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return format("|c%s%s|r", ElvUI_EltreumUI:classcolorcast(unitClass), name)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return "|c"..ElvUI_EltreumUI:classcolorcast("FRIENDLY")..name.."|r"
-				elseif reaction == 4 then
-					return "|c"..ElvUI_EltreumUI:classcolorcast("NEUTRAL")..name.."|r"
-				elseif reaction == 3 then
-					return "|c"..ElvUI_EltreumUI:classcolorcast("UNFRIENDLY")..name.."|r"
-				elseif reaction == 2 or reaction == 1 then
-					return "|c"..ElvUI_EltreumUI:classcolorcast("HOSTILE")..name.."|r"
-				end
+			local reactionKey = reaction and reactionToClassColor[reaction]
+			if reactionKey then
+				return "|c"..ElvUI_EltreumUI:classcolorcast(reactionKey)..name.."|r"
 			end
 		end
 	end)
@@ -639,76 +541,21 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if E.Forever and surname then
 			name = format("%s %s", rawName, surname)
 		end
-		local _, unitClass = UnitClass(unit)
-		local reaction = UnitReaction(unit, "player")
-		if nicktag then
-			local nickname = nicktag:GetNickname(rawName, false, true)
-			if nickname then
-				if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
-					if not unitClass then return end
-					if not E:NotSecretValue(unitClass) then --secret class so do something else
-						local classColor = GetClassColor(unitClass)
-						local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
-						return hex..nickname.."|r"
-					end
-					return "|c"..ElvUI_EltreumUI:classcolorcast(unitClass)..nickname.."|r"
-				else
-					if reaction then
-						if reaction >= 5 then
-							return "|c"..ElvUI_EltreumUI:classcolorcast("FRIENDLY")..nickname.."|r"
-						elseif reaction == 4 then
-							return "|c"..ElvUI_EltreumUI:classcolorcast("NEUTRAL")..nickname.."|r"
-						elseif reaction == 3 then
-							return "|c"..ElvUI_EltreumUI:classcolorcast("UNFRIENDLY")..nickname.."|r"
-						elseif reaction == 2 or reaction == 1 then
-							return "|c"..ElvUI_EltreumUI:classcolorcast("HOSTILE")..nickname.."|r"
-						end
-					end
-				end
-			else
-				if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
-					if not unitClass then return end
-					if not E:NotSecretValue(unitClass) then --secret class so do something else
-						local classColor = GetClassColor(unitClass)
-						local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
-						return format("%s%s|r", hex, name)
-					end
-					return format("|c%s%s|r", ElvUI_EltreumUI:classcolorcast(unitClass), name)
-				else
-					if reaction then
-						if reaction >= 5 then
-							return "|c"..ElvUI_EltreumUI:classcolorcast("FRIENDLY")..name.."|r"
-						elseif reaction == 4 then
-							return "|c"..ElvUI_EltreumUI:classcolorcast("NEUTRAL")..name.."|r"
-						elseif reaction == 3 then
-							return "|c"..ElvUI_EltreumUI:classcolorcast("UNFRIENDLY")..name.."|r"
-						elseif reaction == 2 or reaction == 1 then
-							return "|c"..ElvUI_EltreumUI:classcolorcast("HOSTILE")..name.."|r"
-						end
-					end
-				end
+		local displayText = (nicktag and nicktag:GetNickname(rawName, false, true)) or name
+		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+			local _, unitClass = UnitClass(unit)
+			if not unitClass then return end
+			if not E:NotSecretValue(unitClass) then --secret class so do something else
+				local classColor = GetClassColor(unitClass)
+				local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
+				return format("%s%s|r", hex, displayText)
 			end
+			return format("|c%s%s|r", ElvUI_EltreumUI:classcolorcast(unitClass), displayText)
 		else
-			if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
-				if not unitClass then return end
-				if not E:NotSecretValue(unitClass) then --secret class so do something else
-					local classColor = GetClassColor(unitClass)
-					local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
-					return format("%s%s|r", hex, name)
-				end
-				return format("|c%s%s|r", ElvUI_EltreumUI:classcolorcast(unitClass), name)
-			else
-				if reaction then
-					if reaction >= 5 then
-						return "|c"..ElvUI_EltreumUI:classcolorcast("FRIENDLY")..name.."|r"
-					elseif reaction == 4 then
-						return "|c"..ElvUI_EltreumUI:classcolorcast("NEUTRAL")..name.."|r"
-					elseif reaction == 3 then
-						return "|c"..ElvUI_EltreumUI:classcolorcast("UNFRIENDLY")..name.."|r"
-					elseif reaction == 2 or reaction == 1 then
-						return "|c"..ElvUI_EltreumUI:classcolorcast("HOSTILE")..name.."|r"
-					end
-				end
+			local reaction = UnitReaction(unit, "player")
+			local reactionKey = reaction and reactionToClassColor[reaction]
+			if reactionKey then
+				return "|c"..ElvUI_EltreumUI:classcolorcast(reactionKey)..displayText.."|r"
 			end
 		end
 	end)
@@ -721,82 +568,22 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if E.Forever and surname then
 			name = format("%s %s", rawName, surname)
 		end
-		local _, unitClass = UnitClass(unit)
-		local reaction = UnitReaction(unit, "player")
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
-		if nicktag then
-			local nickname = nicktag:GetNickname(rawName, false, true)
-			if nickname then
-				if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
-					if not unitClass then return end
-					if not E:NotSecretValue(unitClass) then --secret class so do something else
-						local classColor = GetClassColor(unitClass)
-						local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
-						return hex..nickname.."|r"
-					end
-					return ElvUI_EltreumUI:GradientName(nickname, unitClass,isTarget,true)
-				elseif not UnitIsPlayer(unit) then
-					if reaction then
-						if reaction >= 5 then
-							return ElvUI_EltreumUI:GradientName(nickname, "NPCFRIENDLY", isTarget,true)
-						elseif reaction == 4 then
-							return ElvUI_EltreumUI:GradientName(nickname, "NPCNEUTRAL", isTarget,true)
-						elseif reaction == 3 then
-							return ElvUI_EltreumUI:GradientName(nickname, "NPCUNFRIENDLY", isTarget,true)
-						elseif reaction == 2 or reaction == 1 then
-							return ElvUI_EltreumUI:GradientName(nickname, "NPCHOSTILE", isTarget,true)
-						end
-					end
-				end
-			else
-				if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
-					if not unitClass then return end
-					if not E:NotSecretValue(unitClass) then --secret class so do something else
-						local classColor = GetClassColor(unitClass)
-						local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
-						return format("%s%s|r", hex, name)
-					end
-					return ElvUI_EltreumUI:GradientName(name, unitClass,isTarget,true)
-				elseif not UnitIsPlayer(unit) then
-					if reaction then
-						if reaction >= 5 then
-							return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-						elseif reaction == 4 then
-							return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-						elseif reaction == 3 then
-							return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-						elseif reaction == 2 or reaction == 1 then
-							return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-						end
-					end
-				end
+		local isTarget = (not E.Modern and unit == "target") or false
+		local displayText = (nicktag and nicktag:GetNickname(rawName, false, true)) or name
+		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+			local _, unitClass = UnitClass(unit)
+			if not unitClass then return end
+			if not E:NotSecretValue(unitClass) then --secret class so do something else
+				local classColor = GetClassColor(unitClass)
+				local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
+				return format("%s%s|r", hex, displayText)
 			end
+			return ElvUI_EltreumUI:GradientName(displayText, unitClass,isTarget,true)
 		else
-			if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
-				if not unitClass then return end
-				if not E:NotSecretValue(unitClass) then --secret class so do something else
-					local classColor = GetClassColor(unitClass)
-					local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
-					return format("%s%s|r", hex, name)
-				end
-				return ElvUI_EltreumUI:GradientName(name, unitClass,isTarget,true)
-			elseif not UnitIsPlayer(unit) then
-				if reaction then
-					if reaction >= 5 then
-						return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-					elseif reaction == 4 then
-						return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-					elseif reaction == 3 then
-						return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-					elseif reaction == 2 or reaction == 1 then
-						return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-					end
-				end
+			local reaction = UnitReaction(unit, "player")
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(displayText, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -810,16 +597,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 		end
 		if not name then return end
 		local length = tonumber(args) or 16
-		--name = "Mannequin d'entraïnement aux dégäts de zone"
-		local isTarget
-		if not E.Modern then --ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then
-			isTarget = E:UnitIsUnit(unit,"target") and (not unit:match("nameplate") and not unit:match("party"))
-		else
-			isTarget = false
-		end
+		local isTarget = (not E.Modern and unit == "target") or false
+		local isPlayer = UnitIsPlayer(unit)
 		if ElvUI_EltreumUI:IsThisASafeSecret(name,true) then
 			if stringlen(name) > length then --first for npcs with multiple names/titles
-				name = ElvUI_EltreumUI:ShortenString(name, length,false,true,UnitIsPlayer(unit))
+				name = ElvUI_EltreumUI:ShortenString(name, length,false,true,isPlayer)
 			end
 		end
 
@@ -828,7 +610,7 @@ function ElvUI_EltreumUI:LoadNameTags()
 			name = E:ShortenString(name, tonumber(args))
 		end]]
 
-		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
+		if isPlayer or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
@@ -837,18 +619,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientName(name, unitClass, isTarget,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", isTarget,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", isTarget,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", isTarget,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", isTarget,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, isTarget, true)
 			end
 		end
 	end)
@@ -909,18 +684,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 					return format("%s%s|r", hex, name)
 				end
 				return ElvUI_EltreumUI:GradientName(name, unitClass,nil,true)
-			elseif not UnitIsPlayer("targettarget") then
+			else
 				local reaction = UnitReaction("targettarget", "player")
-				if reaction then
-					if reaction >= 5 then
-						return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY",nil,true)
-					elseif reaction == 4 then
-						return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL",nil,true)
-					elseif reaction == 3 then
-						return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY",nil,true)
-					elseif reaction == 2 or reaction == 1 then
-						return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE",nil,true)
-					end
+				local reactionKey = reaction and reactionToGradient[reaction]
+				if reactionKey then
+					return ElvUI_EltreumUI:GradientName(name, reactionKey, nil, true)
 				end
 			end
 		end
@@ -942,18 +710,11 @@ function ElvUI_EltreumUI:LoadNameTags()
 				return format("%s%s|r", hex, name)
 			end
 			return ElvUI_EltreumUI:GradientName(name, unitClass,true,true)
-		elseif not UnitIsPlayer(unit) then
+		else
 			local reaction = UnitReaction(unit, "player")
-			if reaction then
-				if reaction >= 5 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCFRIENDLY", true,true)
-				elseif reaction == 4 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCNEUTRAL", true,true)
-				elseif reaction == 3 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCUNFRIENDLY", true,true)
-				elseif reaction == 2 or reaction == 1 then
-					return ElvUI_EltreumUI:GradientName(name, "NPCHOSTILE", true,true)
-				end
+			local reactionKey = reaction and reactionToGradient[reaction]
+			if reactionKey then
+				return ElvUI_EltreumUI:GradientName(name, reactionKey, true, true)
 			end
 		end
 	end)

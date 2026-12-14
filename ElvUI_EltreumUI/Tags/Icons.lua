@@ -8,7 +8,6 @@ local math = _G.math
 local GetRaidTargetIndex = _G.GetRaidTargetIndex
 local UnitEffectiveLevel = _G.UnitEffectiveLevel
 local UnitLevel = _G.UnitLevel
-local UnitIsDead = _G.UnitIsDead
 local UnitIsGhost = _G.UnitIsGhost
 local UnitIsGroupAssistant = _G.UnitIsGroupAssistant
 local GetPartyAssignment = _G.GetPartyAssignment
@@ -46,12 +45,24 @@ local raidMarkerTextures = {
 }
 local cached_releaf
 
-local function UpdateIconTagTextures()
+function ElvUI_EltreumUI:UpdateIconTagTextures()
 	if E.db and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.otherstuff then
 		local stuff = E.db.ElvUI_EltreumUI.otherstuff
-		cached_deadtexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Dead\dead%s%s|t]], tostring(stuff.deadtagicon), escapeSequence)
-		cached_ghosttexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Ghost\ghost%s%s|t]], tostring(stuff.ghosttagicon), escapeSequence)
-		cached_dctexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Disconnect\dc%s%s|t]], tostring(stuff.dctagicon), escapeSequence)
+		if stuff.deadtagicon ~= "NONE" then
+			cached_deadtexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Dead\dead%s%s|t]], tostring(stuff.deadtagicon), escapeSequence)
+		else
+			cached_deadtexture = L["Dead"]
+		end
+		if stuff.ghosttagicon ~= "NONE" then
+			cached_ghosttexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Ghost\ghost%s%s|t]], tostring(stuff.ghosttagicon), escapeSequence)
+		else
+			cached_ghosttexture = ElvUI_EltreumUI:SpellInfoShapeshift(8326)
+		end
+		if stuff.dctagicon ~= "NONE" then
+			cached_dctexture = format([[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Disconnect\dc%s%s|t]], tostring(stuff.dctagicon), escapeSequence)
+		else
+			cached_dctexture = L["Offline"]
+		end
 	end
 	if E.myClassColor then
 		local color = E.myClassColor
@@ -60,7 +71,7 @@ local function UpdateIconTagTextures()
 end
 
 function ElvUI_EltreumUI:LoadIconTags()
-	UpdateIconTagTextures()
+	ElvUI_EltreumUI:UpdateIconTagTextures()
 	local myClassFormatted = tostring(ElvUI_EltreumUI:firstToUpper(stringlower(E.myclass)))
 	local tagCategory = ElvUI_EltreumUI.Name.." "..L["Icons"]
 
@@ -495,24 +506,23 @@ function ElvUI_EltreumUI:LoadIconTags()
 	E:AddTagInfo("eltruism:shortclassification", tagCategory, L["Displays the unit's classification in short form (e.g. '+' for ELITE and 'R' for RARE and a Skull for Boss)"])
 
 	--Tag for dead based on elvui tag for health with user input
-	E:AddTag("eltruism:dead", "UNIT_HEALTH UNIT_FLAGS PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+	E:AddTag("eltruism:dead", "UNIT_HEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
+		local deadOrGhost = UnitIsDeadOrGhost(unit)
+		local isDeadOrGhost = E:NotSecretValue(deadOrGhost) and deadOrGhost
+		if not isDeadOrGhost then
+			if E:NotSecretValue(deadOrGhost) then
+				return
+			end
+			local hp = UnitHealth(unit)
+			if not (hp and E:NotSecretValue(hp) and hp <= 0) then
+				return
+			end
+		end
 		if (UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit))) and not UnitIsFeignDeath(unit) then
 			if UnitIsGhost(unit) then
-				if E.db.ElvUI_EltreumUI.otherstuff.ghosttagicon ~= "NONE" then
-					return cached_ghosttexture
-				else
-					return ElvUI_EltreumUI:SpellInfoShapeshift(8326)
-				end
-			else
-				local hp = UnitHealth(unit)
-				if UnitIsDead(unit) or UnitIsDeadOrGhost(unit) or (hp and E:NotSecretValue(hp) and hp <= 0) then
-					if E.db.ElvUI_EltreumUI.otherstuff.deadtagicon ~= "NONE" then
-						return cached_deadtexture
-					else
-						return L["Dead"]
-					end
-				end
+				return cached_ghosttexture
 			end
+			return cached_deadtexture
 		end
 	end)
 	E:AddTagInfo("eltruism:dead", tagCategory, [[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Dead\dead1:0:0:0:0|t ]]..L["Displays a dead symbol when unit is dead. Can be customized in Eltruism > Media"])
@@ -520,11 +530,7 @@ function ElvUI_EltreumUI:LoadIconTags()
 	--Tag for dc based on elvui tag for health
 	E:AddTag("eltruism:dc", "UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE", function(unit)
 		if not UnitIsConnected(unit) and (UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit))) then
-			if E.db.ElvUI_EltreumUI.otherstuff.dctagicon ~= "NONE" then
-				return cached_dctexture
-			else
-				return L["Offline"]
-			end
+			return cached_dctexture
 		end
 	end)
 	E:AddTagInfo("eltruism:dc", tagCategory, [[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Disconnect\dc1:0:0:0:0|t ]].. L["Displays a disconnect symbol when unit is disconnected. Can be customized in Eltruism > Media"])
@@ -566,11 +572,10 @@ function ElvUI_EltreumUI:LoadIconTags()
 	E:AddTag("eltruism:combatindicator", 'UNIT_FLAGS PLAYER_FLAGS_CHANGED', function(unit)
 		if UnitAffectingCombat(unit) then
 			local texture = E.db.unitframe.units.player.CombatIcon.texture
-			if combatTextureCache[texture] then
-				return combatTextureCache[texture]
-			else
-				return E:TextureString(E.Media.CombatIcons[texture], ':20:20')
+			if not combatTextureCache[texture] then
+				combatTextureCache[texture] = E:TextureString(E.Media.CombatIcons[texture], ':20:20')
 			end
+			return combatTextureCache[texture]
 		end
 	end)
 	E:AddTagInfo("eltruism:combatindicator", tagCategory, [[|TInterface\CharacterFrame\UI-StateIcon:0:0:0:0:64:64:34:59:6:29|t ]]..L["Displays an icon when the unit is in combat, uses player icon"])
