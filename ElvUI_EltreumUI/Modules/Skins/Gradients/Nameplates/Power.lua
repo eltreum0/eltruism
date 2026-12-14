@@ -44,7 +44,6 @@ function ElvUI_EltreumUI:NPClassPower_SetBarColor(_, bar, r, g, b)
 		end
 	end
 end
-ElvUI_EltreumUI:SecureHook(NP, "SetStatusBarColor", "NPClassPower_SetBarColor")
 
 --stagger uses oUF SetStatusBarColor directly
 local function Stagger_SetStatusBarColor(bar, r, g, b)
@@ -65,7 +64,6 @@ function ElvUI_EltreumUI:NP_Update_Stagger(_, nameplate)
 		stagger.EltruismHook = true
 	end
 end
-ElvUI_EltreumUI:SecureHook(NP, "Update_Stagger", "NP_Update_Stagger")
 
 --reapply gradients after ElvUI resets statusbar textures
 function ElvUI_EltreumUI:NP_Update_StatusBars()
@@ -78,7 +76,6 @@ function ElvUI_EltreumUI:NP_Update_StatusBars()
 		end
 	end
 end
-ElvUI_EltreumUI:SecureHook(NP, "Update_StatusBars", "NP_Update_StatusBars")
 
 --style filters were removed
 --[[

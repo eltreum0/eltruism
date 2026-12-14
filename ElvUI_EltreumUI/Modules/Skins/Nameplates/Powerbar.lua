@@ -19,45 +19,57 @@ local Enum = _G.Enum
 
 --Setup Power Bar, Prediction and Text
 local EltreumPowerAnchor
-local EltreumPowerBar = CreateFrame("StatusBar", "EltruismPowerBar", E.HiddenFrame)
-local powerbareffect = CreateFrame("PlayerModel", "EltruismPowerBarEffect", EltreumPowerBar)
-powerbareffect:Hide()
+local EltreumPowerBar
+local powerbareffect
+local EltreumPowerBarText
+local EltreumPowerBarClipFrame
+local EltreumPowerPrediction
+local EltreumPowerPredictionIncoming
+local powerEffectTransformVec1
+local powerEffectTransformVec2
 
-EltreumPowerBar:SetValue(0)
-EltreumPowerBar:Hide() --hide at the start before events
+local function EnsurePowerBarFrames()
+	if EltreumPowerBar then return end
+	EltreumPowerBar = CreateFrame("StatusBar", "EltruismPowerBar", E.HiddenFrame)
+	powerbareffect = CreateFrame("PlayerModel", "EltruismPowerBarEffect", EltreumPowerBar)
+	powerbareffect:Hide()
 
---Setup the text
-local EltreumPowerBarText = CreateFrame("Frame", nil, EltreumPowerBar)
-EltreumPowerBarText:SetWidth(150)
-EltreumPowerBarText:SetHeight(6)
-EltreumPowerBarText:SetFrameStrata('DIALOG')
-EltreumPowerBar.Text = EltreumPowerBarText:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-EltreumPowerBar.Text:SetTextColor(1, 1, 1)
-EltreumPowerBar.Text:SetPoint("CENTER")
-EltreumPowerBar.Text:SetJustifyH("CENTER")
-EltreumPowerBar.Text:SetJustifyV("MIDDLE")
+	EltreumPowerBar:SetValue(0)
+	EltreumPowerBar:Hide() --hide at the start before events
 
---setup the prediction and incoming prediction
-local EltreumPowerBarClipFrame = CreateFrame("Frame", "EltruismPowerBarClipFrame", EltreumPowerBar)
-EltreumPowerBarClipFrame:SetClipsChildren(true)
-EltreumPowerBarClipFrame:SetAllPoints(EltreumPowerBar)
-EltreumPowerBarClipFrame:SetParent(EltreumPowerBar)
-EltreumPowerBarClipFrame:EnableMouse(false)
-EltreumPowerBar.ClipFrame = EltreumPowerBarClipFrame
+	--Setup the text
+	EltreumPowerBarText = CreateFrame("Frame", nil, EltreumPowerBar)
+	EltreumPowerBarText:SetWidth(150)
+	EltreumPowerBarText:SetHeight(6)
+	EltreumPowerBarText:SetFrameStrata('DIALOG')
+	EltreumPowerBar.Text = EltreumPowerBarText:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+	EltreumPowerBar.Text:SetTextColor(1, 1, 1)
+	EltreumPowerBar.Text:SetPoint("CENTER")
+	EltreumPowerBar.Text:SetJustifyH("CENTER")
+	EltreumPowerBar.Text:SetJustifyV("MIDDLE")
 
-local EltreumPowerPrediction = CreateFrame('StatusBar', "EltruismPowerBarPrediction", EltreumPowerBarClipFrame)
-EltreumPowerPrediction:SetParent(EltreumPowerBar)
-EltreumPowerPrediction:Hide()
-EltreumPowerPrediction.isShownStatus = false
-local EltreumPowerPredictionIncoming = CreateFrame('StatusBar', "EltruismPowerBarPredictionIncoming", EltreumPowerBarClipFrame)
-EltreumPowerPrediction:SetValue(0)
-EltreumPowerPredictionIncoming:SetParent(EltreumPowerBar)
-EltreumPowerPredictionIncoming:Hide()
-EltreumPowerPredictionIncoming.isShownStatus = false
-EltreumPowerPredictionIncoming:SetValue(0)
+	--setup the prediction and incoming prediction
+	EltreumPowerBarClipFrame = CreateFrame("Frame", "EltruismPowerBarClipFrame", EltreumPowerBar)
+	EltreumPowerBarClipFrame:SetClipsChildren(true)
+	EltreumPowerBarClipFrame:SetAllPoints(EltreumPowerBar)
+	EltreumPowerBarClipFrame:SetParent(EltreumPowerBar)
+	EltreumPowerBarClipFrame:EnableMouse(false)
+	EltreumPowerBar.ClipFrame = EltreumPowerBarClipFrame
 
-local powerEffectTransformVec1 = CreateVector3D(-0.035, 0, 0)
-local powerEffectTransformVec2 = CreateVector3D(4.7123889803847, 0, 0)
+	EltreumPowerPrediction = CreateFrame('StatusBar', "EltruismPowerBarPrediction", EltreumPowerBarClipFrame)
+	EltreumPowerPrediction:SetParent(EltreumPowerBar)
+	EltreumPowerPrediction:Hide()
+	EltreumPowerPrediction.isShownStatus = false
+	EltreumPowerPredictionIncoming = CreateFrame('StatusBar', "EltruismPowerBarPredictionIncoming", EltreumPowerBarClipFrame)
+	EltreumPowerPrediction:SetValue(0)
+	EltreumPowerPredictionIncoming:SetParent(EltreumPowerBar)
+	EltreumPowerPredictionIncoming:Hide()
+	EltreumPowerPredictionIncoming.isShownStatus = false
+	EltreumPowerPredictionIncoming:SetValue(0)
+
+	powerEffectTransformVec1 = CreateVector3D(-0.035, 0, 0)
+	powerEffectTransformVec2 = CreateVector3D(4.7123889803847, 0, 0)
+end
 local maxpower = 0
 
 local powerTypeSettings = {
@@ -175,6 +187,7 @@ end
 --Calculate the Power Cost and draw on the Bar
 function ElvUI_EltreumUI:PowerPrediction()
 	if not (E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable) then return end
+	EnsurePowerBarFrames()
 	if not UnitExists("target") or not EltreumPowerBar:IsShown() then
 		EltreumPowerPrediction:SetValue(0)
 		if EltreumPowerPrediction.isShownStatus then
@@ -330,6 +343,7 @@ end
 --hide and detach power bar so recycled nameplates don't keep it
 local function HidePowerBar()
 	EltreumPowerAnchor = nil
+	if not EltreumPowerBar then return end
 	EltreumPowerBar.EltruismLastAnchor = nil
 	EltreumPowerBar.EltruismLastPosY = nil
 	EltreumPowerBar:ClearAllPoints()
@@ -357,6 +371,7 @@ function ElvUI_EltreumUI:NameplatePower()
 	local nameplatePowerPrivateDB = E.private.ElvUI_EltreumUI.nameplatepower
 	if not E.db.ElvUI_EltreumUI then return end
 	if E.private.ElvUI_EltreumUI.nameplatepower.enable then
+		EnsurePowerBarFrames()
 		local targetPlate = UnitExists("target") and UnitCanAttack("player", "target") and not UnitIsDead("target") and C_NamePlate.GetNamePlateForUnit("target")
 		if targetPlate then
 			EltreumPowerAnchor = targetPlate
@@ -446,9 +461,10 @@ function ElvUI_EltreumUI:NameplatePower()
 			if powertype and npGradient then
 				local orient = gradientDB.orientationpower or "HORIZONTAL"
 				local custom = gradientDB.enablepowercustom
-				local gradKey = powertype .. orient .. (custom and "1" or "0")
-				if EltreumPowerBar.EltruismLastPowerGradKey ~= gradKey then
-					EltreumPowerBar.EltruismLastPowerGradKey = gradKey
+				if EltreumPowerBar.EltruismLastPowerType ~= powertype or EltreumPowerBar.EltruismLastOrient ~= orient or EltreumPowerBar.EltruismLastCustom ~= custom then
+					EltreumPowerBar.EltruismLastPowerType = powertype
+					EltreumPowerBar.EltruismLastOrient = orient
+					EltreumPowerBar.EltruismLastCustom = custom
 					if custom then
 						EltreumPowerBar:GetStatusBarTexture():SetGradient(orient, ElvUI_EltreumUI:GradientColorsCustom(powertype, false, false))
 					else
@@ -500,29 +516,43 @@ function ElvUI_EltreumUI:NameplatePower()
 
 			--add effect to bar
 			if nameplatePowerDB.modeleffect and EltreumPowerBar:IsShown() then
+				local barTex = EltreumPowerBar:GetStatusBarTexture()
+				local w = nameplatePowerDB.sizex or 150
+				local h = nameplatePowerDB.sizey or 6
 				powerbareffect:Show()
-				powerbareffect:SetSize(nameplatePowerDB.sizex or 150, nameplatePowerDB.sizey or 6)
-				powerbareffect:SetAllPoints(EltreumPowerBar:GetStatusBarTexture())
-				if E.db.ElvUI_EltreumUI.unitframes.models.modeltypepower == "DEFAULT" then
-					if E.Modern then
-						powerbareffect:SetModel(1715069) --better for retail, inspired by asakawa's bar model
-						powerbareffect:MakeCurrentCameraCustom()
-						powerbareffect:SetTransform(powerEffectTransformVec1, powerEffectTransformVec2, 0.785) --was rad(270) but that started breaking in 10.2.5
-						powerbareffect:SetPortraitZoom(1)
-						powerbareffect:SetAlpha(0.4) --might do this
-					else
-						powerbareffect:SetModel("spells/arcanepower_state_chest.m2")
-						powerbareffect:SetPosition(1.2, 0, -0.5)
-						powerbareffect:SetAlpha(0.6) --might do this
-					end
-				elseif E.db.ElvUI_EltreumUI.unitframes.models.modeltypepower == "CUSTOM" then
-					if E.Modern then
-						powerbareffect:SetModel(E.db.ElvUI_EltreumUI.unitframes.models.custommodelpower)
-					else
-						powerbareffect:SetModel(E.db.ElvUI_EltreumUI.unitframes.models.custommodelclassicpower)
+				if powerbareffect.EltruismEffectW ~= w or powerbareffect.EltruismEffectH ~= h then
+					powerbareffect:SetSize(w, h)
+					powerbareffect.EltruismEffectW = w
+					powerbareffect.EltruismEffectH = h
+				end
+				if powerbareffect.EltruismEffectAnchor ~= barTex then
+					powerbareffect:SetInside(barTex, 0, 0)
+					powerbareffect.EltruismEffectAnchor = barTex
+				end
+				local modelsDB = E.db.ElvUI_EltreumUI.unitframes.models
+				local modelType = modelsDB.modeltypepower
+				local customModel = E.Modern and modelsDB.custommodelpower or modelsDB.custommodelclassicpower
+				if powerbareffect.EltruismModelType ~= modelType or (modelType == "CUSTOM" and powerbareffect.EltruismCustomModel ~= customModel) then
+					powerbareffect.EltruismModelType = modelType
+					powerbareffect.EltruismCustomModel = customModel
+					if modelType == "DEFAULT" then
+						if E.Modern then
+							powerbareffect:SetModel(1715069) --better for retail, inspired by asakawa's bar model
+							powerbareffect:MakeCurrentCameraCustom()
+							powerbareffect:SetTransform(powerEffectTransformVec1, powerEffectTransformVec2, 0.785) --was rad(270) but that started breaking in 10.2.5
+							powerbareffect:SetPortraitZoom(1)
+							powerbareffect:SetAlpha(0.4) --might do this
+						else
+							powerbareffect:SetModel("spells/arcanepower_state_chest.m2")
+							powerbareffect:SetPosition(1.2, 0, -0.5)
+							powerbareffect:SetAlpha(0.6) --might do this
+						end
+					elseif modelType == "CUSTOM" then
+						powerbareffect:SetModel(customModel)
 					end
 				end
-				powerbareffect:SetInside(EltreumPowerBar:GetStatusBarTexture(), 0, 0)
+			elseif powerbareffect:IsShown() then
+				powerbareffect:Hide()
 			end
 			ElvUI_EltreumUI:PowerPrediction()
 		else
@@ -533,7 +563,7 @@ end
 
 --update the values of nameplate power bar
 function ElvUI_EltreumUI:NameplatePowerTextUpdate()
-	if E.private.ElvUI_EltreumUI.nameplatepower.enable and EltreumPowerBar:IsShown() then
+	if E.private.ElvUI_EltreumUI.nameplatepower.enable and EltreumPowerBar and EltreumPowerBar:IsShown() then
 		local playerPower = UnitPower("player")
 		EltreumPowerBar:SetValue(playerPower)
 		if E.Modern then
@@ -544,64 +574,79 @@ function ElvUI_EltreumUI:NameplatePowerTextUpdate()
 	end
 end
 
---update power text only
-local EltruismPowerBarTextFrame = CreateFrame("FRAME")
-EltruismPowerBarTextFrame:RegisterUnitEvent("UNIT_POWER_FREQUENT", "player")
-EltruismPowerBarTextFrame:SetScript("OnEvent", function()
-	if not (E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable) then return end
-	if UnitExists("target") and EltreumPowerBar:IsShown() then
-		ElvUI_EltreumUI:NameplatePowerTextUpdate()
-	end
-end)
+local EltruismPowerBarTextFrame
+local EltruismPowerBarEventsFrame
+local EltruismPowerBarPredictionEventsFrame
+local EltruismPowerBarModelCheck
 
---update power itself
-local EltruismPowerBarEventsFrame = CreateFrame("FRAME")
-EltruismPowerBarEventsFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
-EltruismPowerBarEventsFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
-EltruismPowerBarEventsFrame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
-EltruismPowerBarEventsFrame:SetScript("OnEvent", function(_, event, unit)
-	if not (E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable) then return end
-	if event == "NAME_PLATE_UNIT_REMOVED" then
-		local removedPlate = C_NamePlate.GetNamePlateForUnit(unit)
-		if (EltreumPowerAnchor and removedPlate == EltreumPowerAnchor) or E:UnitIsUnit(unit, "target") then
-			HidePowerBar()
+local function EnsurePowerBarEventFrames()
+	if EltruismPowerBarTextFrame then return end
+	EltruismPowerBarTextFrame = CreateFrame("FRAME")
+	EltruismPowerBarTextFrame:SetScript("OnEvent", function()
+		if UnitExists("target") and EltreumPowerBar:IsShown() then
+			ElvUI_EltreumUI:NameplatePowerTextUpdate()
 		end
-		return
-	elseif event == "NAME_PLATE_UNIT_ADDED" then
-		local addedPlate = C_NamePlate.GetNamePlateForUnit(unit)
-		local targetPlate = C_NamePlate.GetNamePlateForUnit("target")
-		if (addedPlate and addedPlate == targetPlate) or (EltreumPowerAnchor and addedPlate == EltreumPowerAnchor) then
+	end)
+
+	EltruismPowerBarEventsFrame = CreateFrame("FRAME")
+	EltruismPowerBarEventsFrame:SetScript("OnEvent", function(_, event, unit)
+		if event == "NAME_PLATE_UNIT_REMOVED" then
+			local removedPlate = C_NamePlate.GetNamePlateForUnit(unit)
+			if (EltreumPowerAnchor and removedPlate == EltreumPowerAnchor) or E:UnitIsUnit(unit, "target") then
+				HidePowerBar()
+			end
+			return
+		elseif event == "NAME_PLATE_UNIT_ADDED" then
+			if not UnitExists("target") then return end
+			local addedPlate = C_NamePlate.GetNamePlateForUnit(unit)
+			local targetPlate = C_NamePlate.GetNamePlateForUnit("target")
+			if (addedPlate and addedPlate == targetPlate) or (EltreumPowerAnchor and addedPlate == EltreumPowerAnchor) then
+				ElvUI_EltreumUI:NameplatePower()
+			end
+			return
+		end
+		ElvUI_EltreumUI:NameplatePower()
+	end)
+
+	EltruismPowerBarPredictionEventsFrame = CreateFrame("FRAME")
+	EltruismPowerBarPredictionEventsFrame:SetScript("OnEvent", function()
+		ElvUI_EltreumUI:PowerPrediction()
+	end)
+
+	EltruismPowerBarModelCheck = CreateFrame("FRAME")
+	EltruismPowerBarModelCheck:SetScript("OnEvent", function()
+		if UnitExists("target") then
 			ElvUI_EltreumUI:NameplatePower()
 		end
-		return
-	end
-	ElvUI_EltreumUI:NameplatePower()
-end)
+	end)
+end
 
---update prediction
-local EltruismPowerBarPredictionEventsFrame = CreateFrame("FRAME")
-EltruismPowerBarPredictionEventsFrame:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
-EltruismPowerBarPredictionEventsFrame:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
---check events further
---EltruismPowerBarPredictionEventsFrame:RegisterUnitEvent("UNIT_SPELLCAST_FAILED", "player")
---EltruismPowerBarPredictionEventsFrame:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "player")
---EltruismPowerBarPredictionEventsFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
---EltruismPowerBarPredictionEventsFrame:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
-EltruismPowerBarPredictionEventsFrame:SetScript("OnEvent", function()
-	if not (E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable) then return end
-	ElvUI_EltreumUI:PowerPrediction()
-end)
-
---update when model or power type changes (for druids/monks mostly)
-local EltruismPowerBarModelCheck = CreateFrame("FRAME")
-EltruismPowerBarModelCheck:RegisterUnitEvent("UNIT_MODEL_CHANGED", "player")
-EltruismPowerBarModelCheck:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
-EltruismPowerBarModelCheck:SetScript("OnEvent", function()
-	if not (E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable) then return end
-	if UnitExists("target") then
-		ElvUI_EltreumUI:NameplatePower()
+function ElvUI_EltreumUI:SetupNameplatePowerEvents()
+	if E.private.ElvUI_EltreumUI and E.private.ElvUI_EltreumUI.nameplatepower and E.private.ElvUI_EltreumUI.nameplatepower.enable then
+		EnsurePowerBarFrames()
+		EnsurePowerBarEventFrames()
+		EltruismPowerBarTextFrame:UnregisterAllEvents()
+		EltruismPowerBarEventsFrame:UnregisterAllEvents()
+		EltruismPowerBarPredictionEventsFrame:UnregisterAllEvents()
+		EltruismPowerBarModelCheck:UnregisterAllEvents()
+		EltruismPowerBarTextFrame:RegisterUnitEvent("UNIT_POWER_FREQUENT", "player")
+		EltruismPowerBarEventsFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
+		EltruismPowerBarEventsFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+		EltruismPowerBarEventsFrame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+		EltruismPowerBarPredictionEventsFrame:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
+		EltruismPowerBarPredictionEventsFrame:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "player")
+		EltruismPowerBarModelCheck:RegisterUnitEvent("UNIT_MODEL_CHANGED", "player")
+		EltruismPowerBarModelCheck:RegisterUnitEvent("UNIT_DISPLAYPOWER", "player")
+	else
+		if EltruismPowerBarTextFrame then
+			EltruismPowerBarTextFrame:UnregisterAllEvents()
+			EltruismPowerBarEventsFrame:UnregisterAllEvents()
+			EltruismPowerBarPredictionEventsFrame:UnregisterAllEvents()
+			EltruismPowerBarModelCheck:UnregisterAllEvents()
+		end
+		HidePowerBar()
 	end
-end)
+end
 
 --update buff/debuff position automatically
 local hasCOMBO = {

@@ -1968,61 +1968,49 @@ local function GetBossIDs()
 	return bossIDs
 end
 
-local textureDB = {
-	["TYPE1"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\star]],
-	["TYPE2"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\star2]],
-	["TYPE3"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\star3]],
-	["TYPE4"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\star4]],
-	["TYPE5"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\star5]],
-	["TYPE6"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\star6]],
-	["TYPE7"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\star7]],
-	["TYPE8"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\dragon]],
-	["TYPE9"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\dragon2]],
-	["TYPE10"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\treasure]],
-	["TYPE11"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull]],
-	["TYPE12"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull2]],
-	["TYPE13"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull3]],
-	["TYPE14"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull4]],
-	["TYPE15"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull5]],
-	["TYPE16"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull6]],
-	["TYPE17"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull7]],
-	["TYPE18"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull8]],
-	["TYPE19"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull9]],
-	["TYPE20"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\reaper]],
-	["TYPE21"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\reaper2]],
-	["TYPE22"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull10]],
-	["TYPE23"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull11]],
-	["TYPE24"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull12]],
-	["TYPE25"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\skull13]],
+local textureBase = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\]]
+local textureBase64 = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\]]
+local textureNames = {
+	["TYPE1"] = "star",
+	["TYPE2"] = "star2",
+	["TYPE3"] = "star3",
+	["TYPE4"] = "star4",
+	["TYPE5"] = "star5",
+	["TYPE6"] = "star6",
+	["TYPE7"] = "star7",
+	["TYPE8"] = "dragon",
+	["TYPE9"] = "dragon2",
+	["TYPE10"] = "treasure",
+	["TYPE11"] = "skull",
+	["TYPE12"] = "skull2",
+	["TYPE13"] = "skull3",
+	["TYPE14"] = "skull4",
+	["TYPE15"] = "skull5",
+	["TYPE16"] = "skull6",
+	["TYPE17"] = "skull7",
+	["TYPE18"] = "skull8",
+	["TYPE19"] = "skull9",
+	["TYPE20"] = "reaper",
+	["TYPE21"] = "reaper2",
+	["TYPE22"] = "skull10",
+	["TYPE23"] = "skull11",
+	["TYPE24"] = "skull12",
+	["TYPE25"] = "skull13",
 }
+local textureDB = {}
+local textureDB64 = {}
 
-local textureDB64 = {
-	["TYPE1"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\star]],
-	["TYPE2"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\star2]],
-	["TYPE3"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\star3]],
-	["TYPE4"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\star4]],
-	["TYPE5"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\star5]],
-	["TYPE6"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\star6]],
-	["TYPE7"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\star7]],
-	["TYPE8"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\dragon]],
-	["TYPE9"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\dragon2]],
-	["TYPE10"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\treasure]],
-	["TYPE11"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull]],
-	["TYPE12"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull2]],
-	["TYPE13"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull3]],
-	["TYPE14"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull4]],
-	["TYPE15"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull5]],
-	["TYPE16"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull6]],
-	["TYPE17"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull7]],
-	["TYPE18"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull8]],
-	["TYPE19"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull9]],
-	["TYPE20"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\reaper]],
-	["TYPE21"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\reaper2]],
-	["TYPE22"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull10]],
-	["TYPE23"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull11]],
-	["TYPE24"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull12]],
-	["TYPE25"] = [[Interface\AddOns\ElvUI_EltreumUI\Media\Textures\Nameplates\64\skull13]],
-}
+local function GetTextureByType(textureType, is64)
+	local name = textureNames[textureType]
+	if not name then return nil end
+	local cache = is64 and textureDB64 or textureDB
+	local path = cache[textureType]
+	if not path then
+		path = (is64 and textureBase64 or textureBase)..name
+		cache[textureType] = path
+	end
+	return path
+end
 
  local unitDB = {
 	["worldboss"] = "boss",
@@ -2031,21 +2019,26 @@ local textureDB64 = {
 	["rare"] = "rare",
 }
 
+local keyFields = {
+	boss = { r = "bossR", g = "bossG", b = "bossB", icontype = "icontypeboss", custom = "customboss" },
+	rareelite = { r = "rareeliteR", g = "rareeliteG", b = "rareeliteB", icontype = "icontyperareelite", custom = "customrareelite" },
+	elite = { r = "eliteR", g = "eliteG", b = "eliteB", icontype = "icontypeelite", custom = "customelite" },
+	rare = { r = "rareR", g = "rareG", b = "rareB", icontype = "icontyperare", custom = "customrare" },
+}
+local cachedIconStrings = {}
+
 local function getTexturePath(db, key)
-	local iconType = db["icontype" .. key]
+	local fields = keyFields[key]
+	local iconType = db[fields.icontype]
 	if iconType == "CUSTOM" then
-		return [[Interface\AddOns\]] .. db["custom" .. key]
+		return [[Interface\AddOns\]] .. db[fields.custom]
 	end
-	return textureDB[iconType]
+	return GetTextureByType(iconType, false)
 end
 
 function ElvUI_EltreumUI:GetBossIconTextureAndID(textureType,isbossID,bossID,resolution)
 	if textureType then
-		if resolution then
-			return textureDB64[textureType]
-		else
-			return textureDB[textureType]
-		end
+		return GetTextureByType(textureType, resolution)
 	elseif isbossID then
 		if GetBossIDs()[bossID] then
 			return true
@@ -2067,11 +2060,12 @@ local function Update(self)
 
 	if frameType then
 		--if frameType and frameType == 'ENEMY_NPC' then
-		local key = (classification == 'worldboss' or GetBossIDs()[self.npcID]) and "boss" or unitDB[classification]
+		local key = (classification == 'worldboss' or (not E.Modern and GetBossIDs()[self.npcID])) and "boss" or unitDB[classification]
 		if key then
 			local db = E.db.ElvUI_EltreumUI.nameplates.classification
+			local fields = keyFields[key]
 			element:SetTexture(getTexturePath(db, key))
-			element:SetVertexColor(db[key .. "R"], db[key .. "G"], db[key .. "B"], 1)
+			element:SetVertexColor(db[fields.r], db[fields.g], db[fields.b], 1)
 			element:Show()
 		else
 			element:Hide()
@@ -2141,15 +2135,22 @@ local function Update_ClassificationIndicator(nameplate)
 		if nameplate.IsElementEnabled and not nameplate:IsElementEnabled('EltruismClassificationIndicator') then
 			nameplate:EnableElement('EltruismClassificationIndicator')
 		end
-		if nameplate.EltruismClassificationIndicator and nameplate.IsElementEnabled and nameplate:IsElementEnabled('ClassificationIndicator') then
-			nameplate.EltruismClassificationIndicator:Show()
-			nameplate.EltruismClassificationIndicator:ClearAllPoints()
-			nameplate.EltruismClassificationIndicator:Size(db.size, db.size)
-			nameplate.EltruismClassificationIndicator:Point(E.InversePoints[db.position], nameplate, db.position, db.xOffset, db.yOffset)
+		local icon = nameplate.EltruismClassificationIndicator
+		if icon and nameplate.IsElementEnabled and nameplate:IsElementEnabled('ClassificationIndicator') then
+			icon:Show()
+			if icon.EltruismSize ~= db.size or icon.EltruismPos ~= db.position or icon.EltruismX ~= db.xOffset or icon.EltruismY ~= db.yOffset then
+				icon:ClearAllPoints()
+				icon:Size(db.size, db.size)
+				icon:Point(E.InversePoints[db.position], nameplate, db.position, db.xOffset, db.yOffset)
+				icon.EltruismSize = db.size
+				icon.EltruismPos = db.position
+				icon.EltruismX = db.xOffset
+				icon.EltruismY = db.yOffset
+			end
 		end
 
 		if nameplate.IsElementEnabled and nameplate:IsElementEnabled('ClassificationIndicator') then --hide elvui's icon if eltruism's is enabled
-			if nameplate.ClassificationIndicator then
+			if nameplate.ClassificationIndicator and nameplate.ClassificationIndicator:GetAlpha() ~= 0 then
 				nameplate.ClassificationIndicator:SetAlpha(0)
 			end
 		end
@@ -2196,11 +2197,19 @@ local function returnIcon(classification, isBoss)
 	if not key then return end
 
 	local db = E.db.ElvUI_EltreumUI.nameplates.classification
-	local r = mathfloor(db[key .. "R"] * 255)
-	local g = mathfloor(db[key .. "G"] * 255)
-	local b = mathfloor(db[key .. "B"] * 255)
+	local fields = keyFields[key]
+	local tex = getTexturePath(db, key)
+	local r = mathfloor(db[fields.r] * 255)
+	local g = mathfloor(db[fields.g] * 255)
+	local b = mathfloor(db[fields.b] * 255)
 
-	return stringformat("|T%s:0:0:0:0:32:32:0:32:0:32:%d:%d:%d|t", getTexturePath(db, key), r, g, b)
+	local cache = cachedIconStrings[key]
+	if cache and cache.tex == tex and cache.r == r and cache.g == g and cache.b == b then
+		return cache.str
+	end
+	local str = stringformat("|T%s:0:0:0:0:32:32:0:32:0:32:%d:%d:%d|t", tex, r, g, b)
+	cachedIconStrings[key] = { tex = tex, r = r, g = g, b = b, str = str }
+	return str
 end
 
 E:AddTag('eltruism:classification', 'UNIT_NAME_UPDATE', function(unit)
@@ -2209,8 +2218,9 @@ E:AddTag('eltruism:classification', 'UNIT_NAME_UPDATE', function(unit)
 	if E.Modern then
 		return returnIcon(classification, UnitLevel(unit) == -1)
 	end
-	if UnitGUID(unit) and not UnitIsPlayer(unit) and UnitCanAttack("player", unit) then
-		local unitID = select(6, strsplit('-', UnitGUID(unit)))
+	local guid = UnitGUID(unit)
+	if guid and not UnitIsPlayer(unit) and UnitCanAttack("player", unit) then
+		local unitID = select(6, strsplit('-', guid))
 		return returnIcon(classification, GetBossIDs()[unitID])
 	end
 end)

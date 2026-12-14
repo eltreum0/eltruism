@@ -17,6 +17,8 @@ local activeCombatPlates = {}
 local combatTicker
 local registeredMode = 0
 local type = _G.type
+local cachedBackdropTexName
+local cachedBackdropTex
 
 local eventFrame = CreateFrame("Frame")
 
@@ -39,6 +41,7 @@ local function GetFrame(arg)
 end
 
 local function OnPlateUnitEvent(frame)
+	frame.EltruismHealthHeight = nil
 	ElvUI_EltreumUI:UpdateNameplateHealthHeight(frame)
 end
 
@@ -111,6 +114,7 @@ local function CheckCombatPlates()
 		else
 			local inCombat = UnitAffectingCombat(unit)
 			if not (inCombat and E:NotSecretValue(inCombat)) then
+				frame.EltruismHealthHeight = nil
 				ElvUI_EltreumUI:UpdateNameplateHealthHeight(frame)
 			end
 		end
@@ -224,10 +228,13 @@ function ElvUI_EltreumUI:NameplateCustomBackdrop(unit)
 	end
 
 	if backdropOpt.backdroptexture then
-		local newTex = E.LSM:Fetch("statusbar", backdropOpt.backdroptexture)
-		if unit.EltruismBackdropTexture ~= newTex then
-			backdrop.Center:SetTexture(newTex)
-			unit.EltruismBackdropTexture = newTex
+		if cachedBackdropTexName ~= backdropOpt.backdroptexture then
+			cachedBackdropTexName = backdropOpt.backdroptexture
+			cachedBackdropTex = E.LSM:Fetch("statusbar", cachedBackdropTexName)
+		end
+		if unit.EltruismBackdropTexture ~= cachedBackdropTex then
+			backdrop.Center:SetTexture(cachedBackdropTex)
+			unit.EltruismBackdropTexture = cachedBackdropTex
 		end
 	end
 	if backdropOpt.backdroptexturestaticsize and backdrop.Center then
@@ -311,7 +318,13 @@ eventFrame:SetScript("OnEvent", function(_, event, unit)
 			combatTicker = nil
 		end
 	elseif event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" then
-		ElvUI_EltreumUI:UpdateAllNameplateHeights()
+		if NP.Plates then
+			for nameplate in next, NP.Plates do
+				if nameplate:IsShown() and nameplate.__unit then
+					ElvUI_EltreumUI:UpdateNameplateHealthHeight(nameplate)
+				end
+			end
+		end
 	end
 end)
 
@@ -330,9 +343,6 @@ function ElvUI_EltreumUI:OnUpdatePlateBase(_, nameplate)
 
 	nameplate.EltruismHealthHeight = nil
 	ElvUI_EltreumUI:UpdateNameplateHealthHeight(nameplate)
-	if opts.nameplateBorderSize and opts.nameplateBorderSize > 0 then
-		ElvUI_EltreumUI:UpdateNameplateBorders(nameplate)
-	end
 	if E:UnitIsUnit(nameplate.__unit, "target") then
 		previousTargetPlate = nameplate
 	end
@@ -340,26 +350,18 @@ end
 ElvUI_EltreumUI:SecureHook(NP, "UpdatePlateBase", "OnUpdatePlateBase") --fires when elvui updates them
 
 function ElvUI_EltreumUI.OnUpdateHealth(nameplate) --if they are changing health they are likely in combat
-	local frame = GetFrame(nameplate)
-	if not (frame and frame.__unit and frame.Health and frame.Health:IsShown()) then
-		return
-	end
-
-	ElvUI_EltreumUI:NameplateCustomBackdrop(frame)
-
 	local opts = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
 	if not opts.enableHealthHeight then
 		return
 	end
 
+	local frame = GetFrame(nameplate)
+	if not (frame and frame.__unit and frame.Health and frame.Health:IsShown()) then
+		return
+	end
+
 	frame.EltruismHealthHeight = nil
 	ElvUI_EltreumUI:UpdateNameplateHealthHeight(frame)
-	if opts.nameplateBorderSize and opts.nameplateBorderSize > 0 then
-		ElvUI_EltreumUI:UpdateNameplateBorders(frame)
-	end
-	if E:UnitIsUnit(frame.__unit, "target") then
-		previousTargetPlate = frame
-	end
 end
 _G.hooksecurefunc(NP, "Update_Health", function(_, nameplate)
 	ElvUI_EltreumUI.OnUpdateHealth(nameplate)
@@ -373,6 +375,7 @@ function ElvUI_EltreumUI.OnThreatOrColorUpdate(nameplate) --handle threat change
 
 	local frame = GetFrame(nameplate)
 	if frame and frame.__unit and frame.Health and frame.Health:IsShown() then
+		frame.EltruismHealthHeight = nil
 		ElvUI_EltreumUI:UpdateNameplateHealthHeight(frame)
 	end
 end

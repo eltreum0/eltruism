@@ -5,8 +5,6 @@ local UF = E:GetModule('UnitFrames')
 local type = _G.type
 local classcolor = E.myClassColor
 local CreateFrame = _G.CreateFrame
-local string = _G.string
-local stringfind = string.find
 local UnitExists = _G.UnitExists
 local tonumber = _G.tonumber
 --local UnitClass = _G.UnitClass
@@ -23,134 +21,231 @@ local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
 local IsResting = _G.IsResting
 --local IsPlayerSpell = _G.C_SpellBook and _G.C_SpellBook.IsSpellKnown or _G.IsPlayerSpell
 local UnitAffectingCombat = _G.UnitAffectingCombat
+local GetTime = _G.GetTime
+local pairs = _G.pairs
+local next = _G.next
 --local UnitInPartyIsAI = _G.UnitInPartyIsAI
 local classGlowColor = {classcolor.r, classcolor.g, classcolor.b, 1}
 local customGlowColor = {1, 1, 1, 1}
 
 -- Different Debuffs/Buffs on nameplates
 local ONUPDATE_INTERVAL = 0.1
+local activeDebuffButtons = {}
+local pendingSetupButtons = {}
+local npAuraDriver = CreateFrame("Frame")
+npAuraDriver:Hide()
+local npAuraDriverElapsed = 0
 
-local function EltruismDebuffOnUpdate(buttonCooldown, elapsed)
-	buttonCooldown.EltruismTimeSinceLastUpdate = (buttonCooldown.EltruismTimeSinceLastUpdate or 0) + elapsed
-	if buttonCooldown.EltruismTimeSinceLastUpdate >= ONUPDATE_INTERVAL then
-		buttonCooldown.EltruismTimeSinceLastUpdate = 0
-		local button = buttonCooldown:GetParent()
-		local unit = button.EltruismUnit or ""
-		local glowcolor = button.EltruismGlowcolor
+local function ApplyAuraTimerSetup(button, isBuff, opt)
+	local cd = button.Cooldown
+	if not cd or not cd.timer then return false end
 
-		local buttonShownStatus = button:IsShown()
-		local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
+	if not cd.EltruismTextureSet then
+		if opt.hideSwipe then
+			cd:SetSwipeColor(0, 0, 0, 0)
+			cd:SetEdgeTexture("Interface\\AddOns\\ElvUI\\Game\\Shared\\Media\\Textures\\Testing")
+		elseif isBuff then
+			cd:SetEdgeTexture("Interface\\Cooldown\\edge", 1, 1, 1, 1)
+		end
+		cd.EltruismTextureSet = true
+	end
 
-		--hide debuffs if they are not target
-		if opt.hidedebuffsnontarget then
-			if not E:UnitIsUnit(unit,"target") then
-				if buttonShownStatus then button:Hide() end
-			else
-				if not buttonShownStatus then button:Show() end
+	if not E.Modern and E.db.ElvUI_EltreumUI.nameplates.auras.enable then
+		if not cd.EltruismPointSet then
+			cd.timer.text:ClearAllPoints()
+			if isBuff then
+				cd.timer.text:SetDrawLayer('OVERLAY', 1)
+			end
+			cd.timer.text:SetPoint("TOP", button.Icon, "TOP", E.db.ElvUI_EltreumUI.nameplates.auras.xOffset, E.db.ElvUI_EltreumUI.nameplates.auras.yOffset)
+			cd.EltruismPointSet = true
+		end
+	end
+
+	return true
+end
+
+local function ApplyButtonVisibility(button, unit, isBuff, opt)
+	local shouldShow = true
+	if not isBuff and opt.hidedebuffsnontarget and not E:UnitIsUnit(unit, "target") then
+		shouldShow = false
+	end
+	if shouldShow and opt.hideaurasnoncombat and not UnitAffectingCombat(unit) then
+		shouldShow = false
+	end
+
+	if shouldShow then
+		if not button:IsShown() then button:Show() end
+	else
+		if button:IsShown() then button:Hide() end
+		if button.EltruismIsGlowing then
+			button.EltruismIsGlowing = false
+			activeDebuffButtons[button] = nil
+			ElvUI_EltreumUI:CustomGlowStop(button)
+		end
+	end
+
+	return shouldShow
+end
+
+npAuraDriver:SetScript("OnUpdate", function(self, elapsed)
+	npAuraDriverElapsed = npAuraDriverElapsed + elapsed
+	if npAuraDriverElapsed < ONUPDATE_INTERVAL then return end
+	npAuraDriverElapsed = 0
+
+	local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
+
+	if next(pendingSetupButtons) then
+		for button, isBuff in pairs(pendingSetupButtons) do
+			if ApplyAuraTimerSetup(button, isBuff, opt) or not button:IsShown() then
+				pendingSetupButtons[button] = nil
 			end
 		end
+	end
 
-		--hide debuffs if they are not in combat
-		if opt.hideaurasnoncombat then
-			if not UnitAffectingCombat(unit) then
-				if buttonShownStatus then button:Hide() end
+	if next(activeDebuffButtons) then
+		local now = GetTime()
+		local threshold = E.db.ElvUI_EltreumUI.glow.numberdebuff
+		local npglow = opt.npglow
+
+		for button in pairs(activeDebuffButtons) do
+			if not npglow or not button:IsShown() or not button.Cooldown or not button.Cooldown:IsShown() then
+				if button.EltruismIsGlowing then
+					button.EltruismIsGlowing = false
+					ElvUI_EltreumUI:CustomGlowStop(button)
+				end
+				activeDebuffButtons[button] = nil
 			else
-				if not buttonShownStatus then button:Show() end
-			end
-		end
-
-		local shouldGlow = false
-		--print("np button spam "..math.random(1,99))
-		if buttonCooldown.timer then
-			if not buttonCooldown.EltruismTextureSet then
-				if opt.hideSwipe then
-					buttonCooldown:SetSwipeColor(0, 0, 0, 0)
-					buttonCooldown:SetEdgeTexture("Interface\\AddOns\\ElvUI\\Game\\Shared\\Media\\Textures\\Testing")
-				end
-				buttonCooldown.EltruismTextureSet = true
-			end
-
-			if not E.Modern and E.db.ElvUI_EltreumUI.nameplates.auras.enable then
-				if not buttonCooldown.EltruismPointSet then
-					buttonCooldown.timer.text:ClearAllPoints()
-					buttonCooldown.timer.text:SetPoint("TOP", button.Icon, "TOP", E.db.ElvUI_EltreumUI.nameplates.auras.xOffset, E.db.ElvUI_EltreumUI.nameplates.auras.yOffset)
-					buttonCooldown.EltruismPointSet = true
-				end
-			end
-
-			if opt.npglow and buttonCooldown.timer.text then
-				local debufftime = tonumber(buttonCooldown.timer.text:GetText())
-				if debufftime ~= nil and debufftime <= E.db.ElvUI_EltreumUI.glow.numberdebuff and debufftime > 0 then
-					if button.aura and button.aura.sourceUnit and E:UnitIsUnit(button.aura.sourceUnit, "player") then
-						shouldGlow = true
+				local remaining
+				if button.expiration and E:NotSecretValue(button.expiration) and button.expiration > 0 then
+					remaining = button.expiration - now
+				elseif button.Cooldown.timer and button.Cooldown.timer.text then
+					local txt = button.Cooldown.timer.text:GetText()
+					if txt and E:NotSecretValue(txt) then
+						remaining = tonumber(txt)
 					end
 				end
+
+				if remaining and remaining <= threshold and remaining > 0 then
+					if not button.EltruismIsGlowing then
+						button.EltruismIsGlowing = true
+						ElvUI_EltreumUI:CustomGlowStart(button, button.EltruismGlowcolor)
+					end
+				elseif button.EltruismIsGlowing then
+					button.EltruismIsGlowing = false
+					ElvUI_EltreumUI:CustomGlowStop(button)
+				end
 			end
 		end
+	end
 
-		if shouldGlow then
-			if not button.EltruismIsGlowing then
-				button.EltruismIsGlowing = true
-				ElvUI_EltreumUI:CustomGlowStart(button, glowcolor)
-			end
+	if not next(activeDebuffButtons) and not next(pendingSetupButtons) then
+		self:Hide()
+	end
+end)
+
+local npAuraVisFrame = CreateFrame("Frame")
+local function SyncAuraVisEvents(opt)
+	if opt.hidedebuffsnontarget then
+		if not npAuraVisFrame:IsEventRegistered("PLAYER_TARGET_CHANGED") then
+			npAuraVisFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
+		end
+	elseif npAuraVisFrame:IsEventRegistered("PLAYER_TARGET_CHANGED") then
+		npAuraVisFrame:UnregisterEvent("PLAYER_TARGET_CHANGED")
+	end
+	if opt.hideaurasnoncombat then
+		if not npAuraVisFrame:IsEventRegistered("UNIT_FLAGS") then
+			npAuraVisFrame:RegisterEvent("UNIT_FLAGS")
+		end
+	elseif npAuraVisFrame:IsEventRegistered("UNIT_FLAGS") then
+		npAuraVisFrame:UnregisterEvent("UNIT_FLAGS")
+	end
+end
+
+local function SyncDebuffButtonGlow(button, opt)
+	if not opt.npglow then return end
+	if button:IsShown() and button.Cooldown and button.Cooldown:IsShown() and button.aura and button.aura.sourceUnit and E:NotSecretValue(button.aura.sourceUnit) and E:UnitIsUnit(button.aura.sourceUnit, "player") then
+		local glowcolor
+		if E.db.ElvUI_EltreumUI.glow.colorclassnp then
+			glowcolor = classGlowColor
 		else
-			if button.EltruismIsGlowing then
-				button.EltruismIsGlowing = false
-				ElvUI_EltreumUI:CustomGlowStop(button)
-			end
+			local c = E.db.ElvUI_EltreumUI.glow.glowcustomcolornp
+			customGlowColor[1] = c.r
+			customGlowColor[2] = c.g
+			customGlowColor[3] = c.b
+			glowcolor = customGlowColor
 		end
+		button.EltruismGlowcolor = glowcolor
+		activeDebuffButtons[button] = true
+		npAuraDriver:Show()
+	else
+		activeDebuffButtons[button] = nil
+		if button.EltruismIsGlowing then
+			button.EltruismIsGlowing = false
+			ElvUI_EltreumUI:CustomGlowStop(button)
+		end
+	end
+end
 
-		if not opt.hidedebuffsnontarget and not opt.hideaurasnoncombat and not opt.npglow then
-			if buttonCooldown.EltruismTextureSet and (E.Modern or not E.db.ElvUI_EltreumUI.nameplates.auras.enable or buttonCooldown.EltruismPointSet) then
-				buttonCooldown:SetScript('OnUpdate', nil)
+local function UpdateContainerVisibility(container, unit, isBuff, opt)
+	if not container or not container.active then return end
+	for i = 1, #container.active do
+		local button = container.active[i]
+		if button and button.spellID then
+			if ApplyButtonVisibility(button, unit, isBuff, opt) then
+				if not isBuff then
+					SyncDebuffButtonGlow(button, opt)
+				end
+				if not ApplyAuraTimerSetup(button, isBuff, opt) then
+					pendingSetupButtons[button] = isBuff
+					npAuraDriver:Show()
+				end
 			end
 		end
 	end
 end
 
-function ElvUI_EltreumUI:PostUpdateIconDebuff(unit, button)
-	local glowcolor
-	if E.db.ElvUI_EltreumUI.glow.colorclassnp then
-		glowcolor = classGlowColor
-	else
-		local c = E.db.ElvUI_EltreumUI.glow.glowcustomcolornp
-		customGlowColor[1] = c.r
-		customGlowColor[2] = c.g
-		customGlowColor[3] = c.b
-		glowcolor = customGlowColor
+npAuraVisFrame:SetScript("OnEvent", function(_, event, eventUnit)
+	local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
+	for plate in pairs(NP.Plates) do
+		local unit = plate.__unit or plate.unit
+		if unit and (event == "PLAYER_TARGET_CHANGED" or unit == eventUnit) then
+			if opt.hidedebuffsnontarget or opt.hideaurasnoncombat then
+				UpdateContainerVisibility(plate.Debuffs, unit, false, opt)
+			end
+			if opt.hideaurasnoncombat then
+				UpdateContainerVisibility(plate.Buffs, unit, true, opt)
+			end
+		end
 	end
+end)
+
+function ElvUI_EltreumUI:PostUpdateIconDebuff(unit, button)
 	if button and button.spellID then
-		if not stringfind(unit, "nameplate") then
-			return
-		else
-			--[[if button.aura.sourceUnit ~= "player" then
-				button:Hide()
-			end]]
-
-			--[[if E:UnitIsUnit(button.aura.sourceUnit, "player") then
-				button:SetSize(50,50)
-			end]]
-
+		if not button.EltruismSetup then
 			button.Cooldown:SetFrameStrata('DIALOG')
-			button.Cooldown.EltruismTimeSinceLastUpdate = 0
-			if not button.Cooldown or not button.Cooldown:IsShown() then
-				if E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow then
-					if button.EltruismIsGlowing then
-						button.EltruismIsGlowing = false
-						ElvUI_EltreumUI:CustomGlowStop(button)
-					end
-				end
+			button.Count:SetParent(button.Cooldown)
+			button.EltruismSetup = true
+		end
+
+		local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
+		SyncAuraVisEvents(opt)
+		local visible = ApplyButtonVisibility(button, unit, false, opt)
+
+		if opt.npglow then
+			if visible then
+				SyncDebuffButtonGlow(button, opt)
 			else
-				button.EltruismUnit = unit
-				button.EltruismGlowcolor = glowcolor
-				local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
-				if not opt.hidedebuffsnontarget and not opt.hideaurasnoncombat and not opt.npglow and button.Cooldown.EltruismTextureSet and (E.Modern or not E.db.ElvUI_EltreumUI.nameplates.auras.enable or button.Cooldown.EltruismPointSet) then
-					button.Cooldown:SetScript('OnUpdate', nil)
-				else
-					button.Cooldown:SetScript('OnUpdate', EltruismDebuffOnUpdate)
+				activeDebuffButtons[button] = nil
+				if button.EltruismIsGlowing then
+					button.EltruismIsGlowing = false
+					ElvUI_EltreumUI:CustomGlowStop(button)
 				end
 			end
-			button.Count:SetParent(button.Cooldown)
+		end
+
+		if visible and not ApplyAuraTimerSetup(button, false, opt) then
+			pendingSetupButtons[button] = false
+			npAuraDriver:Show()
 		end
 	end
 	if UnitExists(unit) then
@@ -158,72 +253,24 @@ function ElvUI_EltreumUI:PostUpdateIconDebuff(unit, button)
 	end
 end
 
-local function EltruismBuffOnUpdate(buttonCooldown2, elapsed)
-	buttonCooldown2.EltruismTimeSinceLastUpdate = (buttonCooldown2.EltruismTimeSinceLastUpdate or 0) + elapsed
-	if buttonCooldown2.EltruismTimeSinceLastUpdate >= ONUPDATE_INTERVAL then
-		buttonCooldown2.EltruismTimeSinceLastUpdate = 0
-		local button = buttonCooldown2:GetParent()
-		local unit = button.EltruismUnit or ""
-		local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
-
-		local buttonShownStatus = button:IsShown()
-
-		--hide buffs if they are not in combat
-		if opt.hideaurasnoncombat then
-			if not UnitAffectingCombat(unit) then
-				if buttonShownStatus then button:Hide() end
-			else
-				if not buttonShownStatus then button:Show() end
-			end
-		end
-
-		if buttonCooldown2.timer then
-			if not buttonCooldown2.EltruismTextureSet then
-				if opt.hideSwipe then
-					buttonCooldown2:SetSwipeColor(0, 0, 0, 0)
-					buttonCooldown2:SetEdgeTexture("Interface\\AddOns\\ElvUI\\Game\\Shared\\Media\\Textures\\Testing")
-				else
-					buttonCooldown2:SetEdgeTexture("Interface\\Cooldown\\edge",1,1,1,1)
-				end
-				buttonCooldown2.EltruismTextureSet = true
-			end
-
-			if not E.Modern and E.db.ElvUI_EltreumUI.nameplates.auras.enable then  --adjust nameplate buff/debuff position
-				if not buttonCooldown2.EltruismPointSet then
-					buttonCooldown2.timer.text:ClearAllPoints()
-					buttonCooldown2.timer.text:SetDrawLayer('OVERLAY',1)
-					buttonCooldown2.timer.text:SetPoint("TOP", button.Icon, "TOP", E.db.ElvUI_EltreumUI.nameplates.auras.xOffset, E.db.ElvUI_EltreumUI.nameplates.auras.yOffset)
-					buttonCooldown2.EltruismPointSet = true
-				end
-			end
-		end
-
-		if not opt.hideaurasnoncombat then
-			if buttonCooldown2.EltruismTextureSet and (E.Modern or not E.db.ElvUI_EltreumUI.nameplates.auras.enable or buttonCooldown2.EltruismPointSet) then
-				buttonCooldown2:SetScript('OnUpdate', nil)
-			end
-		end
-	end
-end
-
 function ElvUI_EltreumUI:PostUpdateIconBuff(unit, button)
 	if button and button.spellID then
-		if not stringfind(unit, "nameplate") then
-			return
-		else
-			button.EltruismUnit = unit
-			button.Cooldown.EltruismTimeSinceLastUpdate = 0
-			local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
-			if not opt.hideaurasnoncombat and button.Cooldown.EltruismTextureSet and (E.Modern or not E.db.ElvUI_EltreumUI.nameplates.auras.enable or button.Cooldown.EltruismPointSet) then
-				button.Cooldown:SetScript('OnUpdate', nil)
-			else
-				button.Cooldown:SetScript('OnUpdate', EltruismBuffOnUpdate)
-			end
+		if not button.EltruismSetup then
 			button.Count:SetParent(button.Cooldown)
+			button.EltruismSetup = true
+		end
+
+		local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
+		SyncAuraVisEvents(opt)
+		local visible = ApplyButtonVisibility(button, unit, true, opt)
+
+		if visible and not ApplyAuraTimerSetup(button, true, opt) then
+			pendingSetupButtons[button] = true
+			npAuraDriver:Show()
 		end
 	end
 	if UnitExists(unit) then
-		UF.PostUpdateAura(self, unit, button)  --error? TexCoord out of range (mostly in vehicles)
+		UF.PostUpdateAura(self, unit, button) --error? TexCoord out of range (mostly in vehicles)
 	end
 end
 
@@ -236,6 +283,7 @@ function ElvUI_EltreumUI:Construct_Auras(_, nameplate)
 		if nameplate.Debuffs then
 			nameplate.Debuffs.PostUpdateButton = ElvUI_EltreumUI.PostUpdateIconDebuff
 		end
+		SyncAuraVisEvents(E.db.ElvUI_EltreumUI.nameplates.nameplateOptions)
 	end
 end
 ElvUI_EltreumUI:SecureHook(NP, "Construct_Auras", "Construct_Auras")
@@ -436,6 +484,122 @@ end
 end
 ]]
 local nameplateclasscolors
+
+--automatically hide classbar when targeting friendly targets
+function ElvUI_EltreumUI:NamePlateClassBarAutoHide()
+	if not (E.private.nameplates.enable and E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.classbarautohide) then return end
+	if not UnitExists("target") then return end
+
+	if UnitCanAttack("player", "target") then
+		if E.Retail then
+			if E.myclass == 'DEATHKNIGHT' then
+				_G["ElvNP_TargetClassPowerRunes"]:Show()
+			elseif E.myclass == 'PALADIN' or E.myclass == 'ROGUE' or E.myclass == 'WARLOCK' or E.myclass == 'EVOKER' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Show()
+			elseif E.myclass == 'DRUID' then
+				local stance = GetShapeshiftForm()
+				if stance == 2 then --its a cat
+					_G["ElvNP_TargetClassPowerClassPower"]:Show()
+				else
+					_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+				end
+			elseif E.myclass == 'MONK' then
+				if ElvUI_EltreumUI.Spec == 269 then
+					_G["ElvNP_TargetClassPowerClassPower"]:Show()
+				elseif ElvUI_EltreumUI.Spec == 268 and _G["ElvNP_TargetClassPowerStagger"] then
+					_G["ElvNP_TargetClassPowerStagger"]:Show()
+				end
+			elseif E.myclass == 'MAGE' then
+				if ElvUI_EltreumUI.Spec == 62 then
+					_G["ElvNP_TargetClassPowerClassPower"]:Show()
+				end
+			end
+		elseif E.Mists or E.TBC or E.Wrath then
+			if E.myclass == 'DEATHKNIGHT' then
+				_G["ElvNP_TargetClassPowerRunes"]:Show()
+			elseif E.myclass == 'PALADIN' or E.myclass == 'ROGUE' or E.myclass == 'WARLOCK' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Show()
+			elseif E.myclass == 'DRUID' then
+				local stance = GetShapeshiftForm()
+				if stance == 2 then --its a cat
+					_G["ElvNP_TargetClassPowerClassPower"]:Show()
+				else
+					_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+				end
+			elseif E.myclass == 'MONK' then
+				if ElvUI_EltreumUI.Spec == 268 and _G["ElvNP_TargetClassPowerStagger"] then
+					_G["ElvNP_TargetClassPowerStagger"]:Show()
+				else
+					_G["ElvNP_TargetClassPowerClassPower"]:Show()
+				end
+			elseif E.myclass == 'MAGE' and E.Mists then --only cata onwards
+				if ElvUI_EltreumUI.Spec == 62 then
+					_G["ElvNP_TargetClassPowerClassPower"]:Show()
+				end
+			end
+		else
+			if E.myclass == 'ROGUE' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Show()
+			elseif E.myclass == 'DEATHKNIGHT' then
+				_G["ElvNP_TargetClassPowerRunes"]:Show()
+			elseif E.myclass == 'DRUID' then
+				local stance = GetShapeshiftForm()
+				if stance == 2 then --its a cat
+					_G["ElvNP_TargetClassPowerClassPower"]:Show()
+				else
+					_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+				end
+			end
+		end
+	else
+		if E.Retail then
+			if E.myclass == 'DEATHKNIGHT' then
+				_G["ElvNP_TargetClassPowerRunes"]:Hide()
+			elseif E.myclass == 'PALADIN' or E.myclass == 'ROGUE' or E.myclass == 'WARLOCK' or E.myclass == 'EVOKER' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+			elseif E.myclass == 'DRUID' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+			elseif E.myclass == 'MONK' then
+				if ElvUI_EltreumUI.Spec == 269 then
+					_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+				elseif ElvUI_EltreumUI.Spec == 268 and _G["ElvNP_TargetClassPowerStagger"] then
+					_G["ElvNP_TargetClassPowerStagger"]:Hide()
+				end
+			elseif E.myclass == 'MAGE' then
+				if ElvUI_EltreumUI.Spec == 62 then
+					_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+				end
+			end
+		elseif E.Mists or E.TBC or E.Wrath then
+			if E.myclass == 'DEATHKNIGHT' then
+				_G["ElvNP_TargetClassPowerRunes"]:Hide()
+			elseif E.myclass == 'PALADIN' or E.myclass == 'ROGUE' or E.myclass == 'WARLOCK' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+			elseif E.myclass == 'DRUID' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+			elseif E.myclass == 'MONK' then
+				if ElvUI_EltreumUI.Spec == 268 and _G["ElvNP_TargetClassPowerStagger"] then
+					_G["ElvNP_TargetClassPowerStagger"]:Hide()
+				else
+					_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+				end
+			elseif E.myclass == 'MAGE' and E.Mists then --only cata onwards
+				if ElvUI_EltreumUI.Spec == 62 then
+					_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+				end
+			end
+		else
+			if E.myclass == 'ROGUE' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+			elseif E.myclass == 'DEATHKNIGHT' then
+				_G["ElvNP_TargetClassPowerRunes"]:Hide()
+			elseif E.myclass == 'DRUID' then
+				_G["ElvNP_TargetClassPowerClassPower"]:Hide()
+			end
+		end
+	end
+end
+
 -- Nameplate options for Border and Glow and Texture
 function ElvUI_EltreumUI:NamePlateOptions()
 	nameplateclasscolors = E.myClassColor
@@ -584,119 +748,7 @@ function ElvUI_EltreumUI:NamePlateOptions()
 			end
 		end]]
 
-		--automatically hide classbar when targeting friendly targets
-		if E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.classbarautohide then
-			if UnitExists("target") then
-				if UnitCanAttack("player", "target") then
-					if E.Retail then
-						if E.myclass == 'DEATHKNIGHT' then
-							_G["ElvNP_TargetClassPowerRunes"]:Show()
-						elseif E.myclass == 'PALADIN' or E.myclass == 'ROGUE' or E.myclass == 'WARLOCK' or E.myclass == 'EVOKER' then
-							_G["ElvNP_TargetClassPowerClassPower"]:Show()
-						elseif E.myclass == 'DRUID' then
-							local stance = GetShapeshiftForm()
-							if stance == 2 then --its a cat
-								_G["ElvNP_TargetClassPowerClassPower"]:Show()
-							else
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-							end
-						elseif E.myclass == 'MONK' then
-							if ElvUI_EltreumUI.Spec == 269 then
-								_G["ElvNP_TargetClassPowerClassPower"]:Show()
-							elseif ElvUI_EltreumUI.Spec == 268 and _G["ElvNP_TargetClassPowerStagger"] then
-								_G["ElvNP_TargetClassPowerStagger"]:Show()
-							end
-						elseif E.myclass == 'MAGE' then
-							if ElvUI_EltreumUI.Spec == 62 then
-								_G["ElvNP_TargetClassPowerClassPower"]:Show()
-							end
-						end
-					elseif E.Mists or E.TBC or E.Wrath then
-						if E.myclass == 'DEATHKNIGHT' then
-							_G["ElvNP_TargetClassPowerRunes"]:Show()
-						elseif E.myclass == 'PALADIN' or E.myclass == 'ROGUE' or E.myclass == 'WARLOCK' then
-							_G["ElvNP_TargetClassPowerClassPower"]:Show()
-						elseif E.myclass == 'DRUID' then
-							local stance = GetShapeshiftForm()
-							if stance == 2 then --its a cat
-								_G["ElvNP_TargetClassPowerClassPower"]:Show()
-							else
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-							end
-						elseif E.myclass == 'MONK' then
-							if ElvUI_EltreumUI.Spec == 268 and _G["ElvNP_TargetClassPowerStagger"] then
-								_G["ElvNP_TargetClassPowerStagger"]:Show()
-							else
-								_G["ElvNP_TargetClassPowerClassPower"]:Show()
-							end
-						elseif E.myclass == 'MAGE' and E.Mists then --only cata onwards
-							if ElvUI_EltreumUI.Spec == 62 then
-								_G["ElvNP_TargetClassPowerClassPower"]:Show()
-							end
-						end
-					else
-						if E.myclass == 'ROGUE' then
-							_G["ElvNP_TargetClassPowerClassPower"]:Show()
-						elseif E.myclass == 'DEATHKNIGHT' then
-							_G["ElvNP_TargetClassPowerRunes"]:Show()
-						elseif E.myclass == 'DRUID' then
-							local stance = GetShapeshiftForm()
-							if stance == 2 then --its a cat
-								_G["ElvNP_TargetClassPowerClassPower"]:Show()
-							else
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-							end
-						end
-					end
-				elseif (not UnitCanAttack("player", "target")) then
-					if E.Retail then
-						if E.myclass == 'DEATHKNIGHT' then
-							_G["ElvNP_TargetClassPowerRunes"]:Hide()
-						elseif E.myclass == 'PALADIN' or E.myclass == 'ROGUE' or E.myclass == 'WARLOCK' or E.myclass == 'EVOKER' then
-							_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-						elseif E.myclass == 'DRUID' then
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-						elseif E.myclass == 'MONK' then
-							if ElvUI_EltreumUI.Spec == 269 then
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-							elseif ElvUI_EltreumUI.Spec == 268 and _G["ElvNP_TargetClassPowerStagger"] then
-								_G["ElvNP_TargetClassPowerStagger"]:Hide()
-							end
-						elseif E.myclass == 'MAGE' then
-							if ElvUI_EltreumUI.Spec == 62 then
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-							end
-						end
-					elseif E.Mists or E.TBC or E.Wrath then
-						if E.myclass == 'DEATHKNIGHT' then
-							_G["ElvNP_TargetClassPowerRunes"]:Hide()
-						elseif E.myclass == 'PALADIN' or E.myclass == 'ROGUE' or E.myclass == 'WARLOCK' then
-							_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-						elseif E.myclass == 'DRUID' then
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-						elseif E.myclass == 'MONK' then
-							if ElvUI_EltreumUI.Spec == 268 and _G["ElvNP_TargetClassPowerStagger"] then
-								_G["ElvNP_TargetClassPowerStagger"]:Hide()
-							else
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-							end
-						elseif E.myclass == 'MAGE' and E.Mists then --only cata onwards
-							if ElvUI_EltreumUI.Spec == 62 then
-								_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-							end
-						end
-					else
-						if E.myclass == 'ROGUE' then
-							_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-						elseif E.myclass == 'DEATHKNIGHT' then
-							_G["ElvNP_TargetClassPowerRunes"]:Hide()
-						elseif E.myclass == 'DRUID' then
-							_G["ElvNP_TargetClassPowerClassPower"]:Hide()
-						end
-					end
-				end
-			end
-		end
+		ElvUI_EltreumUI:NamePlateClassBarAutoHide()
 
 		--automatically set the execute % based on class
 		--[[if E.global.nameplates.filters.EltreumExecute and E.db["nameplates"]["filters"]["EltreumExecute"] and E.db["nameplates"]["filters"]["EltreumExecute"]["triggers"]["enable"] then

@@ -40,13 +40,10 @@ local function IsFrameRare(frame)
 	return classification == 'worldboss' or classification == 'rareelite' or classification == 'rare'
 end
 
-local hasRareTextureApplied = false
-
 local function UpdateRareHealth(frame)
 	local rareTexName = ElvUI_EltreumUI:GetNameplateRareClassTexture()
 	local rareTex = rareTexName and E.LSM:Fetch("statusbar", rareTexName)
 	if rareTex then
-		hasRareTextureApplied = true
 		if frame.Health.EltruismRareTex ~= rareTex then
 			frame.Health:SetStatusBarTexture(rareTex)
 			frame.Health.EltruismRareTex = rareTex
@@ -64,17 +61,12 @@ local function UpdateRareHealth(frame)
 end
 
 local function RestoreDefaultHealthTexture(frame)
-	if not hasRareTextureApplied and not frame.Health.EltruismRareTex then return end
-	local rareTexName = ElvUI_EltreumUI:GetNameplateRareClassTexture()
-	local rareTex = rareTexName and E.LSM:Fetch("statusbar", rareTexName)
-	local curTex = frame.Health:GetStatusBarTexture()
-	if frame.Health.EltruismRareTex or (rareTex and curTex and curTex:GetTexture() == rareTex) then
-		local defaultTex = (NP.db and NP.db.statusbar and E.LSM:Fetch("statusbar", NP.db.statusbar)) or E.media.normTex
-		frame.Health:SetStatusBarTexture(defaultTex)
-		frame.Health.EltruismRareTex = nil
-		frame.Health.EltruismRareOrient = nil
-		frame.EltruismForceGradient = true
-	end
+	if not frame.Health.EltruismRareTex then return end
+	local defaultTex = (NP.db and NP.db.statusbar and E.LSM:Fetch("statusbar", NP.db.statusbar)) or E.media.normTex
+	frame.Health:SetStatusBarTexture(defaultTex)
+	frame.Health.EltruismRareTex = nil
+	frame.Health.EltruismRareOrient = nil
+	frame.EltruismForceGradient = true
 end
 
 local function GetNonSecretReaction(frame, unit)
@@ -134,7 +126,7 @@ end
 
 --style filter gone
 --gradient threat
-function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status)
+function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status, preIsRare, preTapDenied)
 	--nameplate.threatStatus
 	if ElvUI_EltreumUI:EncounterCheck() then return end
 	local frame = GetFrame(nameplate)
@@ -144,8 +136,12 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status)
 
 	local db = NP.db.threat
 	local EltruismDB = E.db.ElvUI_EltreumUI
+	local tapdenied = preTapDenied
+	if tapdenied == nil then
+		tapdenied = UnitIsTapDenied(frame.__unit)
+	end
 
-	if not (status and db.enable and db.useThreatColor and EltruismDB.unitframes.gradientmode.npenable and not UnitIsTapDenied(frame.__unit)) then
+	if not (status and db.enable and db.useThreatColor and EltruismDB.unitframes.gradientmode.npenable and not tapdenied) then
 		if not frame.EltruismInGradientUpdate and EltruismDB and ((EltruismDB.unitframes and EltruismDB.unitframes.gradientmode and EltruismDB.unitframes.gradientmode.npenable) or (EltruismDB.nameplates and EltruismDB.nameplates.nameplateOptions and EltruismDB.nameplates.nameplateOptions.raretexture)) then
 			ElvUI_EltreumUI.GradientNameplates(frame)
 		end
@@ -153,13 +149,15 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status)
 		return
 	end
 
-	local rareEnabled = EltruismDB.nameplates and EltruismDB.nameplates.nameplateOptions and EltruismDB.nameplates.nameplateOptions.raretexture
-	local isRare = false
-	if rareEnabled then
-		frame.isRare = IsFrameRare(frame)
-		isRare = frame.isRare
-	else
-		frame.isRare = false
+	local isRare = preIsRare
+	if isRare == nil then
+		local rareEnabled = EltruismDB.nameplates and EltruismDB.nameplates.nameplateOptions and EltruismDB.nameplates.nameplateOptions.raretexture
+		if rareEnabled then
+			isRare = IsFrameRare(frame)
+		else
+			isRare = false
+		end
+		frame.isRare = isRare
 	end
 
 	local indicator = frame.ThreatIndicator
@@ -174,7 +172,7 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status)
 	end
 	local orientation = EltruismDB.unitframes.gradientmode.nporientation or "VERTICAL"
 
-	if isRare and not UnitIsTapDenied(frame.__unit) then
+	if isRare and not tapdenied then
 		UpdateRareHealth(frame)
 	else
 		RestoreDefaultHealthTexture(frame)
@@ -240,7 +238,13 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 	end
 
 	local unit = frame.__unit
-	local isPlayer = frame.isPlayer or UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit))
+	local isPlayer = frame.isPlayer
+	if isPlayer == nil then
+		isPlayer = UnitIsPlayer(unit)
+	end
+	if not isPlayer and E.Retail then
+		isPlayer = UnitInPartyIsAI(unit)
+	end
 	local className, reaction
 	if isPlayer then
 		local _, unitClass = UnitClass(unit)
@@ -258,7 +262,7 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 	end
 
 	local tapdenied = UnitIsTapDenied(unit)
-	local targettype = ElvUI_EltreumUI:GetNameplateTargetType(frame, unit, reaction)
+	local targettype
 
 	local hasThreat = npEnabled and frame.threatStatus and not tapdenied and NP.db.threat and NP.db.threat.enable and NP.db.threat.useThreatColor
 
@@ -282,7 +286,7 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 				tex = frame.Health:GetStatusBarTexture()
 
 				if hasThreat and not frame.EltruismInThreatUpdate then
-					ElvUI_EltreumUI:ThreatIndicator_PostUpdate(frame, frame.threatStatus)
+					ElvUI_EltreumUI:ThreatIndicator_PostUpdate(frame, frame.threatStatus, isRare, tapdenied)
 				else
 					frame.EltruismLastThreatType = nil
 
@@ -292,6 +296,7 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 					elseif tapdenied and not UnitPlayerControlled(unit) then
 						colorKey = "TAPPED"
 					else
+						targettype = ElvUI_EltreumUI:GetNameplateTargetType(frame, unit, reaction)
 						colorKey = targettype
 					end
 
@@ -316,11 +321,21 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 	end
 
 	if bordersEnabled then
-		local borderKey = db.borders.classcolor and (isPlayer and className or targettype) or "static"
+		local borderKey
+		if db.borders.classcolor then
+			if isPlayer and className then
+				borderKey = className
+			else
+				targettype = targettype or ElvUI_EltreumUI:GetNameplateTargetType(frame, unit, reaction)
+				borderKey = targettype
+			end
+		else
+			borderKey = "static"
+		end
 		if borderFrame.EltruismBorderKey ~= borderKey then
 			borderFrame.EltruismBorderKey = borderKey
 			if db.borders.classcolor then
-				local bordercolor = ElvUI_EltreumUI:GetClassColorsRGB(isPlayer and className or targettype)
+				local bordercolor = ElvUI_EltreumUI:GetClassColorsRGB(borderKey)
 				if bordercolor and bordercolor.r then
 					borderFrame:SetBackdropBorderColor(bordercolor.r, bordercolor.g, bordercolor.b, 1)
 				end
@@ -368,9 +383,6 @@ function ElvUI_EltreumUI:NP_StylePlate(_, nameplate)
 		plate.Health.EltruismRareTex = nil
 		plate.Health.EltruismRareOrient = nil
 	end
-	if ElvUI_EltreumUI.GradientNameplates then
-		ElvUI_EltreumUI.GradientNameplates(plate)
-	end
 	if ElvUI_EltreumUI.NameplateShadowsAndBorders then
 		ElvUI_EltreumUI:NameplateShadowsAndBorders(plate)
 	end
@@ -380,7 +392,9 @@ function ElvUI_EltreumUI:NP_StylePlate(_, nameplate)
 end
 
 function ElvUI_EltreumUI:GradientNameplatesHooks()
-	if E.db.ElvUI_EltreumUI.unitframes.gradientmode.npenable then
+	local ufDB = E.db.ElvUI_EltreumUI.unitframes
+	local gm = ufDB and ufDB.gradientmode
+	if gm and gm.npenable then
 		if not self:IsHooked(NP, "StylePlate") then
 			self:SecureHook(NP, "StylePlate", "NP_StylePlate")
 		end
@@ -392,6 +406,9 @@ function ElvUI_EltreumUI:GradientNameplatesHooks()
 		end
 		if not self:IsHooked(NP, "ThreatIndicator_PostUpdate") then
 			self:SecureHook(NP, "ThreatIndicator_PostUpdate", "NP_ThreatIndicator_PostUpdate")
+		end
+		if not self:IsHooked(NP, "Update_Castbar") then
+			self:SecureHook(NP, "Update_Castbar", "NP_Update_Castbar")
 		end
 	else
 		if self:IsHooked(NP, "StylePlate") then
@@ -405,6 +422,31 @@ function ElvUI_EltreumUI:GradientNameplatesHooks()
 		end
 		if self:IsHooked(NP, "ThreatIndicator_PostUpdate") then
 			self:Unhook(NP, "ThreatIndicator_PostUpdate")
+		end
+		if self:IsHooked(NP, "Update_Castbar") then
+			self:Unhook(NP, "Update_Castbar")
+		end
+	end
+
+	if gm and gm.npenable and ufDB.UFmodifications and (gm.enablepower or gm.enableclassbar) then
+		if not self:IsHooked(NP, "SetStatusBarColor") then
+			self:SecureHook(NP, "SetStatusBarColor", "NPClassPower_SetBarColor")
+		end
+		if not self:IsHooked(NP, "Update_Stagger") then
+			self:SecureHook(NP, "Update_Stagger", "NP_Update_Stagger")
+		end
+		if not self:IsHooked(NP, "Update_StatusBars") then
+			self:SecureHook(NP, "Update_StatusBars", "NP_Update_StatusBars")
+		end
+	else
+		if self:IsHooked(NP, "SetStatusBarColor") then
+			self:Unhook(NP, "SetStatusBarColor")
+		end
+		if self:IsHooked(NP, "Update_Stagger") then
+			self:Unhook(NP, "Update_Stagger")
+		end
+		if self:IsHooked(NP, "Update_StatusBars") then
+			self:Unhook(NP, "Update_StatusBars")
 		end
 	end
 end
