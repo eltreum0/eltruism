@@ -202,28 +202,28 @@ function ElvUI_EltreumUI:TooltipGradientHook()
 	isTooltipGradientEnabled = (E.private.tooltip.enable and E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable and E.db.ElvUI_EltreumUI.skins.gradienttooltip) and true or false
 
 	if isTooltipGradientEnabled then
-		if E.Modern and not ElvUI_EltreumUI.EltruismTooltipUnitHooked then
-			_G.TooltipDataProcessor.AddTooltipPostCall(_G.Enum.TooltipDataType.Unit, function(tt)
-				if tt == GameTooltip and isTooltipGradientEnabled then
-					ElvUI_EltreumUI:TooltipGradient()
-				end
-			end)
-			ElvUI_EltreumUI.EltruismTooltipUnitHooked = true
-		end
-		if not self:IsHooked(TT, 'AddTargetInfo') then
-			self:SecureHook(TT, 'AddTargetInfo', 'TooltipGradient')
-		end
-		if not self:IsHooked(TT, 'GameTooltip_OnTooltipSetUnit') then
-			self:SecureHook(TT, 'GameTooltip_OnTooltipSetUnit', 'TooltipGradient')
+		if E.Modern then
+			if not ElvUI_EltreumUI.EltruismTooltipUnitHooked then
+				_G.TooltipDataProcessor.AddTooltipPostCall(_G.Enum.TooltipDataType.Unit, function(tt)
+					if tt == GameTooltip and isTooltipGradientEnabled then
+						ElvUI_EltreumUI:TooltipGradient()
+					end
+				end)
+				ElvUI_EltreumUI.EltruismTooltipUnitHooked = true
+			end
+		elseif GameTooltip and not self:IsHooked(GameTooltip, 'OnTooltipSetUnit') then
+			self:SecureHookScript(GameTooltip, 'OnTooltipSetUnit', 'TooltipGradient')
 		end
 		if not self:IsHooked(TT, 'MODIFIER_STATE_CHANGED') then
 			self:SecureHook(TT, 'MODIFIER_STATE_CHANGED', 'TooltipGradient')
 		end
-		if not self:IsHooked(TT, 'GameTooltipStatusBar_UpdateUnitHealth') then
-			self:SecureHook(TT, 'GameTooltipStatusBar_UpdateUnitHealth', 'TooltipStatusBarGradient')
-		end
-		if _G.GameTooltipStatusBar and not self:IsHooked(_G.GameTooltipStatusBar, 'OnShow') then
-			self:SecureHookScript(_G.GameTooltipStatusBar, 'OnShow', 'TooltipStatusBarGradient')
+		if _G.GameTooltipStatusBar then
+			if not self:IsHooked(_G.GameTooltipStatusBar, 'SetStatusBarColor') then
+				self:SecureHook(_G.GameTooltipStatusBar, 'SetStatusBarColor', 'TooltipStatusBarGradient')
+			end
+			if not self:IsHooked(_G.GameTooltipStatusBar, 'OnShow') then
+				self:SecureHookScript(_G.GameTooltipStatusBar, 'OnShow', 'TooltipStatusBarGradient')
+			end
 		end
 
 		local fixunit = TT:GetUnitToken(GameTooltip)
@@ -232,20 +232,19 @@ function ElvUI_EltreumUI:TooltipGradientHook()
 		end
 	else
 		ElvUI_EltreumUI:ClearTooltipGradientCache()
-		if self:IsHooked(TT, 'AddTargetInfo') then
-			self:Unhook(TT, 'AddTargetInfo')
-		end
-		if self:IsHooked(TT, 'GameTooltip_OnTooltipSetUnit') then
-			self:Unhook(TT, 'GameTooltip_OnTooltipSetUnit')
+		if GameTooltip and self:IsHooked(GameTooltip, 'OnTooltipSetUnit') then
+			self:Unhook(GameTooltip, 'OnTooltipSetUnit')
 		end
 		if self:IsHooked(TT, 'MODIFIER_STATE_CHANGED') then
 			self:Unhook(TT, 'MODIFIER_STATE_CHANGED')
 		end
-		if self:IsHooked(TT, 'GameTooltipStatusBar_UpdateUnitHealth') then
-			self:Unhook(TT, 'GameTooltipStatusBar_UpdateUnitHealth')
-		end
-		if _G.GameTooltipStatusBar and self:IsHooked(_G.GameTooltipStatusBar, 'OnShow') then
-			self:Unhook(_G.GameTooltipStatusBar, 'OnShow')
+		if _G.GameTooltipStatusBar then
+			if self:IsHooked(_G.GameTooltipStatusBar, 'SetStatusBarColor') then
+				self:Unhook(_G.GameTooltipStatusBar, 'SetStatusBarColor')
+			end
+			if self:IsHooked(_G.GameTooltipStatusBar, 'OnShow') then
+				self:Unhook(_G.GameTooltipStatusBar, 'OnShow')
+			end
 		end
 	end
 end
@@ -270,7 +269,7 @@ function ElvUI_EltreumUI:TooltipItemHook()
 	if E.Modern then
 		if not ElvUI_EltreumUI.EltruismTooltipItemHooked then
 			_G.TooltipDataProcessor.AddTooltipPostCall(_G.Enum.TooltipDataType.Item, function(tt)
-				if tt and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins.gradienttooltip then
+				if tt == GameTooltip and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins.gradienttooltip then
 					ApplyTooltipItemFormatting(GameTooltip, "GameTooltip", false)
 				end
 			end)

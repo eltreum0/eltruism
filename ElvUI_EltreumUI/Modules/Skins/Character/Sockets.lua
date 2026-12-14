@@ -32,6 +32,7 @@ local type = _G.type
 local max = _G.max
 local strlenutf8 = _G.strlenutf8
 local bit = _G.bit
+local wipe = _G.wipe
 local ItemStringInfoFunctionTable = {}
 ItemStringInfoFunctionTable.__index = ItemStringInfoFunctionTable
 local PoolFunctionTable = {}
@@ -1188,20 +1189,6 @@ function ElvUI_EltreumUI:ClassicSockets()
 	end
 
 	-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------SLOTICON
-	function SlotIcon:new(parent)
-		local frame = CreateFrame("FRAME", "EltruismSocketsEnchants", parent)
-		frame.icon = frame:CreateTexture(nil, "OVERLAY", nil, 0)
-		frame.icon:SetAllPoints()
-		frame.overlay = frame:CreateTexture(nil, "OVERLAY", nil, 1)
-		frame.overlay:SetPoint("TOPLEFT", frame, "TOPLEFT", -9, 9)
-		frame.overlay:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 9, -9)
-		return setmetatable({
-			frame = frame,
-			texture = nil,
-			hidden = nil,
-		}, self)
-	end
-
 	local function PostLink(link)
 		if _G.MacroFrameText and _G.MacroFrameText:IsShown() and _G.MacroFrameText:HasFocus() then
 			local text = _G.MacroFrameText:GetText()..link
@@ -1215,23 +1202,84 @@ function ElvUI_EltreumUI:ClassicSockets()
 		end
 	end
 
+	local function SlotIcon_OnEnter(frame)
+		local slot = frame.eltruismSlot
+		if not slot or slot.hidden then return end
+		local tooltip = slot.tooltip
+		local enchantId = slot.enchantId
+		_G.GameTooltip:SetOwner(frame, 'ANCHOR_RIGHT')
+		if enchantId then
+			_G.GameTooltip:SetSpellByID(enchantId)
+		elseif tooltip and tooltip["items"] and tooltip["items"][1] and tooltip["items"][1][2] and tooltip["items"][1][2]:match("|H") then
+			_G.GameTooltip:SetHyperlink(tooltip["items"][1][2])
+		else
+			_G.GameTooltip:AddLine("Missing enchant", 1, 1, 1)
+		end
+		_G.GameTooltip:Show()
+		if tooltip then
+			tooltip:Show(frame)
+			tooltip:Hide()
+		end
+	end
+
+	local function SlotIcon_OnLeave(frame)
+		local slot = frame.eltruismSlot
+		if not slot or slot.hidden then return end
+		if slot.tooltip then
+			slot.tooltip:Hide()
+		end
+		_G.GameTooltip:Hide()
+	end
+
+	local function SlotIcon_OnMouseUp(frame)
+		local slot = frame.eltruismSlot
+		if not slot or slot.hidden then return end
+		local tooltip = slot.tooltip
+		if tooltip and tooltip:HasLink() and IsModifiedClick("CHATLINK") then
+			PostLink(tooltip:GetLink())
+		end
+	end
+
+	function SlotIcon:new(parent)
+		local frame = CreateFrame("FRAME", "EltruismSocketsEnchants", parent)
+		frame.icon = frame:CreateTexture(nil, "OVERLAY", nil, 0)
+		frame.icon:SetAllPoints()
+		frame.overlay = frame:CreateTexture(nil, "OVERLAY", nil, 1)
+		frame.overlay:SetPoint("TOPLEFT", frame, "TOPLEFT", -9, 9)
+		frame.overlay:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 9, -9)
+		frame:SetScript("OnEnter", SlotIcon_OnEnter)
+		frame:SetScript("OnLeave", SlotIcon_OnLeave)
+		frame:SetScript("OnMouseUp", SlotIcon_OnMouseUp)
+		local obj = setmetatable({
+			frame = frame,
+			texture = nil,
+			hidden = nil,
+			tooltip = nil,
+			enchantId = nil,
+		}, self)
+		frame.eltruismSlot = obj
+		return obj
+	end
+
 	function SlotIcon:Hide()
 		self.frame:SetAlpha(0.0)
-		self.frame:SetScript("OnEnter", nil)
-		self.frame:SetScript("OnLeave", nil)
-		self.frame:SetScript("OnMouseUp", nil)
+		self.frame:EnableMouse(false)
+		self.tooltip = nil
+		self.enchantId = nil
 		self.hidden = true
 	end
 
 	function SlotIcon:SetHyperlink(itemInfo)
 		self.frame.icon:SetTexture(itemInfo:getTextureName())
 		self.frame:SetAlpha(1.0)
+		self.frame:EnableMouse(true)
 		self.hidden = false
 	end
 
 	function SlotIcon:Render(textureName, tooltip, overlayAtlas, enchantId)
 		self:Hide()
 		self.frame:SetAlpha(1.0)
+		self.frame:EnableMouse(true)
 		self.frame.icon:SetTexture(textureName)
 		self.frame.icon:SetTexCoord(0.08,0.92,0.08,0.92) --trim the border
 		if overlayAtlas ~= nil then
@@ -1240,34 +1288,8 @@ function ElvUI_EltreumUI:ClassicSockets()
 		else
 			self.frame.overlay:Hide()
 		end
-		self.frame:SetScript("OnEnter", function ()
-			_G.GameTooltip:SetOwner(self.frame, 'ANCHOR_RIGHT')
-			if enchantId then
-				_G.GameTooltip:SetSpellByID(enchantId)
-			else
-				if tooltip["items"] and tooltip["items"][1] and tooltip["items"][1][2] then
-					if tooltip["items"][1][2]:match("|H") then
-						_G.GameTooltip:SetHyperlink(tooltip["items"][1][2])
-					else
-						_G.GameTooltip:AddLine("Missing enchant", 1, 1, 1)
-					end
-				else
-					_G.GameTooltip:AddLine("Missing enchant", 1, 1, 1)
-				end
-			end
-			_G.GameTooltip:Show()
-			tooltip:Show(self.frame)
-			tooltip:Hide()
-		end)
-		self.frame:SetScript("OnLeave", function ()
-			tooltip:Hide()
-			_G.GameTooltip:Hide()
-		end)
-		self.frame:SetScript("OnMouseUp", function ()
-			if tooltip and tooltip:HasLink() and IsModifiedClick("CHATLINK") then
-				PostLink(tooltip:GetLink())
-			end
-		end)
+		self.tooltip = tooltip
+		self.enchantId = enchantId
 		self.hidden = false
 	end
 
@@ -1276,7 +1298,7 @@ function ElvUI_EltreumUI:ClassicSockets()
 	end
 
 	local poolSlotIcon = PoolFunctionTable:new(
-		function (...)
+		function ()
 			return nil
 		end,
 		function (parent)
@@ -1333,8 +1355,8 @@ function ElvUI_EltreumUI:ClassicSockets()
 
 			if self.frame then
 				self.frame:SetScript(event, function()
-					for _, callback in ipairs(self.callbacks[event]) do
-						callback()
+					for _, cb in ipairs(self.callbacks[event]) do
+						cb()
 					end
 				end)
 			end
@@ -1367,11 +1389,20 @@ function ElvUI_EltreumUI:ClassicSockets()
 		}
 
 		setmetatable(instance, CharacterFrameAdapterMetaTable)
-		instance:RegisterEvent("UNIT_INVENTORY_CHANGED", function(_, unit)
+		local function onUnitInventoryChanged(_, unit)
 			if unit == 'player' then
 				instance:SendMessage(instance.messages.contentChanged)
 			end
+		end
+		instance:OnShow(function()
+			instance:RegisterEvent("UNIT_INVENTORY_CHANGED", onUnitInventoryChanged)
 		end)
+		instance:OnHide(function()
+			instance:UnregisterEvent("UNIT_INVENTORY_CHANGED")
+		end)
+		if instance.frame and instance.frame:IsShown() then
+			instance:RegisterEvent("UNIT_INVENTORY_CHANGED", onUnitInventoryChanged)
+		end
 		instance:RegisterEvent("PLAYER_EQUIPMENT_CHANGED", function()
 			instance:SendMessage(instance.messages.contentChanged)
 		end)
@@ -1398,11 +1429,20 @@ function ElvUI_EltreumUI:ClassicSockets()
 				contentChanged = 'InspectionFrameAdapter.contentChanged',
 			}
 			setmetatable(instance, InspectionFrameAdapterMetaTable)
-			instance:RegisterEvent("UNIT_INVENTORY_CHANGED", function(_, unit)
+			local function onInspectInventoryChanged(_, unit)
 				if unit ~= 'player' then
 					instance:SendMessage(instance.messages.contentChanged)
 				end
+			end
+			instance:OnShow(function()
+				instance:RegisterEvent("UNIT_INVENTORY_CHANGED", onInspectInventoryChanged)
 			end)
+			instance:OnHide(function()
+				instance:UnregisterEvent("UNIT_INVENTORY_CHANGED")
+			end)
+			if instance.frame and instance.frame:IsShown() then
+				instance:RegisterEvent("UNIT_INVENTORY_CHANGED", onInspectInventoryChanged)
+			end
 			return instance
 		end
 	end
@@ -1502,13 +1542,21 @@ function ElvUI_EltreumUI:ClassicSockets()
 	end
 
 	function SlotIconManager:Init()
+		self.timerCallback = function()
+			if self.parentVisible then
+				self:_Refresh()
+			end
+		end
 		self.adapter:OnShow(function()
 			self.parentVisible = true
 			self:Refresh()
 		end)
 		self.adapter:OnHide(function()
 			self.parentVisible = false
-			self:Refresh()
+			self.refreshGeneration = (self.refreshGeneration or 0) + 1
+			if self.hasSomethingRendered then
+				self:_Erase()
+			end
 		end)
 		self.adapter:OnContentChanged(function()
 			self:Refresh()
@@ -1516,63 +1564,33 @@ function ElvUI_EltreumUI:ClassicSockets()
 	end
 
 	function SlotIconManager:Refresh()
+		if not self.parentVisible then
+			return
+		end
 
-		-- Both UNIT_INVENTORY_CHANGED and INSPECT_READY is called way before it is actually ready (~5-6 seconds early on inspect)
-		-- Setup timers to update over the next period of time. This can probably be done smarter, but I don't know lua :D
-
-		-- Cancel any refresh timers
-		if self.refreshTimer0 ~= nil then
-			self.refreshTimer0:Cancel()
-			self.refreshTimer0 = nil
-		end
-		if self.refreshTimer1 ~= nil then
-			self.refreshTimer1:Cancel()
-			self.refreshTimer1 = nil
-		end
-		if self.refreshTimer2 ~= nil then
-			self.refreshTimer2:Cancel()
-			self.refreshTimer2 = nil
-		end
-		if self.refreshTimer3 ~= nil then
-			self.refreshTimer3:Cancel()
-			self.refreshTimer3 = nil
-		end
 		self.refreshGeneration = (self.refreshGeneration or 0) + 1
 		local currentGeneration = self.refreshGeneration
 		self:_Refresh()
 
-		--[[self.refreshTimer0 = C_Timer.NewTimer(0.1, function()
-			self:_Refresh()
-		end)
-		self.refreshTimer1 = C_Timer.NewTimer(1, function()
-			self:_Refresh()
-		end)
-		self.refreshTimer2 = C_Timer.NewTimer(2, function()
-			self:_Refresh()
-		end)
-		self.refreshTimer3 = C_Timer.NewTimer(3, function() --possible source of hara's error
-			self:_Refresh()
-		end)]]
-
-		--Eltreum: use E:Delay to decrease memory/cpu usage and also possibly make it faster
+		local cb = self.timerCallback
 		C_Timer.After(0.1, function()
-			if self.refreshGeneration == currentGeneration then
-				self:_Refresh()
+			if self.refreshGeneration == currentGeneration and self.parentVisible then
+				cb()
 			end
 		end)
 		C_Timer.After(1, function()
-			if self.refreshGeneration == currentGeneration then
-				self:_Refresh()
+			if self.refreshGeneration == currentGeneration and self.parentVisible then
+				cb()
 			end
 		end)
 		C_Timer.After(2, function()
-			if self.refreshGeneration == currentGeneration then
-				self:_Refresh()
+			if self.refreshGeneration == currentGeneration and self.parentVisible then
+				cb()
 			end
 		end)
 		C_Timer.After(3, function()
-			if self.refreshGeneration == currentGeneration then
-				self:_Refresh()
+			if self.refreshGeneration == currentGeneration and self.parentVisible then
+				cb()
 			end
 		end)
 	end
@@ -1913,24 +1931,35 @@ function ElvUI_EltreumUI:ClassicSockets()
 	end
 
 	local InvisibleTooltip = CreateFrame("GameTooltip", "EltruismKibsItemLevel" .. "InvisibleTooltip", nil, "GameTooltipTemplate")
+	local invisibleTooltipName = InvisibleTooltip:GetName()
+	local invisibleTooltipTextures = {}
+	for i = 1, 30 do
+		invisibleTooltipTextures[i] = _G[invisibleTooltipName .. "Texture" .. i]
+	end
+	local socketCache = {}
+	local socketCacheCount = 0
+
 	function ItemStringInfoFunctionTable:_getTooltipSockets(link)
 		local result = {}
-		local n = 30
-		for i = 1, n do
-			local texture = _G[InvisibleTooltip:GetName().."Texture"..i]
+		for i = 1, 30 do
+			local texture = invisibleTooltipTextures[i] or _G[invisibleTooltipName.."Texture"..i]
 			if texture then
+				invisibleTooltipTextures[i] = texture
 				texture:SetTexture(nil)
 			end
 		end
 		InvisibleTooltip:SetOwner(E.UIParent, "ANCHOR_NONE")
 		InvisibleTooltip:SetHyperlink(link)
-		for i = 1, n do
-			local texture = _G[InvisibleTooltip:GetName().."Texture"..i]
-			local textureName = texture and texture:GetTexture()
-			if textureName then
-				local canonicalTextureName = stringgsub(stringupper(textureName), "\\", "/")
-				local _, gemItemLink = GetItemGem(self:getLink(), i)
-				tinsert(result, SocketInfo:new(canonicalTextureName, gemItemLink and ItemStringInfoFunctionTable:new(gemItemLink) or nil))
+		for i = 1, 30 do
+			local texture = invisibleTooltipTextures[i] or _G[invisibleTooltipName.."Texture"..i]
+			if texture then
+				invisibleTooltipTextures[i] = texture
+				local textureName = texture:GetTexture()
+				if textureName then
+					local canonicalTextureName = stringgsub(stringupper(textureName), "\\", "/")
+					local _, gemItemLink = GetItemGem(self:getLink(), i)
+					tinsert(result, SocketInfo:new(canonicalTextureName, gemItemLink and ItemStringInfoFunctionTable:new(gemItemLink) or nil))
+				end
 			end
 		end
 		return result
@@ -1945,14 +1974,49 @@ function ElvUI_EltreumUI:ClassicSockets()
 	end
 
 	function ItemStringInfoFunctionTable:getSockets()
+		local cached = socketCache[self.itemString]
+		if cached then
+			return cached
+		end
 		local link = self:getLink()
 		if not link then
 			return {}
-		elseif self:IsEye() then
-			return self:_getEyeSockets()
-		else
-			return self:_getTooltipSockets(link)
 		end
+		local result
+		local isEye = self:IsEye()
+		if isEye then
+			result = self:_getEyeSockets()
+		else
+			result = self:_getTooltipSockets(link)
+		end
+		local expectedGems = 0
+		if isEye then
+			local _, _, _, gem1 = strsplit(":", self.itemString)
+			if gem1 and gem1 ~= "" and gem1 ~= "0" then
+				expectedGems = 1
+			end
+		else
+			local _, _, _, gem1, gem2, gem3, gem4 = strsplit(":", self.itemString)
+			if gem1 and gem1 ~= "" and gem1 ~= "0" then expectedGems = expectedGems + 1 end
+			if gem2 and gem2 ~= "" and gem2 ~= "0" then expectedGems = expectedGems + 1 end
+			if gem3 and gem3 ~= "" and gem3 ~= "0" then expectedGems = expectedGems + 1 end
+			if gem4 and gem4 ~= "" and gem4 ~= "0" then expectedGems = expectedGems + 1 end
+		end
+		local resolvedGems = 0
+		for i = 1, #result do
+			if result[i] and result[i].gem then
+				resolvedGems = resolvedGems + 1
+			end
+		end
+		if GetItemInfo(link) and resolvedGems >= expectedGems and (expectedGems == 0 or #result > 0) then
+			if socketCacheCount >= 500 then
+				wipe(socketCache)
+				socketCacheCount = 0
+			end
+			socketCache[self.itemString] = result
+			socketCacheCount = socketCacheCount + 1
+		end
+		return result
 	end
 
 	function ItemStringInfoFunctionTable:IsEye()

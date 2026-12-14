@@ -25,6 +25,63 @@ local function GetAvailableProfessions()
 	return profs
 end
 
+local bagButtons = {}
+
+local function StopBagButtonGlow(button)
+	if button.isGlowing then
+		LCG.PixelGlow_Stop(button)
+		button.isGlowing = false
+	end
+	button:UnregisterAllEvents()
+end
+
+local function AttachBagButtonGlow(button, spellID, r, g, b, isModernReticle)
+	button.isGlowing = false
+	if isModernReticle then
+		button:HookScript("PreClick", function()
+			button:RegisterUnitEvent("UNIT_SPELLCAST_FAILED", "player")
+			button:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "player")
+			button:RegisterUnitEvent("UNIT_SPELLCAST_RETICLE_CLEAR", "player")
+			button:RegisterUnitEvent("UNIT_SPELLCAST_RETICLE_TARGET", "player")
+			button:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "player")
+			button:RegisterEvent("PLAYER_REGEN_DISABLED")
+		end)
+		button:SetScript("OnEvent", function(_, event, _, _, spell)
+			if event == "UNIT_SPELLCAST_RETICLE_TARGET" then
+				if spell == spellID then
+					LCG.PixelGlow_Start(button, {r, g, b, 1}, 7, 1, 3, 2, 2, 2, false, nil, 6)
+					button.isGlowing = true
+				end
+			elseif event == "UNIT_SPELLCAST_RETICLE_CLEAR" or event == "PLAYER_REGEN_DISABLED" then
+				StopBagButtonGlow(button)
+			elseif spell == spellID and (event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_INTERRUPTED" or event == "UNIT_SPELLCAST_SUCCEEDED") then
+				StopBagButtonGlow(button)
+			end
+		end)
+	else
+		button:HookScript("PreClick", function()
+			if button.isGlowing then
+				StopBagButtonGlow(button)
+			elseif not IsPlayerMoving() then
+				LCG.PixelGlow_Start(button, {r, g, b, 1}, 7, 1, 3, 2, 2, 2, false, nil, 6)
+				button.isGlowing = true
+				button:RegisterUnitEvent("UNIT_SPELLCAST_FAILED", "player")
+				button:RegisterUnitEvent("UNIT_SPELLCAST_START", "player")
+				button:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET", "player")
+				button:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "player")
+				button:RegisterEvent("PLAYER_REGEN_DISABLED")
+			end
+		end)
+		button:SetScript("OnEvent", function(_, event, _, _, spell)
+			if event == "UNIT_SPELLCAST_FAILED_QUIET" or event == "PLAYER_REGEN_DISABLED" then
+				StopBagButtonGlow(button)
+			elseif spell == spellID and (event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_INTERRUPTED") then
+				StopBagButtonGlow(button)
+			end
+		end)
+	end
+end
+
 --add profession shortcuts to the ElvUI bags, suggested by Xheno
 function ElvUI_EltreumUI:BagProfessions()
 	if E.db.ElvUI_EltreumUI.otherstuff.bagProfessionIcons then
@@ -191,6 +248,7 @@ function ElvUI_EltreumUI:BagProfessions()
 										_G["EltruismProfession"..v.."BagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 										_G["EltruismProfession"..v.."BagButton"].icon:SetAllPoints()
 										_G["EltruismProfession"..v.."BagButton"].spell = v
+										bagButtons[#bagButtons + 1] = _G["EltruismProfession"..v.."BagButton"]
 										--using id has issues since some characters dont actually know the key spells to cast the profession, use OnClick instead
 										_G["EltruismProfession"..v.."BagButton"]:SetScript("OnClick", function()
 											local spelloffset = select(6, GetProfessionInfo(_G["EltruismProfession"..v.."BagButton"].spell))
@@ -219,6 +277,7 @@ function ElvUI_EltreumUI:BagProfessions()
 								_G["EltruismProfessionPoisonsBagButton"].icon:SetTexture(icon or 136242)
 								_G["EltruismProfessionPoisonsBagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 								_G["EltruismProfessionPoisonsBagButton"].icon:SetAllPoints()
+								bagButtons[#bagButtons + 1] = _G["EltruismProfessionPoisonsBagButton"]
 							end
 						end
 
@@ -242,62 +301,8 @@ function ElvUI_EltreumUI:BagProfessions()
 								_G["EltruismProfessionDisenchantBagButton"].icon:SetTexture(icon)
 								_G["EltruismProfessionDisenchantBagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 								_G["EltruismProfessionDisenchantBagButton"].icon:SetAllPoints()
-								_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-								_G["EltruismProfessionDisenchantBagButton"]:HookScript("OnClick",function()
-									if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-										LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-										_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-									else
-										if not IsPlayerMoving() then
-											LCG.PixelGlow_Start(_G["EltruismProfessionDisenchantBagButton"], {0.93, 0.44, 0.97, 1}, 7, 1, 3, 2, 2, 2, false, nil, 6)
-											_G["EltruismProfessionDisenchantBagButton"].isGlowing = true
-										end
-									end
-								end)
-
-								--some event handling to get rid of the glow
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED","player")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_START","player")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET","player")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED","player")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterEvent("PLAYER_REGEN_DISABLED")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterEvent("PLAYER_REGEN_ENABLED")
-								_G["EltruismProfessionDisenchantBagButton"]:SetScript("OnEvent", function(_,event,_,_,spell)
-									if event == "UNIT_SPELLCAST_FAILED_QUIET" then
-										if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-											LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-											_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-										end
-									elseif event == "PLAYER_REGEN_DISABLED" then
-										_G["EltruismProfessionDisenchantBagButton"]:UnregisterEvent("UNIT_SPELLCAST_FAILED_QUIET")
-										_G["EltruismProfessionDisenchantBagButton"]:UnregisterEvent("UNIT_SPELLCAST_FAILED")
-										_G["EltruismProfessionDisenchantBagButton"]:UnregisterEvent("UNIT_SPELLCAST_START")
-										_G["EltruismProfessionDisenchantBagButton"]:UnregisterEvent("UNIT_SPELLCAST_INTERRUPTED")
-										if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-											LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-											_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-										end
-									elseif event == "PLAYER_REGEN_ENABLED" then
-										_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET","player")
-										_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED","player")
-										_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_START","player")
-										_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED","player")
-									elseif event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_START" then
-										if spell == 13262 then
-											if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-												_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-											end
-										end
-									elseif event == "UNIT_SPELLCAST_INTERRUPTED" then
-										if spell == 13262 then
-											if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-												_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-											end
-										end
-									end
-								end)
+								AttachBagButtonGlow(_G["EltruismProfessionDisenchantBagButton"], 13262, 0.93, 0.44, 0.97, false)
+								bagButtons[#bagButtons + 1] = _G["EltruismProfessionDisenchantBagButton"]
 							end
 						end
 
@@ -321,66 +326,8 @@ function ElvUI_EltreumUI:BagProfessions()
 								_G["EltruismProfessionLockpickBagButton"].icon:SetTexture(icon)
 								_G["EltruismProfessionLockpickBagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 								_G["EltruismProfessionLockpickBagButton"].icon:SetAllPoints()
-								_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-
-								--some event handling to get rid of the glow
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_RETICLE_CLEAR","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_RETICLE_TARGET","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterEvent("PLAYER_REGEN_DISABLED")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterEvent("PLAYER_REGEN_ENABLED")
-								_G["EltruismProfessionLockpickBagButton"]:SetScript("OnEvent", function(_,event,_,_,spell)
-									if event == "UNIT_SPELLCAST_RETICLE_CLEAR" then
-										if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-											LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-											_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-										end
-									elseif event == "PLAYER_REGEN_DISABLED" then
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_RETICLE_CLEAR")
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_RETICLE_TARGET")
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_FAILED")
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_SUCCEEDED")
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_INTERRUPTED")
-										if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-											LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-											_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-										end
-									elseif event == "PLAYER_REGEN_ENABLED" then
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_RETICLE_CLEAR","player")
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_RETICLE_TARGET","player")
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED","player")
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED","player")
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED","player")
-									elseif event == "UNIT_SPELLCAST_FAILED" then
-										if spell == 1804 then
-											if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-												_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-											end
-										end
-									elseif event == "UNIT_SPELLCAST_INTERRUPTED" then
-										if spell == 1804 then
-											if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-												_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-											end
-										end
-									elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
-										if spell == 1804 then
-											if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-												_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-											end
-										end
-									elseif event == "UNIT_SPELLCAST_RETICLE_TARGET" then
-										if spell == 1804 then
-											LCG.PixelGlow_Start(_G["EltruismProfessionLockpickBagButton"], {1, 0.96, 0.41, 1}, 7, 1, 3, 2, 2, 2, false, nil, 6)
-											_G["EltruismProfessionLockpickBagButton"].isGlowing = true
-										end
-									end
-								end)
+								AttachBagButtonGlow(_G["EltruismProfessionLockpickBagButton"], 1804, 1, 0.96, 0.41, true)
+								bagButtons[#bagButtons + 1] = _G["EltruismProfessionLockpickBagButton"]
 							end
 						end
 
@@ -406,6 +353,7 @@ function ElvUI_EltreumUI:BagProfessions()
 								_G["EltruismProfessionFishingBagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 								_G["EltruismProfessionFishingBagButton"].icon:SetAllPoints()
 								_G["EltruismProfessionFishingBagButton"].isGlowing = false
+								bagButtons[#bagButtons + 1] = _G["EltruismProfessionFishingBagButton"]
 							end
 						end
 					else
@@ -428,6 +376,7 @@ function ElvUI_EltreumUI:BagProfessions()
 									_G["EltruismProfession"..k.."BagButton"].icon:SetTexture(icon)
 									_G["EltruismProfession"..k.."BagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 									_G["EltruismProfession"..k.."BagButton"].icon:SetAllPoints()
+									bagButtons[#bagButtons + 1] = _G["EltruismProfession"..k.."BagButton"]
 								end
 							end
 						end
@@ -451,62 +400,8 @@ function ElvUI_EltreumUI:BagProfessions()
 								_G["EltruismProfessionDisenchantBagButton"].icon:SetTexture(icon)
 								_G["EltruismProfessionDisenchantBagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 								_G["EltruismProfessionDisenchantBagButton"].icon:SetAllPoints()
-								_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-								_G["EltruismProfessionDisenchantBagButton"]:HookScript("OnClick",function()
-									if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-										LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-										_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-									else
-										if not IsPlayerMoving() then
-											LCG.PixelGlow_Start(_G["EltruismProfessionDisenchantBagButton"], {0.93, 0.44, 0.97, 1}, 7, 1, 3, 2, 2, 2, false, nil, 6)
-											_G["EltruismProfessionDisenchantBagButton"].isGlowing = true
-										end
-									end
-								end)
-
-								--some event handling to get rid of the glow
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED","player")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_START","player")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET","player")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED","player")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterEvent("PLAYER_REGEN_DISABLED")
-								_G["EltruismProfessionDisenchantBagButton"]:RegisterEvent("PLAYER_REGEN_ENABLED")
-								_G["EltruismProfessionDisenchantBagButton"]:SetScript("OnEvent", function(_,event,_,_,spell)
-									if event == "UNIT_SPELLCAST_FAILED_QUIET" then
-										if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-											LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-											_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-										end
-									elseif event == "PLAYER_REGEN_DISABLED" then
-										_G["EltruismProfessionDisenchantBagButton"]:UnregisterEvent("UNIT_SPELLCAST_FAILED_QUIET")
-										_G["EltruismProfessionDisenchantBagButton"]:UnregisterEvent("UNIT_SPELLCAST_FAILED")
-										_G["EltruismProfessionDisenchantBagButton"]:UnregisterEvent("UNIT_SPELLCAST_START")
-										_G["EltruismProfessionDisenchantBagButton"]:UnregisterEvent("UNIT_SPELLCAST_INTERRUPTED")
-										if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-											LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-											_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-										end
-									elseif event == "PLAYER_REGEN_ENABLED" then
-										_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET","player")
-										_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED","player")
-										_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_START","player")
-										_G["EltruismProfessionDisenchantBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED","player")
-									elseif event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_START" then
-										if spell == 13262 then
-											if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-												_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-											end
-										end
-									elseif event == "UNIT_SPELLCAST_INTERRUPTED" then
-										if spell == 13262 then
-											if _G["EltruismProfessionDisenchantBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionDisenchantBagButton"])
-												_G["EltruismProfessionDisenchantBagButton"].isGlowing = false
-											end
-										end
-									end
-								end)
+								AttachBagButtonGlow(_G["EltruismProfessionDisenchantBagButton"], 13262, 0.93, 0.44, 0.97, false)
+								bagButtons[#bagButtons + 1] = _G["EltruismProfessionDisenchantBagButton"]
 							end
 						end
 
@@ -529,62 +424,8 @@ function ElvUI_EltreumUI:BagProfessions()
 								_G["EltruismProfessionLockpickBagButton"].icon:SetTexture(icon)
 								_G["EltruismProfessionLockpickBagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 								_G["EltruismProfessionLockpickBagButton"].icon:SetAllPoints()
-								_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-								_G["EltruismProfessionLockpickBagButton"]:HookScript("OnClick",function()
-									if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-										LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-										_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-									else
-										if not IsPlayerMoving() then
-											LCG.PixelGlow_Start(_G["EltruismProfessionLockpickBagButton"], {1, 0.96, 0.41, 1}, 7, 1, 3, 2, 2, 2, false, nil, 6)
-											_G["EltruismProfessionLockpickBagButton"].isGlowing = true
-										end
-									end
-								end)
-
-								--some event handling to get rid of the glow
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_START","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED","player")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterEvent("PLAYER_REGEN_DISABLED")
-								_G["EltruismProfessionLockpickBagButton"]:RegisterEvent("PLAYER_REGEN_ENABLED")
-								_G["EltruismProfessionLockpickBagButton"]:SetScript("OnEvent", function(_,event,_,_,spell)
-									if event == "UNIT_SPELLCAST_FAILED_QUIET" then
-										if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-											LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-											_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-										end
-									elseif event == "PLAYER_REGEN_DISABLED" then
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_FAILED_QUIET")
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_FAILED")
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_START")
-										_G["EltruismProfessionLockpickBagButton"]:UnregisterEvent("UNIT_SPELLCAST_INTERRUPTED")
-										if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-											LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-											_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-										end
-									elseif event == "PLAYER_REGEN_ENABLED" then
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED_QUIET","player")
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_FAILED","player")
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_START","player")
-										_G["EltruismProfessionLockpickBagButton"]:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED","player")
-									elseif event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_START" then
-										if spell == 1804 then
-											if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-												_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-											end
-										end
-									elseif event == "UNIT_SPELLCAST_INTERRUPTED" then
-										if spell == 1804 then
-											if _G["EltruismProfessionLockpickBagButton"].isGlowing then
-												LCG.PixelGlow_Stop(_G["EltruismProfessionLockpickBagButton"])
-												_G["EltruismProfessionLockpickBagButton"].isGlowing = false
-											end
-										end
-									end
-								end)
+								AttachBagButtonGlow(_G["EltruismProfessionLockpickBagButton"], 1804, 1, 0.96, 0.41, false)
+								bagButtons[#bagButtons + 1] = _G["EltruismProfessionLockpickBagButton"]
 							end
 						end
 
@@ -608,6 +449,7 @@ function ElvUI_EltreumUI:BagProfessions()
 								_G["EltruismProfessionFishingBagButton"].icon:SetTexCoord(0.08,0.92,0.08,0.92)
 								_G["EltruismProfessionFishingBagButton"].icon:SetAllPoints()
 								_G["EltruismProfessionFishingBagButton"].isGlowing = false
+								bagButtons[#bagButtons + 1] = _G["EltruismProfessionFishingBagButton"]
 							end
 						end
 					end
@@ -621,98 +463,23 @@ function ElvUI_EltreumUI:BagProfessions()
 			combatcheck:SetScript("OnEvent", function(_, event)
 				if event == "PLAYER_REGEN_DISABLED" then
 					if _G["ElvUI_ContainerFrame"].numButtons then
-						if E.Modern then
-							for _,v in ipairs(GetAvailableProfessions()) do
-								if _G["EltruismProfession"..v.."BagButton"] then
-									_G["EltruismProfession"..v.."BagButton"]:ClearAllPoints()
-									_G["EltruismProfession"..v.."BagButton"]:SetParent()
-									_G["EltruismProfession"..v.."BagButton"]:Hide()
-								end
-							end
-						else
-							for k, v in ipairs(proftable) do
-								if IsSpellKnown(v) then
-									if _G["EltruismProfession"..k.."BagButton"] then
-										_G["EltruismProfession"..k.."BagButton"]:ClearAllPoints()
-										_G["EltruismProfession"..k.."BagButton"]:SetParent()
-										_G["EltruismProfession"..k.."BagButton"]:Hide()
-									end
-								end
-							end
-						end
-						if _G["EltruismProfessionPoisonsBagButton"] then
-							_G["EltruismProfessionPoisonsBagButton"]:ClearAllPoints()
-							_G["EltruismProfessionPoisonsBagButton"]:SetParent()
-							_G["EltruismProfessionPoisonsBagButton"]:Hide()
-						end
-						if _G["EltruismProfessionDisenchantBagButton"] then
-							_G["EltruismProfessionDisenchantBagButton"]:ClearAllPoints()
-							_G["EltruismProfessionDisenchantBagButton"]:SetParent()
-							_G["EltruismProfessionDisenchantBagButton"]:Hide()
-						end
-						if _G["EltruismProfessionLockpickBagButton"] then
-							_G["EltruismProfessionLockpickBagButton"]:ClearAllPoints()
-							_G["EltruismProfessionLockpickBagButton"]:SetParent()
-							_G["EltruismProfessionLockpickBagButton"]:Hide()
-						end
-						if _G["EltruismProfessionFishingBagButton"] then
-							_G["EltruismProfessionFishingBagButton"]:ClearAllPoints()
-							_G["EltruismProfessionFishingBagButton"]:SetParent()
-							_G["EltruismProfessionFishingBagButton"]:Hide()
+						for i = 1, #bagButtons do
+							local btn = bagButtons[i]
+							btn:ClearAllPoints()
+							btn:SetParent()
+							btn:Hide()
 						end
 						_G["ElvUI_ContainerFrame"].numButtons = 0
 					end
 				elseif event == "PLAYER_REGEN_ENABLED" then
 					if _G["ElvUI_ContainerFrame"].numButtons then
-						_G["ElvUI_ContainerFrame"].numButtons = 0
-						if E.Modern then
-							for _,v in ipairs(GetAvailableProfessions()) do
-								local name, icon = GetProfessionInfo(v)
-								if name and not blockprof[icon] then
-									_G["ElvUI_ContainerFrame"].numButtons = _G["ElvUI_ContainerFrame"].numButtons + 1
-									if _G["EltruismProfession"..v.."BagButton"] then
-										_G["EltruismProfession"..v.."BagButton"]:SetPoint("BOTTOMLEFT", _G["ElvUI_ContainerFrameEditBox"],"TOPLEFT", (_G["ElvUI_ContainerFrame"].numButtons-1)*28, 3)
-										_G["EltruismProfession"..v.."BagButton"]:SetParent(_G["ElvUI_ContainerFrame"])
-										_G["EltruismProfession"..v.."BagButton"]:Show()
-									end
-								end
-							end
-						else
-							for k, v in ipairs(proftable) do
-								if IsSpellKnown(v) then
-									if _G["EltruismProfession"..k.."BagButton"] then
-										_G["ElvUI_ContainerFrame"].numButtons = _G["ElvUI_ContainerFrame"].numButtons + 1
-										_G["EltruismProfession"..k.."BagButton"]:SetPoint("BOTTOMLEFT", _G["ElvUI_ContainerFrameEditBox"],"TOPLEFT", (_G["ElvUI_ContainerFrame"].numButtons-1)*28, 3)
-										_G["EltruismProfession"..k.."BagButton"]:SetParent(_G["ElvUI_ContainerFrame"])
-										_G["EltruismProfession"..k.."BagButton"]:Show()
-									end
-								end
-							end
+						for i = 1, #bagButtons do
+							local btn = bagButtons[i]
+							btn:SetPoint("BOTTOMLEFT", _G["ElvUI_ContainerFrameEditBox"], "TOPLEFT", (i - 1) * 28, 3)
+							btn:SetParent(_G["ElvUI_ContainerFrame"])
+							btn:Show()
 						end
-						if _G["EltruismProfessionPoisonsBagButton"] then
-							_G["ElvUI_ContainerFrame"].numButtons = _G["ElvUI_ContainerFrame"].numButtons + 1
-							_G["EltruismProfessionPoisonsBagButton"]:SetPoint("BOTTOMLEFT", _G["ElvUI_ContainerFrameEditBox"],"TOPLEFT", (_G["ElvUI_ContainerFrame"].numButtons-1)*28, 3)
-							_G["EltruismProfessionPoisonsBagButton"]:SetParent(_G["ElvUI_ContainerFrame"])
-							_G["EltruismProfessionPoisonsBagButton"]:Show()
-						end
-						if _G["EltruismProfessionDisenchantBagButton"] then
-							_G["ElvUI_ContainerFrame"].numButtons = _G["ElvUI_ContainerFrame"].numButtons + 1
-							_G["EltruismProfessionDisenchantBagButton"]:SetPoint("BOTTOMLEFT", _G["ElvUI_ContainerFrameEditBox"],"TOPLEFT", (_G["ElvUI_ContainerFrame"].numButtons-1)*28, 3)
-							_G["EltruismProfessionDisenchantBagButton"]:SetParent(_G["ElvUI_ContainerFrame"])
-							_G["EltruismProfessionDisenchantBagButton"]:Show()
-						end
-						if _G["EltruismProfessionLockpickBagButton"] then
-							_G["ElvUI_ContainerFrame"].numButtons = _G["ElvUI_ContainerFrame"].numButtons + 1
-							_G["EltruismProfessionLockpickBagButton"]:SetPoint("BOTTOMLEFT", _G["ElvUI_ContainerFrameEditBox"],"TOPLEFT", (_G["ElvUI_ContainerFrame"].numButtons-1)*28, 3)
-							_G["EltruismProfessionLockpickBagButton"]:SetParent(_G["ElvUI_ContainerFrame"])
-							_G["EltruismProfessionLockpickBagButton"]:Show()
-						end
-						if _G["EltruismProfessionFishingBagButton"] then
-							_G["ElvUI_ContainerFrame"].numButtons = _G["ElvUI_ContainerFrame"].numButtons + 1
-							_G["EltruismProfessionFishingBagButton"]:SetPoint("BOTTOMLEFT", _G["ElvUI_ContainerFrameEditBox"],"TOPLEFT", (_G["ElvUI_ContainerFrame"].numButtons-1)*28, 3)
-							_G["EltruismProfessionFishingBagButton"]:SetParent(_G["ElvUI_ContainerFrame"])
-							_G["EltruismProfessionFishingBagButton"]:Show()
-						end
+						_G["ElvUI_ContainerFrame"].numButtons = #bagButtons
 					end
 				end
 			end)

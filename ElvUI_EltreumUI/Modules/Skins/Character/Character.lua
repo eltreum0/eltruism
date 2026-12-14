@@ -25,7 +25,6 @@ local CharacterFrameBackgroundTexture = CharacterFrame:CreateTexture("EltruismCh
 local ClassCrestFrame = CreateFrame("Frame")
 local ClassCrestFrameTexture = ClassCrestFrame:CreateTexture("EltruismClassCrest")
 local CharacterFrameBackgroundTextureFader = ClassCrestFrame:CreateTexture("EltruismCharacterBGVignette")
-CharacterFrameBackgroundTextureFader:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Vignette.tga")
 
 C.CharacterFrame = CharacterFrame
 C.CharacterFrameBackgroundTexture = CharacterFrameBackgroundTexture
@@ -210,6 +209,10 @@ function C.ApplyArmoryBackground(bgTex, faderTex, bgParent, faderParent, drawLay
 	faderTex:SetDrawLayer("ARTWORK", 7)
 	faderTex:SetAlpha(skinsDB.armoryvignettealpha)
 	if skinsDB.armoryvignette then
+		if not faderTex.EltruismVignetteLoaded then
+			faderTex:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Vignette.tga")
+			faderTex.EltruismVignetteLoaded = true
+		end
 		faderTex:Show()
 	else
 		faderTex:Hide()

@@ -236,7 +236,7 @@ local function IsTextOnlyMode(frame)
 	return not (frame and frame.backdropInfo)
 end
 
---reposition dungeon quests tab button in text-only mode
+--reposition dungeon quests tab button for text-only and normal mode
 local function UpdateDungeonTabPosition(main, tab)
 	if not tab or tab._eltruismMoving then return end
 	tab._eltruismMoving = true
@@ -249,12 +249,35 @@ local function UpdateDungeonTabPosition(main, tab)
 	else
 		tab:SetSize(28, 44)
 		if tab._eltruismOrigPoint and tab._eltruismOrigPoint[1] then
+			local p1, relTo, p2, x, y = unpack(tab._eltruismOrigPoint)
+			if p1 == 'TOPRIGHT' and p2 == 'TOPLEFT' then
+				x = -2
+			elseif p1 == 'TOPLEFT' and p2 == 'TOPRIGHT' then
+				x = 2
+			end
 			tab:ClearAllPoints()
-			tab:SetPoint(unpack(tab._eltruismOrigPoint))
+			tab:SetPoint(p1, relTo, p2, x, y)
 		end
 	end
 
 	tab._eltruismMoving = nil
+end
+
+--adjust dungeon quests panel offset so it does not overlap main frame
+local function UpdateDungeonPanelPosition(panel)
+	if not panel or panel._eltruismMoving then return end
+	if not panel._eltruismOrigPoint or not panel._eltruismOrigPoint[1] then return end
+
+	panel._eltruismMoving = true
+	local p1, relTo, p2, x, y = unpack(panel._eltruismOrigPoint)
+	if p1 == 'TOPRIGHT' and p2 == 'TOPLEFT' then
+		x = -2
+	elseif p1 == 'TOPLEFT' and p2 == 'TOPRIGHT' then
+		x = 2
+	end
+	panel:ClearAllPoints()
+	panel:SetPoint(p1, relTo, p2, x, y)
+	panel._eltruismMoving = nil
 end
 
 --skin dungeon quest rows inside the dungeon quests panel
@@ -300,12 +323,11 @@ local function SkinDungeonQuests(main)
 				hooksecurefunc(child, 'SetPoint', function(self, ...)
 					if self._eltruismMoving then return end
 					self._eltruismOrigPoint = { ... }
-					if IsTextOnlyMode(main) then
-						UpdateDungeonTabPosition(main, self)
-					end
+					UpdateDungeonTabPosition(main, self)
 				end)
 				main._eltruismDungeonTab = child
 			elseif not main._eltruismDungeonPanel and child:IsObjectType('Frame') and child.title and child.scroll and child.child and child.back then
+				child._eltruismOrigPoint = { child:GetPoint(1) }
 				child:SetTemplate('Transparent')
 				if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then
 					if not child.shadow then
@@ -341,6 +363,11 @@ local function SkinDungeonQuests(main)
 					child.child._eltruismHooked = true
 				end
 				SkinDungeonQuestRows(child.child)
+				hooksecurefunc(child, 'SetPoint', function(self, ...)
+					if self._eltruismMoving then return end
+					self._eltruismOrigPoint = { ... }
+					UpdateDungeonPanelPosition(self)
+				end)
 				main._eltruismDungeonPanel = child
 			end
 		end
@@ -348,6 +375,9 @@ local function SkinDungeonQuests(main)
 
 	if main._eltruismDungeonTab then
 		UpdateDungeonTabPosition(main, main._eltruismDungeonTab)
+	end
+	if main._eltruismDungeonPanel then
+		UpdateDungeonPanelPosition(main._eltruismDungeonPanel)
 	end
 end
 

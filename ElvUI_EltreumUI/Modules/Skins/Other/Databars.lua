@@ -108,9 +108,14 @@ S:AddCallbackForAddon('Blizzard_ArchaeologyUI', "GradientArcheology", ElvUI_Eltr
 
 --gradient Blizzard Alt Power
 local B = E:GetModule('Blizzard')
-function ElvUI_EltreumUI:BlizzardAltPower()
+function ElvUI_EltreumUI:BlizzardAltPower(_, event, _, powerType)
+	if event == 'UNIT_POWER_UPDATE' and powerType ~= 'ALTERNATE' then return end
 	if B.AltPowerBar and B.AltPowerBar:IsShown() then
-		B.AltPowerBar:SetStatusBarTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
+		local statusbar = E.db.unitframe.statusbar
+		if B.AltPowerBar.EltruismStatusbar ~= statusbar then
+			B.AltPowerBar.EltruismStatusbar = statusbar
+			B.AltPowerBar:SetStatusBarTexture(E.LSM:Fetch("statusbar", statusbar))
+		end
 		if E.db.ElvUI_EltreumUI.unitframes.gradientmode.gradientAltPower then
 			local altAlpha = E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.backdropalpha
 			local altGrad = E.db.ElvUI_EltreumUI.unitframes.gradientmode.gradientAltPowercolors
@@ -132,9 +137,26 @@ function ElvUI_EltreumUI:BlizzardAltPower()
 	end
 end
 
-if E.Retail then
-	ElvUI_EltreumUI:SecureHook(B, 'UpdateAltPowerBarColors', 'BlizzardAltPower')
-	ElvUI_EltreumUI:SecureHook(B, 'UpdateAltPowerBar', 'BlizzardAltPower')
+local function OnAltPowerBarEvent(bar, event, unit, powerType)
+	ElvUI_EltreumUI:BlizzardAltPower(bar, event, unit, powerType)
+end
+
+function ElvUI_EltreumUI:SetupAltPowerHooks()
+	if not (E.Modern or E.Mists) or not E.db.ElvUI_EltreumUI.unitframes.gradientmode.gradientAltPower then return end
+	if not ElvUI_EltreumUI:IsHooked(B, 'UpdateAltPowerBarColors') then
+		ElvUI_EltreumUI:SecureHook(B, 'UpdateAltPowerBarColors', 'BlizzardAltPower')
+	end
+	if B.AltPowerBar then
+		if not B.AltPowerBar.EltruismAltPowerHooked then
+			B.AltPowerBar:HookScript('OnEvent', OnAltPowerBarEvent)
+			B.AltPowerBar.EltruismAltPowerHooked = true
+		end
+		if B.AltPowerBar:IsShown() then
+			ElvUI_EltreumUI:BlizzardAltPower()
+		end
+	elseif not ElvUI_EltreumUI:IsHooked(B, 'UpdateAltPowerBar') then
+		ElvUI_EltreumUI:SecureHook(B, 'UpdateAltPowerBar', 'BlizzardAltPower')
+	end
 end
 
 --add class color bar on the bottom

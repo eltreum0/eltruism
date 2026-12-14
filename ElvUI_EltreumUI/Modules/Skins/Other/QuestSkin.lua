@@ -533,7 +533,11 @@ function ElvUI_EltreumUI:SkinQuests()
 					end
 
 					if bar.GetStatusBarTexture and bar:GetStatusBarTexture() then
-						bar:GetStatusBarTexture():SetTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.skins.queststatusbartexture))
+						local sbTexName = E.db.ElvUI_EltreumUI.skins.queststatusbartexture
+						if bar.EltruismBarTex ~= sbTexName then
+							bar:GetStatusBarTexture():SetTexture(E.LSM:Fetch("statusbar", sbTexName))
+							bar.EltruismBarTex = sbTexName
+						end
 					end
 
 					if bar.Icon then
@@ -586,203 +590,113 @@ function ElvUI_EltreumUI:SkinQuests()
 						end
 					end
 
-					if not bar.EltruismHookedSetValue and bar.SetValue then
-						hooksecurefunc(bar, "SetValue", function(statusbar)
-							if statusbar and statusbar.backdrop then
-								statusbar.backdrop:SetAlpha(E.db.general.backdropfadecolor.a)
-								if statusbar.backdrop.SetBackdropColor ~= E.noop then
-									statusbar.backdrop:SetBackdropColor(0, 0, 0, E.db.general.backdropfadecolor.a)
-									statusbar.backdrop.SetBackdropColor = E.noop
-								end
-							end
-						end)
-						bar.EltruismHookedSetValue = true
-					end
-
-					local parent = bar:GetParent()
-					if parent and not parent.EltruismHookedProgress then
-						if parent.SetPercent then
-							hooksecurefunc(parent, "SetPercent", function(frame)
-								local statusbar = frame.Bar
-								if statusbar and statusbar.backdrop then
-									statusbar.backdrop:SetAlpha(E.db.general.backdropfadecolor.a)
-									if statusbar.backdrop.SetBackdropColor ~= E.noop then
-										statusbar.backdrop:SetBackdropColor(0, 0, 0, E.db.general.backdropfadecolor.a)
-										statusbar.backdrop.SetBackdropColor = E.noop
-									end
-								end
-							end)
-							parent.EltruismHookedProgress = true
-						end
-						if parent.SetValue then
-							hooksecurefunc(parent, "SetValue", function(frame)
-								local statusbar = frame.Bar
-								if statusbar and statusbar.backdrop then
-									statusbar.backdrop:SetAlpha(E.db.general.backdropfadecolor.a)
-									if statusbar.backdrop.SetBackdropColor ~= E.noop then
-										statusbar.backdrop:SetBackdropColor(0, 0, 0, E.db.general.backdropfadecolor.a)
-										statusbar.backdrop.SetBackdropColor = E.noop
-									end
-								end
-							end)
-							parent.EltruismHookedProgress = true
-						end
-					end
-
 					bar.EltruismSkin = true
 				end
 
-				local function subLines(line)
-					if line then
-						if ( line.Dash ) then
-							if E.db.ElvUI_EltreumUI.skins.questsettings.hideDash then
-								line.Dash:SetText(" ")
-							else
-								if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-									line.Dash:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customr, E.db.ElvUI_EltreumUI.skins.questsettings.customg, E.db.ElvUI_EltreumUI.skins.questsettings.customb)
-								else
-									line.Dash:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
-								end
-								line.Dash:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-							end
-						end
-						--traveler's log dash is part of the text and not another element, so color it differently
-						if line.Text and line.Text:GetText() then
-							line.Text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-							line.Text:SetTextColor(mult, mult, mult)
-							--line.Text:SetWordWrap(true)
-
-							--inspired by blinkii's skin, color
-							local text = line.Text:GetText()
-							if text ~= nil then
-								local coloredText, percentagedone = ElvUI_EltreumUI:ColorQuestStep(text)
-								if coloredText then
-									line.Text:SetText(coloredText)
-									if percentagedone >= 100 or (line.Check and line.Check:IsShown()) then
-										line.Text:SetTextColor(0.12, 1, 0.12)
-									else
-										line.Text:SetTextColor(1, 1, 1)
-									end
-								else
-									if text == QUEST_WATCH_QUEST_READY or (line.Check and line.Check:IsShown()) or (line.objectiveKey == "QuestComplete") then
-										line.Text:SetTextColor(0.12, 1, 0.12)
-									else
-										line.Text:SetTextColor(1, 1, 1)
-									end
-								end
-							end
-						end
-						if line.Icon then
-							if E.db.ElvUI_EltreumUI.skins.questsettings.hideCheck then
-								line.Icon:Hide()
-							else
-								if line.Icon:GetAtlas() == "UI-QuestTracker-Objective-Nub" then
-									line.Icon:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\questnub.tga")
-								elseif line.Icon:GetAtlas() == "UI-QuestTracker-Tracker-Check" then
-									line.Icon:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\checkmark.tga")
-								end
-							end
-						end
-						if line.lastRegion then
-							if line.lastRegion.Icon and line.lastRegion.Icon:GetAtlas() then
-								if E.db.ElvUI_EltreumUI.skins.questsettings.hideCheck then
-									line.lastRegion.Icon:Hide()
-								else
-									if line.lastRegion.Icon:GetAtlas() == "UI-QuestTracker-Objective-Nub" then
-										line.lastRegion.Icon:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\questnub.tga")
-									elseif line.lastRegion.Icon:GetAtlas() == "UI-QuestTracker-Tracker-Check" then
-										line.lastRegion.Icon:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\checkmark.tga")
-									end
-								end
-							end
+				local function SkinLineIcon(icon, hideCheck)
+					if not icon then return end
+					if hideCheck then
+						icon:Hide()
+					else
+						local atlas = icon:GetAtlas()
+						if atlas == "UI-QuestTracker-Objective-Nub" then
+							icon:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\questnub.tga")
+						elseif atlas == "UI-QuestTracker-Tracker-Check" then
+							icon:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\checkmark.tga")
 						end
 					end
 				end
 
-				local function usedLines(block)
-					if block.usedLines then
-						if #block.usedLines == 0 then
-							for _,v in pairs(block.usedLines) do
-								subLines(v)
-							end
+				local function SkinLineContent(line, qs, fontPath, fontFlag)
+					if line.Dash then
+						if qs.hideDash then
+							line.Dash:SetText(" ")
 						else
-							for _, line in next, block.usedLines do
-								if line then
-									subLines(line)
+							if qs.customcolor then
+								line.Dash:SetTextColor(qs.customr, qs.customg, qs.customb)
+							else
+								line.Dash:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
+							end
+							if line.Dash.EltruismFont ~= fontPath or line.Dash.EltruismSize ~= qs.fontSize or line.Dash.EltruismFlag ~= fontFlag then
+								line.Dash:SetFont(fontPath, qs.fontSize, fontFlag)
+								line.Dash.EltruismFont = fontPath
+								line.Dash.EltruismSize = qs.fontSize
+								line.Dash.EltruismFlag = fontFlag
+							end
+						end
+					end
+					--traveler's log dash is part of the text and not another element, so color it differently
+					if line.Text then
+						local text = line.Text:GetText()
+						if text then
+							local isComplete = (line.Check and line.Check:IsShown()) or false
+							if line.EltruismLastText ~= text or line.EltruismLastComplete ~= isComplete or line.EltruismFont ~= fontPath or line.EltruismFontSize ~= qs.fontSize or line.EltruismFontFlag ~= fontFlag then
+								line.Text:SetFont(fontPath, qs.fontSize, fontFlag)
+								local coloredText, percentagedone = ElvUI_EltreumUI:ColorQuestStep(text)
+								if coloredText then
+									line.Text:SetText(coloredText)
+									text = coloredText
+									line.EltruismIsCompleteColor = (percentagedone >= 100 or isComplete) and true or false
+								else
+									line.EltruismIsCompleteColor = (text == QUEST_WATCH_QUEST_READY or isComplete or (line.objectiveKey == "QuestComplete")) and true or false
 								end
+								line.EltruismLastText = text
+								line.EltruismLastComplete = isComplete
+								line.EltruismFont = fontPath
+								line.EltruismFontSize = qs.fontSize
+								line.EltruismFontFlag = fontFlag
+							end
+							if line.EltruismIsCompleteColor then
+								line.Text:SetTextColor(0.12, 1, 0.12)
+							else
+								line.Text:SetTextColor(1, 1, 1)
+							end
+						end
+					end
+					SkinLineIcon(line.Icon, qs.hideCheck)
+				end
+
+				local function subLines(line, qs, fontPath, fontFlag)
+					if not line then return end
+					SkinLineContent(line, qs, fontPath, fontFlag)
+					if line.lastRegion and line.lastRegion.Icon and line.lastRegion.Icon:GetAtlas() then
+						SkinLineIcon(line.lastRegion.Icon, qs.hideCheck)
+					end
+				end
+
+				local function usedLines(block, qs, fontPath, fontFlag)
+					if block.usedLines then
+						for _, line in next, block.usedLines do
+							if line then
+								subLines(line, qs, fontPath, fontFlag)
 							end
 						end
 					else
-						subLines(block)
+						subLines(block, qs, fontPath, fontFlag)
 					end
 				end
 
-				local function lastRegion(block)
+				local function lastRegion(block, qs, fontPath, fontFlag)
 					local line = block.lastRegion
 					if line then
-						if ( line.Dash ) then
-							if E.db.ElvUI_EltreumUI.skins.questsettings.hideDash then
-								line.Dash:SetText(" ")
-							else
-								if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-									line.Dash:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customr, E.db.ElvUI_EltreumUI.skins.questsettings.customg, E.db.ElvUI_EltreumUI.skins.questsettings.customb)
-								else
-									line.Dash:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
-								end
-								line.Dash:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-							end
-						end
-						--traveler's log dash is part of the text and not another element, so color it differently
-						if line.Text and line.Text:GetText() then
-							line.Text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-							line.Text:SetTextColor(mult, mult, mult)
-							--line.Text:SetWordWrap(true)
-
-							--inspired by blinkii's skin, color
-							local text = line.Text:GetText()
-							if text ~= nil then
-								local coloredText, percentagedone = ElvUI_EltreumUI:ColorQuestStep(text)
-								if coloredText then
-									line.Text:SetText(coloredText)
-									if percentagedone >= 100 or (line.Check and line.Check:IsShown()) then
-										line.Text:SetTextColor(0.12, 1, 0.12)
-									else
-										line.Text:SetTextColor(1, 1, 1)
-									end
-								else
-									if text == QUEST_WATCH_QUEST_READY or (line.Check and line.Check:IsShown()) or (line.objectiveKey == "QuestComplete") then
-										line.Text:SetTextColor(0.12, 1, 0.12)
-									else
-										line.Text:SetTextColor(1, 1, 1)
-									end
-								end
-							end
-						end
-						if line.Icon then
-							if E.db.ElvUI_EltreumUI.skins.questsettings.hideCheck then
-								line.Icon:Hide()
-							else
-								if line.Icon:GetAtlas() == "UI-QuestTracker-Objective-Nub" then
-									line.Icon:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\questnub.tga")
-								elseif line.Icon:GetAtlas() == "UI-QuestTracker-Tracker-Check" then
-									line.Icon:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\checkmark.tga")
-								end
-							end
-						end
+						SkinLineContent(line, qs, fontPath, fontFlag)
 					end
 				end
 
 				local function blockenter(block)
 					if not block then return end
+					local qs = E.db.ElvUI_EltreumUI.skins.questsettings
+					local fontPath = E.LSM:Fetch('font', E.db.general.font)
+					local fontFlag = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 					if block.HeaderText then
 						if E.Forever then
 							ApplyCustomTitleColor(block.HeaderText, mult)
 						else
-							if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
+							if qs.customcolor then
 								block.HeaderText:SetTextColor(
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customr,
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customg,
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+									mult * qs.customr,
+									mult * qs.customg,
+									mult * qs.customb)
 							else
 								block.HeaderText:SetTextColor(
 									mult * classcolor.r,
@@ -794,8 +708,8 @@ function ElvUI_EltreumUI:SkinQuests()
 					if block.currentLine then --this is the text
 						for objectiveKey, line in pairs(block.lines) do --Blizzard_ObjectiveTracker.lua#L458
 							if objectiveKey == 0 then --its the title
-								if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-									line.Text:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customr, E.db.ElvUI_EltreumUI.skins.questsettings.customg, E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+								if qs.customcolor then
+									line.Text:SetTextColor(qs.customr, qs.customg, qs.customb)
 								else
 									line.Text:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
 								end
@@ -814,15 +728,15 @@ function ElvUI_EltreumUI:SkinQuests()
 								end
 							end
 							if ( line.Dash ) then
-								if E.db.ElvUI_EltreumUI.skins.questsettings.hideDash then
+								if qs.hideDash then
 									line.Dash:SetText(" ")
 								else
-									if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-										line.Dash:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customr, E.db.ElvUI_EltreumUI.skins.questsettings.customg, E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+									if qs.customcolor then
+										line.Dash:SetTextColor(qs.customr, qs.customg, qs.customb)
 									else
 										line.Dash:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
 									end
-									line.Dash:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+									line.Dash:SetFont(fontPath, qs.fontSize, fontFlag)
 								end
 							end
 							if line.Check and line.Check:IsShown() then
@@ -831,24 +745,27 @@ function ElvUI_EltreumUI:SkinQuests()
 						end
 					end
 					if block.usedLines then
-						usedLines(block)
+						usedLines(block, qs, fontPath, fontFlag)
 					end
 					if block.lastRegion then
-						lastRegion(block)
+						lastRegion(block, qs, fontPath, fontFlag)
 					end
 				end
 
 				local function blockexit(block)
 					if not block then return end
+					local qs = E.db.ElvUI_EltreumUI.skins.questsettings
+					local fontPath = E.LSM:Fetch('font', E.db.general.font)
+					local fontFlag = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 					if block.HeaderText then
 						if E.Forever then
 							ApplyCustomTitleColor(block.HeaderText, mult)
 						else
-							if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
+							if qs.customcolor then
 								block.HeaderText:SetTextColor(
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customr,
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customg,
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+									mult * qs.customr,
+									mult * qs.customg,
+									mult * qs.customb)
 							else
 								block.HeaderText:SetTextColor(
 									mult * classcolor.r,
@@ -860,8 +777,8 @@ function ElvUI_EltreumUI:SkinQuests()
 					if block.currentLine then
 						for objectiveKey, line in pairs(block.usedLines) do --Blizzard_ObjectiveTracker.lua#L458
 							if objectiveKey == 0 then --its the title
-								if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-									line.Text:SetTextColor(mult * E.db.ElvUI_EltreumUI.skins.questsettings.customr, mult * E.db.ElvUI_EltreumUI.skins.questsettings.customg, mult * E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+								if qs.customcolor then
+									line.Text:SetTextColor(mult * qs.customr, mult * qs.customg, mult * qs.customb)
 								else
 									line.Text:SetTextColor(mult * classcolor.r, mult * classcolor.g, mult * classcolor.b)
 								end
@@ -880,15 +797,15 @@ function ElvUI_EltreumUI:SkinQuests()
 								end
 							end
 							if ( line.Dash ) then
-								if E.db.ElvUI_EltreumUI.skins.questsettings.hideDash then
+								if qs.hideDash then
 									line.Dash:SetText(" ")
 								else
-									if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-										line.Dash:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customr, E.db.ElvUI_EltreumUI.skins.questsettings.customg, E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+									if qs.customcolor then
+										line.Dash:SetTextColor(qs.customr, qs.customg, qs.customb)
 									else
 										line.Dash:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
 									end
-									line.Dash:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+									line.Dash:SetFont(fontPath, qs.fontSize, fontFlag)
 								end
 							end
 							if line.Check and line.Check:IsShown() then
@@ -897,10 +814,10 @@ function ElvUI_EltreumUI:SkinQuests()
 						end
 					end
 					if block.usedLines then
-						usedLines(block)
+						usedLines(block, qs, fontPath, fontFlag)
 					end
 					if block.lastRegion then
-						lastRegion(block)
+						lastRegion(block, qs, fontPath, fontFlag)
 					end
 				end
 
@@ -1019,23 +936,20 @@ function ElvUI_EltreumUI:SkinQuests()
 					block:UnregisterEvent("ADDON_ACTION_FORBIDDEN")
 					block:UnregisterEvent("ADDON_ACTION_BLOCKED")
 					block.isSkinning = true
+					local qs = E.db.ElvUI_EltreumUI.skins.questsettings
+					local fontPath = E.LSM:Fetch('font', E.db.general.font)
+					local fontFlag = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 					if block.HeaderText then --quest title
-						block.HeaderText:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize+1, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+						block.HeaderText:SetFont(fontPath, qs.fontSize + 1, fontFlag)
 						block.HeaderText:SetWordWrap(true)
 						--print(block.HeaderText:GetText(),currentText) --E:StripString ?
 						if E.Forever then
 							ApplyCustomTitleColor(block.HeaderText, mult)
 						else
-							if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-								block.HeaderText:SetTextColor(
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customr,
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customg,
-									mult * E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+							if qs.customcolor then
+								block.HeaderText:SetTextColor(mult * qs.customr, mult * qs.customg, mult * qs.customb)
 							else
-								block.HeaderText:SetTextColor(
-									mult * classcolor.r,
-									mult * classcolor.g,
-									mult * classcolor.b)
+								block.HeaderText:SetTextColor(mult * classcolor.r, mult * classcolor.g, mult * classcolor.b)
 							end
 						end
 					end
@@ -1067,12 +981,7 @@ function ElvUI_EltreumUI:SkinQuests()
 						ElvUI_EltreumUI:CreateFastShadow(block.groupFinderButton, E.db.ElvUI_EltreumUI.skins.shadow.length)
 					end
 					if block.usedLines then
-						if #block.usedLines == 0 then
-							for _,v in pairs(block.usedLines) do
-								usedLines(v)
-							end
-						end
-						usedLines(block)
+						usedLines(block, qs, fontPath, fontFlag)
 					end
 					if block.Bar then
 						EltreumSkinProgressBars(block.Bar)
@@ -1081,7 +990,7 @@ function ElvUI_EltreumUI:SkinQuests()
 						EltreumSkinProgressBars(block.progressBar.Bar)
 					end
 					if block.lastRegion then
-						lastRegion(block)
+						lastRegion(block, qs, fontPath, fontFlag)
 					end
 					block.isSkinning = nil
 				end
@@ -1444,6 +1353,11 @@ function ElvUI_EltreumUI:SkinQuests()
 				end
 
 				if not self.QuestEventTriggerCreated then
+					local pendingFireHooks = false
+					local function RunFireHooks()
+						pendingFireHooks = false
+						firehooks()
+					end
 					local eventtrigger = CreateFrame("frame")
 					eventtrigger:RegisterEvent("QUEST_WATCH_LIST_CHANGED")
 					eventtrigger:RegisterEvent("QUEST_LOG_UPDATE")
@@ -1452,8 +1366,10 @@ function ElvUI_EltreumUI:SkinQuests()
 					eventtrigger:RegisterEvent("CONTENT_TRACKING_LIST_UPDATE")
 					eventtrigger:RegisterEvent("CONTENT_TRACKING_UPDATE")
 					eventtrigger:SetScript("OnEvent", function()
-						firehooks()
-						E:Delay(0, firehooks)
+						if not pendingFireHooks then
+							pendingFireHooks = true
+							E:Delay(0, RunFireHooks)
+						end
 						--C_QuestLog.SortQuestWatches()
 					end)
 
@@ -1773,25 +1689,21 @@ function ElvUI_EltreumUI:SkinQuests()
 			end
 
 			--skin the classic objective frame, based on aftermathh's
-			local function colorquests(line, _, _, isHeader, _, _, _, isComplete) --(line, anchor, verticalOffset, isHeader, text, dash, hasItem, isComplete)
+			local function colorwatchline(line, _, _, isHeader, _, _, _, isComplete) --(line, anchor, verticalOffset, isHeader, text, dash, hasItem, isComplete)
 				if line and line.text then
-					if ( isHeader ) then
-						--line.text:SetTextColor(0.75, 0.61, 0)
-						line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-						if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-							line.text:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customr, E.db.ElvUI_EltreumUI.skins.questsettings.customg, E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+					local qs = E.db.ElvUI_EltreumUI.skins.questsettings
+					line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), qs.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+					line.EltruismComplete = (not isHeader and isComplete) and true or false
+					if isHeader then
+						if qs.customcolor then
+							line.text:SetTextColor(qs.customr, qs.customg, qs.customb)
 						else
 							line.text:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
 						end
-						--line.text:SetWidth(250)
 					elseif isComplete then
-						line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 						line.text:SetTextColor(0, 1, 0)
-						--line.text:SetWidth(250)
 					else
-						line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 						line.text:SetTextColor(0.8, 0.8, 0.8)
-						--line.text:SetWidth(250)
 
 						--inspired by blinkii's skin, color
 						local textcata = line.text:GetText()
@@ -1801,17 +1713,19 @@ function ElvUI_EltreumUI:SkinQuests()
 								line.text:SetText(coloredText)
 							end
 						end
-
 					end
 					if line.dash then
 						line.dash:Hide()
-						--line.dash:ClearAllPoints()
-						--line.dash:SetPoint("RIGHT", line,"LEFT",-2,0)
 					end
 				end
+			end
 
+			local function colorwatchframe()
 				local WatchFrame = _G.WatchFrame
 				local WatchFrameLines = _G.WatchFrameLines
+				local qs = E.db.ElvUI_EltreumUI.skins.questsettings
+				local fontPath = E.LSM:Fetch('font', E.db.general.font)
+				local fontFlag = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 
 				if not _G["EltruismQuestLine"] then
 					WatchFrame.HeaderBar = CreateFrame("StatusBar", "EltruismQuestLine", WatchFrameLines)
@@ -1846,24 +1760,22 @@ function ElvUI_EltreumUI:SkinQuests()
 					end
 				end
 
-				WatchFrame.HeaderBar:SetSize(E.db.ElvUI_EltreumUI.skins.questsettings.sizex, E.db.ElvUI_EltreumUI.skins.questsettings.sizey)
+				WatchFrame.HeaderBar:SetSize(qs.sizex, qs.sizey)
 				WatchFrame.HeaderBar:SetPoint("TOP", WatchFrame, "TOP", 0, -23)
-				WatchFrame.HeaderBar:SetStatusBarTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.skins.questsettings.texture))
-				--WatchFrame.HeaderBar:SetStatusBarColor(classcolor.r, classcolor.g, classcolor.b)
-				if not E.db.ElvUI_EltreumUI.skins.questsettings.linecustomcolor then
+				WatchFrame.HeaderBar:SetStatusBarTexture(E.LSM:Fetch("statusbar", qs.texture))
+				if not qs.linecustomcolor then
 					if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor or E.db.ElvUI_EltreumUI.unitframes.gradientmode.npcustomcolor then
 						WatchFrame.HeaderBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsCustom(E.myclass))
 					else
 						WatchFrame.HeaderBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColors(E.myclass))
 					end
 				else
-					local qs = E.db.ElvUI_EltreumUI.skins.questsettings
 					questLineColor1:SetRGBA(qs.linecustomcolor1r, qs.linecustomcolor1g, qs.linecustomcolor1b, 1)
 					questLineColor2:SetRGBA(qs.linecustomcolor2r, qs.linecustomcolor2g, qs.linecustomcolor2b, 1)
 					WatchFrame.HeaderBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, questLineColor1, questLineColor2)
 				end
 
-				if E.db.ElvUI_EltreumUI.skins.questsettings.lineshadow and not _G["EltruismQuestLine"].shadow and E.private.general.pixelPerfect then
+				if qs.lineshadow and not _G["EltruismQuestLine"].shadow and E.private.general.pixelPerfect then
 					_G["EltruismQuestLine"]:CreateBackdrop('Transparent')
 					ElvUI_EltreumUI:CreateFastShadow(_G["EltruismQuestLine"], E.db.ElvUI_EltreumUI.skins.shadow.length)
 				end
@@ -1876,9 +1788,9 @@ function ElvUI_EltreumUI:SkinQuests()
 				local InvisFrameHeaderBar = WatchFrame.HeaderBar.InvisFrame
 
 				local WatchFrameTitle = _G.WatchFrameTitle
-				WatchFrameTitle:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize+3, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-				if E.db.ElvUI_EltreumUI.skins.questsettings.customcolortitle then
-					WatchFrameTitle:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customrtitle, E.db.ElvUI_EltreumUI.skins.questsettings.customgtitle, E.db.ElvUI_EltreumUI.skins.questsettings.custombtitle)
+				WatchFrameTitle:SetFont(fontPath, qs.fontSize + 3, fontFlag)
+				if qs.customcolortitle then
+					WatchFrameTitle:SetTextColor(qs.customrtitle, qs.customgtitle, qs.custombtitle)
 				else
 					WatchFrameTitle:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
 				end
@@ -1938,8 +1850,8 @@ function ElvUI_EltreumUI:SkinQuests()
 							Button.QuestTexture:SetTexture(E.Media.Textures.BagQuestIcon)
 							Button.QuestTexture:SetParent(Button)
 						end
-						Button:SetSize(E.db.ElvUI_EltreumUI.skins.questsettings.linebuttonsize, E.db.ElvUI_EltreumUI.skins.questsettings.linebuttonsize)
-						if E.db.ElvUI_EltreumUI.skins.questsettings.lineshadow and not Button.shadow and E.private.general.pixelPerfect then
+						Button:SetSize(qs.linebuttonsize, qs.linebuttonsize)
+						if qs.lineshadow and not Button.shadow and E.private.general.pixelPerfect then
 							ElvUI_EltreumUI:CreateFastShadow(Button, E.db.ElvUI_EltreumUI.skins.shadow.length)
 						end
 						if not Button.IsSkinned then
@@ -1956,8 +1868,8 @@ function ElvUI_EltreumUI:SkinQuests()
 				end
 			end
 			if not self.WatchFrameHooksRegistered then
-				hooksecurefunc("WatchFrame_SetLine", colorquests)
-				hooksecurefunc("WatchFrame_Update",colorquests)
+				hooksecurefunc("WatchFrame_SetLine", colorwatchline)
+				hooksecurefunc("WatchFrame_Update", colorwatchframe)
 
 				--fix? item moving to wrong side
 				hooksecurefunc("WatchFrameItem_OnEvent", function()
@@ -2029,51 +1941,35 @@ function ElvUI_EltreumUI:SkinQuests()
 				--highlight
 				hooksecurefunc("WatchFrameLinkButtonTemplate_Highlight", function(quest, onEnter)
 					local line
-					_G.WatchFrame_Update()
+					local qs = E.db.ElvUI_EltreumUI.skins.questsettings
+					local fontPath = E.LSM:Fetch('font', E.db.general.font)
+					local fontFlag = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 					for index = quest.startLine, quest.lastLine do
 						line = quest.lines[index]
 						if ( line ) then
-							local testr,testg,testb = line.text:GetTextColor()
-							if (testr == 0) and (testg == 0.99999779462814) and (testb == 0) then
-								line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-								--line.text:SetWidth(250)
+							line.text:SetFont(fontPath, qs.fontSize, fontFlag)
+							if line.EltruismComplete then
+								line.text:SetTextColor(0, 1, 0)
 							else
 								if ( index == quest.startLine ) then
 									-- header
 									if ( onEnter ) then
-
-										line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-										if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-											line.text:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customr+0.2, E.db.ElvUI_EltreumUI.skins.questsettings.customg+0.2, E.db.ElvUI_EltreumUI.skins.questsettings.customb+0.2)
+										if qs.customcolor then
+											line.text:SetTextColor(qs.customr+0.2, qs.customg+0.2, qs.customb+0.2)
 										else
 											line.text:SetTextColor(classcolor.r+0.2, classcolor.g+0.2, classcolor.b+0.2)
 										end
-										--line.text:SetWidth(250)
 									else
-										line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-										if E.db.ElvUI_EltreumUI.skins.questsettings.customcolor then
-											line.text:SetTextColor(E.db.ElvUI_EltreumUI.skins.questsettings.customr, E.db.ElvUI_EltreumUI.skins.questsettings.customg, E.db.ElvUI_EltreumUI.skins.questsettings.customb)
+										if qs.customcolor then
+											line.text:SetTextColor(qs.customr, qs.customg, qs.customb)
 										else
 											line.text:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
 										end
-										--line.text:SetWidth(250)
 									end
+								elseif onEnter then
+									line.text:SetTextColor(1, 1, 1)
 								else
-									if ( onEnter ) then
-										line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-										line.text:SetTextColor(1, 1, 1)
-										--line.dash:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-										--line.dash:SetTextColor(1, 1, 1)
-										--line.text:SetWidth(250)
-									else
-										line.text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-										line.text:SetTextColor(0.8, 0.8, 0.8)
-										--line.dash:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.questsettings.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-										--line.dash:SetTextColor(0.8, 0.8, 0.8)
-										--line.text:SetWidth(250)
-										--line.text:ClearAllPoints()
-										--line.text:SetPoint("LEFT", line.dash, "RIGHT")
-									end
+									line.text:SetTextColor(0.8, 0.8, 0.8)
 								end
 							end
 						end

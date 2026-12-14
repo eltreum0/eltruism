@@ -9,6 +9,9 @@ local DetailsHooked = false
 local RightChatDetailsHook = false
 local GetAddOnMetadata = _G.C_AddOns and _G.C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
+local CreateColor = _G.CreateColor
+local detailsMinColor = CreateColor(1, 1, 1, 0.9)
+local detailsMaxColor = CreateColor(1, 1, 1, 0.9)
 
 do
 
@@ -27,6 +30,82 @@ do
 		["DEMONHUNTER"] = true,
 		["EVOKER"] = true
 	}
+
+	local function FormatDetailsRowName(lineText1, unitClass, shorten)
+		local text = lineText1:GetText()
+		if not text or not ElvUI_EltreumUI:IsThisASafeSecret(text, true) then return end
+		if lineText1.EltruismLastFormatted == text and lineText1.EltruismLastClass == unitClass then return end
+		local name = E:StripString(text)
+		local formatted
+		if shorten then
+			formatted = ElvUI_EltreumUI:GradientName(ElvUI_EltreumUI:ShortenString(name, 12, true), unitClass)
+		else
+			formatted = ElvUI_EltreumUI:GradientName(name, unitClass)
+		end
+		lineText1.EltruismLastFormatted = formatted
+		lineText1.EltruismLastClass = unitClass
+		lineText1:SetText(formatted)
+		if E.db.ElvUI_EltreumUI.skins.detailsgradientnameshadow then
+			lineText1:SetShadowOffset(2, -2)
+		end
+	end
+
+	local function SetupDetailsRowVisuals(row, isLight)
+		local overwrite = E.db.ElvUI_EltreumUI.skins.detailstextureoverwrite
+		if isLight then
+			if overwrite then
+				if not row.textura.EltruismMask then
+					row.EltruismMask = row:CreateMaskTexture()
+					row.EltruismMask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Statusbar\\Eltreum7pixel", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+					row.EltruismMask:SetAllPoints(row.textura)
+					row.textura:AddMaskTexture(row.EltruismMask)
+					row.textura.EltruismMask = true
+				end
+				if not row.statusbar.shadow then
+					ElvUI_EltreumUI:CreateFastShadow(row.statusbar)
+					row.statusbar.shadow:ClearAllPoints()
+					row.statusbar.shadow:SetPoint("BOTTOMLEFT", row.textura,"BOTTOMLEFT", -2.5, -2.5)
+					row.statusbar.shadow:SetPoint("TOPRIGHT", row.textura,"TOPRIGHT", 2.5, -14)
+				end
+				row:SetHeight(21)
+			end
+		else
+			if overwrite then
+				if not row.background.EltruismMask then
+					row.EltruismMask = row:CreateMaskTexture()
+					row.EltruismMask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Statusbar\\Eltreum7pixel", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+					row.EltruismMask:SetAllPoints(row.background)
+					row.background:AddMaskTexture(row.EltruismMask)
+					row.background.EltruismMask = true
+				end
+				if not row.textura.EltruismMask2 then
+					row.EltruismMask2 = row:CreateMaskTexture()
+					row.EltruismMask2:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Statusbar\\Eltreum7pixel", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+					row.EltruismMask2:SetAllPoints(row.textura)
+					row.textura:AddMaskTexture(row.EltruismMask2)
+					row.textura.EltruismMask2 = true
+				end
+				row.background:ClearAllPoints()
+				row.background:SetPoint("BOTTOMLEFT", row.textura,"BOTTOMRIGHT", -1, 0)
+				row.background:SetPoint("TOPRIGHT", row,"TOPRIGHT", 0, 0)
+				if not row.statusbar.shadow then
+					ElvUI_EltreumUI:CreateFastShadow(row.statusbar)
+					row.statusbar.shadow:ClearAllPoints()
+					row.statusbar.shadow:SetPoint("BOTTOMLEFT", row.textura,"BOTTOMLEFT", -2.5, -2.5)
+					row.statusbar.shadow:SetPoint("TOPRIGHT", row.background,"TOPRIGHT", 2.5, -14)
+				end
+				if row.lineBorder then
+					row.lineBorder:SetAlpha(0)
+				end
+				row:SetHeight(21)
+			end
+			local tex = row.textura:GetTexture()
+			if row.background.EltruismLastTex ~= tex then
+				row.background:SetTexture(tex)
+				row.background.EltruismLastTex = tex
+			end
+		end
+	end
 
 	--Details gradient, inspired by aftermathh's edit but had to delve deeper into it, too many things going on there
 	function ElvUI_EltreumUI:EltruismDetails()
@@ -47,35 +126,17 @@ do
 					hooksecurefunc(Details.atributo_damage,"RefreshLine", function(_,detailsDB, lineContainer, whichRowLine)
 						if ElvUI_EltreumUI:EncounterCheck() then return end
 						local thisLine = lineContainer[whichRowLine]
-						if not thisLine then return end
-						if thisLine.lineText1 then
-							local name = E:StripString(thisLine.lineText1:GetText())
-							if detailsDB.use_multi_fontstrings and detailsDB.use_auto_align_multi_fontstrings then
-								thisLine.lineText1:SetText(ElvUI_EltreumUI:GradientName(ElvUI_EltreumUI:ShortenString(name, 12, true), thisLine.minha_tabela:class()))
-							else
-								thisLine.lineText1:SetText(ElvUI_EltreumUI:GradientName(name, thisLine.minha_tabela:class()))
-							end
-							if E.db.ElvUI_EltreumUI.skins.detailsgradientnameshadow then
-								thisLine.lineText1:SetShadowOffset(2, -2)
-							end
-						end
+						if not thisLine or not thisLine.lineText1 then return end
+						local shorten = detailsDB.use_multi_fontstrings and detailsDB.use_auto_align_multi_fontstrings
+						FormatDetailsRowName(thisLine.lineText1, thisLine.minha_tabela:class(), shorten)
 					end)
 					--gradient name (heal)
 					hooksecurefunc(Details.atributo_heal,"RefreshLine", function(_,instancia, _, whichRowLine)
 						if ElvUI_EltreumUI:EncounterCheck() then return end
 						local thisLine = instancia.barras[whichRowLine]
-						if not thisLine then return end
-						if thisLine.lineText1 then
-							local name = E:StripString(thisLine.lineText1:GetText())
-							if instancia.use_multi_fontstrings and instancia.use_auto_align_multi_fontstrings then
-								thisLine.lineText1:SetText(ElvUI_EltreumUI:GradientName(ElvUI_EltreumUI:ShortenString(name, 12, true), thisLine.minha_tabela:class()))
-							else
-								thisLine.lineText1:SetText(ElvUI_EltreumUI:GradientName(name, thisLine.minha_tabela:class()))
-							end
-							if E.db.ElvUI_EltreumUI.skins.detailsgradientnameshadow then
-								thisLine.lineText1:SetShadowOffset(2, -2)
-							end
-						end
+						if not thisLine or not thisLine.lineText1 then return end
+						local shorten = instancia.use_multi_fontstrings and instancia.use_auto_align_multi_fontstrings
+						FormatDetailsRowName(thisLine.lineText1, thisLine.minha_tabela:class(), shorten)
 					end)
 				end
 
@@ -83,126 +144,73 @@ do
 				hooksecurefunc(Details, "InstanceRefreshRows", function(instancia)
 					if ElvUI_EltreumUI:EncounterCheck() then return end
 					if instancia.barras and instancia.barras[1] then
+						local isLight = E.db.ElvUI_EltreumUI.skins.detailsmode == "LIGHT"
 						for _, row in next, instancia.barras do
 							if not row then return end
 
 							if E.db.ElvUI_EltreumUI.skins.detailsgradientname then
-								if row.lineText1 and row.classFilename and ElvUI_EltreumUI:IsThisASafeSecret(row.lineText1,true) and ElvUI_EltreumUI:IsThisASafeSecret(row.lineText1:GetText(),true) then
-									local name = E:StripString(row.lineText1:GetText())
-									--if detailsDB.use_multi_fontstrings and detailsDB.use_auto_align_multi_fontstrings then
-									--	row.lineText1:SetText(ElvUI_EltreumUI:GradientName(ElvUI_EltreumUI:ShortenString(name, 12, true), row.minha_tabela:class()))
-									--else
-
-									--might need to hook this
-									--Details:UpdateBarApocalypseWow
-
-										row.lineText1:SetText(ElvUI_EltreumUI:GradientName(name, row.classFilename))
-									--end
-									if E.db.ElvUI_EltreumUI.skins.detailsgradientnameshadow then
-										row.lineText1:SetShadowOffset(2, -2)
-									end
+								if row.lineText1 and row.classFilename and ElvUI_EltreumUI:IsThisASafeSecret(row.lineText1,true) then
+									FormatDetailsRowName(row.lineText1, row.classFilename, false)
 								end
 							end
 
-							if E.db.ElvUI_EltreumUI.skins.detailsmode == "LIGHT" then
-								if row.textura and not row.textura.EltruismHook then
-									hooksecurefunc(row.textura, "SetVertexColor", function(_, r, g, b) --managed to hook the global to set vertex color on this only, might be useful later
-										if E.db.ElvUI_EltreumUI.skins.detailstextureoverwrite then
-											--row.textura:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Statusbar\\Eltreum7pixelB")
-											if not row.textura.EltruismMask then
-												row.EltruismMask = row:CreateMaskTexture()
-												row.EltruismMask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Statusbar\\Eltreum7pixel", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-												row.EltruismMask:SetAllPoints(row.textura)
-												row.textura:AddMaskTexture(row.EltruismMask)
-												row.textura.EltruismMask = true
-											end
-											if not row.statusbar.shadow then
-												ElvUI_EltreumUI:CreateFastShadow(row.statusbar)
-												row.statusbar.shadow:ClearAllPoints()
-												row.statusbar.shadow:SetPoint("BOTTOMLEFT", row.textura,"BOTTOMLEFT", -2.5, -2.5)
-												row.statusbar.shadow:SetPoint("TOPRIGHT", row.textura,"TOPRIGHT", 2.5, -14)
-											end
-											row:SetHeight(21)
-										end
-										local unitclass
-										if row.classFilename then
-											unitclass = row.classFilename
-										else
-											if row.minha_tabela and row.minha_tabela.name then
+							if isLight then
+								if row.textura then
+									SetupDetailsRowVisuals(row, true)
+									if not row.textura.EltruismHook then
+										hooksecurefunc(row.textura, "SetVertexColor", function(_, r, g, b) --managed to hook the global to set vertex color on this only, might be useful later
+											local unitclass
+											if row.classFilename then
+												unitclass = row.classFilename
+											elseif row.minha_tabela and row.minha_tabela.name then
 												unitclass = row.minha_tabela:class() --from details api returns class of that row
 											else
 												unitclass = "PRIEST" --debug
 											end
-										end
-										if classes[unitclass] then
-											if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-												row.textura:SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
+											local orientation = E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation
+											if classes[unitclass] then
+												if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
+													row.textura:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
+												else
+													row.textura:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
+												end
 											else
-												row.textura:SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
+												detailsMinColor:SetRGBA(r - 0.5, g - 0.5, b - 0.5, 0.9)
+												detailsMaxColor:SetRGBA(r + 0.2, g + 0.2, b + 0.2, 0.9)
+												row.textura:SetGradient(orientation, detailsMinColor, detailsMaxColor)
 											end
-										else
-											row.textura:SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, {r=r-0.5,g= g-0.5,b= b-0.5,a= 0.9}, {r=r+0.2,g= g+0.2,b= b+0.2,a= 0.9})
-										end
-									end)
-									row.textura.EltruismHook = true
+										end)
+										row.textura.EltruismHook = true
+									end
 								end
 							else
-								if row.background and not row.background.EltruismHook then
-									hooksecurefunc(row.background, "SetVertexColor", function(_, r, g, b) --managed to hook the global to set vertex color on this only, might be useful later
-										if E.db.ElvUI_EltreumUI.skins.detailstextureoverwrite then
-											--row.textura:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Statusbar\\Eltreum7pixelB")
-											if not row.background.EltruismMask then
-												row.EltruismMask = row:CreateMaskTexture()
-												row.EltruismMask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Statusbar\\Eltreum7pixel", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-												row.EltruismMask:SetAllPoints(row.background)
-												row.background:AddMaskTexture(row.EltruismMask)
-												row.background.EltruismMask = true
-											end
-											if not row.textura.EltruismMask2 then
-												row.EltruismMask2 = row:CreateMaskTexture()
-												row.EltruismMask2:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Statusbar\\Eltreum7pixel", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-												row.EltruismMask2:SetAllPoints(row.textura)
-												row.textura:AddMaskTexture(row.EltruismMask2)
-												row.textura.EltruismMask2 = true
-											end
-											row.background:ClearAllPoints()
-											row.background:SetPoint("BOTTOMLEFT", row.textura,"BOTTOMRIGHT", -1, 0)
-											row.background:SetPoint("TOPRIGHT", row,"TOPRIGHT", 0, 0)
-											if not row.statusbar.shadow then
-												ElvUI_EltreumUI:CreateFastShadow(row.statusbar)
-												row.statusbar.shadow:ClearAllPoints()
-												row.statusbar.shadow:SetPoint("BOTTOMLEFT", row.textura,"BOTTOMLEFT", -2.5, -2.5)
-												row.statusbar.shadow:SetPoint("TOPRIGHT", row.background,"TOPRIGHT", 2.5, -14)
-											end
-											row.background:SetTexture(row.textura:GetTexture())
-											if row.lineBorder then
-												row.lineBorder:SetAlpha(0)
-											end
-											row:SetHeight(21)
-										else
-											row.background:SetTexture(row.textura:GetTexture())
-										end
-										local unitclass
-										if row.classFilename then
-											unitclass = row.classFilename
-										else
-											if row.minha_tabela and row.minha_tabela.name then
+								if row.background then
+									SetupDetailsRowVisuals(row, false)
+									if not row.background.EltruismHook then
+										hooksecurefunc(row.background, "SetVertexColor", function(_, r, g, b) --managed to hook the global to set vertex color on this only, might be useful later
+											local unitclass
+											if row.classFilename then
+												unitclass = row.classFilename
+											elseif row.minha_tabela and row.minha_tabela.name then
 												unitclass = row.minha_tabela:class() --from details api returns class of that row
 											else
 												unitclass = "PRIEST" --debug
 											end
-										end
-										if classes[unitclass] then
-											if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-												row.background:SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
+											local orientation = E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation
+											if classes[unitclass] then
+												if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
+													row.background:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
+												else
+													row.background:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
+												end
 											else
-												row.background:SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
+												detailsMinColor:SetRGBA(r - 0.5, g - 0.5, b - 0.5, 0.9)
+												detailsMaxColor:SetRGBA(r + 0.2, g + 0.2, b + 0.2, 0.9)
+												row.background:SetGradient(orientation, detailsMinColor, detailsMaxColor)
 											end
-										else
-											row.background:SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, {r = r-0.5,g = g-0.5,b = b-0.5,a = 0.9}, {r= r+0.2,g = g+0.2,b = b+0.2,a = 0.9})
-										end
-									end)
-									row.background.EltruismHook = true
+										end)
+										row.background.EltruismHook = true
+									end
 								end
 							end
 						end

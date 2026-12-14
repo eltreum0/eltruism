@@ -26,22 +26,25 @@ local CharacterFrameBackgroundTextureFader = C.CharacterFrameBackgroundTextureFa
 local ilvlGradColorLeft = C.ilvlGradColorLeft
 local ilvlGradColorRight = C.ilvlGradColorRight
 
-CharacterFrame.EltruismClassResource = CharacterFrame:CreateFontString(nil, "ARTWORK")
-CharacterFrame.EltruismClassResourceDesc = CharacterFrame:CreateFontString(nil, "ARTWORK")
-CharacterFrame.EltruismClassResourceDescTooltip = CreateFrame("Frame", "EltruismClassResourceDesc")
-CharacterFrame.EltruismClassResource2 = CharacterFrame:CreateFontString(nil, "ARTWORK")
-CharacterFrame.EltruismClassResourceDesc2 = CharacterFrame:CreateFontString(nil, "ARTWORK")
-CharacterFrame.EltruismClassResourceDescTooltip2 = CreateFrame("Frame", "EltruismClassResourceDesc2")
-CharacterFrame.EltruismExtraStats = CreateFrame("StatusBar", nil, CharacterStatsPane)
-CharacterFrame.EltruismExtraStats:SetMinMaxValues(0, 100)
-CharacterFrame.EltruismExtraStats:SetValue(100)
-CharacterFrame.EltruismExtraStats2 = CreateFrame("StatusBar", nil, CharacterStatsPane)
-CharacterFrame.EltruismExtraStats2:SetMinMaxValues(0, 100)
-CharacterFrame.EltruismExtraStats2:SetValue(100)
-CharacterFrame.EltruismExtraStatsFont = CharacterFrame:CreateFontString(nil, "ARTWORK")
-CharacterFrame.EltruismSpeed = CharacterFrame:CreateFontString(nil, "ARTWORK")
-CharacterFrame.EltruismSpeedDesc = CharacterFrame:CreateFontString(nil, "ARTWORK")
-CharacterFrame.EltruismSpeedDescTooltip = CreateFrame("Frame", "EltruismSpeedDesc")
+local function EnsureRetailStatsFrames()
+	if CharacterFrame.EltruismExtraStats then return end
+	CharacterFrame.EltruismClassResource = CharacterFrame:CreateFontString(nil, "ARTWORK")
+	CharacterFrame.EltruismClassResourceDesc = CharacterFrame:CreateFontString(nil, "ARTWORK")
+	CharacterFrame.EltruismClassResourceDescTooltip = CreateFrame("Frame", "EltruismClassResourceDesc")
+	CharacterFrame.EltruismClassResource2 = CharacterFrame:CreateFontString(nil, "ARTWORK")
+	CharacterFrame.EltruismClassResourceDesc2 = CharacterFrame:CreateFontString(nil, "ARTWORK")
+	CharacterFrame.EltruismClassResourceDescTooltip2 = CreateFrame("Frame", "EltruismClassResourceDesc2")
+	CharacterFrame.EltruismExtraStats = CreateFrame("StatusBar", nil, CharacterStatsPane)
+	CharacterFrame.EltruismExtraStats:SetMinMaxValues(0, 100)
+	CharacterFrame.EltruismExtraStats:SetValue(100)
+	CharacterFrame.EltruismExtraStats2 = CreateFrame("StatusBar", nil, CharacterStatsPane)
+	CharacterFrame.EltruismExtraStats2:SetMinMaxValues(0, 100)
+	CharacterFrame.EltruismExtraStats2:SetValue(100)
+	CharacterFrame.EltruismExtraStatsFont = CharacterFrame:CreateFontString(nil, "ARTWORK")
+	CharacterFrame.EltruismSpeed = CharacterFrame:CreateFontString(nil, "ARTWORK")
+	CharacterFrame.EltruismSpeedDesc = CharacterFrame:CreateFontString(nil, "ARTWORK")
+	CharacterFrame.EltruismSpeedDescTooltip = CreateFrame("Frame", "EltruismSpeedDesc")
+end
 
 local extraStatsTooltipHooked = false
 local extraStatsAnchored = false
@@ -280,7 +283,7 @@ local function OnRetailSetLabelAndText(statFrame)
 			statFrame.Value:SetFont(font, skinsDB.armoryfontsize, flag)
 		end
 	end
-	if skinsDB.classicarmory and skinsDB.classicarmoryeltruismstats then
+	if skinsDB.classicarmory and skinsDB.classicarmoryeltruismstats and CharacterFrame.EltruismSpeedDesc then
 		if not isSLStats then
 			CharacterFrame.EltruismSpeedDesc:SetFont(font, skinsDB.armoryfontsize, flag)
 			local resText = CharacterFrame.EltruismClassResourceDesc:GetText()
@@ -392,6 +395,7 @@ function C.ApplyFlavorCharacterStats()
 
 	--expand and skin the panel
 	if skinsDB.classicarmory then
+		EnsureRetailStatsFrames()
 		--color the avg item level
 		if CharacterStatsPane.ItemLevelFrame.leftGrad and CharacterStatsPane.ItemLevelFrame.rightGrad then
 			local itemlevelcolorsleft, itemlevelcolorsright
@@ -634,7 +638,7 @@ function C.ApplyFlavorCharacterStats()
 
 	--add gradient text to some texts
 	if skinsDB.characterskingradients then
-		if skinsDB.classicarmory and skinsDB.classicarmoryeltruismstats then
+		if skinsDB.classicarmory and skinsDB.classicarmoryeltruismstats and CharacterFrame.EltruismSpeedDesc then
 			CharacterFrame.EltruismExtraStatsFont:SetText(ElvUI_EltreumUI:GradientName(_G.OTHER, E.myclass, nil, nil, skinsDB.characterskingradientscustom))
 		end
 		CharacterStatsPane.ItemLevelCategory.Title:SetText(ElvUI_EltreumUI:GradientName(L["Item Level"], E.myclass))

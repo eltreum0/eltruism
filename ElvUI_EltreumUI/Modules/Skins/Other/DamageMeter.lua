@@ -400,13 +400,21 @@ do
 				barBgTextures[bar.StatusBar] = bg
 			end
 			local tex = GetBarTexture()
-			if tex then
-				bg:SetTexture(tex)
-			else
-				bg:SetColorTexture(0, 0, 0, 1)
+			local texKey = tex or false
+			if bg.eltruismTex ~= texKey then
+				if tex then
+					bg:SetTexture(tex)
+				else
+					bg:SetColorTexture(0, 0, 0, 1)
+				end
+				bg.eltruismTex = texKey
 			end
 			local bgFade = E.db.general.backdropfadecolor
-			bg:SetVertexColor(0, 0, 0, (bgFade and bgFade.a) or 0.6)
+			local bgAlpha = (bgFade and bgFade.a) or 0.6
+			if bg.eltruismAlpha ~= bgAlpha then
+				bg:SetVertexColor(0, 0, 0, bgAlpha)
+				bg.eltruismAlpha = bgAlpha
+			end
 		end
 		if bar.Background then
 			EnsureHiddenRegion(bar.Background)
@@ -522,14 +530,12 @@ do
 		local bar = widgetOwner[sbtexture]
 		if not bar then return end
 		ApplyBarGradient(bar, r, g, b)
-		UpdateBarName(bar)
 	end
 
 	local function OnStatusBarColor(statusBar, r, g, b)
 		local bar = widgetOwner[statusBar]
 		if not bar then return end
 		ApplyBarGradient(bar, r, g, b)
-		UpdateBarName(bar)
 	end
 
 	local function EnsureVertexColorHook(bar)

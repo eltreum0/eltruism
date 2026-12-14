@@ -6,6 +6,55 @@ local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local pairs = _G.pairs
 local IsInGroup = _G.IsInGroup
 
+local function ApplyCellGradientAndTexture(tex, englishClass)
+	if not englishClass then return end
+	local ufDB = E.db.ElvUI_EltreumUI.unitframes
+	if ufDB.gradientmode.enable then
+		if ufDB.gradientmode.customcolor then
+			tex:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom(englishClass, false, false))
+		else
+			tex:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors(englishClass, false, false))
+		end
+	end
+	if ufDB.ufcustomtexture.enable then
+		local texPath = not ufDB.ufcustomtexture.noclasstexture and ElvUI_EltreumUI:UnitframeClassTextureCustom(englishClass) or ElvUI_EltreumUI:UnitframeClassTexture(englishClass)
+		if tex.EltruismLastTex ~= texPath then
+			tex:SetTexture(texPath)
+			tex.EltruismLastTex = texPath
+		end
+	end
+end
+
+local function OnCellSoloVertexColor(frame)
+	ApplyCellGradientAndTexture(frame, E.myclass)
+end
+
+local function OnCellGroupVertexColor(frame)
+	local region = frame.EltruismRegion
+	local unitid = region and region.unitid
+	if not unitid then return end
+	local _, englishClass = _G.UnitClass(unitid)
+	if not E:NotSecretValue(englishClass) then return end
+	ApplyCellGradientAndTexture(frame, englishClass)
+end
+
+local function OnCellStatusBarColor(frame)
+	local parent = frame:GetParent()
+	local guid = parent and parent.__unitGuid
+	if not guid or not E:NotSecretValue(guid) then return end
+	if frame.EltruismLastGuid ~= guid or not frame.EltruismClass then
+		local _, englishClass = _G.GetPlayerInfoByGUID(guid)
+		if not englishClass then return end
+		frame.EltruismLastGuid = guid
+		frame.EltruismClass = englishClass
+	end
+	ApplyCellGradientAndTexture(frame:GetStatusBarTexture(), frame.EltruismClass)
+end
+
+local function OnCellPetStatusBarColor(frame)
+	ApplyCellGradientAndTexture(frame:GetStatusBarTexture(), "NPCFRIENDLY")
+end
+
 --main function to hook/set gradient/textures/shadows
 local function hookCell(frame,region,solo,isPet)
 	--gradient/custom texture
@@ -13,68 +62,23 @@ local function hookCell(frame,region,solo,isPet)
 		if solo then
 			if not region.EltruismHook then
 				if frame and frame.SetVertexColor then
-					hooksecurefunc(frame,"SetVertexColor", function()
-						--gradient
-						if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable then
-							if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-								frame:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom(E.myclass, false, false))
-							else
-								frame:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors(E.myclass, false, false))
-							end
-						end
-						--custom texture
-						if E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-							if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.noclasstexture then
-								frame:SetTexture(ElvUI_EltreumUI:UnitframeClassTextureCustom(E.myclass))
-							else
-								frame:SetTexture(ElvUI_EltreumUI:UnitframeClassTexture(E.myclass))
-							end
-						end
-					end)
+					hooksecurefunc(frame, "SetVertexColor", OnCellSoloVertexColor)
 				end
 				--shadows
-				if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-					if E.db.ElvUI_EltreumUI.skins.shadow.raid then
-						if not region.shadow then
-							ElvUI_EltreumUI:CreateFastShadow(region)
-						end
-					end
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and E.db.ElvUI_EltreumUI.skins.shadow.raid and not region.shadow then
+					ElvUI_EltreumUI:CreateFastShadow(region)
 				end
 				region.EltruismHook = true
 			end
 		else
 			if region.unitid and not region.EltruismHook then
 				if frame and frame.SetVertexColor then
-					hooksecurefunc(frame,"SetVertexColor", function()
-						local _, englishClass = _G.UnitClass(region.unitid)
-						if not E:NotSecretValue(englishClass) then --secret class so do something else
-							return
-						end
-						--gradient
-						if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable then
-							if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-								frame:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom(englishClass, false, false))
-							else
-								frame:SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors(englishClass, false, false))
-							end
-						end
-						--custom texture
-						if E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-							if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.noclasstexture then
-								frame:SetTexture(ElvUI_EltreumUI:UnitframeClassTextureCustom(englishClass))
-							else
-								frame:SetTexture(ElvUI_EltreumUI:UnitframeClassTexture(englishClass))
-							end
-						end
-					end)
+					frame.EltruismRegion = region
+					hooksecurefunc(frame, "SetVertexColor", OnCellGroupVertexColor)
 				end
 				--shadows
-				if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-					if E.db.ElvUI_EltreumUI.skins.shadow.raid then
-						if not region.shadow then
-							ElvUI_EltreumUI:CreateFastShadow(region)
-						end
-					end
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and E.db.ElvUI_EltreumUI.skins.shadow.raid and not region.shadow then
+					ElvUI_EltreumUI:CreateFastShadow(region)
 				end
 				region.EltruismHook = true
 			end
@@ -82,66 +86,21 @@ local function hookCell(frame,region,solo,isPet)
 	else
 		if not isPet then
 			if frame and frame.SetStatusBarColor and not frame.EltruismHook then
-				hooksecurefunc(frame,"SetStatusBarColor", function()
-					if frame:GetParent().__unitGuid then
-						local _, englishClass = _G.GetPlayerInfoByGUID(frame:GetParent().__unitGuid)
-						--gradient
-						if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable then
-							if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-								frame:GetStatusBarTexture():SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom(englishClass, false, false))
-							else
-								frame:GetStatusBarTexture():SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors(englishClass, false, false))
-							end
-						end
-						--custom texture
-						if E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-							if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.noclasstexture then
-								frame:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTextureCustom(englishClass))
-							else
-								frame:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTexture(englishClass))
-							end
-						end
-					end
-				end)
+				hooksecurefunc(frame, "SetStatusBarColor", OnCellStatusBarColor)
 
 				--shadows
-				if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-					if E.db.ElvUI_EltreumUI.skins.shadow.raid then
-						if not frame:GetParent().shadow then
-							ElvUI_EltreumUI:CreateFastShadow(frame:GetParent())
-						end
-					end
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and E.db.ElvUI_EltreumUI.skins.shadow.raid and not frame:GetParent().shadow then
+					ElvUI_EltreumUI:CreateFastShadow(frame:GetParent())
 				end
 				frame.EltruismHook = true
 			end
 		else
 			if frame and frame.SetStatusBarColor and not frame.EltruismHook then
-				hooksecurefunc(frame,"SetStatusBarColor", function()
-					--gradient
-					if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable then
-						if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-							frame:GetStatusBarTexture():SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColorsCustom("NPCFRIENDLY", false, false))
-						else
-							frame:GetStatusBarTexture():SetGradient("HORIZONTAL", ElvUI_EltreumUI:GradientColors("NPCFRIENDLY", false, false))
-						end
-					end
-					--custom texture
-					if E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-						if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.noclasstexture then
-							frame:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTextureCustom("NPCFRIENDLY"))
-						else
-							frame:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTexture("NPCFRIENDLY"))
-						end
-					end
-				end)
+				hooksecurefunc(frame, "SetStatusBarColor", OnCellPetStatusBarColor)
 
 				--shadows
-				if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-					if E.db.ElvUI_EltreumUI.skins.shadow.raid then
-						if not frame:GetParent().shadow then
-							ElvUI_EltreumUI:CreateFastShadow(frame:GetParent())
-						end
-					end
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and E.db.ElvUI_EltreumUI.skins.shadow.raid and not frame:GetParent().shadow then
+					ElvUI_EltreumUI:CreateFastShadow(frame:GetParent())
 				end
 				frame.EltruismHook = true
 			end

@@ -52,10 +52,17 @@ local inspectBgCoords = {
 }
 
 --inspect bg/item quality texture
-local EltruismInspectBg = CreateFrame("Frame")
-local EltruismInspectBgTexture = EltruismInspectBg:CreateTexture("EltruismInspectBG")
-local EltruismInspectBgTextureFader = EltruismInspectBg:CreateTexture("EltruismInspectVignette")
-EltruismInspectBgTextureFader:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Vignette.tga")
+local EltruismInspectBg
+local EltruismInspectBgTexture
+local EltruismInspectBgTextureFader
+
+local function EnsureInspectBg()
+	if not EltruismInspectBg then
+		EltruismInspectBg = CreateFrame("Frame")
+		EltruismInspectBgTexture = EltruismInspectBg:CreateTexture("EltruismInspectBG")
+		EltruismInspectBgTextureFader = EltruismInspectBg:CreateTexture("EltruismInspectVignette")
+	end
+end
 
 local inspectOnShowHideHooked = false
 local inspectWrathHooked = false
@@ -371,9 +378,10 @@ function ElvUI_EltreumUI:InspectBg(unit)
 	if not IsAddOnLoaded("Blizzard_InspectUI") then return end
 
 	local skinsDB = E.db.ElvUI_EltreumUI.skins
-	EltruismInspectBg:SetParent(_G.InspectFrame)
 
 	if skinsDB.expandarmorybg then
+		EnsureInspectBg()
+		EltruismInspectBg:SetParent(_G.InspectFrame)
 		local _, englishClass, _, englishRace = _G.GetPlayerInfoByGUID(unit)
 		if (englishClass or englishRace) and _G.InspectFrame then
 			if not E.Modern and skinsDB.ilvlsinspect and not inspectOnShowHideHooked then
@@ -489,7 +497,7 @@ function ElvUI_EltreumUI:InspectBg(unit)
 				_G.InspectModelFrame.backdrop:SetAlpha(0.2)
 			end
 		end
-	else
+	elseif EltruismInspectBg then
 		EltruismInspectBgTexture:Hide()
 		EltruismInspectBgTextureFader:Hide()
 	end

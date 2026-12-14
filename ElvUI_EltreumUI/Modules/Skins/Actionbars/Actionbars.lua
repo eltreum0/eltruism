@@ -14,6 +14,7 @@ local UnitCanAttack = _G.UnitCanAttack
 local UnitCreatureType = _G.UnitCreatureType
 local InCombatLockdown = _G.InCombatLockdown
 local GetPetActionInfo = _G.GetPetActionInfo
+local GetTotemInfo = _G.GetTotemInfo
 local CreateColor = _G.CreateColor
 local next = _G.next
 local glowMin = CreateColor(1, 1, 1, 1)
@@ -521,10 +522,6 @@ function ElvUI_EltreumUI:SkillGlow()
 		if not E.Retail then
 			--classic shaman totem bar glow when totems are not active in combat
 			if E.myclass == 'SHAMAN' and E.db.ElvUI_EltreumUI.glow.enabletotem and E.db.unitframe.units.player.classbar.enable then
-				if not self.totemglowholder then
-					self.totemglowholder = CreateFrame("FRAME")
-				end
-				local totemglowholder = self.totemglowholder
 				if not self.totemglowcombatdetect then
 					self.totemglowcombatdetect = CreateFrame("FRAME")
 					self.totemglowcombatdetect:RegisterEvent('PLAYER_REGEN_DISABLED')
@@ -572,60 +569,55 @@ function ElvUI_EltreumUI:SkillGlow()
 					totem4glowcolor = {E.db.ElvUI_EltreumUI.glow.glowtotem4customcolor.r, E.db.ElvUI_EltreumUI.glow.glowtotem4customcolor.g, E.db.ElvUI_EltreumUI.glow.glowtotem4customcolor.b, 1}
 				end
 
-				local ONUPDATE_INTERVAL = 1
-				local TimeSinceLastUpdate = 0
-				local function EltruismTotemGlowOnUpdate(_, elapsed)
-					TimeSinceLastUpdate = TimeSinceLastUpdate + elapsed
-					if TimeSinceLastUpdate >= ONUPDATE_INTERVAL then
-						TimeSinceLastUpdate = 0
-						if E.db.ElvUI_EltreumUI.glow.totem1 then
-							if not _G["ElvUF_PlayerTotem2"].totemDuration then
-								if not totemglow1._EltruismGlowing then
-									ElvUI_EltreumUI:CustomGlowStart(totemglow1, totem1glowcolor, 8)
-								end
-							elseif totemglow1._EltruismGlowing then
-								ElvUI_EltreumUI:CustomGlowStop(totemglow1)
+				local totemEntries = {
+					{ frame = totemglow1, color = totem1glowcolor, slot = 1, setting = "totem1" },
+					{ frame = totemglow2, color = totem2glowcolor, slot = 2, setting = "totem2" },
+					{ frame = totemglow3, color = totem3glowcolor, slot = 3, setting = "totem3" },
+					{ frame = totemglow4, color = totem4glowcolor, slot = 4, setting = "totem4" },
+				}
+				local totemBySlot = {}
+				for i = 1, 4 do
+					totemBySlot[totemEntries[i].slot] = totemEntries[i]
+				end
+
+				local function UpdateTotemEntry(entry)
+					local glowFrame = entry.frame
+					if E.db.ElvUI_EltreumUI.glow[entry.setting] then
+						local haveTotem, _, _, duration = GetTotemInfo(entry.slot)
+						if not haveTotem or not duration or duration <= 0 then
+							if not glowFrame._EltruismGlowing then
+								ElvUI_EltreumUI:CustomGlowStart(glowFrame, entry.color, 8)
 							end
+						elseif glowFrame._EltruismGlowing then
+							ElvUI_EltreumUI:CustomGlowStop(glowFrame)
 						end
-						if E.db.ElvUI_EltreumUI.glow.totem2 then
-							if not _G["ElvUF_PlayerTotem1"].totemDuration then
-								if not totemglow2._EltruismGlowing then
-									ElvUI_EltreumUI:CustomGlowStart(totemglow2, totem2glowcolor, 8)
-								end
-							elseif totemglow2._EltruismGlowing then
-								ElvUI_EltreumUI:CustomGlowStop(totemglow2)
-							end
-						end
-						if E.db.ElvUI_EltreumUI.glow.totem3 then
-							if not _G["ElvUF_PlayerTotem3"].totemDuration then
-								if not totemglow3._EltruismGlowing then
-									ElvUI_EltreumUI:CustomGlowStart(totemglow3, totem3glowcolor, 8)
-								end
-							elseif totemglow3._EltruismGlowing then
-								ElvUI_EltreumUI:CustomGlowStop(totemglow3)
-							end
-						end
-						if E.db.ElvUI_EltreumUI.glow.totem4 then
-							if not _G["ElvUF_PlayerTotem4"].totemDuration then
-								if not totemglow4._EltruismGlowing then
-									ElvUI_EltreumUI:CustomGlowStart(totemglow4, totem4glowcolor, 8)
-								end
-							elseif totemglow4._EltruismGlowing then
-								ElvUI_EltreumUI:CustomGlowStop(totemglow4)
-							end
-						end
+					elseif glowFrame._EltruismGlowing then
+						ElvUI_EltreumUI:CustomGlowStop(glowFrame)
 					end
 				end
 
-				totemglowcombatdetect:SetScript("OnEvent", function(_, event)
+				totemglowcombatdetect:SetScript("OnEvent", function(_, event, slot)
 					if event == 'PLAYER_REGEN_DISABLED' then
-						totemglowholder:SetScript("OnUpdate", EltruismTotemGlowOnUpdate)
+						totemglowcombatdetect:RegisterEvent('PLAYER_TOTEM_UPDATE')
+						for i = 1, 4 do
+							UpdateTotemEntry(totemEntries[i])
+						end
+					elseif event == 'PLAYER_TOTEM_UPDATE' then
+						local entry = slot and totemBySlot[slot]
+						if entry then
+							UpdateTotemEntry(entry)
+						else
+							for i = 1, 4 do
+								UpdateTotemEntry(totemEntries[i])
+							end
+						end
 					elseif event == 'PLAYER_REGEN_ENABLED' then
-						totemglowholder:SetScript("OnUpdate", nil)
-						ElvUI_EltreumUI:CustomGlowStop(totemglow1)
-						ElvUI_EltreumUI:CustomGlowStop(totemglow2)
-						ElvUI_EltreumUI:CustomGlowStop(totemglow3)
-						ElvUI_EltreumUI:CustomGlowStop(totemglow4)
+						totemglowcombatdetect:UnregisterEvent('PLAYER_TOTEM_UPDATE')
+						for i = 1, 4 do
+							if totemEntries[i].frame._EltruismGlowing then
+								ElvUI_EltreumUI:CustomGlowStop(totemEntries[i].frame)
+							end
+						end
 					end
 				end)
 			end
@@ -728,33 +720,29 @@ function ElvUI_EltreumUI:SkillGlow()
 						[879] = true,
 					}
 
-					function ElvUI_EltreumUI:ClassicGlow(barName)
-						local bar = AB["handledBars"][barName]
-						if not bar or bar.EltruismProcFrame then return end
-						local procFrame = CreateFrame('frame')
-						bar.EltruismProcFrame = procFrame
-						procFrame:RegisterEvent('ACTIONBAR_UPDATE_USABLE')
-						procFrame:RegisterEvent('ACTIONBAR_UPDATE_STATE')
-						procFrame:RegisterEvent('SPELL_UPDATE_USABLE')
-						procFrame:RegisterEvent('PLAYER_TARGET_CHANGED')
-						procFrame:SetScript('OnEvent', function()
-							for i=1, _G.NUM_ACTIONBAR_BUTTONS do
-								local button = bar.buttons[i]
-								local btn = button
+					local classicGlowBars = {}
+					local classicProcFrame = CreateFrame('frame')
+					classicProcFrame:RegisterEvent('ACTIONBAR_UPDATE_USABLE')
+					classicProcFrame:RegisterEvent('ACTIONBAR_UPDATE_STATE')
+					classicProcFrame:RegisterEvent('SPELL_UPDATE_USABLE')
+					classicProcFrame:RegisterEvent('PLAYER_TARGET_CHANGED')
+					classicProcFrame:SetScript('OnEvent', function()
+						local hasTarget = UnitExists("target") and UnitCanAttack("player", "target")
+						local isPaladin = E.myclass == 'PALADIN'
+						local creatureType = (hasTarget and isPaladin) and UnitCreatureType("target") or nil
+						for barIndex = 1, #classicGlowBars do
+							local bar = classicGlowBars[barIndex]
+							for i = 1, _G.NUM_ACTIONBAR_BUTTONS do
+								local btn = bar.buttons[i]
 								local proc = btn.abilityID
-								--[[if btn.GetSpellId and btn:GetSpellId() then
-									proc = btn:GetSpellId()
-								end]]
 								if SPELL_ID[proc] then
-									local USABLE, NO_MANA = IsUsableSpell(proc)
-									local cooldowntable = GetSpellCooldown(proc)
-									local cd = cooldowntable.duration
-									--if (UnitExists("target") and UnitCanAttack("player", "target") and cd == 0 and USABLE and not NO_MANA) and btn.GetSpellId and btn:GetSpellId() == proc then
-									if (UnitExists("target") and UnitCanAttack("player", "target") and cd == 0 and USABLE and not NO_MANA) then
-										if E.myclass == 'PALADIN' then
-											if exorcism[proc] then
-												local unittype = UnitCreatureType("target")
-												if unittype == _G.PET_TYPE_DEMON or unittype == _G.BATTLE_PET_DAMAGE_NAME_4 then
+									if hasTarget then
+										local USABLE, NO_MANA = IsUsableSpell(proc)
+										local cooldowntable = GetSpellCooldown(proc)
+										local cd = cooldowntable.duration
+										if cd == 0 and USABLE and not NO_MANA then
+											if isPaladin and exorcism[proc] then
+												if creatureType == _G.PET_TYPE_DEMON or creatureType == _G.BATTLE_PET_DAMAGE_NAME_4 then
 													if not btn._EltruismGlowing then
 														ElvUI_EltreumUI:CustomGlowStart(btn, nil, 6)
 													end
@@ -764,8 +752,8 @@ function ElvUI_EltreumUI:SkillGlow()
 											elseif not btn._EltruismGlowing then
 												ElvUI_EltreumUI:CustomGlowStart(btn, nil, 6)
 											end
-										elseif not btn._EltruismGlowing then
-											ElvUI_EltreumUI:CustomGlowStart(btn, nil, 6)
+										elseif btn._EltruismGlowing then
+											ElvUI_EltreumUI:CustomGlowStop(btn)
 										end
 									elseif btn._EltruismGlowing then
 										ElvUI_EltreumUI:CustomGlowStop(btn)
@@ -774,7 +762,14 @@ function ElvUI_EltreumUI:SkillGlow()
 									ElvUI_EltreumUI:CustomGlowStop(btn)
 								end
 							end
-						end)
+						end
+					end)
+
+					function ElvUI_EltreumUI:ClassicGlow(barName)
+						local bar = AB["handledBars"][barName]
+						if not bar or bar.EltruismProcTracked then return end
+						bar.EltruismProcTracked = true
+						classicGlowBars[#classicGlowBars + 1] = bar
 					end
 
 					local classicglowframe = CreateFrame("FRAME")
@@ -843,16 +838,26 @@ function ElvUI_EltreumUI:SkillGlowPet()
 	end
 end
 --elvui function can be spammy so use event instead
-local petcdcheck = CreateFrame("FRAME")
-petcdcheck:RegisterEvent("PET_BAR_UPDATE")
-petcdcheck:RegisterEvent("PLAYER_STARTED_MOVING")
-petcdcheck:RegisterEvent("FIRST_FRAME_RENDERED")
-petcdcheck:RegisterEvent("PLAYER_LOGIN")
-petcdcheck:RegisterUnitEvent("UNIT_PET","player")
-petcdcheck:SetScript("OnEvent", function()
-	petcdcheck:UnregisterEvent("PLAYER_STARTED_MOVING")
+local petcdcheck
+function ElvUI_EltreumUI:SetupPetGlow()
+	if not E.db.ElvUI_EltreumUI.glow.enablepet or not E.private.actionbar.enable or IsAddOnLoaded("ElvUI_ActionBarMasks") then
+		if petcdcheck then
+			petcdcheck:UnregisterAllEvents()
+		end
+		return
+	end
+	if not petcdcheck then
+		petcdcheck = CreateFrame("FRAME")
+		petcdcheck:SetScript("OnEvent", function()
+			petcdcheck:UnregisterEvent("PLAYER_STARTED_MOVING")
+			ElvUI_EltreumUI:SkillGlowPet()
+		end)
+	end
+	petcdcheck:RegisterEvent("PET_BAR_UPDATE")
+	petcdcheck:RegisterEvent("PLAYER_STARTED_MOVING")
+	petcdcheck:RegisterUnitEvent("UNIT_PET", "player")
 	ElvUI_EltreumUI:SkillGlowPet()
-end)
+end
 --hooksecurefunc(AB, "UpdatePet", ElvUI_EltreumUI.SkillGlowPet)
 
 --Preview the Glow as asked by Releaf
