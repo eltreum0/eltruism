@@ -110,6 +110,60 @@ end
 
 local GlowParent = UIParent
 
+local GLOW_INTERVAL = 0.016 --~60hz cap
+local activeGlowUpdaters = {}
+local activeGlowCount = 0
+local glowTickList = {}
+local glowElapsed = 0
+local glowDriver = _G.CreateFrame("Frame", nil, GlowParent)
+glowDriver:Hide()
+
+local function RegisterGlowUpdate(frame, fn)
+	if not activeGlowUpdaters[frame] then
+		activeGlowCount = activeGlowCount + 1
+	end
+	activeGlowUpdaters[frame] = fn
+	if activeGlowCount > 0 then
+		glowDriver:Show()
+	end
+end
+
+local function UnregisterGlowUpdate(frame)
+	if activeGlowUpdaters[frame] then
+		activeGlowUpdaters[frame] = nil
+		activeGlowCount = activeGlowCount - 1
+		if activeGlowCount <= 0 then
+			activeGlowCount = 0
+			glowElapsed = 0
+			glowDriver:Hide()
+		end
+	end
+end
+
+glowDriver:SetScript("OnUpdate", function(self, elapsed)
+	glowElapsed = glowElapsed + elapsed
+	if glowElapsed < GLOW_INTERVAL then return end
+	local dt = glowElapsed
+	glowElapsed = 0
+
+	local count = 0
+	for frame in pairs(activeGlowUpdaters) do
+		count = count + 1
+		glowTickList[count] = frame
+	end
+	for i = 1, count do
+		local frame = glowTickList[i]
+		glowTickList[i] = nil
+		local fn = activeGlowUpdaters[frame]
+		if fn and frame:IsVisible() then
+			fn(frame, dt)
+		end
+	end
+	if activeGlowCount <= 0 then
+		self:Hide()
+	end
+end)
+
 local GlowMaskPool = {
 	createFunc = function(self)
 		return self.parent:CreateMaskTexture()
@@ -222,6 +276,7 @@ local function ProtectPoolRelease(pool)
 			if obj.Hide then obj:Hide() end
 			if obj.ClearAllPoints then obj:ClearAllPoints() end
 			if obj.SetScript then
+				UnregisterGlowUpdate(obj)
 				obj:SetScript("OnUpdate", nil)
 				obj:SetScript("OnHide", nil)
 			end
@@ -311,6 +366,7 @@ local function SafeReleaseFrame(pool, frame)
 	elseif not ReleaseToExternalPool(frame) then
 		frame:Hide()
 		frame:ClearAllPoints()
+		UnregisterGlowUpdate(frame)
 		frame:SetScript("OnUpdate", nil)
 		frame:SetScript("OnHide", nil)
 		local parent = frame.GetParent and frame:GetParent()
@@ -339,6 +395,7 @@ local function SafeReleaseMask(pool, mask)
 end
 
 local FramePoolResetter = function(_, frame)
+	UnregisterGlowUpdate(frame)
 	frame:SetScript("OnUpdate", nil)
 	frame:SetScript("OnHide", nil)
 	local parent = frame:GetParent()
@@ -633,8 +690,18 @@ local SetGradA
 if gradColor1.SetRGBA then
 	SetGradA = function(texture, direction, c1, c2)
 		if not texture then return end
-		local r1, g1, b1, a1 = GetColorRGBA(c1)
-		local r2, g2, b2, a2 = GetColorRGBA(c2)
+		local r1, g1, b1, a1
+		if type(c1) == "table" and c1[1] then
+			r1, g1, b1, a1 = c1[1], c1[2], c1[3], c1[4] or 1
+		else
+			r1, g1, b1, a1 = GetColorRGBA(c1)
+		end
+		local r2, g2, b2, a2
+		if type(c2) == "table" and c2[1] then
+			r2, g2, b2, a2 = c2[1], c2[2], c2[3], c2[4] or 1
+		else
+			r2, g2, b2, a2 = GetColorRGBA(c2)
+		end
 		gradColor1:SetRGBA(r1, g1, b1, a1)
 		gradColor2:SetRGBA(r2, g2, b2, a2)
 		texture:SetGradient(direction, gradColor1, gradColor2)
@@ -642,8 +709,18 @@ if gradColor1.SetRGBA then
 else
 	SetGradA = function(texture, direction, c1, c2)
 		if not texture then return end
-		local r1, g1, b1, a1 = GetColorRGBA(c1)
-		local r2, g2, b2, a2 = GetColorRGBA(c2)
+		local r1, g1, b1, a1
+		if type(c1) == "table" and c1[1] then
+			r1, g1, b1, a1 = c1[1], c1[2], c1[3], c1[4] or 1
+		else
+			r1, g1, b1, a1 = GetColorRGBA(c1)
+		end
+		local r2, g2, b2, a2
+		if type(c2) == "table" and c2[1] then
+			r2, g2, b2, a2 = c2[1], c2[2], c2[3], c2[4] or 1
+		else
+			r2, g2, b2, a2 = GetColorRGBA(c2)
+		end
 		if texture.SetGradient then
 			gradColor1.r, gradColor1.g, gradColor1.b, gradColor1.a = r1, g1, b1, a1
 			gradColor2.r, gradColor2.g, gradColor2.b, gradColor2.a = r2, g2, b2, a2
@@ -667,9 +744,19 @@ local function DeepCopy(original)
 	return copy
 end
 
-local GlowList = {}
+local GlowList
+local GlowListBuilders = {}
+local function GetGlowList()
+	if not GlowList then
+		GlowList = {}
+		for i = 1, #GlowListBuilders do
+			GlowListBuilders[i](GlowList)
+		end
+	end
+	return GlowList
+end
 lib.GetGlows = function()
-	return DeepCopy(GlowList)
+	return DeepCopy(GetGlowList())
 end
 
 ---- Border Internal Funcitons ----
@@ -3824,7 +3911,7 @@ function lib.Bling(r, options)
 	if f.SetClipsChildren then
 		f:SetClipsChildren(true)
 	end
-	f:SetScript("OnUpdate", BlingUpdate)
+	RegisterGlowUpdate(f, BlingUpdate)
 end
 
 function lib.Bling_Stop(r, key)
@@ -3839,7 +3926,8 @@ function lib.Bling_Stop(r, key)
 end
 lib.stopList["Bling"] = lib.Bling_Stop
 
-local BlingParamters = {
+tinsert(GlowListBuilders, function(list)
+	list["Bling"] = {
 	name = "Bling",
 	desc = "Creates Bling over target region",
 	default = blingTemplates.default,
@@ -4017,8 +4105,8 @@ local BlingParamters = {
 			step = 1,
 		},
 	},
-}
-GlowList["Bling"] = BlingParamters
+	}
+end)
 
 ---- Border Pulse Glow ----
 local function BorderPulseUpdate(self, elapsed)
@@ -4180,7 +4268,7 @@ end
 local function BorderPulseBlingEnd(target, expectedName)
 	if target and target.name and target.name == expectedName then
 		target:Show()
-		target:SetScript("OnUpdate", BorderPulseUpdate)
+		RegisterGlowUpdate(target, BorderPulseUpdate)
 		BorderPulseUpdate(target, 0.001)
 	end
 end
@@ -4308,7 +4396,7 @@ function lib.BorderPulse_Start(r, options)
 
 	inf.BorderSet(f)
 
-	f:SetScript("OnUpdate", BorderPulseUpdate)
+	RegisterGlowUpdate(f, BorderPulseUpdate)
 	BorderPulseUpdate(f, 0.001)
 
 	if startBling then
@@ -4341,14 +4429,15 @@ function lib.BorderPulse_Stop(r, key, force)
 	if r[hasKey and ("_Bling" .. key) or "_Bling"] then
 		lib.Bling_Stop(r, key)
 	end
-	if force or not r:IsVisible() or not f:IsVisible() or not f.inf or f:GetScript("OnUpdate") ~= BorderPulseUpdate then
+	if force or not r:IsVisible() or not f:IsVisible() or not f.inf or activeGlowUpdaters[f] ~= BorderPulseUpdate then
 		SafeReleaseFrame(GlowFramePool, f)
 	else
 		f.inf.finish = true
 	end
 end
 
-local BorderPulseParamters = {
+tinsert(GlowListBuilders, function(list)
+	list["Border Pulse Glow"] = {
 	name = "Border Pulse",
 	desc = "Creates Border Pulse glow over target region",
 	default = borderPulseTemplates.default,
@@ -4451,7 +4540,7 @@ local BorderPulseParamters = {
 			desc = "Color of annoy Bling if enabled",
 			type = "color",
 		},
-		blingOptions = BlingParamters,
+		blingOptions = list["Bling"],
 		forceStop = {
 			name = "Force stop",
 			desc = "Stops glow immediately without waiting for period end",
@@ -4489,9 +4578,8 @@ local BorderPulseParamters = {
 			step = 1,
 		},
 	},
-}
-
-GlowList["Border Pulse Glow"] = BorderPulseParamters
+	}
+end)
 
 ---- Pixel Glow ----
 local pixelTemplates = {
@@ -4875,7 +4963,7 @@ end
 local function PixelGlowBlingEnd(target, expectedName)
 	if target and target.name and target.name == expectedName then
 		target:Show()
-		target:SetScript("OnUpdate", PixelUpdate)
+		RegisterGlowUpdate(target, PixelUpdate)
 		if target.inf then
 			target.inf.dirty = true
 		end
@@ -4934,6 +5022,17 @@ function lib.PixelGlow_Start(r, colorOrOptions, N, frequency, length, th, xOffse
 		inf = {}
 		f.inf = inf
 	end
+	local sameParams = update and not inf.finish
+		and inf.N == optN
+		and inf.frequency == -optFreq
+		and inf.defaultLength == defaultLength
+		and inf.th == optTh
+		and inf.border == optBorder
+		and inf.xOffset == optXOff
+		and inf.yOffset == optYOff
+		and inf.gradient == optGrad
+		and inf.annoy == optAnnoy
+		and inf.repeatBling == optRepeatBling
 	if inf.th ~= optTh or inf.defaultLength ~= defaultLength or inf.N ~= optN then
 		inf.dirty = true
 	end
@@ -4943,6 +5042,10 @@ function lib.PixelGlow_Start(r, colorOrOptions, N, frequency, length, th, xOffse
 	inf.length = optLength
 	inf.N = optN
 	inf.frequency = -optFreq
+	inf.border = optBorder
+	inf.xOffset = optXOff
+	inf.yOffset = optYOff
+	inf.repeatBling = optRepeatBling
 	inf.annoy = optAnnoy
 	inf.annoyFrequency = optAnnoyFreq
 	inf.annoyColor = optAnnoyColor
@@ -5025,9 +5128,11 @@ function lib.PixelGlow_Start(r, colorOrOptions, N, frequency, length, th, xOffse
 		if inf.annoyFlashOptions then wipe(inf.annoyFlashOptions) end
 	end
 
-	inf.dirty = true
-	f:SetScript("OnUpdate", PixelUpdate)
-	PixelUpdate(f, 0.001)
+	RegisterGlowUpdate(f, PixelUpdate)
+	if not sameParams then
+		inf.dirty = true
+		PixelUpdate(f, 0.001)
+	end
 	if optStartBling then
 		if not update then
 			f:Hide()
@@ -5058,7 +5163,7 @@ function lib.PixelGlow_Stop(r, key, force)
 	if r[hasKey and ("_Bling" .. key) or "_Bling"] then
 		lib.Bling_Stop(r, key)
 	end
-	if force or not r:IsVisible() or not f:IsVisible() or not f.inf or f:GetScript("OnUpdate") ~= PixelUpdate then
+	if force or not r:IsVisible() or not f:IsVisible() or not f.inf or activeGlowUpdaters[f] ~= PixelUpdate then
 		SafeReleaseFrame(GlowFramePool, f)
 	elseif f.inf then
 		f.inf.finish = true
@@ -5070,7 +5175,8 @@ tinsert(lib.glowList, "Pixel Glow")
 lib.startList["Pixel Glow"] = lib.PixelGlow_Start
 lib.stopList["Pixel Glow"] = lib.PixelGlow_Stop
 
-local PixelGlowParamters = {
+tinsert(GlowListBuilders, function(list)
+	list["Pixel Glow"] = {
 	name = "Pixel Glow",
 	desc = "Creates Pixel glow over target region",
 	default = pixelTemplates.default,
@@ -5141,7 +5247,7 @@ local PixelGlowParamters = {
 			desc = "Color of annoy Bling if enabled",
 			type = "color",
 		},
-		blingOptions = BlingParamters,
+		blingOptions = list["Bling"],
 		forceStop = {
 			name = "Force stop",
 			desc = "Stops glow immediately without waiting for fade",
@@ -5187,8 +5293,8 @@ local PixelGlowParamters = {
 			step = 1,
 		},
 	},
-}
-GlowList["Pixel Glow"] = PixelGlowParamters
+	}
+end)
 
 local K_STEPS = { 1, 0.5, 0.3333333333333333, 0.25 }
 local function acUpdate(self, elapsed)
@@ -5282,6 +5388,7 @@ function lib.AutoCastGlow_Start(r, colorOrOptions, N, frequency, scale, xOffset,
 		info = {}
 		f.info = info
 	end
+	local sameParams = update and info.N == optN and info.frequency == optFreq and info.scale == optScale
 	if not update or info.scale ~= optScale or info.N ~= optN then
 		local textures = f.textures
 		for k = 1, 4 do
@@ -5299,13 +5406,15 @@ function lib.AutoCastGlow_Start(r, colorOrOptions, N, frequency, scale, xOffset,
 		f._acTimer = timer
 		f.timer = timer
 	end
-	timer[1], timer[2], timer[3], timer[4] = 0, 0, 0, 0
-	info.N = optN
-	info.frequency = optFreq
-	info.width = nil
-	info.height = nil
-	f:SetScript("OnUpdate", acUpdate)
-	acUpdate(f, 0)
+	RegisterGlowUpdate(f, acUpdate)
+	if not sameParams then
+		timer[1], timer[2], timer[3], timer[4] = 0, 0, 0, 0
+		info.N = optN
+		info.frequency = optFreq
+		info.width = nil
+		info.height = nil
+		acUpdate(f, 0)
+	end
 end
 
 function lib.AutoCastGlow_Stop(r, key)
@@ -5326,7 +5435,8 @@ lib.stopList["Autocast Shine"] = lib.AutoCastGlow_Stop
 lib.startList["AutoCast Glow"] = lib.AutoCastGlow_Start
 lib.stopList["AutoCast Glow"] = lib.AutoCastGlow_Stop
 
-local AutoCastParamters = {
+tinsert(GlowListBuilders, function(list)
+	list["AutoCast Glow"] = {
 	name = "AutoCast Glow",
 	desc = "Creates AutoCast glow over target region",
 	default = autoCastTemplates.default,
@@ -5386,8 +5496,8 @@ local AutoCastParamters = {
 			step = 1,
 		},
 	},
-}
-GlowList["AutoCast Glow"] = AutoCastParamters
+	}
+end)
 
 ---- Action Button Glow ----
 local function ButtonGlowResetter(_, frame)
@@ -5733,7 +5843,8 @@ function lib.ButtonGlow_Stop(r, force)
 	end
 end
 
-local ButtonGlowParamters = {
+tinsert(GlowListBuilders, function(list)
+	local params = {
 	name = "Blizzard Glow",
 	desc = "Creates Blizzard glow over target region",
 	default = buttonGlowTemplates.default,
@@ -5779,9 +5890,10 @@ local ButtonGlowParamters = {
 			step = 1,
 		},
 	},
-}
-GlowList["Action Button Glow"] = ButtonGlowParamters
-GlowList["Button Glow"] = ButtonGlowParamters
+	}
+	list["Action Button Glow"] = params
+	list["Button Glow"] = params
+end)
 
 tinsert(lib.glowList, "Action Button Glow")
 lib.startList["Action Button Glow"] = lib.ButtonGlow_Start
@@ -6201,7 +6313,8 @@ function lib.ProcGlow_Stop(r, key)
 	end
 end
 
-local ProcGlowParamters = {
+tinsert(GlowListBuilders, function(list)
+	list["Proc Glow"] = {
 	name = "Proc Glow",
 	desc = "Creates Blizzard proc flipbook glow over target region",
 	default = ProcGlowDefaults,
@@ -6258,8 +6371,8 @@ local ProcGlowParamters = {
 			type = "input",
 		},
 	},
-}
-GlowList["Proc Glow"] = ProcGlowParamters
+	}
+end)
 
 tinsert(lib.glowList, "Proc Glow")
 lib.startList["Proc Glow"] = lib.ProcGlow_Start
