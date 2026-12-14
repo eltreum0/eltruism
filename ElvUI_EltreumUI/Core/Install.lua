@@ -503,7 +503,9 @@ local function ApplyRoleLayout(role)
 end
 
 -- Installer Steps
-ElvUI_EltreumUI.InstallerData = {
+function ElvUI_EltreumUI:GetInstallerData()
+	if not self.InstallerData then
+		self.InstallerData = {
 	Title = ElvUI_EltreumUI.Name,
 	Name = ElvUI_EltreumUI.Name,
 	tutorialImage = 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\logo.tga',
@@ -1048,4 +1050,7 @@ ElvUI_EltreumUI.InstallerData = {
 	StepTitleWidth = 200,
 	StepTitleButtonWidth = 180,
 	StepTitleTextJustification = 'RIGHT',
-}
+		}
+	end
+	return self.InstallerData
+end

@@ -174,183 +174,168 @@ local function ApplyFilterGroups(filterLists, groups, defaultFilter)
 end
 
 --modern filter presets
-local EltruismModernEverythingBuffGroups = {
-	{ filter = EltruismModernEverythingBuffs, useBlocklist = true },
-}
-
-local EltruismModernEverythingDebuffGroups = {
-	{ filter = EltruismModernEverythingDebuffs, useBlocklist = true },
-}
-
-local EltruismModernEverythingEnemyDebuffGroups = {
-	{ filter = EltruismModernEverythingEnemyDebuffs, useBlocklist = true },
-}
-
-local EltruismModernPlayerBuffs = {
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||PLAYER||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, useBlocklist = true },
-	{ filter = 'HELPFUL||!PLAYER||!EXTERNAL_DEFENSIVE', maxDuration = 3600, useBlocklist = true },
-	{ filter = 'HELPFUL||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_IN_COMBAT', maxDuration = 300, useBlocklist = true },
-}
-
-local minimalModernTargetBossBuffs = {
-	{ filter = 'HELPFUL', candidates = { isBossOrRoleAura = true }, useBlocklist = true },
-	{ filter = 'HELPFUL||!IMPORTANT', candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT', candidates = { isBossOrRoleAura = 1 }, useBlocklist = true },
-}
-
-local minimalModernFocusBuffs = {
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
-}
-
-local minimalModernNameplatePlayerBuffs = {
-	{ filter = 'HELPFUL||BIG_DEFENSIVE' },
-	{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE' },
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', candidates = { isStealable = true }, useBlocklist = true },
-}
-
-local minimalModernNameplateNPCBuffs = {
-	{ filter = 'HELPFUL||!IMPORTANT', candidates = { isStealable = true }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT', useBlocklist = true },
-}
-
-local EltruismModernNameplateNPCBuffs = {
-	{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
-}
-
-local EltruismModernTargetBuffs = {
-	{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 3600, candidates = { isFromPlayerOrPlayerPet = true, isBossOrRoleAura = 1, isStealable = 1 } },
-	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1, isFromPlayerOrPlayerPet = 1 }, useBlocklist = true },
-}
-
-local EltruismModernFocusBuffs = {
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||RAID||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||!RAID||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
-}
-
-local EltruismModernBossBuffs = {
-	{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
-	{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!IMPORTANT', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 } },
-	{ filter = 'HELPFUL||!IMPORTANT||!RAID_IN_COMBAT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||!PLAYER||!IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
-}
-
-local EltruismModernArenaBuffs = {
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 3600, candidates = { isStealable = true }, useBlocklist = true },
-	{ filter = 'HELPFUL||RAID||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
-	{ filter = 'HELPFUL||!RAID||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
-}
-
-local EltruismModernNameplatePlayerBuffs = {
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 3600, candidates = { isStealable = true }, useBlocklist = true },
-	{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
-}
-
-local EltruismModernNameplateFriendlyBuffs = {
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
-	{ filter = 'HELPFUL||!RAID_IN_COMBAT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 3600, useBlocklist = true },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||!PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, useBlocklist = true },
-}
-
-local EltruismModernGroupBuffs = {
-	{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
-	{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', useBlocklist = true },
-}
-
-local minimalModernPlayerDebuffs = {
-	{ filter = 'HARMFUL||RAID||!CROWD_CONTROL', useBlocklist = true },
-	{ filter = EltruismModernCC, useBlocklist = true },
-	{ filter = 'HARMFUL||IMPORTANT||!RAID||!CROWD_CONTROL', useBlocklist = true },
-	{ filter = 'HARMFUL||DISPELLABLE||!RAID||!IMPORTANT||!CROWD_CONTROL', useBlocklist = true },
-}
-
-local EltruismModernEnemyDebuffs = {
-	{ filter = EltruismModernDebuff, maxDuration = 300, useBlocklist = true },
-	{ filter = EltruismModernCC, maxDuration = 300, useBlocklist = true },
-}
-
-local minimalModernEnemyDebuffs = {
-	{ filter = EltruismModernDebuff, candidates = { nameplateShowPersonal = true }, useBlocklist = true },
-	{ filter = EltruismModernCC, useBlocklist = true },
-}
-
-local minimalModernGroupDebuffs = {
-	{ filter = 'HARMFUL||RAID||!CROWD_CONTROL', useBlocklist = true },
-	{ filter = EltruismModernCC, useBlocklist = true },
-	{ filter = 'HARMFUL||RAID_PLAYER_DISPELLABLE||!RAID||!CROWD_CONTROL', useBlocklist = true },
-}
-
-local EltruismModernAuraBarPlayerFriendly = {
-	{ filter = 'HELPFUL', maxDuration = 300, useBlocklist = true },
-}
-
-local EltruismModernAuraBarPlayerEnemy = {
-	{ filter = 'HARMFUL||PLAYER', maxDuration = 300, useBlocklist = true },
-}
-
-local EltruismModernAuraBarTargetFriendly = {
-	{ filter = 'HELPFUL||PLAYER', maxDuration = 300, useBlocklist = true },
-}
-
-local minimalModernAuraBarPlayerFriendly = {
-	{ filter = 'HELPFUL||PLAYER', maxDuration = 300, useBlocklist = true },
-}
-
-local minimalModernAuraBarTargetEnemy = {
-	{ filter = EltruismModernDebuff, maxDuration = 300, candidates = { nameplateShowPersonal = true }, useBlocklist = true },
-	{ filter = EltruismModernCC, maxDuration = 300, useBlocklist = true },
-}
+local modernPresets
+local function GetModernPresets()
+	if not modernPresets then
+		modernPresets = {
+			EltruismModernEverythingBuffGroups = {
+				{ filter = EltruismModernEverythingBuffs, useBlocklist = true },
+			},
+			EltruismModernEverythingDebuffGroups = {
+				{ filter = EltruismModernEverythingDebuffs, useBlocklist = true },
+			},
+			EltruismModernEverythingEnemyDebuffGroups = {
+				{ filter = EltruismModernEverythingEnemyDebuffs, useBlocklist = true },
+			},
+			EltruismModernPlayerBuffs = {
+				{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||BIG_DEFENSIVE||PLAYER||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, useBlocklist = true },
+				{ filter = 'HELPFUL||!PLAYER||!EXTERNAL_DEFENSIVE', maxDuration = 3600, useBlocklist = true },
+				{ filter = 'HELPFUL||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_IN_COMBAT', maxDuration = 300, useBlocklist = true },
+			},
+			minimalModernTargetBossBuffs = {
+				{ filter = 'HELPFUL', candidates = { isBossOrRoleAura = true }, useBlocklist = true },
+				{ filter = 'HELPFUL||!IMPORTANT', candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||IMPORTANT', candidates = { isBossOrRoleAura = 1 }, useBlocklist = true },
+			},
+			minimalModernFocusBuffs = {
+				{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isBossOrRoleAura = true } },
+				{ filter = 'HELPFUL||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', candidates = { isBossOrRoleAura = 1 } },
+				{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
+				{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
+			},
+			minimalModernNameplatePlayerBuffs = {
+				{ filter = 'HELPFUL||BIG_DEFENSIVE' },
+				{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE' },
+				{ filter = 'HELPFUL||!BIG_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', candidates = { isStealable = true }, useBlocklist = true },
+			},
+			minimalModernNameplateNPCBuffs = {
+				{ filter = 'HELPFUL||!IMPORTANT', candidates = { isStealable = true }, useBlocklist = true },
+				{ filter = 'HELPFUL||IMPORTANT', useBlocklist = true },
+			},
+			EltruismModernNameplateNPCBuffs = {
+				{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
+				{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
+				{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
+			},
+			EltruismModernTargetBuffs = {
+				{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
+				{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
+				{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 3600, candidates = { isFromPlayerOrPlayerPet = true, isBossOrRoleAura = 1, isStealable = 1 } },
+				{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1, isFromPlayerOrPlayerPet = 1 }, useBlocklist = true },
+			},
+			EltruismModernFocusBuffs = {
+				{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
+				{ filter = 'HELPFUL||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
+				{ filter = 'HELPFUL||RAID||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||!RAID||!IMPORTANT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
+			},
+			EltruismModernBossBuffs = {
+				{ filter = 'HELPFUL', maxDuration = 300, candidates = { isBossOrRoleAura = true } },
+				{ filter = 'HELPFUL||!IMPORTANT', maxDuration = 300, candidates = { isStealable = true, isBossOrRoleAura = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1 } },
+				{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!IMPORTANT', maxDuration = 3600, candidates = { isBossOrRoleAura = 1, isStealable = 1 } },
+				{ filter = 'HELPFUL||!IMPORTANT||!RAID_IN_COMBAT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||RAID_IN_COMBAT||!PLAYER||!IMPORTANT', maxDuration = 300, candidates = { isBossOrRoleAura = 1, isStealable = 1 }, useBlocklist = true },
+			},
+			EltruismModernArenaBuffs = {
+				{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 3600, candidates = { isStealable = true }, useBlocklist = true },
+				{ filter = 'HELPFUL||RAID||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
+				{ filter = 'HELPFUL||!RAID||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
+			},
+			EltruismModernNameplatePlayerBuffs = {
+				{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||RAID_PLAYER_DISPELLABLE||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 3600, candidates = { isStealable = true }, useBlocklist = true },
+				{ filter = 'HELPFUL||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE||!RAID_PLAYER_DISPELLABLE', maxDuration = 300, candidates = { isStealable = 1 }, useBlocklist = true },
+			},
+			EltruismModernNameplateFriendlyBuffs = {
+				{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300 },
+				{ filter = 'HELPFUL||!RAID_IN_COMBAT||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 3600, useBlocklist = true },
+				{ filter = 'HELPFUL||RAID_IN_COMBAT||!PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', maxDuration = 300, useBlocklist = true },
+			},
+			EltruismModernGroupBuffs = {
+				{ filter = 'HELPFUL||BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE' },
+				{ filter = 'HELPFUL||EXTERNAL_DEFENSIVE' },
+				{ filter = 'HELPFUL||RAID_IN_COMBAT||PLAYER||!BIG_DEFENSIVE||!EXTERNAL_DEFENSIVE', useBlocklist = true },
+			},
+			minimalModernPlayerDebuffs = {
+				{ filter = 'HARMFUL||RAID||!CROWD_CONTROL', useBlocklist = true },
+				{ filter = EltruismModernCC, useBlocklist = true },
+				{ filter = 'HARMFUL||IMPORTANT||!RAID||!CROWD_CONTROL', useBlocklist = true },
+				{ filter = 'HARMFUL||DISPELLABLE||!RAID||!IMPORTANT||!CROWD_CONTROL', useBlocklist = true },
+			},
+			EltruismModernEnemyDebuffs = {
+				{ filter = EltruismModernDebuff, maxDuration = 300, useBlocklist = true },
+				{ filter = EltruismModernCC, maxDuration = 300, useBlocklist = true },
+			},
+			minimalModernEnemyDebuffs = {
+				{ filter = EltruismModernDebuff, candidates = { nameplateShowPersonal = true }, useBlocklist = true },
+				{ filter = EltruismModernCC, useBlocklist = true },
+			},
+			minimalModernGroupDebuffs = {
+				{ filter = 'HARMFUL||RAID||!CROWD_CONTROL', useBlocklist = true },
+				{ filter = EltruismModernCC, useBlocklist = true },
+				{ filter = 'HARMFUL||RAID_PLAYER_DISPELLABLE||!RAID||!CROWD_CONTROL', useBlocklist = true },
+			},
+			EltruismModernAuraBarPlayerFriendly = {
+				{ filter = 'HELPFUL', maxDuration = 300, useBlocklist = true },
+			},
+			EltruismModernAuraBarPlayerEnemy = {
+				{ filter = 'HARMFUL||PLAYER', maxDuration = 300, useBlocklist = true },
+			},
+			EltruismModernAuraBarTargetFriendly = {
+				{ filter = 'HELPFUL||PLAYER', maxDuration = 300, useBlocklist = true },
+			},
+			minimalModernAuraBarPlayerFriendly = {
+				{ filter = 'HELPFUL||PLAYER', maxDuration = 300, useBlocklist = true },
+			},
+			minimalModernAuraBarTargetEnemy = {
+				{ filter = EltruismModernDebuff, maxDuration = 300, candidates = { nameplateShowPersonal = true }, useBlocklist = true },
+				{ filter = EltruismModernCC, maxDuration = 300, useBlocklist = true },
+			},
+		}
+	end
+	return modernPresets
+end
 
 --aurabar filters
 local function ApplyAuraBarFilters(filterType)
+	local presets = filterType ~= 'ElvUI' and GetModernPresets()
 	if filterType == 'Everything' then
 		E.db["unitframe"]["units"]["target"]["aurabar"]["priority"] = EltruismEverything
 		E.db["unitframe"]["units"]["player"]["aurabar"]["priority"] = EltruismEverything
-		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["friendlyFilter"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["enemyFilter"]["filterLists"], EltruismModernEverythingDebuffGroups, 'HARMFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["friendlyFilter"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"], EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["friendlyFilter"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["enemyFilter"]["filterLists"], presets.EltruismModernEverythingDebuffGroups, 'HARMFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["friendlyFilter"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"], presets.EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
 	elseif filterType == 'Eltruism' then
 		E.db["unitframe"]["units"]["target"]["aurabar"]["priority"] = EltruismAuraTarget
 		E.db["unitframe"]["units"]["player"]["aurabar"]["priority"] = EltruismAuraPlayer
-		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["friendlyFilter"]["filterLists"], EltruismModernAuraBarPlayerFriendly, 'HELPFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["enemyFilter"]["filterLists"], EltruismModernAuraBarPlayerEnemy, 'HARMFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["friendlyFilter"]["filterLists"], EltruismModernAuraBarTargetFriendly, 'HELPFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"], EltruismModernEnemyDebuffs, 'HARMFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["friendlyFilter"]["filterLists"], presets.EltruismModernAuraBarPlayerFriendly, 'HELPFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["enemyFilter"]["filterLists"], presets.EltruismModernAuraBarPlayerEnemy, 'HARMFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["friendlyFilter"]["filterLists"], presets.EltruismModernAuraBarTargetFriendly, 'HELPFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"], presets.EltruismModernEnemyDebuffs, 'HARMFUL')
 	elseif filterType == 'Minimal' then
 		E.db["unitframe"]["units"]["target"]["aurabar"]["priority"] = minimalAura
 		E.db["unitframe"]["units"]["player"]["aurabar"]["priority"] = minimalAura
-		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["friendlyFilter"]["filterLists"], minimalModernAuraBarPlayerFriendly, 'HELPFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["enemyFilter"]["filterLists"], EltruismModernAuraBarPlayerEnemy, 'HARMFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["friendlyFilter"]["filterLists"], EltruismModernAuraBarTargetFriendly, 'HELPFUL')
-		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"], minimalModernAuraBarTargetEnemy, 'HARMFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["friendlyFilter"]["filterLists"], presets.minimalModernAuraBarPlayerFriendly, 'HELPFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["aurabar"]["enemyFilter"]["filterLists"], presets.EltruismModernAuraBarPlayerEnemy, 'HARMFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["friendlyFilter"]["filterLists"], presets.EltruismModernAuraBarTargetFriendly, 'HELPFUL')
+		ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"], presets.minimalModernAuraBarTargetEnemy, 'HARMFUL')
 	elseif filterType == 'ElvUI' then
 		ResetAuraBar(E.db["unitframe"]["units"]["player"]["aurabar"], P.unitframe.units.player.aurabar)
 		ResetAuraBar(E.db["unitframe"]["units"]["target"]["aurabar"], P.unitframe.units.target.aurabar)
@@ -359,13 +344,14 @@ end
 
 --buff filters
 local function ApplyBuffFilters(frame, filterType)
+	local presets = filterType ~= 'ElvUI' and GetModernPresets()
 	if frame == 'player' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["player"]["buffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["player"]["buffs"]["priority"] = EltruismPlayerBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["buffs"]["filterLists"], EltruismModernPlayerBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["buffs"]["filterLists"], presets.EltruismModernPlayerBuffs, 'HELPFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["player"]["buffs"]["priority"] = minimalBuffs
 			CopyFilterLists(E.db["unitframe"]["units"]["player"]["buffs"]["filterLists"], P.unitframe.units.player.buffs.filterLists)
@@ -375,52 +361,52 @@ local function ApplyBuffFilters(frame, filterType)
 	elseif frame == 'target' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["target"]["buffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["target"]["buffs"]["priority"] = EltruismTargetBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"], EltruismModernTargetBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"], presets.EltruismModernTargetBuffs, 'HELPFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["target"]["buffs"]["priority"] = minimalBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"], minimalModernTargetBossBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["buffs"]["filterLists"], presets.minimalModernTargetBossBuffs, 'HELPFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["target"]["buffs"], P.unitframe.units.target.buffs)
 		end
 	elseif frame == 'focus' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["focus"]["buffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["focus"]["buffs"]["priority"] = EltruismFocusBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["buffs"]["filterLists"], EltruismModernFocusBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["buffs"]["filterLists"], presets.EltruismModernFocusBuffs, 'HELPFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["focus"]["buffs"]["priority"] = minimalBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["buffs"]["filterLists"], minimalModernFocusBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["buffs"]["filterLists"], presets.minimalModernFocusBuffs, 'HELPFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["focus"]["buffs"], P.unitframe.units.focus.buffs)
 		end
 	elseif frame == 'boss' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["boss"]["buffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["boss"]["buffs"]["priority"] = EltruismBossBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["buffs"]["filterLists"], EltruismModernBossBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["buffs"]["filterLists"], presets.EltruismModernBossBuffs, 'HELPFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["boss"]["buffs"]["priority"] = minimalBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["buffs"]["filterLists"], minimalModernTargetBossBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["buffs"]["filterLists"], presets.minimalModernTargetBossBuffs, 'HELPFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["boss"]["buffs"], P.unitframe.units.boss.buffs)
 		end
 	elseif frame == 'arena' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["arena"]["buffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["arena"]["buffs"]["priority"] = EltruismArenaBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["buffs"]["filterLists"], EltruismModernArenaBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["buffs"]["filterLists"], presets.EltruismModernArenaBuffs, 'HELPFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["arena"]["buffs"]["priority"] = minimalBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["buffs"]["filterLists"], minimalModernNameplatePlayerBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["buffs"]["filterLists"], presets.minimalModernNameplatePlayerBuffs, 'HELPFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["arena"]["buffs"], P.unitframe.units.arena.buffs)
 		end
@@ -428,21 +414,21 @@ local function ApplyBuffFilters(frame, filterType)
 		if filterType == 'Everything' then
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["priority"] = EltruismEverything
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["priority"] = EltruismNameplateEnemyPlayerBuffs
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["priority"] = EltruismNameplateEnemyNPCBuffs
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["filterLists"], EltruismModernNameplatePlayerBuffs, 'HELPFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["filterLists"], EltruismModernNameplateNPCBuffs, 'HELPFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["buffs"]["filterLists"], EltruismModernNameplateFriendlyBuffs, 'HELPFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["FRIENDLY_NPC"]["buffs"]["filterLists"], EltruismModernNameplateFriendlyBuffs, 'HELPFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["PLAYER"]["buffs"]["filterLists"], EltruismModernPlayerBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["filterLists"], presets.EltruismModernNameplatePlayerBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["filterLists"], presets.EltruismModernNameplateNPCBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["buffs"]["filterLists"], presets.EltruismModernNameplateFriendlyBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["FRIENDLY_NPC"]["buffs"]["filterLists"], presets.EltruismModernNameplateFriendlyBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["PLAYER"]["buffs"]["filterLists"], presets.EltruismModernPlayerBuffs, 'HELPFUL')
 		elseif filterType == 'Minimal' then
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["priority"] = minimalBuffs
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["priority"] = 'Blacklist,Dispellable,TurtleBuffs'
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["filterLists"], minimalModernNameplatePlayerBuffs, 'HELPFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["filterLists"], minimalModernNameplateNPCBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["filterLists"], presets.minimalModernNameplatePlayerBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["filterLists"], presets.minimalModernNameplateNPCBuffs, 'HELPFUL')
 		elseif filterType == 'ElvUI' then
 			for i = 1, #nameplateUnits do
 				local unit = nameplateUnits[i]
@@ -452,10 +438,10 @@ local function ApplyBuffFilters(frame, filterType)
 	elseif frame == 'party' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["party"]["buffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["party"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["party"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["party"]["buffs"]["priority"] = EltruismGroupBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["party"]["buffs"]["filterLists"], EltruismModernGroupBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["party"]["buffs"]["filterLists"], presets.EltruismModernGroupBuffs, 'HELPFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["party"]["buffs"]["priority"] = minimalBuffs
 			CopyFilterLists(E.db["unitframe"]["units"]["party"]["buffs"]["filterLists"], P.unitframe.units.party.buffs.filterLists)
@@ -467,16 +453,16 @@ local function ApplyBuffFilters(frame, filterType)
 			E.db["unitframe"]["units"]["raid1"]["buffs"]["priority"] = EltruismEverything
 			E.db["unitframe"]["units"]["raid2"]["buffs"]["priority"] = EltruismEverything
 			E.db["unitframe"]["units"]["raid3"]["buffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid1"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid2"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid3"]["buffs"]["filterLists"], EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid1"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid2"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid3"]["buffs"]["filterLists"], presets.EltruismModernEverythingBuffGroups, 'HELPFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["raid1"]["buffs"]["priority"] = EltruismGroupBuffs
 			E.db["unitframe"]["units"]["raid2"]["buffs"]["priority"] = EltruismGroupBuffs
 			E.db["unitframe"]["units"]["raid3"]["buffs"]["priority"] = EltruismGroupBuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid1"]["buffs"]["filterLists"], EltruismModernGroupBuffs, 'HELPFUL')
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid2"]["buffs"]["filterLists"], EltruismModernGroupBuffs, 'HELPFUL')
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid3"]["buffs"]["filterLists"], EltruismModernGroupBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid1"]["buffs"]["filterLists"], presets.EltruismModernGroupBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid2"]["buffs"]["filterLists"], presets.EltruismModernGroupBuffs, 'HELPFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid3"]["buffs"]["filterLists"], presets.EltruismModernGroupBuffs, 'HELPFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["raid1"]["buffs"]["priority"] = minimalBuffs
 			E.db["unitframe"]["units"]["raid2"]["buffs"]["priority"] = minimalBuffs
@@ -497,29 +483,30 @@ end
 
 --debuff filters
 local function ApplyDebuffFilters(frame, filterType)
+	local presets = filterType ~= 'ElvUI' and GetModernPresets()
 	if frame == 'player' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["player"]["debuffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["debuffs"]["filterLists"], EltruismModernEverythingDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["debuffs"]["filterLists"], presets.EltruismModernEverythingDebuffGroups, 'HARMFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["player"]["debuffs"]["priority"] = EltruismPlayerDebuffs
 			CopyFilterLists(E.db["unitframe"]["units"]["player"]["debuffs"]["filterLists"], P.unitframe.units.player.debuffs.filterLists)
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["player"]["debuffs"]["priority"] = minimalDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["debuffs"]["filterLists"], minimalModernPlayerDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["player"]["debuffs"]["filterLists"], presets.minimalModernPlayerDebuffs, 'HARMFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["player"]["debuffs"], P.unitframe.units.player.debuffs)
 		end
 	elseif frame == 'target' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["target"]["debuffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["debuffs"]["filterLists"], EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["debuffs"]["filterLists"], presets.EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["target"]["debuffs"]["priority"] = EltruismTargetDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["debuffs"]["filterLists"], EltruismModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["debuffs"]["filterLists"], presets.EltruismModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["target"]["debuffs"]["priority"] = minimalDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["debuffs"]["filterLists"], minimalModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["target"]["debuffs"]["filterLists"], presets.minimalModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["target"]["debuffs"], P.unitframe.units.target.debuffs)
 			ResetAuraType(E.db["unitframe"]["units"]["target"]["auras"], P.unitframe.units.target.auras, true)
@@ -530,39 +517,39 @@ local function ApplyDebuffFilters(frame, filterType)
 	elseif frame == 'focus' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["focus"]["debuffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["debuffs"]["filterLists"], EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["debuffs"]["filterLists"], presets.EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["focus"]["debuffs"]["priority"] = EltruismFocusDebuffs
 			CopyFilterLists(E.db["unitframe"]["units"]["focus"]["debuffs"]["filterLists"], P.unitframe.units.focus.debuffs.filterLists)
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["focus"]["debuffs"]["priority"] = minimalDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["debuffs"]["filterLists"], minimalModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["focus"]["debuffs"]["filterLists"], presets.minimalModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["focus"]["debuffs"], P.unitframe.units.focus.debuffs)
 		end
 	elseif frame == 'boss' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["boss"]["debuffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["debuffs"]["filterLists"], EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["debuffs"]["filterLists"], presets.EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["boss"]["debuffs"]["priority"] = EltruismBossDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["debuffs"]["filterLists"], EltruismModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["debuffs"]["filterLists"], presets.EltruismModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["boss"]["debuffs"]["priority"] = minimalDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["debuffs"]["filterLists"], minimalModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["boss"]["debuffs"]["filterLists"], presets.minimalModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["boss"]["debuffs"], P.unitframe.units.boss.debuffs)
 		end
 	elseif frame == 'arena' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["arena"]["debuffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["debuffs"]["filterLists"], EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["debuffs"]["filterLists"], presets.EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["arena"]["debuffs"]["priority"] = EltruismArenaDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["debuffs"]["filterLists"], EltruismModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["debuffs"]["filterLists"], presets.EltruismModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["arena"]["debuffs"]["priority"] = minimalDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["debuffs"]["filterLists"], minimalModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["arena"]["debuffs"]["filterLists"], presets.minimalModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["arena"]["debuffs"], P.unitframe.units.arena.debuffs)
 		end
@@ -570,18 +557,18 @@ local function ApplyDebuffFilters(frame, filterType)
 		if filterType == 'Everything' then
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["priority"] = EltruismEverything
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["filterLists"], EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["filterLists"], EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["filterLists"], presets.EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["filterLists"], presets.EltruismModernEverythingEnemyDebuffGroups, 'HARMFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["priority"] = EltruismNameplateEnemyPlayerDebuffs
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["priority"] = EltruismNameplateEnemyNPCDebuffs
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["filterLists"], EltruismModernEnemyDebuffs, 'HARMFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["filterLists"], EltruismModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["filterLists"], presets.EltruismModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["filterLists"], presets.EltruismModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'Minimal' then
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["priority"] = minimalDebuffs
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["priority"] = "Blacklist,Personal,CCDebuffs"
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["filterLists"], minimalModernEnemyDebuffs, 'HARMFUL')
-			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["filterLists"], minimalModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["filterLists"], presets.minimalModernEnemyDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["filterLists"], presets.minimalModernEnemyDebuffs, 'HARMFUL')
 		elseif filterType == 'ElvUI' then
 			for i = 1, #nameplateUnits do
 				local unit = nameplateUnits[i]
@@ -597,13 +584,13 @@ local function ApplyDebuffFilters(frame, filterType)
 	elseif frame == 'party' then
 		if filterType == 'Everything' then
 			E.db["unitframe"]["units"]["party"]["debuffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["party"]["debuffs"]["filterLists"], EltruismModernEverythingDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["party"]["debuffs"]["filterLists"], presets.EltruismModernEverythingDebuffGroups, 'HARMFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["party"]["debuffs"]["priority"] = EltruismGroupDebuffs
 			CopyFilterLists(E.db["unitframe"]["units"]["party"]["debuffs"]["filterLists"], P.unitframe.units.party.debuffs.filterLists)
 		elseif filterType == 'Minimal' then
 			E.db["unitframe"]["units"]["party"]["debuffs"]["priority"] = minimalDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["party"]["debuffs"]["filterLists"], minimalModernGroupDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["party"]["debuffs"]["filterLists"], presets.minimalModernGroupDebuffs, 'HARMFUL')
 		elseif filterType == 'ElvUI' then
 			ResetAuraType(E.db["unitframe"]["units"]["party"]["debuffs"], P.unitframe.units.party.debuffs)
 		end
@@ -612,9 +599,9 @@ local function ApplyDebuffFilters(frame, filterType)
 			E.db["unitframe"]["units"]["raid1"]["debuffs"]["priority"] = EltruismEverything
 			E.db["unitframe"]["units"]["raid2"]["debuffs"]["priority"] = EltruismEverything
 			E.db["unitframe"]["units"]["raid3"]["debuffs"]["priority"] = EltruismEverything
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid1"]["debuffs"]["filterLists"], EltruismModernEverythingDebuffGroups, 'HARMFUL')
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid2"]["debuffs"]["filterLists"], EltruismModernEverythingDebuffGroups, 'HARMFUL')
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid3"]["debuffs"]["filterLists"], EltruismModernEverythingDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid1"]["debuffs"]["filterLists"], presets.EltruismModernEverythingDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid2"]["debuffs"]["filterLists"], presets.EltruismModernEverythingDebuffGroups, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid3"]["debuffs"]["filterLists"], presets.EltruismModernEverythingDebuffGroups, 'HARMFUL')
 		elseif filterType == 'Eltruism' then
 			E.db["unitframe"]["units"]["raid1"]["debuffs"]["priority"] = EltruismGroupDebuffs
 			E.db["unitframe"]["units"]["raid2"]["debuffs"]["priority"] = EltruismGroupDebuffs
@@ -626,9 +613,9 @@ local function ApplyDebuffFilters(frame, filterType)
 			E.db["unitframe"]["units"]["raid1"]["debuffs"]["priority"] = minimalDebuffs
 			E.db["unitframe"]["units"]["raid2"]["debuffs"]["priority"] = minimalDebuffs
 			E.db["unitframe"]["units"]["raid3"]["debuffs"]["priority"] = minimalDebuffs
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid1"]["debuffs"]["filterLists"], minimalModernGroupDebuffs, 'HARMFUL')
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid2"]["debuffs"]["filterLists"], minimalModernGroupDebuffs, 'HARMFUL')
-			ApplyFilterGroups(E.db["unitframe"]["units"]["raid3"]["debuffs"]["filterLists"], minimalModernGroupDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid1"]["debuffs"]["filterLists"], presets.minimalModernGroupDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid2"]["debuffs"]["filterLists"], presets.minimalModernGroupDebuffs, 'HARMFUL')
+			ApplyFilterGroups(E.db["unitframe"]["units"]["raid3"]["debuffs"]["filterLists"], presets.minimalModernGroupDebuffs, 'HARMFUL')
 		elseif filterType == 'ElvUI' then
 			for i = 1, #raidUnits do
 				local unit = raidUnits[i]

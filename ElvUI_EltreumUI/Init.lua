@@ -5,11 +5,20 @@ local EP = LibStub('LibElvUIPlugin-1.0')
 local addon = ...
 local _G = _G
 ElvUI_EltreumUI = E:NewModule(addon, 'AceHook-3.0', 'AceEvent-3.0', 'AceTimer-3.0', 'AceConsole-3.0')
+
+local activeLocale = (E.global and E.global.general and E.global.general.locale) or E:GetLocale()
+if activeLocale == "auto" then
+	activeLocale = E:GetLocale()
+elseif activeLocale == "enGB" then
+	activeLocale = "enUS"
+end
+ElvUI_EltreumUI.activeLocale = activeLocale
 local GetAddOnMetadata = _G.C_AddOns and _G.C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata
 local GetSpecialization = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetSpecialization or _G.GetSpecialization
 local GetSpecializationInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetSpecializationInfo or _G.GetSpecializationInfo
 local stringfind = _G.string.find
 local stringgsub = _G.string.gsub
+local CombatLogGetCurrentEventInfo = _G.CombatLogGetCurrentEventInfo
 
 --Binding
 _G.BINDING_HEADER_ELTRUISM = GetAddOnMetadata(..., 'Title')
@@ -99,6 +108,11 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 		ElvUI_EltreumUI:VersionCheckInit() --checks for old versions
 		ElvUI_EltreumUI:LoadCommands() --loads chat commands
 		ElvUI_EltreumUI:AuthorMVPDonatorIcons() -- add author/donator/mvp icons
+		ElvUI_EltreumUI:SetupChatIcons()
+		ElvUI_EltreumUI:SetupLootIconFilter()
+		ElvUI_EltreumUI:SetupSysMsgFilter()
+		ElvUI_EltreumUI:SetupKeystoneEvents()
+		ElvUI_EltreumUI:UpdateInstantLootEvents()
 		ElvUI_EltreumUI:Ace3Skin() --Ace3 Skin hook setup
 		ElvUI_EltreumUI:SetTemplateSkin() -- hook settemplate elvui skin
 		E:Delay(0, DelayedBorderSetup)
@@ -120,10 +134,15 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 		ElvUI_EltreumUI:AutoAcceptQuests() -- yet another auto accept quest thing
 		ElvUI_EltreumUI:ExpandedCharacterStats() --attempt at improving the character panel
 		ElvUI_EltreumUI:DeathSound() -- set the party/raid death sound
+		ElvUI_EltreumUI:SetupLeaderIconHooks()
 		ElvUI_EltreumUI:UpdateAllLeaderIcons() --apply custom party/raid leader, assist, and looter icons
+		ElvUI_EltreumUI:SetupRestIconHooks()
+		ElvUI_EltreumUI:SetupAltPowerHooks()
+		ElvUI_EltreumUI:PlayerCombatIcon()
 		ElvUI_EltreumUI:PlayerDeathAnimation() -- death animation
 		ElvUI_EltreumUI:DeleteItem() -- automatically type delete
 		ElvUI_EltreumUI:SkillGlow() --makes skill glow using LibEltreumGlow
+		ElvUI_EltreumUI:SetupPetGlow()
 		ElvUI_EltreumUI:HideABKeyPress() -- hide keypress if user wants
 		ElvUI_EltreumUI:Doom() -- cooldown pulse (includes portions from Doom Cooldown Pulse by discoteq)
 		ElvUI_EltreumUI:LootText() -- gets the combat text going if not enabled
@@ -178,6 +197,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 				ElvUI_EltreumUI:UpdateAllNameplateHeights()
 			end
 		end
+		ElvUI_EltreumUI:SetupNameplatePowerEvents()
 		if E.db.ElvUI_EltreumUI.dev and not E.Modern then --load dev tools if user enables
 			ElvUI_EltreumUI:DevTools()
 		end
@@ -249,7 +269,7 @@ function ElvUI_EltreumUI:FIRST_FRAME_RENDERED()
 end
 
 function ElvUI_EltreumUI:COMBAT_LOG_EVENT_UNFILTERED()
-	local _, eventType, _, _, _, _, _, _, _, destFlags = _G.CombatLogGetCurrentEventInfo()
+	local _, eventType, _, _, _, _, _, _, _, destFlags = CombatLogGetCurrentEventInfo()
 	if eventType == "UNIT_DIED" and E.db.ElvUI_EltreumUI.otherstuff.partyraiddeath.enable then
 		ElvUI_EltreumUI:RaidDeath(destFlags)
 	end
@@ -259,9 +279,9 @@ local UnitTokenFromGUID = _G.UnitTokenFromGUID
 local UnitInParty = _G.UnitInParty
 local UnitInRaid = _G.UnitInRaid
 function ElvUI_EltreumUI:UNIT_DIED(_,guid)
-	if guid and ElvUI_EltreumUI:IsThisASafeSecret(guid,true) then
+	if guid and E:NotSecretValue(guid) then
 		local UnitToken = UnitTokenFromGUID(guid) --use api from 10.0 for getting token from guid
-		if ElvUI_EltreumUI:IsThisASafeSecret(UnitToken,true) then
+		if UnitToken and E:NotSecretValue(UnitToken) then
 			if (UnitToken == "player") or (UnitToken == "pet") or UnitInParty(UnitToken) or UnitInRaid(UnitToken) then
 				ElvUI_EltreumUI:RaidDeath()
 			end
@@ -298,8 +318,8 @@ function ElvUI_EltreumUI:DUEL_FINISHED(event)
 	ElvUI_EltreumUI:CombatMusic(event)
 end
 
-function ElvUI_EltreumUI:CHAT_MSG_SYSTEM(event, ...)
-	ElvUI_EltreumUI:CombatMusic(event, ...)
+function ElvUI_EltreumUI:CHAT_MSG_SYSTEM(event, text, ...)
+	ElvUI_EltreumUI:CombatMusic(event, text, ...)
 end
 
 function ElvUI_EltreumUI:PLAYER_DEAD(event)
@@ -381,6 +401,7 @@ function ElvUI_EltreumUI:OnElvUIProfileChanged()
 	profileSkinPending = true
 	ElvUI_EltreumUI:InvalidateAuraShadows()
 	ElvUI_EltreumUI:InvalidateAuraBorders()
+	ElvUI_EltreumUI:OrientationHook()
 end
 
 function ElvUI_EltreumUI:OnElvUIUpdateEnd()
@@ -412,8 +433,17 @@ function ElvUI_EltreumUI:PLAYER_REGEN_DISABLED(event)
 	ElvUI_EltreumUI:DatatextHide(event)
 end
 
-function ElvUI_EltreumUI:UPDATE_STEALTH()
-	ElvUI_EltreumUI:StealthOptions()
+local zoneQuestPending = false
+local function RunZoneQuests()
+	zoneQuestPending = false
+	ElvUI_EltreumUI:UpdateZoneQuests()
+end
+local function ScheduleZoneQuests()
+	if not E.db.ElvUI_EltreumUI.quests.onlyCurrentZoneQuests then return end
+	if not zoneQuestPending then
+		zoneQuestPending = true
+		E:Delay(0.5, RunZoneQuests)
+	end
 end
 
 function ElvUI_EltreumUI:ZONE_CHANGED()
@@ -423,7 +453,7 @@ function ElvUI_EltreumUI:ZONE_CHANGED()
 	if E.db.ElvUI_EltreumUI.otherstuff.minimapcardinaldirections.rotate then
 		ElvUI_EltreumUI:MinimapCardinalDirectionsRotateInstance()
 	end
-	E:Delay(0.5, ElvUI_EltreumUI.UpdateZoneQuests)
+	ScheduleZoneQuests()
 end
 
 function ElvUI_EltreumUI:ZONE_CHANGED_INDOORS()
@@ -434,7 +464,7 @@ function ElvUI_EltreumUI:ZONE_CHANGED_INDOORS()
 	if E.db.ElvUI_EltreumUI.otherstuff.minimapcardinaldirections.rotate then
 		ElvUI_EltreumUI:MinimapCardinalDirectionsRotateInstance()
 	end
-	E:Delay(0.5, ElvUI_EltreumUI.UpdateZoneQuests)
+	ScheduleZoneQuests()
 end
 
 local function DelayedFriendlyNameplates()
@@ -449,17 +479,15 @@ function ElvUI_EltreumUI:ZONE_CHANGED_NEW_AREA()
 		ElvUI_EltreumUI:MinimapCardinalDirectionsRotateInstance()
 	end
 	ElvUI_EltreumUI:InstanceIndicator()
-	E:Delay(0.5, ElvUI_EltreumUI.UpdateZoneQuests)
+	ScheduleZoneQuests()
 end
 
 function ElvUI_EltreumUI:QUEST_ACCEPTED()
-	E:Delay(0.5, ElvUI_EltreumUI.UpdateZoneQuests)
+	ScheduleZoneQuests()
 end
 
 function ElvUI_EltreumUI:PLAYER_TARGET_CHANGED()
-	ElvUI_EltreumUI:NamePlateOptions()
-	ElvUI_EltreumUI:NameplatePower()
-	ElvUI_EltreumUI:NameplateModel()
+	ElvUI_EltreumUI:NamePlateClassBarAutoHide()
 	ElvUI_EltreumUI:TargetUFEffects()
 	ElvUI_EltreumUI:TargetCombatIconClass()
 	if E.db.ElvUI_EltreumUI.borders.borders and E.db.ElvUI_EltreumUI.borders.classcolor then
@@ -547,8 +575,10 @@ local function DelayedInspectBg()
 	end
 end
 function ElvUI_EltreumUI:INSPECT_READY(_,unit)
-	lastInspectUnit = unit
-	E:Delay(0, DelayedInspectBg)
+	if _G.InspectFrame and _G.InspectFrame:IsVisible() then
+		lastInspectUnit = unit
+		E:Delay(0, DelayedInspectBg)
+	end
 end
 
 function ElvUI_EltreumUI:UPDATE_PENDING_MAIL()
@@ -601,7 +631,7 @@ function ElvUI_EltreumUI:Initialize()
 			E.private.ElvUI_EltreumUI.skippedcheck = true --this is in case they skip during install, when they'll need elvui install to popup again
 		end
 		ElvUI_EltreumUI:HidePopups(5)
-		E:GetModule('PluginInstaller'):Queue(ElvUI_EltreumUI.InstallerData)
+		E:GetModule('PluginInstaller'):Queue(ElvUI_EltreumUI:GetInstallerData())
 		return
 	end
 	--register the plugin config
@@ -611,6 +641,7 @@ function ElvUI_EltreumUI:Initialize()
 	E.data.RegisterCallback(ElvUI_EltreumUI, 'OnProfileCopied', 'OnElvUIProfileChanged')
 	E.data.RegisterCallback(ElvUI_EltreumUI, 'OnProfileReset', 'OnElvUIProfileChanged')
 	ElvUI_EltreumUI:SecureHook(E, 'UpdateEnd', 'OnElvUIUpdateEnd')
+	ElvUI_EltreumUI:OrientationHook()
 	--Register Events
 	ElvUI_EltreumUI:RegisterEvent('ENCOUNTER_START') --for quests and combat music
 	ElvUI_EltreumUI:RegisterEvent('ENCOUNTER_END') --for quests and combat music
@@ -620,8 +651,8 @@ function ElvUI_EltreumUI:Initialize()
 		if E.ClassicHC then
 			ElvUI_EltreumUI:RegisterEvent('DUEL_TO_THE_DEATH_REQUESTED') --for makgora duel music
 		end
+		ElvUI_EltreumUI:RegisterEvent('CHAT_MSG_SYSTEM') --for duel music countdown
 		ElvUI_EltreumUI:RegisterEvent('DUEL_FINISHED') --for duel music
-		ElvUI_EltreumUI:RegisterEvent('CHAT_MSG_SYSTEM') --for duel music
 		ElvUI_EltreumUI:RegisterEvent('PLAYER_DEAD') --for duel music
 	end
 	ElvUI_EltreumUI:RegisterEvent('GROUP_ROSTER_UPDATE') --to store group roster in order to compare in party/raid death
@@ -630,14 +661,15 @@ function ElvUI_EltreumUI:Initialize()
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_LEVEL_UP') --for the level up skin
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_REGEN_ENABLED') --for combat music/chat hide/unitframe hide
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_REGEN_DISABLED') --for combat music/chat hide/unitframe hide
-	ElvUI_EltreumUI:RegisterEvent('UPDATE_STEALTH') --for stealth overlay
 	ElvUI_EltreumUI:RegisterEvent('ZONE_CHANGED_INDOORS') --for hiding healthbar in friendly np
 	ElvUI_EltreumUI:RegisterEvent('ZONE_CHANGED') --for hiding healthbar in friendly np
 	ElvUI_EltreumUI:RegisterEvent('ZONE_CHANGED_NEW_AREA') --for hiding healthbar in friendly np
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_TARGET_CHANGED') --for power bar and light mode texture
 	ElvUI_EltreumUI:RegisterEvent('INSPECT_READY')
 	if E.Modern then
-		ElvUI_EltreumUI:RegisterEvent('GOSSIP_SHOW') --for rogue order hall
+		if E.Retail and E.myclass == 'ROGUE' then
+			ElvUI_EltreumUI:RegisterEvent('GOSSIP_SHOW') --for rogue order hall
+		end
 		ElvUI_EltreumUI:RegisterEvent('CHALLENGE_MODE_COMPLETED') --for auto screenshot
 		ElvUI_EltreumUI:RegisterEvent('ACHIEVEMENT_EARNED') --for auto screenshot
 		if E.Retail then

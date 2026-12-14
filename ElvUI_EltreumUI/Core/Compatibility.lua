@@ -103,6 +103,9 @@ local function ConstructCompatibilityFrame()
 end
 
 local function AddButtonToCompatibilityFrame(data)
+	if not _G["EltruismCompatibilityFrame"] then
+		ConstructCompatibilityFrame()
+	end
 	_G["EltruismCompatibilityFrame"].numModules = _G["EltruismCompatibilityFrame"].numModules + 1
 
 	local leftButton = CreateFrame("Button","EltruismCompatibilityFrameLeftButton" .. _G["EltruismCompatibilityFrame"].numModules,_G["EltruismCompatibilityFrame"].scrollFrame,"UIPanelButtonTemplate, BackdropTemplate")
@@ -260,8 +263,6 @@ local function GetCheckCompatibilityFunction(targetAddonName, targetAddonLocales
 end
 
 function ElvUI_EltreumUI:CheckCompatibility()
-
-	ConstructCompatibilityFrame()
 
 	local merLoaded = IsAddOnLoaded("ElvUI_MerathilisUI")
 	local wtLoaded = IsAddOnLoaded("ElvUI_WindTools")
@@ -554,7 +555,7 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	--CheckRaiderIO(L["Dungeon Score"].."\n"..L["Flags"], L["RaiderIO Tooltip"], "db.ElvUI_EltreumUI.skins.groupfinderDungeonScore", "RaiderIO_Config","showDropDownCopyURL")
 	--CheckQuestie(L["Quests Skin"], L["Quests Skin"], "db.ElvUI_EltreumUI.skins.quests", "Questie","db.char.trackerEnabled")
 
-	if _G["EltruismCompatibilityFrame"].numModules > 0 then
+	if _G["EltruismCompatibilityFrame"] and _G["EltruismCompatibilityFrame"].numModules > 0 then
 		_G["EltruismCompatibilityFrame"]:Show()
 		ElvUI_EltreumUI:HidePopups(0)
 		E:Delay(2, function()
@@ -566,7 +567,7 @@ function ElvUI_EltreumUI:CheckCompatibility()
 			end
 		end)
 		E:Delay(9, function()
-			if _G["EltruismCompatibilityFrame"]:IsShown() and _G["MER_CompatibilityFrame"] then
+			if _G["EltruismCompatibilityFrame"] and _G["EltruismCompatibilityFrame"]:IsShown() and _G["MER_CompatibilityFrame"] then
 				_G["MER_CompatibilityFrame"]:Hide()
 			end
 		end)

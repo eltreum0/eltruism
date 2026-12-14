@@ -116,6 +116,12 @@ function ElvUI_EltreumUI:ResolutionOutline()
 	end
 end
 
+local function SetCVarIfChanged(cvar, val)
+	if tostring(GetCVar(cvar)) ~= tostring(val) then
+		SetCVar(cvar, val)
+	end
+end
+
 --turn and off blizzard combat text
 function ElvUI_EltreumUI:BlizzCombatText()
 	if not E.private.ElvUI_EltreumUI then
@@ -129,17 +135,15 @@ function ElvUI_EltreumUI:BlizzCombatText()
 	end
 	if not InCombatLockdown() then
 		if E.db.ElvUI_EltreumUI.otherstuff.blizzcombattext and not E.db.ElvUI_EltreumUI.otherstuff.blizzcombatmana then
-			SetCVar("enableFloatingCombatText", 0)
-			SetCVar("floatingCombatTextCombatHealing", 0)
-			SetCVar("floatingCombatTextCombatHealingAbsorbSelf", 0)
-			SetCVar("floatingCombatTextCombatHealingAbsorbTarget", 0)
-			SetCVar("floatingCombatTextCombatDamage", 0)
-			if E.Modern then
-				SetCVar("floatingCombatTextCombatDamage_v2", 0)
-			end
+			SetCVarIfChanged("enableFloatingCombatText", 0)
+			SetCVarIfChanged("floatingCombatTextCombatHealing", 0)
+			SetCVarIfChanged("floatingCombatTextCombatHealingAbsorbSelf", 0)
+			SetCVarIfChanged("floatingCombatTextCombatHealingAbsorbTarget", 0)
+			SetCVarIfChanged("floatingCombatTextCombatDamage", 0)
+			SetCVarIfChanged("floatingCombatTextCombatDamage_v2", 0)
 		elseif E.db.ElvUI_EltreumUI.otherstuff.blizzcombatmana then
-			SetCVar("floatingCombatTextEnergyGains", 1)
-			SetCVar("enableFloatingCombatText", 1) ----this is damage taken without this the floating resource will not work
+			SetCVarIfChanged("floatingCombatTextEnergyGains", 1)
+			SetCVarIfChanged("enableFloatingCombatText", 1) ----this is damage taken without this the floating resource will not work
 		end
 	end
 end
@@ -153,13 +157,10 @@ function ElvUI_EltreumUI:RestoreBlizzCombatText()
 		SetCVar("floatingCombatTextCombatHealingAbsorbTarget", 1)
 		SetCVar("floatingCombatTextCombatDamage", 1)
 		SetCVar("floatingCombatTextEnergyGains", 1)
-
-		if E.Modern then
-			SetCVar("floatingCombatTextCombatDamage_v2", 1)
-			SetCVar("floatingCombatTextCombatLogPeriodicSpells_v2", 1)
-			SetCVar("floatingCombatTextPetMeleeDamage_v2", 1)
-			SetCVar("floatingCombatTextPetSpellDamage_v2", 1)
-		end
+		SetCVar("floatingCombatTextCombatDamage_v2", 1)
+		SetCVar("floatingCombatTextCombatLogPeriodicSpells_v2", 1)
+		SetCVar("floatingCombatTextPetMeleeDamage_v2", 1)
+		SetCVar("floatingCombatTextPetSpellDamage_v2", 1)
 	end
 end
 
@@ -218,21 +219,21 @@ end
 
 --level difference table based on blizzard's
 local eltruismdif = {
-	["-9"] = "|cFF808080",
-	["-8"] = "|cFF008000",
-	["-7"] = "|cFF008000",
-	["-6"] = "|cFF008000",
-	["-5"] = "|cFF008000",
-	["-4"] = "|cFF008000",
-	["-3"] = "|cFF008000",
-	["-2"] = "|cFFFFFF00",
-	["-1"] = "|cFFFFFF00",
-	["0"] = "|cFFFFFF00",
-	["1"] = "|cFFFFFF00",
-	["2"] = "|cFFFFFF00",
-	["3"] = "|cFFFFA500",
-	["4"] = "|cFFA50000",
-	["5"] = "|cFFFF0000",
+	[-9] = "|cFF808080",
+	[-8] = "|cFF008000",
+	[-7] = "|cFF008000",
+	[-6] = "|cFF008000",
+	[-5] = "|cFF008000",
+	[-4] = "|cFF008000",
+	[-3] = "|cFF008000",
+	[-2] = "|cFFFFFF00",
+	[-1] = "|cFFFFFF00",
+	[0] = "|cFFFFFF00",
+	[1] = "|cFFFFFF00",
+	[2] = "|cFFFFFF00",
+	[3] = "|cFFFFA500",
+	[4] = "|cFFA50000",
+	[5] = "|cFFFF0000",
 }
 function ElvUI_EltreumUI:eltruismdif(value)
 	if value and eltruismdif[value] then
@@ -655,7 +656,8 @@ end
 
 local EltruismGameMenu = CreateFrame("Frame")
 EltruismGameMenu:RegisterEvent("PLAYER_ENTERING_WORLD")
-EltruismGameMenu:SetScript("OnEvent", function()
+EltruismGameMenu:SetScript("OnEvent", function(self)
+	self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 	if E.db.ElvUI_EltreumUI.otherstuff.gamemenu then
 		local Menubutton
 		if not _G["EltruismGameMenu"] then

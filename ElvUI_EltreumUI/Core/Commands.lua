@@ -12,7 +12,8 @@ local print = _G.print
 local strlower = _G.strlower
 local C_Container= _G.C_Container
 local GetContainerNumSlots = E.Modern and C_Container.GetContainerNumSlots or _G.GetContainerNumSlots
-local GetContainerItemInfo = E.Modern and C_Container.GetContainerItemInfo or _G.GetContainerItemInfo
+local GetContainerItemID = E.Modern and C_Container.GetContainerItemID or _G.GetContainerItemID
+local GetContainerItemLink = E.Modern and C_Container.GetContainerItemLink or _G.GetContainerItemLink
 local UseContainerItem = E.Modern and C_Container.UseContainerItem or _G.UseContainerItem
 local next = _G.next
 local SendChatMessage = _G.C_ChatInfo and _G.C_ChatInfo.SendChatMessage or _G.SendChatMessage
@@ -119,7 +120,7 @@ end
 local musicplaying = false
 function ElvUI_EltreumUI:RunCommands(message)
 	if message == 'installer' or message == 'install' or message == 'setup' then
-		E:GetModule('PluginInstaller'):Queue(ElvUI_EltreumUI.InstallerData)
+		E:GetModule('PluginInstaller'):Queue(ElvUI_EltreumUI:GetInstallerData())
 	elseif message == 'loot' then
 		--_G.CombatText:AddMessage(message, scrollFunction, r, g, b, displayType, isStaggered)
 		if E.db.ElvUI_EltreumUI.loot.loottext.enable then
@@ -507,13 +508,9 @@ local function updateKeys()
 	for bag = 0, NUM_BAG_SLOTS do
 		local bagSlots = GetContainerNumSlots(bag)
 		for slot = 1, bagSlots do
-			local containerInfo = GetContainerItemInfo(bag, slot)
-			if containerInfo then
-				local itemLink = containerInfo.hyperlink
-				local itemID = containerInfo.itemID
-				if itemID and ids[itemID] then
-					keys[itemID] = itemLink
-				end
+			local itemID = GetContainerItemID(bag, slot)
+			if itemID and ids[itemID] then
+				keys[itemID] = GetContainerItemLink(bag, slot)
 			end
 		end
 	end
@@ -528,10 +525,6 @@ local function linkKeys(channel)
 end
 function ElvUI_EltreumUI:Keys(event,message)
 	if not E.Retail then return end
-	if event == 'BAG_UPDATE_DELAYED' then
-		updateKeys()
-		return
-	end
 	if message == nil or not ElvUI_EltreumUI:IsThisASafeSecret(message,true) then
 		return
 	end
@@ -544,10 +537,6 @@ end
 
 --frame to update using events
 local keyframe = CreateFrame("FRAME")
-keyframe:RegisterEvent("BAG_UPDATE_DELAYED")
-keyframe:RegisterEvent("CHAT_MSG_GUILD")
-keyframe:RegisterEvent("CHAT_MSG_PARTY_LEADER")
-keyframe:RegisterEvent("CHAT_MSG_PARTY")
 keyframe:SetScript("OnEvent", function(_,event, message)
 	if E.Retail and E.db.ElvUI_EltreumUI.otherstuff.mpluskeys then
 		ElvUI_EltreumUI:Keys(event, message)
@@ -556,25 +545,43 @@ keyframe:SetScript("OnEvent", function(_,event, message)
 	end
 end)
 
+local function OnChallengesKeystoneShow()
+	for bag = 0, NUM_BAG_SLOTS do
+		local bagSlots = GetContainerNumSlots(bag)
+		for slot = 1, bagSlots do
+			local itemID = GetContainerItemID(bag, slot)
+			if itemID and ids[itemID] then
+				UseContainerItem(bag, slot)
+			end
+		end
+	end
+end
+
 local keystone = CreateFrame("FRAME")
-keystone:RegisterEvent("ADDON_LOADED")
 keystone:SetScript("OnEvent", function(_,_,addon)
 	if (addon == "Blizzard_ChallengesUI" or IsAddOnLoaded("Blizzard_ChallengesUI")) and E.db.ElvUI_EltreumUI.otherstuff.mpluskeys then
 		keystone:UnregisterAllEvents()
-		if _G.ChallengesKeystoneFrame then
-			_G.ChallengesKeystoneFrame:HookScript("OnShow", function()
-				for bag = 0, NUM_BAG_SLOTS do
-					local bagSlots = GetContainerNumSlots(bag)
-					for slot = 1, bagSlots do
-						local containerInfo = GetContainerItemInfo(bag, slot)
-						if containerInfo and containerInfo.itemID then
-							if ids[containerInfo.itemID] then
-								UseContainerItem(bag, slot)
-							end
-						end
-					end
-				end
-			end)
+		if _G.ChallengesKeystoneFrame and not _G.ChallengesKeystoneFrame.EltruismKeyHooked then
+			_G.ChallengesKeystoneFrame:HookScript("OnShow", OnChallengesKeystoneShow)
+			_G.ChallengesKeystoneFrame.EltruismKeyHooked = true
 		end
 	end
 end)
+
+function ElvUI_EltreumUI:SetupKeystoneEvents()
+	keyframe:UnregisterAllEvents()
+	keystone:UnregisterAllEvents()
+	if E.Retail and E.db.ElvUI_EltreumUI.otherstuff.mpluskeys then
+		keyframe:RegisterEvent("CHAT_MSG_GUILD")
+		keyframe:RegisterEvent("CHAT_MSG_PARTY_LEADER")
+		keyframe:RegisterEvent("CHAT_MSG_PARTY")
+		if IsAddOnLoaded("Blizzard_ChallengesUI") then
+			if _G.ChallengesKeystoneFrame and not _G.ChallengesKeystoneFrame.EltruismKeyHooked then
+				_G.ChallengesKeystoneFrame:HookScript("OnShow", OnChallengesKeystoneShow)
+				_G.ChallengesKeystoneFrame.EltruismKeyHooked = true
+			end
+		else
+			keystone:RegisterEvent("ADDON_LOADED")
+		end
+	end
+end
