@@ -1,4 +1,5 @@
 local E, L = unpack(ElvUI)
+ElvUI_EltreumUI.L = E.Libs.ACL:GetLocale('ElvUI', ElvUI_EltreumUI.activeLocale)
 
 if not E.private.ElvUI_EltreumUI then return end
 if not E.private.ElvUI_EltreumUI.install_version then return end

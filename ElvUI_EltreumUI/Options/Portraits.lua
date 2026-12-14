@@ -1,5 +1,5 @@
 local E, _, _, P = unpack(ElvUI)
-local L = E.Libs.ACL:GetLocale('ElvUI', E.global.general.locale)
+local L = ElvUI_EltreumUI.L
 local _G = _G
 local pairs = _G.pairs
 

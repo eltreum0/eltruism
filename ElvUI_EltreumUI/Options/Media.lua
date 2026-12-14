@@ -1,5 +1,5 @@
 local E = unpack(ElvUI)
-local L = E.Libs.ACL:GetLocale('ElvUI', E.global.general.locale)
+local L = ElvUI_EltreumUI.L
 local _G = _G
 
 -- Eltruism media options
@@ -81,7 +81,7 @@ function ElvUI_EltreumUI:MediaOptions()
 		["6"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Dead\\dead6',':20:20'),
 		["7"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Dead\\dead7',':20:20'),
 		["NONE"] = L["None"],
-	}, false, nil, function() return E.db.ElvUI_EltreumUI.otherstuff.deadtagicon end, function(_,value) E.db.ElvUI_EltreumUI.otherstuff.deadtagicon = _G.tostring(value) end)
+	}, false, nil, function() return E.db.ElvUI_EltreumUI.otherstuff.deadtagicon end, function(_,value) E.db.ElvUI_EltreumUI.otherstuff.deadtagicon = _G.tostring(value) ElvUI_EltreumUI:UpdateIconTagTextures() end)
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.dead.args.deadiconpick.style = "radio"
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.dc = E.Libs.ACH:Group("[eltruism:dc]", nil, 2)
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.dc.args.description1 = E.Libs.ACH:Description(L["Customize the Disconnected Icons"], 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
@@ -93,7 +93,7 @@ function ElvUI_EltreumUI:MediaOptions()
 		["5"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Disconnect\\dc5',':20:20'),
 		["6"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Disconnect\\dc6',':20:20'),
 		["NONE"] = L["None"],
-	}, false, nil, function() return E.db.ElvUI_EltreumUI.otherstuff.dctagicon end, function(_,value) E.db.ElvUI_EltreumUI.otherstuff.dctagicon = _G.tostring(value) end)
+	}, false, nil, function() return E.db.ElvUI_EltreumUI.otherstuff.dctagicon end, function(_,value) E.db.ElvUI_EltreumUI.otherstuff.dctagicon = _G.tostring(value) ElvUI_EltreumUI:UpdateIconTagTextures() end)
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.dc.args.dciconpick.style = "radio"
 
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.ghost = E.Libs.ACH:Group(L["Ghost"], nil, 2)
@@ -106,6 +106,6 @@ function ElvUI_EltreumUI:MediaOptions()
 		["5"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Ghost\\ghost5',':20:20'),
 		["6"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Ghost\\ghost6',':20:20'),
 		["NONE"] = L["None"],
-	}, false, nil, function() return E.db.ElvUI_EltreumUI.otherstuff.ghosttagicon end, function(_,value) E.db.ElvUI_EltreumUI.otherstuff.ghosttagicon = _G.tostring(value) ElvUI_EltreumUI:UpdateCachedHealthTagTextures() end)
+	}, false, nil, function() return E.db.ElvUI_EltreumUI.otherstuff.ghosttagicon end, function(_,value) E.db.ElvUI_EltreumUI.otherstuff.ghosttagicon = _G.tostring(value) ElvUI_EltreumUI:UpdateCachedHealthTagTextures() ElvUI_EltreumUI:UpdateIconTagTextures() end)
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.ghost.args.ghosticonpick.style = "radio"
 end

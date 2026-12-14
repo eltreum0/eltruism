@@ -1,3 +1,4 @@
+if ElvUI_EltreumUI.activeLocale ~= "zhTW" then return end
 local L = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "zhTW")
 if not L then return end
 

@@ -1,3 +1,4 @@
+if ElvUI_EltreumUI.activeLocale ~= "deDE" then return end
 local L = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "deDE") -- German localization by Khornan | Dlarge
 if not L then return end
 

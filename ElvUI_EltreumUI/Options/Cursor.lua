@@ -1,5 +1,5 @@
 local E, _, _, P = unpack(ElvUI)
-local L = E.Libs.ACL:GetLocale('ElvUI', E.global.general.locale)
+local L = ElvUI_EltreumUI.L
 local _G = _G
 local GetCVar = _G.C_CVar and _G.C_CVar.GetCVar or _G.GetCVar
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar

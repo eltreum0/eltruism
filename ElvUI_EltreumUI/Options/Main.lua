@@ -1,5 +1,5 @@
 local E = unpack(ElvUI)
-local L = E.Libs.ACL:GetLocale('ElvUI', E.global.general.locale)
+local L = ElvUI_EltreumUI.L
 local _G = _G
 local tinsert = _G.table.insert
 local tconcat = _G.table.concat
@@ -167,7 +167,10 @@ local function HideLogo(button)
 	ResetLogo(button.obj)
 end
 
-do
+local logoWidgetRegistered = false
+local function RegisterEltruismLogoWidget()
+	if logoWidgetRegistered then return end
+	logoWidgetRegistered = true
 	local methods = {
 		OnAcquire = function(self)
 			self:SetWidth(200)
@@ -233,6 +236,7 @@ end
 
 -- Eltruism ingame options
 function ElvUI_EltreumUI:Configtable()
+	RegisterEltruismLogoWidget()
 	--Author list
 	local AUTHORS = {
 		E:TextGradient("Eltreum", 0.50, 0.70, 1, 0.67, 0.95, 1),
@@ -480,7 +484,7 @@ function ElvUI_EltreumUI:Configtable()
 	ElvUI_EltreumUI.Options.args.help.args.setup.args.q1 = E.Libs.ACH:Group(E:TextGradient(L["How do I set up a new character or alt?"], 0.50, 0.70, 1, 0.67, 0.95, 1), nil, 1)
 	ElvUI_EltreumUI.Options.args.help.args.setup.args.q1.inline = true
 	ElvUI_EltreumUI.Options.args.help.args.setup.args.q1.args.answer = E.Libs.ACH:Description(L["On a new character, it is recommended to either run the Eltruism installer (/eltruism setup or Eltruism > Installer), or select/import an existing profile first and then type /eltruism newchar.\nThe /eltruism newchar command runs Chat Setup, applies Eltruism CVars, and imports the Edit Mode layout on the current character."], 1)
-	ElvUI_EltreumUI.Options.args.help.args.setup.args.q1.args.installer = E.Libs.ACH:Execute(L["Launch Eltruism Installer"], L["Launches the Eltruism install prompt"], 2, function() E:GetModule('PluginInstaller'):Queue(ElvUI_EltreumUI.InstallerData) E:ToggleOptions() end, nil, false, "double")
+	ElvUI_EltreumUI.Options.args.help.args.setup.args.q1.args.installer = E.Libs.ACH:Execute(L["Launch Eltruism Installer"], L["Launches the Eltruism install prompt"], 2, function() E:GetModule('PluginInstaller'):Queue(ElvUI_EltreumUI:GetInstallerData()) E:ToggleOptions() end, nil, false, "double")
 	ElvUI_EltreumUI.Options.args.help.args.setup.args.q1.args.newchar = E.Libs.ACH:Execute(L["Run New Character Setup"], nil, 3, function() ElvUI_EltreumUI:RunCommands('newchar') end, nil, true, "double")
 
 	ElvUI_EltreumUI.Options.args.help.args.setup.args.q2 = E.Libs.ACH:Group(E:TextGradient(L["How do I update or reset Eltruism settings after an addon update?"], 0.50, 0.70, 1, 0.67, 0.95, 1), nil, 2)

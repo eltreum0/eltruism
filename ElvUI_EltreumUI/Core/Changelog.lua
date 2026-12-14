@@ -1,5 +1,5 @@
 local E = unpack(ElvUI)
-local L = E.Libs.ACL:GetLocale('ElvUI', E.global.general.locale)
+local L = ElvUI_EltreumUI.L
 
 -- Eltruism Changelog
 function ElvUI_EltreumUI:Changelog()

@@ -1,3 +1,4 @@
+if ElvUI_EltreumUI.activeLocale ~= "ruRU" then return end
 local L = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "ruRU")
 if not L then return end
 --Translator ZamestoTV

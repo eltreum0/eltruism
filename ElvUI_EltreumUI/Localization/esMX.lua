@@ -1,5 +1,7 @@
-local pairs = _G.pairs
-local L = {}
+local activeLocale = ElvUI_EltreumUI.activeLocale
+if activeLocale ~= "esMX" and activeLocale ~= "esES" then return end
+local L = ElvUI[1].Libs.ACL:NewLocale("ElvUI", activeLocale)
+if not L then return end
 
 L["|cffFF0000WARNING:|r This can be a very demanding feature, it's not recommended to use models for performance."] = "|cffFF0000ADVERTENCIA:|r Esta puede ser una característica muy exigente, no se recomienda utilizar modelos por razones de rendimiento."
 L["!key Chat Command"] = "!key comando de chat"
@@ -1864,17 +1866,3 @@ L["Hide Main Hand Swing Timer"] = "Ocultar temporizador de mano principal"
 L["Hides the Blizzard Main Hand Swing Timer when no swing timer is active"] = "Oculta el temporizador de mano principal de Blizzard cuando no hay ningún temporizador activo"
 L["Hide Off Hand Swing Timer"] = "Ocultar temporizador de mano secundaria"
 L["Hides the Blizzard Off Hand Swing Timer when no swing timer is active"] = "Oculta el temporizador de mano secundaria de Blizzard cuando no hay ningún temporizador activo"
-
-local L_esMX = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "esMX")
-if L_esMX then
-	for k, v in pairs(L) do
-		L_esMX[k] = v
-	end
-end
-
-local L_esES = ElvUI[1].Libs.ACL:NewLocale("ElvUI", "esES")
-if L_esES then
-	for k, v in pairs(L) do
-		L_esES[k] = v
-	end
-end
