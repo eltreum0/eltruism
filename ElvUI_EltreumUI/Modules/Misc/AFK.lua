@@ -109,11 +109,20 @@ function ElvUI_EltreumUI:PreviewAFKMusic()
 end
 
 --add Eltruism logo to elvui afk screen
-local EltruismAFKLogoTexture = _G.ElvUIAFKFrame:CreateTexture()
-local EltruismAFKVignette = CreateFrame("Frame", "EltruismAFKVignette", E.UIParent)
-local EltruismAFKVignetteTexture = EltruismAFKVignette:CreateTexture()
-local EltruismAFKClassTexture = _G.ElvUIAFKFrame.bottom:CreateTexture()
-local ClassCrestFrameTexture = _G.ElvUIAFKFrame:CreateTexture("EltruismClassCrestAFK")
+local EltruismAFKLogoTexture
+local EltruismAFKVignette
+local EltruismAFKVignetteTexture
+local EltruismAFKClassTexture
+local ClassCrestFrameTexture
+
+local function EnsureAFKLogoObjects()
+	if EltruismAFKVignette then return end
+	EltruismAFKLogoTexture = _G.ElvUIAFKFrame:CreateTexture()
+	EltruismAFKVignette = CreateFrame("Frame", "EltruismAFKVignette", E.UIParent)
+	EltruismAFKVignetteTexture = EltruismAFKVignette:CreateTexture()
+	EltruismAFKClassTexture = _G.ElvUIAFKFrame.bottom:CreateTexture()
+	ClassCrestFrameTexture = _G.ElvUIAFKFrame:CreateTexture("EltruismClassCrestAFK")
+end
 
 local classIcons = {
 	["WARRIOR"] = "Interface/Addons/ElvUI_EltreumUI/Media/Textures/Classes/128/WarriorShadow",
@@ -133,6 +142,7 @@ local classIcons = {
 
 function ElvUI_EltreumUI:AFKLogo()
 	if E.db.general.afk and E.db.ElvUI_EltreumUI.otherstuff.afklogo then
+		EnsureAFKLogoObjects()
 
 		--add shadows
 		if _G.ElvUIAFKFrame and _G.ElvUIAFKFrame.bottom and not _G.ElvUIAFKFrame.bottom.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then

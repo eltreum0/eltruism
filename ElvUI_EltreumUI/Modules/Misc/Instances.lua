@@ -31,6 +31,23 @@ local AllowedInstances = {
 	["scenario"] = true,
 }
 
+local function HideMinimapDifficultyChildren(...)
+	for i = 1, select("#", ...) do
+		local v = select(i, ...)
+		if v then
+			if v.Instance then
+				v:SetAlpha(0)
+			end
+			if v.HeroicTexture then
+				v:SetAlpha(0)
+			end
+			if v.ChallengeModeTexture then
+				v:SetAlpha(0)
+			end
+		end
+	end
+end
+
 function ElvUI_EltreumUI:InstanceIndicator()
 	if not E.private.ElvUI_EltreumUI then return end
 	if not E.private.ElvUI_EltreumUI.install_version then return end
@@ -299,40 +316,6 @@ function ElvUI_EltreumUI:InstanceIndicator()
 			end
 		end
 
-		if _G["MiniMapInstanceDifficulty"] and (_G["MiniMapInstanceDifficulty"]:IsShown() or _G["MiniMapInstanceDifficulty"]:GetAlpha() == 1) then
-			_G["MiniMapInstanceDifficulty"]:SetAlpha(0)
-		end
-
-		if _G["MinimapCluster"] and _G["MinimapCluster"].InstanceDifficulty then
-			_G["MinimapCluster"].InstanceDifficulty:Hide()
-			_G["MinimapCluster"].InstanceDifficulty:SetAlpha(0)
-		end
-
-		if E.Retail then
-			if _G["MiniMapChallengeMode"] and (_G["MiniMapChallengeMode"]:IsShown() or _G["MiniMapChallengeMode"]:GetAlpha() == 1) then
-				_G["MiniMapChallengeMode"]:SetAlpha(0)
-			end
-			if _G["GuildInstanceDifficulty"] then
-				_G["GuildInstanceDifficulty"]:SetAlpha(0)
-				if _G["GuildInstanceDifficulty"]:IsShown() then
-					instancedifficulty.Text:SetText(backuptext.." "..E.db.ElvUI_EltreumUI.skins.instances.guild)
-				end
-			end
-			for i = 1, _G["Minimap"]:GetNumChildren() do
-				local v = select(i, _G["Minimap"]:GetChildren())
-				 if v then
-					if v.Instance then
-						v:SetAlpha(0)
-					end
-					if v.HeroicTexture then
-						v:SetAlpha(0)
-					end
-					if v.ChallengeModeTexture then
-						v:SetAlpha(0)
-					end
-				end
-			end
-		end
 		instancedifficulty:Show()
 	elseif AllowedInstances[instanceType] and garrisons[mapID] then
 		instancedifficulty:Hide()
@@ -354,24 +337,11 @@ function ElvUI_EltreumUI:InstanceIndicator()
 		end
 		if _G["GuildInstanceDifficulty"] then
 			_G["GuildInstanceDifficulty"]:SetAlpha(0)
-			if _G["GuildInstanceDifficulty"]:IsShown() then
+			if backuptext and _G["GuildInstanceDifficulty"]:IsShown() then
 				instancedifficulty.Text:SetText(backuptext.." "..E.db.ElvUI_EltreumUI.skins.instances.guild)
 			end
 		end
-		for i = 1, _G["Minimap"]:GetNumChildren() do
-			local v = select(i, _G["Minimap"]:GetChildren())
-			 if v then
-				if v.Instance then
-					v:SetAlpha(0)
-				end
-				if v.HeroicTexture then
-					v:SetAlpha(0)
-				end
-				if v.ChallengeModeTexture then
-					v:SetAlpha(0)
-				end
-			end
-		end
+		HideMinimapDifficultyChildren(_G["Minimap"]:GetChildren())
 	end
 
 	--confirm its instance because once again the zone_changed event is not reliable when changing into and out of places like the garrison

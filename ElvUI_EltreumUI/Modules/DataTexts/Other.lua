@@ -46,36 +46,32 @@ local function EltruismHonorDatatext(dt)
 end
 DT:RegisterDatatext(format('Eltruism Honor/%s Points', (E.Retail and 'Conquest') or (E.Classic and _G.RANK) or (E.Forever and _G.RANK) or 'Arena'), CURRENCY, {'CHAT_MSG_CURRENCY', 'CURRENCY_DISPLAY_UPDATE', 'PLAYER_PVP_KILLS_CHANGED'}, EltruismHonorDatatext, nil, nil, nil, nil, E.Retail and L["Eltruism Honor/Conquest Points"] or L["Eltruism Honor/Arena Points"])
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------honor datatext
+--these locales use different words for the method and for loot in general, so grab their method words
+local lootword = _G.LOOT
+if E.locale == "zhCN" or E.locale == "zhTW" then
+	lootword = "分配方式"
+elseif E.locale == "itIT" then
+	lootword = "Predazione"
+end
+local lootMethodLabels = {
+	freeforall = gsub(_G.LOOT_FREE_FOR_ALL, lootword, ""),
+	roundrobin = gsub(_G.LOOT_ROUND_ROBIN, lootword, ""),
+	group = gsub(_G.LOOT_GROUP_LOOT, lootword, ""),
+	needbeforegreed = gsub(_G.LOOT_NEED_BEFORE_GREED, lootword, ""),
+	master = gsub(_G.LOOT_MASTER_LOOTER, lootword, ""),
+	personalloot = gsub(_G.LOOT_PERSONAL_LOOT, lootword, ""),
+}
 local function EltruismLootMethod(dt)
-	--these locales use different words for the method and for loot in general, so grab their method words
-	local lootword = _G.LOOT
-	if E.locale == "zhCN" then
-		lootword = "分配方式"
-	elseif E.locale == "zhTW" then
-		lootword = "分配方式"
-	elseif E.locale == "itIT" then
-		lootword = "Predazione"
-	end
-
+	local label
 	if IsInGroup() then
 		local method = GetLootMethod()
 		if not method then return end
-		if method == "freeforall" then
-			dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, gsub(_G.LOOT_FREE_FOR_ALL,lootword,""))
-		elseif method == "roundrobin" then
-			dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, gsub(_G.LOOT_ROUND_ROBIN,lootword,""))
-		elseif method == "group" then
-			dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, gsub(_G.LOOT_GROUP_LOOT,lootword,""))
-		elseif method == "needbeforegreed" then
-			dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, gsub(_G.LOOT_NEED_BEFORE_GREED,lootword,""))
-		elseif method == "master" then
-			dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, gsub(_G.	LOOT_MASTER_LOOTER,lootword,""))
-		elseif method == "personalloot" then
-			dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, gsub(_G.LOOT_PERSONAL_LOOT,lootword,""))
-		end
+		label = lootMethodLabels[method]
+		if not label then return end
 	else
-		dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, gsub(_G.LOOT_PERSONAL_LOOT,lootword,""))
+		label = lootMethodLabels.personalloot
 	end
+	dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, label)
 end
 DT:RegisterDatatext('Eltruism Loot Method', nil, {'PARTY_LOOT_METHOD_CHANGED', 'GROUP_ROSTER_UPDATE', 'GROUP_JOINED'}, EltruismLootMethod, nil, nil, nil, nil, L["Eltruism Loot Method"])
 

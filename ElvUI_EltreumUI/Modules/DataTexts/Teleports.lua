@@ -24,10 +24,15 @@ local IsUsableItem = _G.C_Item and _G.C_Item.IsUsableItem or _G.IsUsableItem
 local hsIsReady = true
 local C_Map = _G.C_Map
 local InCombatLockdown = _G.InCombatLockdown
+local wipe = _G.wipe
+local tinsert = _G.table.insert
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------hearthstone/tp item datatext
 --based yet again on elvui config
 --most from https://www.wowhead.com/item=6948/hearthstone#comments
-local TeleportsItems = {
+local TeleportsItems
+local function GetTeleportsItems()
+	if not TeleportsItems then
+		TeleportsItems = {
 	6948, --hearthstone
 	22630, --atiesh-greatstaff-of-the-guardian
 	22631, --atiesh-greatstaff-of-the-guardian
@@ -143,8 +148,15 @@ local TeleportsItems = {
 	17907, --frostwolf-insignia-rank-4
 	17908, --frostwolf-insignia-rank-5
 	17909, --frostwolf-insignia-rank-6
-}
-local TeleportsSpells = {
+		}
+	end
+	return TeleportsItems
+end
+
+local TeleportsSpells
+local function GetTeleportsSpells()
+	if not TeleportsSpells then
+		TeleportsSpells = {
 	556, --astral-recall
 	50977, --death-gate
 	126892, --zen-pilgrimage
@@ -198,8 +210,15 @@ local TeleportsSpells = {
 	432254, --path-of-the-primal-prison
 	432257, --path-of-the-bitter-legacy
 	432258, --path-of-the-scorching-dream
-}
-local texturePaths = {
+		}
+	end
+	return TeleportsSpells
+end
+
+local texturePaths
+local function GetTexturePaths()
+	if not texturePaths then
+		texturePaths = {
 	["6948"] = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Warcraft3Hearthstone.tga", --hearthstone
 	["22630"] = "Interface\\Icons\\inv_staff_medivh.blp", --atiesh-greatstaff-of-the-guardian
 	["22631"] = "Interface\\Icons\\inv_staff_medivh.blp", --atiesh-greatstaff-of-the-guardian
@@ -362,8 +381,15 @@ local texturePaths = {
 	["246565"] = "Interface\\Icons\\spell_holy_circleofrenewal_shadow", --cosmic-hearthstone
 	--["1233637"] = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Housing.tga", --teleport home
 	["260221"] = "Interface\\Icons\\spell_holy_surgeoflight", --naarus-embrace
-}
-local hearthstones = {
+		}
+	end
+	return texturePaths
+end
+
+local hearthstones
+local function GetHearthstones()
+	if not hearthstones then
+		hearthstones = {
 	["6948"] = true, --hearthstone
 	["54452"] = true, --ethereal-portal
 	["93672"] = true, --dark-portal
@@ -381,7 +407,10 @@ local hearthstones = {
 	["236687"] = true, --explosive-hearthstone
 	["246565"] = true, --cosmic-hearthstone
 	["260221"] = true, --naarus-embrace
-}
+		}
+	end
+	return hearthstones
+end
 
 local function SpellCooldown(spellID)
 	local cooldownData = GetSpellCooldown(spellID)
@@ -394,9 +423,9 @@ end
 
 function ElvUI_EltreumUI:GetTeleportSpells()
 	if E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "SPELL" then
-		return TeleportsSpells
+		return GetTeleportsSpells()
 	else
-		return TeleportsItems
+		return GetTeleportsItems()
 	end
 end
 --the maw to avoid cypher showing up everywhere
@@ -407,214 +436,190 @@ local mawIDs = {
 	["2456"] = true,
 	["2364"] = true,
 }
-local teleportupdate = CreateFrame("FRAME")
+local teleportupdate
 local TimeSinceLastUpdate = 0
 local ONUPDATE_INTERVAL = 1
 local displayStringEltruismTeleports = "|TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Warcraft3Hearthstone.tga:18:18:0:0:64:64:5:59:5:59|t "..GetBindLocation()
-_G["EltruismHearthStoneSecureButton"] = _G["EltruismHearthStoneSecureButton"] or CreateFrame('Button', "EltruismHearthStoneSecureButton", nil, 'SecureActionButtonTemplate')
-_G["EltruismHearthStoneSecureButton"].id = "6948"
-_G["EltruismHearthStoneSecureButton"]:SetAttribute('type', 'item')
-local name = GetItemInfo(6948)
-_G["EltruismHearthStoneSecureButton"]:SetAttribute('item', name)
-ElvUI_EltreumUI:MacroClick(_G["EltruismHearthStoneSecureButton"])
 
-local function EltruismTeleportsOnEvent(self)
-	if E.Modern and InCombatLockdown() then return end
+local function EnsureTeleportFrames()
+	if not teleportupdate then
+		teleportupdate = CreateFrame("FRAME")
+	end
+	if not _G["EltruismHearthStoneSecureButton"] and not InCombatLockdown() then
+		local btn = CreateFrame('Button', "EltruismHearthStoneSecureButton", nil, 'SecureActionButtonTemplate')
+		_G["EltruismHearthStoneSecureButton"] = btn
+		btn.id = "6948"
+		btn:SetAttribute('type', 'item')
+		local name = GetItemInfo(6948)
+		btn:SetAttribute('item', name)
+		ElvUI_EltreumUI:MacroClick(btn)
+	end
+end
 
-	--fix id
-	if not hsIsReady and E.myclass == "SHAMAN" then
-		--local _, _, _, _, _, _, spellID = GetSpellInfo(556)
-		_G["EltruismHearthStoneSecureButton"].id = tostring(556)
-	else
-		if E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "SPELL" then
-			local _, spellID = ElvUI_EltreumUI:EltruismSpellInfo(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
-			_G["EltruismHearthStoneSecureButton"].id = tostring(spellID)
-		elseif E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "ITEM" then
-			local _, itemLink = GetItemInfo(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
+local cachedConfigType, cachedConfigVal, cachedConfigID, cachedActiveID, cachedConfigNoLabel, cachedConfigBindLoc
+local cachedReadyText, cachedCdText, cachedCdTooltipText
+local ownedItems = {}
+local ownedSpells = {}
+
+local function ResolveConfiguredTeleport()
+	EnsureTeleportFrames()
+	local other = E.db.ElvUI_EltreumUI.otherstuff
+	local tType = other.datatextteleporttype
+	local tVal = other.datatextteleport
+	local noLabel = other.datatextteleportnolabel
+	local bindLoc = GetBindLocation()
+
+	if cachedConfigType ~= tType or cachedConfigVal ~= tVal or not cachedConfigID then
+		if tType == "SPELL" then
+			local _, spellID = ElvUI_EltreumUI:EltruismSpellInfo(tVal)
+			cachedConfigID = spellID and tostring(spellID) or nil
+		elseif tType == "ITEM" then
+			local _, itemLink = GetItemInfo(tVal)
 			if itemLink then
 				local itemid = itemLink:match("item:(%d+)")
-				_G["EltruismHearthStoneSecureButton"].id = tostring(itemid)
+				cachedConfigID = itemid and tostring(itemid) or nil
+			else
+				cachedConfigID = nil
 			end
 		else
-			_G["EltruismHearthStoneSecureButton"].id = "6948"
+			cachedConfigID = "6948"
 		end
 	end
-	local start, duration = GetItemCooldown(6948)
-	if E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "SPELL" then
-		start,duration = SpellCooldown(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport))
-	elseif E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "ITEM" then
-		local _, itemLink = GetItemInfo(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
-		if itemLink then
-			local itemid = itemLink:match("item:(%d+)")
-			start, duration = GetItemCooldown(itemid)
-		end
+
+	local configID = cachedConfigID or "6948"
+	local activeID = (not hsIsReady and E.myclass == "SHAMAN") and "556" or configID
+	local btn = _G["EltruismHearthStoneSecureButton"]
+	if btn then
+		btn.id = activeID
 	end
+
+	if cachedConfigType ~= tType or cachedConfigVal ~= tVal or cachedActiveID ~= activeID or cachedConfigNoLabel ~= noLabel or cachedConfigBindLoc ~= bindLoc then
+		cachedConfigType = tType
+		cachedConfigVal = tVal
+		cachedActiveID = activeID
+		cachedConfigNoLabel = noLabel
+		cachedConfigBindLoc = bindLoc
+
+		local label
+		local suffix = ""
+		if GetHearthstones()[activeID] then
+			label = bindLoc
+		else
+			label = ElvUI_EltreumUI:ShortenString(tostring(tVal), 23)
+			suffix = "|r"
+		end
+		local iconPrefix = noLabel and "" or ("|T"..tostring(GetTexturePaths()[activeID])..":18:18:0:0:64:64:5:59:5:59|t ")
+		cachedReadyText = iconPrefix..label..suffix
+		cachedCdText = iconPrefix.."|cffED7474"..label.."|r"
+		cachedCdTooltipText = iconPrefix.."|cffdb3030"..label.."|r"
+	end
+	return tType, tVal, configID
+end
+
+local function GetConfiguredCooldown(tType, tVal, activeID)
+	if tType == "SPELL" then
+		return SpellCooldown(tostring(tVal))
+	elseif tType == "ITEM" and activeID then
+		return GetItemCooldown(activeID)
+	end
+	return GetItemCooldown(6948)
+end
+
+local function AddTeleportTooltipLine(texture, label, cooldown)
+	if cooldown >= 2 then
+		local hours = mathfloor(cooldown / 3600)
+		local minutes = mathfloor(cooldown / 60)
+		local seconds = stringformat("%02.f", mathfloor(cooldown - minutes * 60))
+		if hours >= 1 then
+			minutes = mathfloor(mod(cooldown, 3600) / 60)
+			DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..label.."|r", ("|cffdb3030"..hours.."h "..minutes.."m "..seconds.."s|r"))
+		else
+			DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..label.."|r", ("|cffdb3030"..minutes.."m "..seconds.."s|r"))
+		end
+	elseif cooldown <= 0 then
+		DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffFFFFFF"..label.."|r", "|cff00FF00".._G.READY.."|r")
+	end
+end
+
+local function EltruismTeleportsOnEvent(self, event)
+	if E.Modern and InCombatLockdown() then return end
+
+	local prevConfigType, prevConfigVal, prevNoLabel, prevBindLoc = cachedConfigType, cachedConfigVal, cachedConfigNoLabel, cachedConfigBindLoc
+	local tType, tVal, configID = ResolveConfiguredTeleport()
+	local start, duration = GetConfiguredCooldown(tType, tVal, configID)
 	if not start then return end
-	if not ElvUI_EltreumUI:IsThisASafeSecret(start,true) then return end
-	local cooldown = start + duration - GetTime()
+	if not ElvUI_EltreumUI:IsThisASafeSecret(start, true) then return end
+
+	local now = GetTime()
+	local cooldown = start + duration - now
+	local newText
 	if E.myclass == "SHAMAN" and cooldown >= 2 then
-		local startAR,durationAR = SpellCooldown(556)
-		local cooldownAR = startAR + durationAR - GetTime()
-		if cooldownAR >= 2 then
-			if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
-				if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-					displayStringEltruismTeleports = "|cffED7474"..GetBindLocation().."|r"
-				else
-					displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffED7474"..GetBindLocation().."|r"
-				end
-			else
-				if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-					displayStringEltruismTeleports = "|cffED7474"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-				else
-					displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffED7474"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-				end
-			end
-		elseif cooldownAR <= 0 then
-			if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
-				if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-					displayStringEltruismTeleports = GetBindLocation()
-				else
-					displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..GetBindLocation()
-				end
-			else
-				if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-					displayStringEltruismTeleports = ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-				else
-					displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-				end
+		hsIsReady = false
+		ResolveConfiguredTeleport()
+		local startAR, durationAR = SpellCooldown(556)
+		if startAR and ElvUI_EltreumUI:IsThisASafeSecret(startAR, true) then
+			local cooldownAR = startAR + durationAR - now
+			if cooldownAR >= 2 then
+				newText = cachedCdText
+			elseif cooldownAR <= 0 then
+				newText = cachedReadyText
 			end
 		end
 	else
+		local wasReady = hsIsReady
 		if cooldown >= 2 then
-			if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
-				if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-					displayStringEltruismTeleports = "|cffED7474"..GetBindLocation().."|r"
-				else
-					displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffED7474"..GetBindLocation().."|r"
-				end
-			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffED7474"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-			end
 			hsIsReady = false
 		elseif cooldown <= 0 then
-			if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
-				if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-					displayStringEltruismTeleports = GetBindLocation()
-				else
-					displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..GetBindLocation()
-				end
-			else
-				if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-					displayStringEltruismTeleports = ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-				else
-					displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-				end
-			end
 			hsIsReady = true
 		end
+		if hsIsReady ~= wasReady or not self.EltruismLastText or event == "HEARTHSTONE_BOUND" or event == "LOADING_SCREEN_DISABLED" or prevConfigType ~= cachedConfigType or prevConfigVal ~= cachedConfigVal or prevNoLabel ~= cachedConfigNoLabel or prevBindLoc ~= cachedConfigBindLoc then
+			if not hsIsReady then
+				ResolveConfiguredTeleport()
+				newText = cachedCdText
+			else
+				ResolveConfiguredTeleport()
+				newText = cachedReadyText
+			end
+		end
 	end
-	self.text:SetText(displayStringEltruismTeleports)
+
+	if newText and self.EltruismLastText ~= newText then
+		displayStringEltruismTeleports = newText
+		self.EltruismLastText = newText
+		self.text:SetText(newText)
+	end
 end
 
 local function EltruismTeleportsOnUpdate(_, elapsed)
-	--print("onupdate spam"..math.random(1,99))
 	TimeSinceLastUpdate = TimeSinceLastUpdate + elapsed
 	if TimeSinceLastUpdate >= ONUPDATE_INTERVAL then
 		TimeSinceLastUpdate = 0
 		DT.tooltip:ClearLines()
-		for _,v in pairs(TeleportsItems) do
-			local texture = GetItemIcon(v)
-			local nameitems = GetItemInfo(v)
-			local hasItem = GetItemCount(v)
-			if v == 180817 then --hide cypher if outside the maw
-				local mapID = not E.Modern and tostring(_G.WorldMapFrame:GetMapID()) or tostring(C_Map.GetBestMapForUnit("player"))
-				if not mawIDs[mapID] then
-					hasItem = 0
-				end
-			end
-			if texture and nameitems and (hasItem > 0 or (not E.Classic and PlayerHasToy(v) and C_ToyBox.IsToyUsable(v)) ) then
-				local startcd, durationcd = GetItemCooldown(v)
-				local cooldown2 = startcd + durationcd - GetTime()
-				if cooldown2 >= 2 then
-					local hours = mathfloor(cooldown2 /3600)
-					local minutes = mathfloor(cooldown2 / 60)
-					local seconds = stringformat("%02.f", mathfloor(cooldown2 - minutes * 60))
-					if hours >= 1 then
-						minutes = mathfloor(mod(cooldown2,3600)/60)
-						DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..nameitems.."|r", ("|cffdb3030"..hours.."h "..minutes.."m "..seconds.."s|r"))
-					else
-						DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..nameitems.."|r", ("|cffdb3030"..minutes.."m "..seconds.."s|r"))
-					end
-				elseif cooldown2 <= 0 then
-					DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffFFFFFF"..nameitems.."|r", "|cff00FF00".._G.READY.."|r")
-				end
-			end
+		local now = GetTime()
+		for i = 1, #ownedItems do
+			local entry = ownedItems[i]
+			local startcd, durationcd = GetItemCooldown(entry.id)
+			AddTeleportTooltipLine(entry.texture, entry.name, startcd + durationcd - now)
 		end
-		for _,v in pairs(TeleportsSpells) do
-			local texture = GetSpellTexture(v)
-			local namespells = ElvUI_EltreumUI:EltruismSpellInfo(v)
-			local hasSpell = IsSpellKnown(v)
-			if texture and namespells and hasSpell then
-				local startcd2, durationcd2 = SpellCooldown(v)
-				local cooldown3 = startcd2 + durationcd2 - GetTime()
-				if cooldown3 >= 2 then
-					local hours = mathfloor(cooldown3 /3600)
-					local minutes = mathfloor(cooldown3 / 60)
-					local seconds = stringformat("%02.f", mathfloor(cooldown3 - minutes * 60))
-					if hours >= 1 then
-						minutes = mathfloor(mod(cooldown3,3600)/60)
-						DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..namespells.."|r", ("|cffdb3030"..hours.."h "..minutes.."m "..seconds.."s|r"))
-					else
-						DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..namespells.."|r", ("|cffdb3030"..minutes.."m "..seconds.."s|r"))
-					end
-				elseif cooldown3 <= 0 then
-					DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffFFFFFF"..namespells.."|r", "|cff00FF00".._G.READY.."|r")
-				end
-			end
+		for i = 1, #ownedSpells do
+			local entry = ownedSpells[i]
+			local startcd2, durationcd2 = SpellCooldown(entry.id)
+			AddTeleportTooltipLine(entry.texture, entry.name, startcd2 + durationcd2 - now)
 		end
-		local startcd3, durationcd3 = GetItemCooldown(6948)
-		if E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "SPELL" then
-			startcd3, durationcd3 = SpellCooldown(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport))
-		elseif E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "ITEM" then
-			local _, itemLink = GetItemInfo(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
-			if itemLink then
-				local itemid = itemLink:match("item:(%d+)")
-				startcd3, durationcd3 = GetItemCooldown(itemid)
-			end
-		end
-		if startcd3 and durationcd3 then
-			local cooldown4 = startcd3 + durationcd3 - GetTime()
+		local tType, tVal, configID = ResolveConfiguredTeleport()
+		local startcd3, durationcd3 = GetConfiguredCooldown(tType, tVal, configID)
+		if startcd3 and durationcd3 and ElvUI_EltreumUI:IsThisASafeSecret(startcd3, true) then
+			local cooldown4 = startcd3 + durationcd3 - now
+			local wasReady = hsIsReady
 			if cooldown4 >= 2 then
-				if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
-					if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-						displayStringEltruismTeleports = "|cffdb3030"..GetBindLocation().."|r"
-					else
-						displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffdb3030"..GetBindLocation().."|r"
-					end
-				else
-					if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-						displayStringEltruismTeleports = "|cffdb3030"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-					else
-						displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffdb3030"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-					end
-				end
 				hsIsReady = false
-			else
-				if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
-					if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-						displayStringEltruismTeleports = GetBindLocation()
-					else
-						displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..GetBindLocation().."|r"
-					end
-				else
-					if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-						displayStringEltruismTeleports = ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-					else
-						displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-					end
-				end
+			elseif cooldown4 <= 0 then
 				hsIsReady = true
 			end
+			if hsIsReady ~= wasReady then
+				ResolveConfiguredTeleport()
+			end
+			displayStringEltruismTeleports = hsIsReady and cachedReadyText or cachedCdTooltipText
 		end
 		DT.tooltip:AddDoubleLine(L["Double Click:"], E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
 		DT.tooltip:Show()
@@ -623,102 +628,51 @@ end
 
 local function EltruismTeleportsOnEnter()
 	DT.tooltip:ClearLines()
-	for _,v in pairs(TeleportsItems) do
+	wipe(ownedItems)
+	wipe(ownedSpells)
+	local now = GetTime()
+	local mapID
+	for _, v in pairs(GetTeleportsItems()) do
 		local texture = GetItemIcon(v)
 		local nameitems = GetItemInfo(v)
 		local hasItem = GetItemCount(v)
-
 		if v == 180817 then --hide cypher if outside the maw
-			local mapID = not E.Modern and tostring(_G.WorldMapFrame:GetMapID()) or tostring(C_Map.GetBestMapForUnit("player"))
-			--print(mapID)
+			mapID = mapID or (not E.Modern and tostring(_G.WorldMapFrame:GetMapID()) or tostring(C_Map.GetBestMapForUnit("player")))
 			if not mawIDs[mapID] then
 				hasItem = 0
 			end
 		end
-		--print(nameitems,PlayerHasToy(v),C_ToyBox.IsToyUsable(v))
 		if texture and nameitems and ((hasItem > 0 and IsUsableItem(v)) or (not E.Classic and PlayerHasToy(v) and C_ToyBox.IsToyUsable(v))) then
+			tinsert(ownedItems, { id = v, texture = texture, name = nameitems })
 			local start, duration = GetItemCooldown(v)
-			local cooldown = start + duration - GetTime()
-			if cooldown >= 2 then
-				local hours = mathfloor(cooldown /3600)
-				local minutes = mathfloor(cooldown / 60)
-				local seconds = stringformat("%02.f", mathfloor(cooldown - minutes * 60))
-				if hours >= 1 then
-					minutes = mathfloor(mod(cooldown,3600)/60)
-					DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..nameitems.."|r", ("|cffdb3030"..hours.."h "..minutes.."m "..seconds.."s|r"))
-				else
-					DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..nameitems.."|r", ("|cffdb3030"..minutes.."m "..seconds.."s|r"))
-				end
-			elseif cooldown <= 0 then
-				DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffFFFFFF"..nameitems.."|r", "|cff00FF00".._G.READY.."|r")
-			end
+			AddTeleportTooltipLine(texture, nameitems, start + duration - now)
 		end
 	end
-	for _,v in pairs(TeleportsSpells) do
+	for _, v in pairs(GetTeleportsSpells()) do
 		local texture = GetSpellTexture(v)
 		local namespells = ElvUI_EltreumUI:EltruismSpellInfo(v)
 		local hasSpell = IsSpellKnown(v)
 		if texture and namespells and hasSpell then
 			local start, duration = SpellCooldown(v)
-			if ElvUI_EltreumUI:IsThisASafeSecret(start,true) and ElvUI_EltreumUI:IsThisASafeSecret(duration,true) then
-				local cooldown = start + duration - GetTime()
-				if cooldown >= 2 then
-					local hours = mathfloor(cooldown /3600)
-					local minutes = mathfloor(cooldown / 60)
-					local seconds = stringformat("%02.f", mathfloor(cooldown - minutes * 60))
-					if hours >= 1 then
-						minutes = mathfloor(mod(cooldown,3600)/60)
-						DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..namespells.."|r", ("|cffdb3030"..hours.."h "..minutes.."m "..seconds.."s|r"))
-					else
-						DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffdb3030"..namespells.."|r", ("|cffdb3030"..minutes.."m "..seconds.."s|r"))
-					end
-				elseif cooldown <= 0 then
-					DT.tooltip:AddDoubleLine("|T"..texture..":14:14:0:0:64:64:5:59:5:59|t |cffFFFFFF"..namespells.."|r", "|cff00FF00".._G.READY.."|r")
-				end
+			if ElvUI_EltreumUI:IsThisASafeSecret(start, true) and ElvUI_EltreumUI:IsThisASafeSecret(duration, true) then
+				tinsert(ownedSpells, { id = v, texture = texture, name = namespells })
+				AddTeleportTooltipLine(texture, namespells, start + duration - now)
 			end
 		end
 	end
-	local start, duration = GetItemCooldown(6948)
-	if E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "SPELL" then
-		start,duration = SpellCooldown(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport))
-	elseif E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype == "ITEM" then
-		local _, itemLink = GetItemInfo(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
-		if itemLink then
-			local itemid = itemLink:match("item:(%d+)")
-			start, duration = GetItemCooldown(itemid)
+	local tType, tVal, configID = ResolveConfiguredTeleport()
+	local start, duration = GetConfiguredCooldown(tType, tVal, configID)
+	if start and duration and ElvUI_EltreumUI:IsThisASafeSecret(start, true) then
+		local cooldown = start + duration - now
+		if cooldown >= 2 then
+			hsIsReady = false
+			ResolveConfiguredTeleport()
+			displayStringEltruismTeleports = cachedCdTooltipText
+		elseif cooldown <= 0 then
+			hsIsReady = true
+			ResolveConfiguredTeleport()
+			displayStringEltruismTeleports = cachedReadyText
 		end
-	end
-	local cooldown = start + duration - GetTime()
-	if cooldown >= 2 then
-		if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
-			if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-				displayStringEltruismTeleports = "|cffdb3030"..GetBindLocation().."|r"
-			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffdb3030"..GetBindLocation().."|r"
-			end
-		else
-			if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-				displayStringEltruismTeleports = "|cffdb3030"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffdb3030"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-			end
-		end
-		hsIsReady = false
-	elseif cooldown <= 0 then
-		if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
-			if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-				displayStringEltruismTeleports = GetBindLocation()
-			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..GetBindLocation()
-			end
-		else
-			if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
-				displayStringEltruismTeleports = ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
-			end
-		end
-		hsIsReady = true
 	end
 	DT.tooltip:AddDoubleLine(L["Double Click:"], E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
 	DT.tooltip:Show()
@@ -726,15 +680,24 @@ local function EltruismTeleportsOnEnter()
 	teleportupdate:SetScript("OnUpdate", EltruismTeleportsOnUpdate)
 end
 
+local function HideSecureTeleportButton()
+	if _G["EltruismHearthStoneSecureButton"] then
+		_G["EltruismHearthStoneSecureButton"]:Hide()
+	end
+end
+
 local function EltruismTeleportsOnLeave()
-	teleportupdate:SetScript("OnUpdate", nil)
+	if teleportupdate then
+		teleportupdate:SetScript("OnUpdate", nil)
+	end
 	if not InCombatLockdown() then
-		E:Delay(1, function()_G["EltruismHearthStoneSecureButton"]:Hide() end) --delay because showing leaves the datatext so this would trigger early
+		E:Delay(1, HideSecureTeleportButton) --delay because showing leaves the datatext so this would trigger early
 	end
 end
 
 local function EltruismTeleportsOnClick(self)
 	if InCombatLockdown() then return end
+	EnsureTeleportFrames()
 	if not hsIsReady and E.myclass == "SHAMAN" then
 		_G["EltruismHearthStoneSecureButton"]:SetAttribute('type', 'spell')
 		local nameastrall, spellID = ElvUI_EltreumUI:EltruismSpellInfo(556)
@@ -785,31 +748,33 @@ local function EltruismTeleportsOnClick(self)
 	if not start then return end
 	local cooldown = start + duration - GetTime()
 	if cooldown >= 2 then
-		if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
+		local hsID = _G["EltruismHearthStoneSecureButton"].id
+		if GetHearthstones()[hsID] then
 			if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
 				displayStringEltruismTeleports = "|cffED7474"..GetBindLocation().."|r"
 			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffED7474"..GetBindLocation().."|r"
+				displayStringEltruismTeleports = "|T"..tostring(GetTexturePaths()[hsID])..":18:18:0:0:64:64:5:59:5:59|t |cffED7474"..GetBindLocation().."|r"
 			end
 		else
 			if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
 				displayStringEltruismTeleports = "|cffED7474"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
 			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t |cffED7474"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
+				displayStringEltruismTeleports = "|T"..tostring(GetTexturePaths()[hsID])..":18:18:0:0:64:64:5:59:5:59|t |cffED7474"..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
 			end
 		end
 	elseif cooldown <= 0 then
-		if hearthstones[_G["EltruismHearthStoneSecureButton"].id] then
+		local hsID = _G["EltruismHearthStoneSecureButton"].id
+		if GetHearthstones()[hsID] then
 			if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
 				displayStringEltruismTeleports = GetBindLocation()
 			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..GetBindLocation()
+				displayStringEltruismTeleports = "|T"..tostring(GetTexturePaths()[hsID])..":18:18:0:0:64:64:5:59:5:59|t "..GetBindLocation()
 			end
 		else
 			if E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel then
 				displayStringEltruismTeleports = ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
 			else
-				displayStringEltruismTeleports = "|T"..tostring(texturePaths[_G["EltruismHearthStoneSecureButton"].id])..":18:18:0:0:64:64:5:59:5:59|t "..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
+				displayStringEltruismTeleports = "|T"..tostring(GetTexturePaths()[hsID])..":18:18:0:0:64:64:5:59:5:59|t "..ElvUI_EltreumUI:ShortenString(tostring(E.db.ElvUI_EltreumUI.otherstuff.datatextteleport), 23).."|r"
 			end
 		end
 	end

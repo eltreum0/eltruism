@@ -39,7 +39,10 @@ local IGNORED_ITEMS = {
 	[180817] = true,
 }
 
-local EXTRA_QUEST_ITEMS = {
+local extraQuestItems
+local function GetExtraQuestItems()
+	if not extraQuestItems then
+		extraQuestItems = {
 	[972] = true, [3985] = true, [4854] = true, [4945] = true, [5411] = true, [5456] = true,
 	[5996] = true, [6372] = true, [6636] = true, [7843] = true, [8432] = true, [8474] = true,
 	[10569] = true, [10687] = true, [10688] = true, [10689] = true, [10690] = true, [10695] = true,
@@ -76,7 +79,10 @@ local EXTRA_QUEST_ITEMS = {
 	[44304] = true, [44307] = true, [44433] = true, [44450] = true, [44653] = true, [44704] = true,
 	[44890] = true, [44950] = true, [45072] = true, [46861] = true, [49132] = true, [49278] = true,
 	[49368] = true, [56909] = true, [60501] = true, [180008] = true, [185956] = true, [271629] = true,
-}
+		}
+	end
+	return extraQuestItems
+end
 
 local barFrame = CreateFrame("Frame", "EltruismQuestItem", E.UIParent)
 barFrame:SetPoint("BOTTOM", E.UIParent, "BOTTOM", 0, 34)
@@ -130,13 +136,13 @@ local function IsEligibleItem(itemID, isQuestFlag, isEquipped)
 		if GetItemSpell(itemID) == nil then
 			return false
 		end
-		if EXTRA_QUEST_ITEMS[itemID] then
+		if GetExtraQuestItems()[itemID] then
 			return true
 		end
 		local classID = select(6, GetItemInfoInstant(itemID))
 		return classID == QUEST_ITEM_CLASS_ID
 	end
-	if EXTRA_QUEST_ITEMS[itemID] then
+	if GetExtraQuestItems()[itemID] then
 		return true
 	end
 	if GetItemSpell(itemID) == nil then

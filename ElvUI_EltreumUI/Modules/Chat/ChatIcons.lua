@@ -17,6 +17,8 @@ local RECENTALLY_SMALL = strformat(RECENTALLY_ATLAS, 11, 11)
 local C_ClassColor_GetClassColor = _G.C_ClassColor and _G.C_ClassColor.GetClassColor
 local DiscordDisplayNameType = Enum.DiscordDisplayNameType
 local GetQuestDifficultyColor = _G.GetQuestDifficultyColor
+local UnitLevel = _G.UnitLevel
+local wipe = _G.wipe
 
 --Eltreum
 --|Tpath:height[:width[:offsetX:offsetY:[textureWidth:textureHeight:leftTexel:rightTexel:topTexel:bottomTexel[:rVertexColor:gVertexColor:bVertexColor]]]]|t
@@ -311,6 +313,10 @@ local GetChannelRulesetForChannelID = C_ChatInfo.GetChannelRulesetForChannelID
 local PLAYERMENTORSHIPSTATUS_NEWCOMER = Enum.PlayerMentorshipStatus and Enum.PlayerMentorshipStatus.Newcomer
 local CHATCHANNELRULESET_MENTOR = Enum.ChatChannelRuleset and Enum.ChatChannelRuleset.Mentor
 local NPEV2_CHAT_USER_TAG_GUIDE = gsub(_G.NPEV2_CHAT_USER_TAG_GUIDE or '', '(|A.-|a).+', '%1') -- we only want the icon
+local raceFolder = E.Retail and "Retail" or "Classic"
+local raceIconCache = {}
+local levelStringCache = {}
+local cachedPlayerLevel
 
 function ElvUI_EltreumUI:GetPFlag(specialFlag, zoneChannelID, unitGUID)
 	local flag = ''
@@ -361,19 +367,40 @@ function ElvUI_EltreumUI:GetPFlag(specialFlag, zoneChannelID, unitGUID)
 
 			--level
 			if levelEnabled and data.level and data.level > 0 then
-				local diffColor = GetQuestDifficultyColor(data.level)
-				local hex = diffColor and strformat("|cff%02x%02x%02x", diffColor.r * 255, diffColor.g * 255, diffColor.b * 255) or "|cffffffff"
-
-				levelStr = hex .. "L" .. data.level .. "|r"
+				local pLevel = UnitLevel("player")
+				if cachedPlayerLevel ~= pLevel then
+					wipe(levelStringCache)
+					cachedPlayerLevel = pLevel
+				end
+				levelStr = levelStringCache[data.level]
+				if not levelStr then
+					local diffColor = GetQuestDifficultyColor(data.level)
+					local hex = diffColor and strformat("|cff%02x%02x%02x", diffColor.r * 255, diffColor.g * 255, diffColor.b * 255) or "|cffffffff"
+					levelStr = hex .. "L" .. data.level .. "|r"
+					levelStringCache[data.level] = levelStr
+				end
 			end
 
 			--race/sex
 			if raceIcon then
 				local race = data.englishRace or "Human"
 				local sex = (not data.sex or data.sex == 1) and 2 or data.sex
-				local folder = E.Retail and "Retail" or "Classic"
 				local size = E.db.chat.fontSize or 12
-				raceStr = strformat("|TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Races\\%s\\%s%d.tga:"..size..":"..size..":0:0|t", folder, race, sex)
+				local bySize = raceIconCache[size]
+				if not bySize then
+					bySize = {}
+					raceIconCache[size] = bySize
+				end
+				local byRace = bySize[race]
+				if not byRace then
+					byRace = {}
+					bySize[race] = byRace
+				end
+				raceStr = byRace[sex]
+				if not raceStr then
+					raceStr = strformat("|TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Races\\%s\\%s%d.tga:%d:%d:0:0|t", raceFolder, race, sex, size, size)
+					byRace[sex] = raceStr
+				end
 			end
 
 			local tag = ""
@@ -394,22 +421,26 @@ function ElvUI_EltreumUI:GetPFlag(specialFlag, zoneChannelID, unitGUID)
 	return flag
 end
 
-local GetColoredNameHook = false
-local GetPFlagHook = false
-function ElvUI_EltreumUI:ChatFrame_MessageEventHandler()
-	local eDB = E.db.ElvUI_EltreumUI
-	if not eDB then return end
-	local chatDB = eDB.chat
-	if not chatDB then return end
-	if not chatDB.enable then return end
+local origGetColoredName
+local origGetPFlag
 
-	if not GetColoredNameHook and (chatDB.chaticonenable or chatDB.chatgradient) and CH.GetColoredName ~= ElvUI_EltreumUI.ChatClassIcons then
-		CH.GetColoredName = ElvUI_EltreumUI.ChatClassIcons
-		GetColoredNameHook = true
+function ElvUI_EltreumUI:SetupChatIcons()
+	if not origGetColoredName then
+		origGetColoredName = CH.GetColoredName
 	end
-	if not GetPFlagHook and (chatDB.chatraceicon or (E.Modern and chatDB.chatlevel)) and CH.GetPFlag ~= ElvUI_EltreumUI.GetPFlag then
+	if not origGetPFlag then
+		origGetPFlag = CH.GetPFlag
+	end
+	local eDB = E.db.ElvUI_EltreumUI
+	local chatDB = eDB and eDB.chat
+	if chatDB and chatDB.enable and (chatDB.chaticonenable or chatDB.chatgradient) then
+		CH.GetColoredName = ElvUI_EltreumUI.ChatClassIcons
+	else
+		CH.GetColoredName = origGetColoredName
+	end
+	if chatDB and chatDB.enable and (chatDB.chatraceicon or (E.Modern and chatDB.chatlevel)) then
 		CH.GetPFlag = ElvUI_EltreumUI.GetPFlag
-		GetPFlagHook = true
+	else
+		CH.GetPFlag = origGetPFlag
 	end
 end
-ElvUI_EltreumUI:SecureHook(CH, "ChatFrame_MessageEventHandler", "ChatFrame_MessageEventHandler")

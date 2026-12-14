@@ -33,11 +33,15 @@ function ElvUI_EltreumUI:DynamicChatFade()
 		local lalpha, ralpha
 
 		--function to time the fading
+		local function FadeOutChat(chat)
+			UIFrameFadeOut(chat, 0.5, 1, 0)
+		end
+
 		local function FadeChat(chat, alpha, side)
 			if side == "left" then
 				ElvUI_EltreumUI:CancelTimer(timeractiveleft)
 				if not InCombatLockdown() then
-					timeractiveleft = ElvUI_EltreumUI:ScheduleTimer(function() UIFrameFadeOut(chat, 0.5, 1, 0) end, hidetime)
+					timeractiveleft = ElvUI_EltreumUI:ScheduleTimer(FadeOutChat, hidetime, chat)
 				end
 				if alpha ~= 1 then
 					chat:SetAlpha(1)
@@ -45,7 +49,7 @@ function ElvUI_EltreumUI:DynamicChatFade()
 			else
 				ElvUI_EltreumUI:CancelTimer(timeractiveright)
 				if not InCombatLockdown() then
-					timeractiveright = ElvUI_EltreumUI:ScheduleTimer(function() UIFrameFadeOut(chat, 0.5, 1, 0) end, hidetime)
+					timeractiveright = ElvUI_EltreumUI:ScheduleTimer(FadeOutChat, hidetime, chat)
 				end
 				if alpha ~= 1 then
 					chat:SetAlpha(1)

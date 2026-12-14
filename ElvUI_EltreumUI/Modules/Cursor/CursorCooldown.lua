@@ -60,39 +60,50 @@ local cooldownsize = 28
 
 --secret-safe curve so display alpha reacts to remaining duration without reading secret numbers or allocating tables
 local almostReadyCurve
-if E.Modern then
-	almostReadyCurve = E:CreateCurve(Enum.LuaCurveType.Step)
-	almostReadyCurve:AddPoint(0, 1)
-	almostReadyCurve:AddPoint(db.readyTime, 0)
-end
-
-local EltruismCooldownFrame = CreateFrame("MessageFrame", "EltruismCooldown", E.UIParent)
---inner display frame isolates curve-driven secret alpha from EltruismCooldownFrame's E:UIFrameFadeOut
-local EltruismCooldownDisplay = CreateFrame("Frame", nil, EltruismCooldownFrame)
-EltruismCooldownDisplay:SetAllPoints(EltruismCooldownFrame)
-local EltruismCooldownText = EltruismCooldownDisplay:CreateFontString("EltruismCoooldownText", "OVERLAY", "GameFontNormal")
-local EltruismCooldownIcon = EltruismCooldownDisplay:CreateTexture("EltruismCooldownIcon", "OVERLAY")
-local EltruismCooldownMask = EltruismCooldownDisplay:CreateMaskTexture()
---EltruismCooldownMask:SetTexture([[Interface\CHARACTERFRAME\TempPortraitAlphaMask]], "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-EltruismCooldownMask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\circle_mask.TGA", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-EltruismCooldownMask:SetAllPoints(EltruismCooldownFrame)
-EltruismCooldownFrame:Hide()
-
---native cooldown widget for secret-value countdown numbers and completion events
-local EltruismNativeCooldown = CreateFrame("Cooldown", "EltruismCursorNativeCooldown", EltruismCooldownDisplay, "CooldownFrameTemplate")
-EltruismNativeCooldown:SetAllPoints(EltruismCooldownDisplay)
-EltruismNativeCooldown:SetDrawSwipe(false)
-EltruismNativeCooldown:SetDrawEdge(false)
-EltruismNativeCooldown:SetDrawBling(false)
-EltruismNativeCooldown:SetHideCountdownNumbers(false)
-EltruismNativeCooldown.noCooldownCount = true
-if E.Modern then
-	EltruismNativeCooldown:SetCountdownMillisecondsThreshold(1)
-end
-EltruismNativeCooldown:Hide()
-
-local CooldownEventFrame = CreateFrame("Frame")
+local EltruismCooldownFrame
+local EltruismCooldownDisplay
+local EltruismCooldownText
+local EltruismCooldownIcon
+local EltruismCooldownMask
+local EltruismNativeCooldown
+local CooldownEventFrame
 local EltruismCursorCooldownOnUpdate
+
+local function EnsureCooldownFrames()
+	if EltruismCooldownFrame then return end
+	if E.Modern then
+		almostReadyCurve = E:CreateCurve(Enum.LuaCurveType.Step)
+		almostReadyCurve:AddPoint(0, 1)
+		almostReadyCurve:AddPoint(db.readyTime, 0)
+	end
+
+	EltruismCooldownFrame = CreateFrame("MessageFrame", "EltruismCooldown", E.UIParent)
+	--inner display frame isolates curve-driven secret alpha from EltruismCooldownFrame's E:UIFrameFadeOut
+	EltruismCooldownDisplay = CreateFrame("Frame", nil, EltruismCooldownFrame)
+	EltruismCooldownDisplay:SetAllPoints(EltruismCooldownFrame)
+	EltruismCooldownText = EltruismCooldownDisplay:CreateFontString("EltruismCoooldownText", "OVERLAY", "GameFontNormal")
+	EltruismCooldownIcon = EltruismCooldownDisplay:CreateTexture("EltruismCooldownIcon", "OVERLAY")
+	EltruismCooldownMask = EltruismCooldownDisplay:CreateMaskTexture()
+	--EltruismCooldownMask:SetTexture([[Interface\CHARACTERFRAME\TempPortraitAlphaMask]], "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+	EltruismCooldownMask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\circle_mask.TGA", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+	EltruismCooldownMask:SetAllPoints(EltruismCooldownFrame)
+	EltruismCooldownFrame:Hide()
+
+	--native cooldown widget for secret-value countdown numbers and completion events
+	EltruismNativeCooldown = CreateFrame("Cooldown", "EltruismCursorNativeCooldown", EltruismCooldownDisplay, "CooldownFrameTemplate")
+	EltruismNativeCooldown:SetAllPoints(EltruismCooldownDisplay)
+	EltruismNativeCooldown:SetDrawSwipe(false)
+	EltruismNativeCooldown:SetDrawEdge(false)
+	EltruismNativeCooldown:SetDrawBling(false)
+	EltruismNativeCooldown:SetHideCountdownNumbers(false)
+	EltruismNativeCooldown.noCooldownCount = true
+	if E.Modern then
+		EltruismNativeCooldown:SetCountdownMillisecondsThreshold(1)
+	end
+	EltruismNativeCooldown:Hide()
+
+	CooldownEventFrame = CreateFrame("Frame")
+end
 
 local function styleNativeCooldownFont()
 	if not E.Modern then return end
@@ -108,6 +119,7 @@ local function styleNativeCooldownFont()
 end
 
 local function clearNativeCooldown()
+	if not EltruismNativeCooldown then return end
 	EltruismNativeCooldown.eltruismExpectingDone = false
 	currDurationObj = nil
 	EltruismNativeCooldown:Clear()
@@ -195,14 +207,17 @@ local function triggerSecretReady()
 	lastSecretCheck = 0
 end
 
-EltruismNativeCooldown:SetScript("OnCooldownDone", function(self)
-	if self.eltruismExpectingDone then
-		self.eltruismExpectingDone = false
-		triggerSecretReady()
-	end
-end)
-
 function ElvUI_EltreumUI:CooldownEnable()
+	EnsureCooldownFrames()
+	if not EltruismNativeCooldown.eltruismDoneHooked then
+		EltruismNativeCooldown:SetScript("OnCooldownDone", function(frame)
+			if frame.eltruismExpectingDone then
+				frame.eltruismExpectingDone = false
+				triggerSecretReady()
+			end
+		end)
+		EltruismNativeCooldown.eltruismDoneHooked = true
+	end
 	cooldownsize = (E.db.ElvUI_EltreumUI.cursors.cursorcursor.radius * 2) - 1
 	EltruismCooldownFrame:SetSize(cooldownsize, cooldownsize)
 	EltruismCooldownFrame:SetJustifyH("CENTER")

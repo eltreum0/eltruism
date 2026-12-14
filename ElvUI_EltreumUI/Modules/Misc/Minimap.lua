@@ -13,7 +13,6 @@ local Enum = _G.Enum
 local InCombatLockdown = _G.InCombatLockdown
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local pairs = _G.pairs
-local select = _G.select
 local hooksecurefunc = _G.hooksecurefunc
 local math = _G.math
 local mathabs = math.abs
@@ -536,11 +535,20 @@ local function ApplyPinClip(pin, yOfs)
 		if overlayClipFrame and pin:GetParent() == Minimap and not pin:IsProtected() then
 			ClipMinimapOverlay(pin)
 		end
-		local shouldShow = mathabs(yOfs * pin:GetScale()) <= clipHalfHeight
+		local pinScale = pin.EltruismScale
+		if not pinScale then
+			pinScale = pin:GetScale()
+			pin.EltruismScale = pinScale
+		end
+		local shouldShow = mathabs(yOfs * pinScale) <= clipHalfHeight
 		if shouldShow == (pin.EltruismHidden == true) then
 			SetMinimapPinShown(pin, shouldShow)
 		end
 	end
+end
+
+local function OnPinSetScale(self, scale)
+	self.EltruismScale = scale
 end
 
 local function OnPinSetPoint(self, point, arg2, arg3, arg4, arg5)
@@ -618,9 +626,11 @@ end
 
 local function HookMinimapPin(pin)
 	hookedPins[pin] = true
+	pin.EltruismScale = pin:GetScale()
 	hooksecurefunc(pin, "SetAlpha", OnPinSetAlpha)
 	hooksecurefunc(pin, "Show", OnPinShow)
 	hooksecurefunc(pin, "SetPoint", OnPinSetPoint)
+	hooksecurefunc(pin, "SetScale", OnPinSetScale)
 	ApplyPinClip(pin)
 end
 
@@ -666,13 +676,6 @@ local function ScanMinimapViaEnumerate(full, expectedNew)
 	end
 end
 
-local function ProcessMinimapChildren(...)
-	for i = 1, select("#", ...) do
-		local child = select(i, ...)
-		ProcessMinimapChild(child)
-	end
-end
-
 local function ScanMinimapPins(force)
 	local numChildren = Minimap:GetNumChildren()
 	if not force and numChildren == lastMinimapChildCount then
@@ -680,9 +683,7 @@ local function ScanMinimapPins(force)
 	end
 	isScanningPins = true
 	local expectedNew = numChildren - lastMinimapChildCount
-	if numChildren <= 128 then
-		ProcessMinimapChildren(Minimap:GetChildren())
-	elseif numChildren <= MAX_DIRECT_CHILDREN then
+	if numChildren <= MAX_DIRECT_CHILDREN then
 		local children = { Minimap:GetChildren() }
 		for i = 1, #children do
 			ProcessMinimapChild(children[i])

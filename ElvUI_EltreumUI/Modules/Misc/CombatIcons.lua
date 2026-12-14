@@ -62,9 +62,24 @@ local ranged = {
 	["FOCUS"] = true,
 }]]
 
+function ElvUI_EltreumUI:PlayerCombatIcon()
+	if E.db.ElvUI_EltreumUI.unitframes.classcombaticons and E.db.unitframe.units.player.CombatIcon.enable then
+		if _G["ElvUF_Player"] and _G["ElvUF_Player"].CombatIndicator then
+			local textureplayer = playericons[E.myclass]
+			E.db.unitframe.units.player.CombatIcon.texture = textureplayer
+			_G["ElvUF_Player"].CombatIndicator:SetTexture(E.Media.CombatIcons[textureplayer])
+		end
+	end
+end
+
 --change target combat icon based on its class
 local UF = E:GetModule('UnitFrames')
-function ElvUI_EltreumUI:TargetCombatIconClass()
+function ElvUI_EltreumUI:TargetCombatIconClass(_, frame)
+	if frame and frame == _G["ElvUF_Player"] then
+		ElvUI_EltreumUI:PlayerCombatIcon()
+		return
+	end
+	if frame and frame ~= _G["ElvUF_Target"] then return end
 	if not UnitExists("target") then return end
 	if E.db.ElvUI_EltreumUI.unitframes.classcombaticons then
 		if E.db.unitframe.units.target.CombatIcon.enable then
@@ -146,13 +161,6 @@ function ElvUI_EltreumUI:TargetCombatIconClass()
 						end
 					end
 				end
-			end
-		end
-		if E.db.unitframe.units.player.CombatIcon.enable then
-			if _G["ElvUF_Player"] and _G["ElvUF_Player"].CombatIndicator then
-				local textureplayer = playericons[E.myclass]
-				E.db.unitframe.units.player.CombatIcon.texture = textureplayer
-				_G["ElvUF_Player"].CombatIndicator:SetTexture(E.Media.CombatIcons[textureplayer])
 			end
 		end
 	end

@@ -2,7 +2,6 @@ local E = unpack(ElvUI)
 local _G = _G
 local classcolor = E.myClassColor
 local CreateFrame = _G.CreateFrame
-local ERR_INV_FULL = _G.ERR_INV_FULL
 local GetNumLootItems = _G.GetNumLootItems
 local GetLootSlotLink = _G.GetLootSlotLink
 local GetItemInfo = _G.C_Item and _G.C_Item.GetItemInfo or _G.GetItemInfo
@@ -25,51 +24,51 @@ local tremove = _G.tremove
 local lootsoundthrottle = 0
 
 --wishlist popup
-local WishlistItemFrame = CreateFrame("Frame", "EltruismWishlistItem", _G.UIParent)
-WishlistItemFrame:SetPoint("TOP", E.UIParent, 0, -100)
-WishlistItemFrame:SetSize(418, 72)
-E:CreateMover(WishlistItemFrame, "MoverEltruismWishlist", "EltruismWishlist", nil, nil, nil, "ALL,SOLO,ELTREUMUI", nil, 'ElvUI_EltreumUI,loottext,fastloot')
+local WishlistItemFrame
 
-WishlistItemFrame.Text = WishlistItemFrame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
-WishlistItemFrame.Text:SetSize(800, 72)
-WishlistItemFrame.Text:SetPoint("CENTER", "EltruismWishlistItem", "CENTER", 0, 16)
-WishlistItemFrame.Text:SetTextColor(1, 1, 1)
-WishlistItemFrame.Text:SetFont(E.LSM:Fetch("font", E.db.general.font), 18, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
---LOOT_ITEM_SELF You receive loot: %s
-local lootstring = _G.LOOT_ITEM_SELF:gsub("%%s", "") or "You receive loot:"
-WishlistItemFrame.Text:SetText(lootstring)
+local function EnsureWishlistFrame()
+	if WishlistItemFrame then return end
+	WishlistItemFrame = CreateFrame("Frame", "EltruismWishlistItem", _G.UIParent)
+	WishlistItemFrame:SetPoint("TOP", E.UIParent, 0, -100)
+	WishlistItemFrame:SetSize(418, 72)
+	E:CreateMover(WishlistItemFrame, "MoverEltruismWishlist", "EltruismWishlist", nil, nil, nil, "ALL,SOLO,ELTREUMUI", nil, 'ElvUI_EltreumUI,loottext,fastloot')
 
-WishlistItemFrame.Text2 = WishlistItemFrame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
-WishlistItemFrame.Text2:SetSize(418, 72)
-WishlistItemFrame.Text2:SetPoint("CENTER", "EltruismWishlistItem", "CENTER", 0, -14)
-WishlistItemFrame.Text2:SetFont(E.LSM:Fetch("font", E.db.general.font), 24, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+	WishlistItemFrame.Text = WishlistItemFrame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
+	WishlistItemFrame.Text:SetSize(800, 72)
+	WishlistItemFrame.Text:SetPoint("CENTER", "EltruismWishlistItem", "CENTER", 0, 16)
+	WishlistItemFrame.Text:SetTextColor(1, 1, 1)
+	WishlistItemFrame.Text:SetFont(E.LSM:Fetch("font", E.db.general.font), 18, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+	--LOOT_ITEM_SELF You receive loot: %s
+	local lootstring = _G.LOOT_ITEM_SELF:gsub("%%s", "") or "You receive loot:"
+	WishlistItemFrame.Text:SetText(lootstring)
 
-WishlistItemFrame.StatusLine = CreateFrame("StatusBar", "EltruismWishlistItem", WishlistItemFrame)
-WishlistItemFrame.StatusLine:SetMinMaxValues(0,100)
-WishlistItemFrame.StatusLine:SetValue(100)
-WishlistItemFrame.StatusLine:SetSize(418, 3)
-WishlistItemFrame.StatusLine:SetPoint("TOP", WishlistItemFrame, 0, -5)
-WishlistItemFrame.StatusLine:SetStatusBarTexture(E.Media.Textures.Highlight)
-WishlistItemFrame.StatusLine:SetStatusBarColor(classcolor.r, classcolor.g, classcolor.b, 1)
-WishlistItemFrame.StatusLine2 = CreateFrame("StatusBar", "EltruismWishlistItem", WishlistItemFrame)
-WishlistItemFrame.StatusLine2:SetMinMaxValues(0,100)
-WishlistItemFrame.StatusLine2:SetValue(100)
-WishlistItemFrame.StatusLine2:SetSize(418, 3)
-WishlistItemFrame.StatusLine2:SetPoint("BOTTOM", WishlistItemFrame, 0, 0)
-WishlistItemFrame.StatusLine2:SetStatusBarTexture(E.Media.Textures.Highlight)
-WishlistItemFrame.StatusLine2:SetStatusBarColor(classcolor.r, classcolor.g, classcolor.b, 1)
+	WishlistItemFrame.Text2 = WishlistItemFrame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
+	WishlistItemFrame.Text2:SetSize(418, 72)
+	WishlistItemFrame.Text2:SetPoint("CENTER", "EltruismWishlistItem", "CENTER", 0, -14)
+	WishlistItemFrame.Text2:SetFont(E.LSM:Fetch("font", E.db.general.font), 24, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 
-WishlistItemFrame:Hide()
+	WishlistItemFrame.StatusLine = CreateFrame("StatusBar", "EltruismWishlistStatusLine1", WishlistItemFrame)
+	WishlistItemFrame.StatusLine:SetMinMaxValues(0,100)
+	WishlistItemFrame.StatusLine:SetValue(100)
+	WishlistItemFrame.StatusLine:SetSize(418, 3)
+	WishlistItemFrame.StatusLine:SetPoint("TOP", WishlistItemFrame, 0, -5)
+	WishlistItemFrame.StatusLine:SetStatusBarTexture(E.Media.Textures.Highlight)
+	WishlistItemFrame.StatusLine:SetStatusBarColor(classcolor.r, classcolor.g, classcolor.b, 1)
+	WishlistItemFrame.StatusLine2 = CreateFrame("StatusBar", "EltruismWishlistStatusLine2", WishlistItemFrame)
+	WishlistItemFrame.StatusLine2:SetMinMaxValues(0,100)
+	WishlistItemFrame.StatusLine2:SetValue(100)
+	WishlistItemFrame.StatusLine2:SetSize(418, 3)
+	WishlistItemFrame.StatusLine2:SetPoint("BOTTOM", WishlistItemFrame, 0, 0)
+	WishlistItemFrame.StatusLine2:SetStatusBarTexture(E.Media.Textures.Highlight)
+	WishlistItemFrame.StatusLine2:SetStatusBarColor(classcolor.r, classcolor.g, classcolor.b, 1)
+
+	WishlistItemFrame:Hide()
+end
 
 -- yet another fast loot thing
 local EltruismInstantLoot = CreateFrame("Frame", "EltruismInstantLoot")
-EltruismInstantLoot:RegisterEvent("LOOT_READY")
---EltruismInstantLoot:RegisterEvent("LOOT_OPENED")
-EltruismInstantLoot:RegisterEvent("LOOT_BIND_CONFIRM")
-EltruismInstantLoot:RegisterEvent("LOOT_SLOT_CHANGED")
-EltruismInstantLoot:RegisterEvent("UI_ERROR_MESSAGE")
 
-local function InstantLoot(_, event,_, arg2)
+local function InstantLoot(_, event)
 	if event == "LOOT_BIND_CONFIRM" and (E.Mists or E.TBC or E.Wrath or E.Classic) then
 		if E.db.ElvUI_EltreumUI.loot.confirmbop then
 			for i = GetNumLootItems(), 1, -1 do
@@ -79,8 +78,6 @@ local function InstantLoot(_, event,_, arg2)
 			EltruismInstantLoot:UnregisterEvent("LOOT_BIND_CONFIRM")
 			return
 		end
-	elseif event == "UI_ERROR_MESSAGE" and arg2 == ERR_INV_FULL then
-		return
 	elseif (event == "LOOT_READY" or event == "LOOT_SLOT_CHANGED") then
 		--ElvUI_EltreumUI:Print("Event: "..event)
 		if E.db.ElvUI_EltreumUI.loot.lootwishlistwarning then
@@ -99,6 +96,7 @@ local function InstantLoot(_, event,_, arg2)
 				local itemID = tonumber(id)
 				for k = #E.private.ElvUI_EltreumUI.wishlistID, 1, -1 do
 					if itemID == tonumber(E.private.ElvUI_EltreumUI.wishlistID[k]) then
+						EnsureWishlistFrame()
 						WishlistItemFrame.Text2:SetText("")
 						if quality then
 							WishlistItemFrame.Text2:SetTextColor(r, g, b)
@@ -194,6 +192,22 @@ local function InstantLoot(_, event,_, arg2)
 	end
 end
 EltruismInstantLoot:SetScript("OnEvent", InstantLoot)
+
+function ElvUI_EltreumUI:UpdateInstantLootEvents()
+	EltruismInstantLoot:UnregisterAllEvents()
+	local lootDB = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.loot
+	if not lootDB then return end
+	if lootDB.lootwishlistwarning then
+		EnsureWishlistFrame()
+	end
+	if lootDB.fastloot or lootDB.fastlootfilter or lootDB.lootwishlistfilter or lootDB.lootwishlistwarning then
+		EltruismInstantLoot:RegisterEvent("LOOT_READY")
+		EltruismInstantLoot:RegisterEvent("LOOT_SLOT_CHANGED")
+	end
+	if lootDB.confirmbop and (E.Mists or E.TBC or E.Wrath or E.Classic) then
+		EltruismInstantLoot:RegisterEvent("LOOT_BIND_CONFIRM")
+	end
+end
 
 --attempt at checking for stacks and not looting if not enough slots, but was slower
 --[[

@@ -62,6 +62,12 @@ if _G.SuperTrackedFrameMixin then
 	}
 	local eltruismGradBottom = CreateColor(0.219, 0.594, 0.991, 1)
 	local eltruismGradTop = CreateColor(0.784, 0.965, 1, 1)
+	local waypointSettings
+
+	local function RefreshWaypointSettings()
+		waypointSettings = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.waypoints and E.db.ElvUI_EltreumUI.waypoints.waypointetasetting
+		return waypointSettings
+	end
 
 	local function IsPartyMemberPortrait()
 		return C_SuperTrack.GetHighestPrioritySuperTrackingType() == Enum.SuperTrackingType.PartyMember and C_Navigation.GetNearestPartyMemberToken() ~= nil
@@ -104,7 +110,8 @@ if _G.SuperTrackedFrameMixin then
 				return 0
 			end
 
-			if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.limitmaxdistance and d > E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.distance then
+			local wp = waypointSettings or RefreshWaypointSettings()
+			if wp and wp.limitmaxdistance and d > wp.distance then
 				return 0
 			end
 
@@ -181,7 +188,8 @@ if _G.SuperTrackedFrameMixin then
 		end,
 
 		UpdateDistanceText = function(self)
-			if not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.distancetext then
+			local wp = waypointSettings or RefreshWaypointSettings()
+			if wp and not wp.distancetext then
 				self.DistanceText:Hide()
 				if self.clampedChanged then
 					UpdateWaypointTextAnchors()
@@ -228,6 +236,7 @@ if _G.SuperTrackedFrameMixin then
 				local isWaypoint = ...
 				self:OnDestinationReached(isWaypoint)
 			elseif event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
+				RefreshWaypointSettings()
 				self:CheckInitializeNavigationFrame()
 				self:UpdateOnUpdateState()
 			end
@@ -236,6 +245,7 @@ if _G.SuperTrackedFrameMixin then
 		EnableNavFrame = function(self)
 			if self.navEnabled then return end
 			self.navEnabled = true
+			RefreshWaypointSettings()
 
 			if _G.SuperTrackedFrame then
 				_G.SuperTrackedFrame:UnregisterAllEvents()
@@ -335,42 +345,24 @@ if _G.SuperTrackedFrameMixin then
 	local ONUPDATE_INTERVAL = 1
 	local TimeSinceLastUpdate = 0
 
-	function ElvUI_EltreumUI:SpeedCheckDelayed()
-		if not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.eta then
-			EltruismTimeToArrive.TimeText:SetText("")
-			return
-		end
-		local previousdistance = C_Navigation.GetDistance()
-		if not previousdistance or not EltruismTimeToArrive.SavedDistance then
+	local function SetETAText(eta)
+		if not eta or eta <= 0 then
 			EltruismTimeToArrive.TimeText:SetText("***")
 			return
 		end
-		local speed = mathabs(EltruismTimeToArrive.SavedDistance - previousdistance)
-		local seconds = 0
-		local minutes = 0
-		if speed and speed > 0 then
-			local eta= mathabs(EltruismTimeToArrive.SavedDistance / speed)
-			if eta > 600 then
-				minutes = stringformat("%02.f", mathfloor(eta/60 ))
-				seconds = stringformat("%02.f", mathfloor(eta - minutes *60))
-			elseif eta < 600 and eta > 10 then
-				minutes = stringformat("%01.f", mathfloor(eta/60))
-				seconds = stringformat("%02.f", mathfloor(eta - minutes *60))
-			elseif eta < 10 then
-				minutes = stringformat("%01.f", mathfloor(eta/60))
-				seconds = stringformat("%1.d", mathfloor(eta - minutes *60))
-			else
-				minutes = stringformat("%02.f", mathfloor(eta/60))
-				seconds = stringformat("%02.f", mathfloor(eta - minutes *60))
-			end
-		end
-		--set the time to arrive to the frame's text
-		if minutes == 0 and seconds == 0 then
+		local totalSec = mathfloor(eta)
+		if totalSec <= 0 then
 			EltruismTimeToArrive.TimeText:SetText("***")
-		elseif minutes < "01" and seconds > "0" then
-			EltruismTimeToArrive.TimeText:SetText(seconds.."s")
+			return
+		end
+		local minutes = mathfloor(totalSec / 60)
+		local seconds = totalSec - minutes * 60
+		if minutes == 0 then
+			EltruismTimeToArrive.TimeText:SetFormattedText("%ds", seconds)
+		elseif eta > 600 then
+			EltruismTimeToArrive.TimeText:SetFormattedText("%02dm:%02ds", minutes, seconds)
 		else
-			EltruismTimeToArrive.TimeText:SetText(minutes.."m"..":"..seconds.."s")
+			EltruismTimeToArrive.TimeText:SetFormattedText("%dm:%02ds", minutes, seconds)
 		end
 	end
 
@@ -502,10 +494,12 @@ if _G.SuperTrackedFrameMixin then
 
 	UpdateTimeToArriveState = function()
 		if not EltruismTimeToArrive then return end
+		local wp = RefreshWaypointSettings()
 		local instanceType = ElvUI_EltreumUI:IsInInstance(nil, nil, nil, true)
 		if (C_Map.HasUserWaypoint() or C_SuperTrack.IsSuperTrackingAnything()) and (instanceType == "none" or instanceType == "neighborhood") then
 			UpdateSuperTrackedText()
-			if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.eta then
+			if wp and wp.eta then
+				EltruismTimeToArrive.SavedDistance = nil
 				TimeSinceLastUpdate = ONUPDATE_INTERVAL
 				EltruismTimeToArrive:SetScript("OnUpdate", ElvUI_EltreumUI.TimeToArriveOnUpdate)
 			else
@@ -514,6 +508,7 @@ if _G.SuperTrackedFrameMixin then
 			end
 		else
 			EltruismTimeToArrive:SetScript("OnUpdate", nil)
+			EltruismTimeToArrive.SavedDistance = nil
 			EltruismTimeToArrive.TimeText:SetText("")
 			EltruismTimeToArrive.WaypointText:SetText("")
 			EltruismTimeToArrive.QuestText:SetText("")
@@ -524,63 +519,44 @@ if _G.SuperTrackedFrameMixin then
 	function ElvUI_EltreumUI:TimeToArriveOnUpdate(elapsed)
 		TimeSinceLastUpdate = TimeSinceLastUpdate + elapsed
 		if TimeSinceLastUpdate >= ONUPDATE_INTERVAL then
+			local dt = TimeSinceLastUpdate
 			TimeSinceLastUpdate = 0
-
-			local notsafe
-			local speed = 0
-
-			--player speed can be secret, so protect in case there is a waypoint when it is
-			local currentSpeed, _, flyspeed = GetUnitSpeed("player")
-			if ElvUI_EltreumUI:IsThisASafeSecret(currentSpeed,true) then
-				notsafe = false
-				speed = currentSpeed or GetUnitSpeed("vehicle")
-				if not speed or speed == 0 then
-					speed = flyspeed
-				end
-			else
-				notsafe = true
-			end
-
-			--add objective text
-			UpdateSuperTrackedText()
 
 			--calculate time to arrive
 			local distance = C_Navigation.GetDistance()
+			local lastDistance = EltruismTimeToArrive.SavedDistance
 			EltruismTimeToArrive.SavedDistance = distance
 			if not distance then
 				EltruismTimeToArrive.TimeText:SetText("***")
 				return
 			end
-			local seconds = 0
-			local minutes = 0
+
 			if IsPlayerMoving() or _G.UnitOnTaxi("player") then
-				if (not speed or speed == 0) or notsafe then --might be dragonflying or secret, calculate based on delta distance
-					E:Delay(1, ElvUI_EltreumUI.SpeedCheckDelayed)
+				--player speed can be secret, so protect in case there is a waypoint when it is
+				local speed = 0
+				local notsafe = false
+				local currentSpeed, _, flyspeed = GetUnitSpeed("player")
+				if ElvUI_EltreumUI:IsThisASafeSecret(currentSpeed, true) then
+					speed = currentSpeed or GetUnitSpeed("vehicle")
+					if not speed or speed == 0 then
+						speed = flyspeed
+					end
 				else
-					if speed and speed > 0 then
-						local eta= mathabs(distance / speed)
-						if eta > 600 then
-							minutes = stringformat("%02.f", mathfloor(eta/60 ))
-							seconds = stringformat("%02.f", mathfloor(eta - minutes *60))
-						elseif eta < 600 and eta > 10 then
-							minutes = stringformat("%01.f", mathfloor(eta/60))
-							seconds = stringformat("%02.f", mathfloor(eta - minutes *60))
-						elseif eta < 10 then
-							minutes = stringformat("%01.f", mathfloor(eta/60))
-							seconds = stringformat("%1.d", mathfloor(eta - minutes *60))
-						else
-							minutes = stringformat("%02.f", mathfloor(eta/60))
-							seconds = stringformat("%02.f", mathfloor(eta - minutes *60))
-						end
-					end
-					--set the time to arrive to the frame's text
-					if minutes == 0 and seconds == 0 then
-						EltruismTimeToArrive.TimeText:SetText("***")
-					elseif minutes < "01" and seconds > "0" then
-						EltruismTimeToArrive.TimeText:SetText(seconds.."s")
+					notsafe = true
+				end
+
+				if (not speed or speed == 0) or notsafe then --might be dragonflying or secret, calculate based on delta distance
+					if lastDistance and dt > 0 then
+						speed = mathabs(lastDistance - distance) / dt
 					else
-						EltruismTimeToArrive.TimeText:SetText(minutes.."m"..":"..seconds.."s")
+						speed = 0
 					end
+				end
+
+				if speed and speed > 0 then
+					SetETAText(mathabs(distance / speed))
+				else
+					EltruismTimeToArrive.TimeText:SetText("***")
 				end
 			else --not moving at all
 				EltruismTimeToArrive.TimeText:SetText("***")
@@ -891,7 +867,8 @@ if _G.SuperTrackedFrameMixin then
 	--update custom icon or restore blizzard atlas
 	function ElvUI_EltreumUI:UpdateSuperTrackedIcon()
 		if not SuperTrackedFrame then return end
-		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable and E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.customicons then
+		local wp = RefreshWaypointSettings()
+		if wp and wp.enable and wp.customicons then
 			ApplySuperTrackedIcon()
 		else
 			SuperTrackedFrame:UpdateIcon()
@@ -903,14 +880,15 @@ if _G.SuperTrackedFrameMixin then
 	--update color for options
 	function ElvUI_EltreumUI:UpdateSuperTrackedColor()
 		if not SuperTrackedFrame then return end
-		local customIcons = E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable and E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.customicons
+		local wp = RefreshWaypointSettings()
+		local customIcons = wp and wp.enable and wp.customicons
 		local isPortrait = customIcons and IsPartyMemberPortrait()
-		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.color.enable then
+		if wp and wp.color.enable then
 			SuperTrackedFrame.Icon:SetDesaturated(not customIcons and not isPortrait)
 			SuperTrackedFrame.Arrow:SetDesaturated(not customIcons)
 			local r, g, b
-			if not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.color.classcolor then
-				r, g, b = E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.color.r, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.color.g, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.color.b
+			if not wp.color.classcolor then
+				r, g, b = wp.color.r, wp.color.g, wp.color.b
 			else
 				r, g, b = valuecolors.r, valuecolors.g, valuecolors.b
 			end

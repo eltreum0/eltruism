@@ -24,30 +24,30 @@ if not (E.Retail or E.Mists) then
 	local displayString = ''
 	local waitingItemID
 	local function OnEvent(self, event, ...)
-		local name, count, itemID, itemEquipLoc, texture,_
+		local name, count, itemID, itemEquipLoc, texture, _
 		if event == 'GET_ITEM_INFO_RECEIVED' then
 			itemID = ...
 			if itemID ~= waitingItemID then return end
 			waitingItemID = nil
-			if not itemName[itemID] then
-				itemName[itemID] = GetItemInfo(itemID)
-			end
 			self:UnregisterEvent('GET_ITEM_INFO_RECEIVED')
 		end
 		if E.myclass == 'WARLOCK' then
-			local namewarlock
-			name, _, _, _, _, _, _, _, _, texture = GetItemInfo(6265)
+			itemID = 6265
 			count = GetItemCount(6265)
-			if texture == nil then
-				namewarlock = itemName[6265]
-			else
-				namewarlock = (strjoin('', format(iconString, texture), ' ', name))
+			name = itemName[6265]
+			if not name then
+				local item
+				item, _, _, _, _, _, _, _, _, texture = GetItemInfo(6265)
+				if item then
+					if texture then
+						name = strjoin('', format(iconString, texture), ' ', item)
+						itemName[6265] = name
+					else
+						name = item
+					end
+				end
 			end
-			--name, count = itemName[6265] or GetItemInfo(6265), GetItemCount(6265)
-			--if name and not itemName[6265] then
-			--	itemName[6265] = name
-			--end
-			self.text:SetFormattedText(displayString, namewarlock or 'Soul Shard', count or 0) -- Does not need localized. It gets updated.
+			self.text:SetFormattedText(displayString, name or 'Soul Shard', count or 0) -- Does not need localized. It gets updated.
 		else
 			local RangeItemID = GetInventoryItemID('player', _G.INVSLOT_RANGED)
 			if RangeItemID then
@@ -59,24 +59,23 @@ if not (E.Retail or E.Mists) then
 				itemID, count = GetInventoryItemID('player', _G.INVSLOT_AMMO), GetInventoryItemCount('player', _G.INVSLOT_AMMO)
 			end
 			if (itemID and itemID > 0) and (count > 0) then
-				if itemID then
-					--name = itemName[itemID] or GetItemInfo(itemID)
-					_, _, _, _, _, _, _, _, _, texture = GetItemInfo(itemID)
-					if texture == nil then
-						name = itemName[itemID] or GetItemInfo(itemID)
-					else
-						name = (strjoin('', format(iconString, texture), '', ' '))
+				name = itemName[itemID]
+				if not name then
+					local item
+					item, _, _, _, _, _, _, _, _, texture = GetItemInfo(itemID)
+					if texture then
+						name = strjoin('', format(iconString, texture), '', ' ')
+						itemName[itemID] = name
+					elseif item then
+						name = item
 					end
-				end
-				if name and not itemName[itemID] then
-					itemName[itemID] = name
 				end
 				self.text:SetFormattedText(displayString, name or _G.INVTYPE_AMMO, count or 0) -- Does not need localized. It gets updated.
 			else
 				self.text:SetFormattedText(displayString, _G.INVTYPE_AMMO, 0)
 			end
 		end
-		if not name then
+		if not name and itemID and itemID > 0 then
 			waitingItemID = itemID
 			self:RegisterEvent('GET_ITEM_INFO_RECEIVED')
 		end

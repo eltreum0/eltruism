@@ -7,47 +7,53 @@ local HasNewMail = _G.HasNewMail
 local PlaySoundFile = _G.PlaySoundFile
 local C_VoiceChat = _G.C_VoiceChat
 
-local EltruismMailArrive = CreateFrame("FRAME","EltruismMailArrive")
-EltruismMailArrive:SetSize(40,40)
-EltruismMailArrive.MailArriveTexture = EltruismMailArrive:CreateTexture(nil, "ARTWORK")
-EltruismMailArrive.MailArriveTexture:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Mail\\MailArrive.tga")
-EltruismMailArrive.MailArriveTexture:SetSize(52, 52)
-EltruismMailArrive.MailArriveTexture:SetAllPoints(EltruismMailArrive)
-EltruismMailArrive.MailArriveTexture:SetParentKey("EltruismMailArriveFlipBook")
-EltruismMailArrive.MailArriveAnim = EltruismMailArrive:CreateAnimationGroup()
---EltruismMailArrive.MailArriveAnim:SetLooping("REPEAT")
-EltruismMailArrive.MailArriveFlipBook = EltruismMailArrive.MailArriveAnim:CreateAnimation("FlipBook")
-EltruismMailArrive.MailArriveFlipBook:SetFlipBookColumns(4)
-EltruismMailArrive.MailArriveFlipBook:SetFlipBookRows(5)
-EltruismMailArrive.MailArriveFlipBook:SetFlipBookFrames(20)
-EltruismMailArrive.MailArriveFlipBook:SetFlipBookFrameHeight(101)
-EltruismMailArrive.MailArriveFlipBook:SetFlipBookFrameWidth(105)
-EltruismMailArrive.MailArriveFlipBook:SetChildKey("EltruismMailArriveFlipBook")
-EltruismMailArrive.MailArriveFlipBook:SetDuration(1.3)
---EltruismMailArrive.MailArriveFlipBook:SetSmoothing("OUT")
-EltruismMailArrive.MailArriveFlipBook:SetOrder(1)
-EltruismMailArrive:SetAlpha(0)
+local EltruismMailArrive
+local EltruismMailExists
 
-local EltruismMailExists = CreateFrame("FRAME","EltruismMailExists")
-EltruismMailExists:SetSize(40,40)
-EltruismMailExists.MailExistsTexture = EltruismMailExists:CreateTexture(nil, "ARTWORK")
-EltruismMailExists.MailExistsTexture:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Mail\\MailExists.tga")
-EltruismMailExists.MailExistsTexture:SetSize(52, 52)
-EltruismMailExists.MailExistsTexture:SetAllPoints(EltruismMailExists)
-EltruismMailExists.MailExistsTexture:SetParentKey("EltruismMailExistsFlipBook")
-EltruismMailExists.MailExistsAnim = EltruismMailExists:CreateAnimationGroup()
---EltruismMailExists.MailExistsAnim:SetLooping("REPEAT")
-EltruismMailExists.MailExistsFlipBook = EltruismMailExists.MailExistsAnim:CreateAnimation("FlipBook")
-EltruismMailExists.MailExistsFlipBook:SetFlipBookColumns(4)
-EltruismMailExists.MailExistsFlipBook:SetFlipBookRows(3)
-EltruismMailExists.MailExistsFlipBook:SetFlipBookFrames(12)
-EltruismMailExists.MailExistsFlipBook:SetFlipBookFrameHeight(101)
-EltruismMailExists.MailExistsFlipBook:SetFlipBookFrameWidth(105)
-EltruismMailExists.MailExistsFlipBook:SetChildKey("EltruismMailExistsFlipBook")
-EltruismMailExists.MailExistsFlipBook:SetDuration(1)
---EltruismMailExists.MailExistsFlipBook:SetSmoothing("OUT")
-EltruismMailExists.MailExistsFlipBook:SetOrder(1)
-EltruismMailExists:SetAlpha(0)
+local function EnsureMailFrames()
+	if EltruismMailArrive then return end
+	EltruismMailArrive = CreateFrame("FRAME", "EltruismMailArrive")
+	EltruismMailArrive:SetSize(40,40)
+	EltruismMailArrive.MailArriveTexture = EltruismMailArrive:CreateTexture(nil, "ARTWORK")
+	EltruismMailArrive.MailArriveTexture:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Mail\\MailArrive.tga")
+	EltruismMailArrive.MailArriveTexture:SetSize(52, 52)
+	EltruismMailArrive.MailArriveTexture:SetAllPoints(EltruismMailArrive)
+	EltruismMailArrive.MailArriveTexture:SetParentKey("EltruismMailArriveFlipBook")
+	EltruismMailArrive.MailArriveAnim = EltruismMailArrive:CreateAnimationGroup()
+	--EltruismMailArrive.MailArriveAnim:SetLooping("REPEAT")
+	EltruismMailArrive.MailArriveFlipBook = EltruismMailArrive.MailArriveAnim:CreateAnimation("FlipBook")
+	EltruismMailArrive.MailArriveFlipBook:SetFlipBookColumns(4)
+	EltruismMailArrive.MailArriveFlipBook:SetFlipBookRows(5)
+	EltruismMailArrive.MailArriveFlipBook:SetFlipBookFrames(20)
+	EltruismMailArrive.MailArriveFlipBook:SetFlipBookFrameHeight(101)
+	EltruismMailArrive.MailArriveFlipBook:SetFlipBookFrameWidth(105)
+	EltruismMailArrive.MailArriveFlipBook:SetChildKey("EltruismMailArriveFlipBook")
+	EltruismMailArrive.MailArriveFlipBook:SetDuration(1.3)
+	--EltruismMailArrive.MailArriveFlipBook:SetSmoothing("OUT")
+	EltruismMailArrive.MailArriveFlipBook:SetOrder(1)
+	EltruismMailArrive:SetAlpha(0)
+
+	EltruismMailExists = CreateFrame("FRAME", "EltruismMailExists")
+	EltruismMailExists:SetSize(40,40)
+	EltruismMailExists.MailExistsTexture = EltruismMailExists:CreateTexture(nil, "ARTWORK")
+	EltruismMailExists.MailExistsTexture:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Mail\\MailExists.tga")
+	EltruismMailExists.MailExistsTexture:SetSize(52, 52)
+	EltruismMailExists.MailExistsTexture:SetAllPoints(EltruismMailExists)
+	EltruismMailExists.MailExistsTexture:SetParentKey("EltruismMailExistsFlipBook")
+	EltruismMailExists.MailExistsAnim = EltruismMailExists:CreateAnimationGroup()
+	--EltruismMailExists.MailExistsAnim:SetLooping("REPEAT")
+	EltruismMailExists.MailExistsFlipBook = EltruismMailExists.MailExistsAnim:CreateAnimation("FlipBook")
+	EltruismMailExists.MailExistsFlipBook:SetFlipBookColumns(4)
+	EltruismMailExists.MailExistsFlipBook:SetFlipBookRows(3)
+	EltruismMailExists.MailExistsFlipBook:SetFlipBookFrames(12)
+	EltruismMailExists.MailExistsFlipBook:SetFlipBookFrameHeight(101)
+	EltruismMailExists.MailExistsFlipBook:SetFlipBookFrameWidth(105)
+	EltruismMailExists.MailExistsFlipBook:SetChildKey("EltruismMailExistsFlipBook")
+	EltruismMailExists.MailExistsFlipBook:SetDuration(1)
+	--EltruismMailExists.MailExistsFlipBook:SetSmoothing("OUT")
+	EltruismMailExists.MailExistsFlipBook:SetOrder(1)
+	EltruismMailExists:SetAlpha(0)
+end
 
 local mailthrottle = 0
 local ArriveAlpha = 0
@@ -56,6 +62,7 @@ function ElvUI_EltreumUI:BlizzMail()
 	if HasNewMail() then
 
 		if E.db.ElvUI_EltreumUI.otherstuff.mailAnimation then
+			EnsureMailFrames()
 			EltruismMailArrive.MailArriveAnim:Play()
 			EltruismMailArrive:SetAlpha(1)
 
@@ -122,7 +129,10 @@ function ElvUI_EltreumUI:BlizzMail()
 				mailthrottle = 0
 			end)
 		end
-	else
+	elseif EltruismMailExists then
+		EltruismMailExists.MailExistsAnim:SetLooping("NONE")
+		EltruismMailExists.MailExistsAnim:Stop()
+		EltruismMailArrive.MailArriveAnim:Stop()
 		EltruismMailExists:SetAlpha(0)
 		EltruismMailArrive:SetAlpha(0)
 	end
@@ -131,6 +141,7 @@ end
 --hook position/scale and erase texture
 function ElvUI_EltreumUI:ElvUIMailTexture()
 	if E.db.ElvUI_EltreumUI.otherstuff.mailAnimation then
+		EnsureMailFrames()
 		_G.MiniMapMailIcon:SetTexture()
 		EltruismMailExists:SetScale(E.db.general.minimap.icons.mail.scale)
 		EltruismMailArrive:SetScale(E.db.general.minimap.icons.mail.scale)

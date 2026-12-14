@@ -23,7 +23,7 @@ local function EltruismConfigOnClick(_, button)
 			E:ToggleOptions('ElvUI_EltreumUI')
 			--E.Libs.AceConfigDialog:SelectGroup('ElvUI', 'ElvUI_EltreumUI')
 		elseif button == 'RightButton' then
-			E:GetModule('PluginInstaller'):Queue(ElvUI_EltreumUI.InstallerData)
+			E:GetModule('PluginInstaller'):Queue(ElvUI_EltreumUI:GetInstallerData())
 		end
 	end
 end

@@ -6,8 +6,6 @@ local ChatFrame_AddMessageEventFilter = _G.ChatFrame_AddMessageEventFilter or _G
 local ChatFrame_RemoveMessageEventFilter = _G.ChatFrame_RemoveMessageEventFilter or _G.ChatFrameUtil.RemoveMessageEventFilter
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local hooksecurefunc = _G.hooksecurefunc
-local string = _G.string
-local stringformat = string.format
 local PlaySoundFile = _G.PlaySoundFile
 local gsub = _G.gsub
 
@@ -35,6 +33,7 @@ local joinsstring2
 local joinsstring3
 local leavestring
 local leavestring2
+local rollMessageTailRegex
 
 local function InitSysMsgStrings()
 	if rollstring then return end
@@ -129,70 +128,80 @@ local function InitSysMsgStrings()
 		leavestring = " left "
 		leavestring2 = "leaves"
 	end
+	rollMessageTailRegex = "%s*" .. _G.RANDOM_ROLL_RESULT:gsub("%(", "%%("):gsub("%)", "%%)"):gsub("%%d", "(%%d+)"):gsub("%%%d+%$d", "(%%d+)"):gsub("%%s", ""):gsub("%%%d+%$s", "") .. "$"
 end
 
 local function ColorSysMsgs(_, _, message, ...)
-	if not IsAddOnLoaded("ElvUI_EltreumUI") then
-		return
-	elseif not E.db.ElvUI_EltreumUI then
-		return
-	elseif not E.db.ElvUI_EltreumUI.chat then
-		return
+	if not E:NotSecretValue(message) then return end
+	local chatDB = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.chat
+	if not (chatDB and chatDB.enable and chatDB.colorsysmsg) then return end
+
+	if not rollstring then
+		InitSysMsgStrings()
 	end
-	if E.db.ElvUI_EltreumUI.chat.colorsysmsg then
-		if not rollstring then
-			InitSysMsgStrings()
-		end
-		if message:find(rollstring) then
-			--from this deleted user on the addons discord (ty whoever you are) https://discord.com/channels/168296152670797824/168296152670797824/558463766828679188
-			local _rollMessageTailRegex = _G.RANDOM_ROLL_RESULT:gsub("%(", "%%("):gsub("%)", "%%)"):gsub("%%d", "(%%d+)"):gsub("%%%d+%$d", "(%%d+)"):gsub("%%s", ""):gsub("%%%d+%$s", "").. "$"
-			local name = message:gsub("%s*" .. _rollMessageTailRegex, "")
-			local _, unitClass = _G.UnitClass(name)
-			if unitClass then
-				local msg
-				if not E:NotSecretValue(unitClass) then --secret class so do something else
-					msg = message
-				else
-					msg = (stringformat("|cff"..classcolorsescape[unitClass]..message.."|r"))
-				end
-				if msg:find(rollstring.." 1 ") then
-					if E.db.ElvUI_EltreumUI.chat.rollsound then
-						PlaySoundFile("Interface\\AddOns\\ElvUI_EltreumUI\\Media\\sound\\oof.ogg", "Master")
-					end
-					return false, gsub(msg, rollstring.." 1", rollstring.." |cffFF00001|r"), ...
-				elseif msg:find(rollstring.." 100 ") then
-					if E.db.ElvUI_EltreumUI.chat.rollsound then
-						PlaySoundFile("Interface\\AddOns\\ElvUI_EltreumUI\\Media\\sound\\WillSmith-Ahaha.ogg", "Master")
-					end
-					return false, gsub(msg, rollstring.." 100", rollstring.." |cffFFFF00100|r"), ...
-				else
-					return false, msg, ...
-				end
+	if message:find(rollstring, 1, true) then
+		--from this deleted user on the addons discord (ty whoever you are) https://discord.com/channels/168296152670797824/168296152670797824/558463766828679188
+		local name = message:gsub(rollMessageTailRegex, "")
+		local _, unitClass = _G.UnitClass(name)
+		if unitClass then
+			local msg
+			if not E:NotSecretValue(unitClass) then --secret class so do something else
+				msg = message
+			else
+				msg = "|cff"..classcolorsescape[unitClass]..message.."|r"
 			end
-		elseif message:find(joinsstring) and not (message:find(onlinestring) or message:find(offlinestring)) then
-			return false, gsub(message, joinsstring, "|cff82B4ff"..joinsstring.."|r"), ...
-		elseif message:find(joinsstring2) and not (message:find(onlinestring) or message:find(offlinestring)) then
-			return false, gsub(message, joinsstring2, "|cff82B4ff"..joinsstring2.."|r"), ...
-		elseif message:find(joinsstring3) and not (message:find(onlinestring) or message:find(offlinestring)) then
-			return false, gsub(message, joinsstring3, "|cff82B4ff"..joinsstring3.."|r"), ...
-		elseif message:find(leavestring) and not (message:find(onlinestring) or message:find(offlinestring)) then
-			return false, gsub(message, leavestring, "|cffB50909"..leavestring.."|r"), ...
-		elseif message:find(leavestring2) and not (message:find(onlinestring) or message:find(offlinestring)) then
-			return false, gsub(message, leavestring2, "|cffB50909"..leavestring2.."|r"), ...
-		elseif message:find("leave the") and not (message:find(onlinestring) or message:find(offlinestring)) then
-			return false, gsub(message, "leave", "|cffB50909leave|r"), ...
-		elseif message:find(onlinestring) then --german, english, italian all use the same online/offline
-			return false, gsub(message, onlinestring, "|cff00FF00"..onlinestring.."|r"), ...
-		elseif message:find(offlinestring) then
-			return false, gsub(message, offlinestring, "|cffFF0000"..offlinestring.."|r"), ...
+			if msg:find(rollstring.." 1 ", 1, true) then
+				if chatDB.rollsound then
+					PlaySoundFile("Interface\\AddOns\\ElvUI_EltreumUI\\Media\\sound\\oof.ogg", "Master")
+				end
+				return false, gsub(msg, rollstring.." 1", rollstring.." |cffFF00001|r"), ...
+			elseif msg:find(rollstring.." 100 ", 1, true) then
+				if chatDB.rollsound then
+					PlaySoundFile("Interface\\AddOns\\ElvUI_EltreumUI\\Media\\sound\\WillSmith-Ahaha.ogg", "Master")
+				end
+				return false, gsub(msg, rollstring.." 100", rollstring.." |cffFFFF00100|r"), ...
+			else
+				return false, msg, ...
+			end
 		end
 	else
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_SYSTEM", ColorSysMsgs)
-		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_BN_INLINE_TOAST_ALERT", ColorSysMsgs)
+		local hasOnlineOrOffline = message:find(onlinestring, 1, true) or message:find(offlinestring, 1, true)
+		if not hasOnlineOrOffline then
+			if message:find(joinsstring, 1, true) then
+				return false, gsub(message, joinsstring, "|cff82B4ff"..joinsstring.."|r"), ...
+			elseif message:find(joinsstring2, 1, true) then
+				return false, gsub(message, joinsstring2, "|cff82B4ff"..joinsstring2.."|r"), ...
+			elseif message:find(joinsstring3, 1, true) then
+				return false, gsub(message, joinsstring3, "|cff82B4ff"..joinsstring3.."|r"), ...
+			elseif message:find(leavestring, 1, true) then
+				return false, gsub(message, leavestring, "|cffB50909"..leavestring.."|r"), ...
+			elseif message:find(leavestring2, 1, true) then
+				return false, gsub(message, leavestring2, "|cffB50909"..leavestring2.."|r"), ...
+			elseif message:find("leave the", 1, true) then
+				return false, gsub(message, "leave", "|cffB50909leave|r"), ...
+			end
+		elseif message:find(onlinestring, 1, true) then --german, english, italian all use the same online/offline
+			return false, gsub(message, onlinestring, "|cff00FF00"..onlinestring.."|r"), ...
+		else
+			return false, gsub(message, offlinestring, "|cffFF0000"..offlinestring.."|r"), ...
+		end
 	end
 end
-ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", ColorSysMsgs)
-ChatFrame_AddMessageEventFilter("CHAT_MSG_BN_INLINE_TOAST_ALERT", ColorSysMsgs)
+
+local sysMsgFilterActive = false
+function ElvUI_EltreumUI:SetupSysMsgFilter()
+	local chatDB = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.chat
+	local shouldEnable = chatDB and chatDB.enable and chatDB.colorsysmsg
+	if shouldEnable and not sysMsgFilterActive then
+		ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", ColorSysMsgs)
+		ChatFrame_AddMessageEventFilter("CHAT_MSG_BN_INLINE_TOAST_ALERT", ColorSysMsgs)
+		sysMsgFilterActive = true
+	elseif not shouldEnable and sysMsgFilterActive then
+		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_SYSTEM", ColorSysMsgs)
+		ChatFrame_RemoveMessageEventFilter("CHAT_MSG_BN_INLINE_TOAST_ALERT", ColorSysMsgs)
+		sysMsgFilterActive = false
+	end
+end
 
 local function RoleIconMsg()
 	if not IsAddOnLoaded("ElvUI_EltreumUI") then

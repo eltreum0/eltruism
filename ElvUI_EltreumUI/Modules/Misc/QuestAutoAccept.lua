@@ -232,24 +232,19 @@ function ElvUI_EltreumUI:AutoAcceptQuests()
 							if E.db.ElvUI_EltreumUI.dev then
 								ElvUI_EltreumUI:Print("available quest detected, searching for it")
 							end
-							for _, k in next, C_GossipInfo.GetAvailableQuests() do --quests to grab
-								--local title, questLevel, isTrivial, frequency, repeatable, isComplete, isLegendary, isIgnored, questID = C_GossipInfo.GetAvailableQuests(i)
+							for _, k in next, available do --quests to grab
 								if E.db.ElvUI_EltreumUI.dev then
 									ElvUI_EltreumUI:Print("iterate and select quest to get")
 								end
-
-								for l, v in next, k do
-									if l == "questID" then
-										C_GossipInfo.SelectAvailableQuest(v)
-									end
+								if k.questID then
+									C_GossipInfo.SelectAvailableQuest(k.questID)
 								end
-								--C_GossipInfo.SelectAvailableQuest(i)
 							end
 						elseif active[1] and active[1].title ~= nil then
 							if E.db.ElvUI_EltreumUI.dev then
 								ElvUI_EltreumUI:Print("active quest detected, searching for option")
 							end
-							for i, _ in next, C_GossipInfo.GetActiveQuests() do --quests already grabbed
+							for i = 1, #active do --quests already grabbed
 								if active[i].isComplete then
 									completed = completed + 1
 								elseif active[i].isComplete ~= true then
@@ -258,17 +253,14 @@ function ElvUI_EltreumUI:AutoAcceptQuests()
 								loopcomplete = true
 							end
 							if loopcomplete then
-								for i, k in next, C_GossipInfo.GetActiveQuests() do
+								for i, k in next, active do
 									if completed >= 1 then
 										if E.db.ElvUI_EltreumUI.dev then
 											ElvUI_EltreumUI:Print("iterate and select already active quest")
 										end
-										for l, v in next, k do
-											if l == "questID" then
-												C_GossipInfo.SelectActiveQuest(v)
-											end
+										if k.questID then
+											C_GossipInfo.SelectActiveQuest(k.questID)
 										end
-										--C_GossipInfo.SelectActiveQuest(i)
 									end
 									if completed == 0 then
 										if E.db.ElvUI_EltreumUI.dev then
@@ -365,14 +357,14 @@ function ElvUI_EltreumUI:AutoAcceptQuests()
 							end
 							CompleteQuest()
 						end
-						for i, _ in next, C_GossipInfo.GetActiveQuests() do --quests already grabbed
-							local questdump = C_GossipInfo.GetActiveQuests()
-							if not questdump[i].isComplete then
+						local activeQuests = C_GossipInfo.GetActiveQuests()
+						for _, quest in next, activeQuests do --quests already grabbed
+							if not quest.isComplete then
 								if E.db.ElvUI_EltreumUI.dev then
 									ElvUI_EltreumUI:Print("quest not completed")
 								end
 								return
-							elseif questdump[i].isComplete then
+							elseif quest.isComplete then
 								if E.db.ElvUI_EltreumUI.dev then
 									ElvUI_EltreumUI:Print("quest completed, turning in")
 								end

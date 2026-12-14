@@ -78,30 +78,33 @@ local function FormatTransmogLink(link, sourceID)
 end
 
 local function ApplyChatIcons(message)
-	message = message:gsub("(|Hitem:.-|h|r)", FormatItemLink)
-	message = message:gsub("(|Htransmogappearance:(%d+)|h.-|h)", FormatTransmogLink)
-	return message
+	local modified = false
+	if message:find("|Hitem:", 1, true) then
+		local newMsg, count = message:gsub("(|Hitem:.-|h|r)", FormatItemLink)
+		if count > 0 then
+			message = newMsg
+			modified = true
+		end
+	end
+	if message:find("|Htransmogappearance:", 1, true) then
+		local newMsg, count = message:gsub("(|Htransmogappearance:(%d+)|h.-|h)", FormatTransmogLink)
+		if count > 0 then
+			message = newMsg
+			modified = true
+		end
+	end
+	return message, modified
 end
 
 --Includes portions from Chat Loot Icons by Stanzilla (Public Domain). Eltruism modifications are All Rights Reserved.
 local function AddLootIcons(_, _, message, ...) --arg2 is event
 	if not E:NotSecretValue(message) then return end
-	if not E.db.ElvUI_EltreumUI or not E.db.ElvUI_EltreumUI.chat or not E.db.ElvUI_EltreumUI.chat.enable then
-		return
-	end
-
-	local chatDB = E.db.ElvUI_EltreumUI.chat
-	if not chatDB.enable or (not chatDB.looticons and not chatDB.classcolorchat) then
-		for i = 1, #ChatFilterEvents do
-			ChatFrame_RemoveMessageEventFilter(ChatFilterEvents[i], AddLootIcons)
-		end
-		return
-	end
+	local chatDB = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.chat
+	if not (chatDB and chatDB.enable) then return end
 
 	local modified = false
 	if chatDB.looticons then
-		message = ApplyChatIcons(message)
-		modified = true
+		message, modified = ApplyChatIcons(message)
 	end
 
 	if chatDB.classcolorchat and not E.db.chat.chatHistory then
@@ -126,8 +129,21 @@ local function AddLootIcons(_, _, message, ...) --arg2 is event
 	end
 end
 
-for i = 1, #ChatFilterEvents do
-	ChatFrame_AddMessageEventFilter(ChatFilterEvents[i], AddLootIcons)
+local lootIconFilterActive = false
+function ElvUI_EltreumUI:SetupLootIconFilter()
+	local chatDB = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.chat
+	local shouldEnable = chatDB and chatDB.enable and (chatDB.looticons or chatDB.classcolorchat)
+	if shouldEnable and not lootIconFilterActive then
+		for i = 1, #ChatFilterEvents do
+			ChatFrame_AddMessageEventFilter(ChatFilterEvents[i], AddLootIcons)
+		end
+		lootIconFilterActive = true
+	elseif not shouldEnable and lootIconFilterActive then
+		for i = 1, #ChatFilterEvents do
+			ChatFrame_RemoveMessageEventFilter(ChatFilterEvents[i], AddLootIcons)
+		end
+		lootIconFilterActive = false
+	end
 end
 
 --gradient text experiment

@@ -5,7 +5,6 @@ local PlayMusic = _G.PlayMusic
 local tostring = _G.tostring
 local StopMusic = _G.StopMusic
 local Minimap = _G.Minimap
-local wipe = _G.wipe
 local math = _G.math
 local mathrandom = math.random
 local strsplit = _G.strsplit
@@ -27,7 +26,8 @@ local dontstopboss = 0
 local dontstopduel = 0
 local pendingDuel = false
 local duelCountdownPattern
-local list = {}
+local list
+local cachedShuffleStr
 
 local function GetDuelCountdownPattern()
 	if not duelCountdownPattern and _G.DUEL_COUNTDOWN then
@@ -76,7 +76,7 @@ function ElvUI_EltreumUI:CombatMusic(event, ...)
 	elseif event == 'CHAT_MSG_SYSTEM' then
 		if E.private.ElvUI_EltreumUI.combatmusic and E.private.ElvUI_EltreumUI.combatmusic.duelmusic then
 			local text = ...
-			if text then
+			if text and E:NotSecretValue(text) then
 				if text == _G.ERR_DUEL_CANCELLED then
 					StopDuelMusic()
 				else
@@ -130,8 +130,11 @@ function ElvUI_EltreumUI:CombatMusic(event, ...)
 			local instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
 			local soundfile = [[Interface\AddOns\]]..E.private.ElvUI_EltreumUI.combatmusic.musicfile
 			if E.db.ElvUI_EltreumUI.otherstuff.musicshuffle then
-				wipe(list)
-				list = {strsplit("," ,E.private.ElvUI_EltreumUI.combatmusic.shufflelist)}
+				local shuffleStr = E.private.ElvUI_EltreumUI.combatmusic.shufflelist
+				if cachedShuffleStr ~= shuffleStr then
+					list = {strsplit("," ,shuffleStr)}
+					cachedShuffleStr = shuffleStr
+				end
 				soundfile = [[Interface\AddOns\]]..list[mathrandom(1,#list)]
 			end
 			if not E.private.ElvUI_EltreumUI.combatmusic.disableinstance then

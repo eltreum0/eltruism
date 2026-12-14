@@ -6,7 +6,6 @@ local GetClassInfo =_G.GetClassInfo
 local GetRealmName = _G.GetRealmName
 local hooksecurefunc = _G.hooksecurefunc
 local tremove = _G.tremove
-local ipairs = _G.ipairs
 local C_LFGList = _G.C_LFGList
 local C_AccountServices = _G.C_AccountServices
 local GetCurrentRegion = _G.GetCurrentRegion
@@ -58,8 +57,9 @@ local REGION_FLAG = {
 	["MEX"] = E:TextureString("Interface/Addons/ElvUI_EltreumUI/Media/Textures/Countries/Mexico",':20:20'),
 	["BR"] = E:TextureString("Interface/Addons/ElvUI_EltreumUI/Media/Textures/Countries/Brazil",':20:20'),
 }
-local REALMS = {
-	[1] = {
+local function GetRegionRealms(regionID)
+	if regionID == 1 then
+		return {
 		["OCE"] = {
 			"Aman'Thul", "Barthilas", "Caelestrasz", "Dath'Remar", "Dreadmaul",
 			"Frostmourne", "Gundrak", "Jubei'Thos", "Khaz'goroth", "Nagrand",
@@ -122,8 +122,9 @@ local REALMS = {
 		},
 		["MEX"] = {"Drakkari", "Quel'Thalas", "Ragnaros"},
 		["BR"] = {"Azralon", "Gallywix", "Goldrinn", "Nemesis", "Tol Barad"}
-	},
-	[3] = {
+		}
+	elseif regionID == 3 then
+		return {
 		["DE"] = {
 			"Aegwynn", "Alexstrasza", "Alleria", "Aman’Thul", "Aman'Thul", "Ambossar",
 			"Anetheron", "Antonidas", "Anub'arak", "Area52", "Arthas",
@@ -186,23 +187,26 @@ local REALMS = {
 			"ТкачСмерти", "ЧерныйШрам", "Ясеневыйлес"
 		},
 		["PT"] = {"Aggra(Português)"}
-	},
-}
+		}
+	end
+end
 
-local FOREVER_SERVERS = {
-	[1] = {
-		["6796"] = "US-E",
-		["6929"] = "US-E",
-		["6931"] = "US-E",
-		["6933"] = "US-E",
-		["6794"] = "US-P",
-		["6921"] = "US-P",
-		["6923"] = "US-P",
-		["6925"] = "US-P",
-		["6797"] = "OCE",
-		["6801"] = "OCE",
-	},
-}
+local function GetForeverServers(regionID)
+	if regionID == 1 then
+		return {
+			["6796"] = "US-E",
+			["6929"] = "US-E",
+			["6931"] = "US-E",
+			["6933"] = "US-E",
+			["6794"] = "US-P",
+			["6921"] = "US-P",
+			["6923"] = "US-P",
+			["6925"] = "US-P",
+			["6797"] = "OCE",
+			["6801"] = "OCE",
+		}
+	end
+end
 
 local LFG_LIST_INACTIVE_STATUSES = {
 	["cancelled"] = true,
@@ -265,7 +269,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 				["groupfinder-icon-role-large-heal"] = "HEALER",
 				["groupfinder-icon-role-large-dps"] = "DAMAGER",
 			}
-			local foreverServers = FOREVER_SERVERS[GetCurrentRegion()]
+			local foreverServers = GetForeverServers(GetCurrentRegion())
 			local seenServers = {}
 			local partymembers = {}
 			local lfgloader
@@ -592,35 +596,80 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 
 		--filter spam
 		if E.Retail then
-			local function filterTable(t, id)
-				for j = #t, 1, -1 do
-					if (t[j] == id) then
-						tremove(t, j)
-						break
-					end
-				end
-			end
 			local function UpdateResultList(frame)
 				local results = frame.results
 				if (not frame:IsShown()) then
 					return
 				end
-				if #results > 0 then
-					for _, id in ipairs(results) do
-						local searchResultInfo = C_LFGList.GetSearchResultInfo(id)
+				local numResults = #results
+				if numResults > 0 then
+					local filtered = false
+					for j = numResults, 1, -1 do
+						local searchResultInfo = C_LFGList.GetSearchResultInfo(results[j])
 						if searchResultInfo then
 							local score = searchResultInfo.leaderOverallDungeonScore or 0
 							--doesnt seem to work in raid tab due to some of the fields being protected
 							if score < 1 and searchResultInfo.voiceChat ~= "" then --no score and voice chat? its spam
-								filterTable(results, id)
-								_G.LFGListSearchPanel_UpdateResults(frame)
+								tremove(results, j)
+								filtered = true
 							end
 						end
+					end
+					if filtered then
+						_G.LFGListSearchPanel_UpdateResults(frame)
 					end
 				end
 			end
 			hooksecurefunc("LFGListSearchPanel_UpdateResultList", UpdateResultList)
 		end
+
+		local normalizedRealms
+		local normalizedRealmRegion
+		local playerNormalizedRealm
+		local function GetRegion(name)
+			if not name then return nil end
+			local regionID = GetCurrentRegion()
+			if normalizedRealmRegion ~= regionID then
+				normalizedRealmRegion = regionID
+				local regionTable = GetRegionRealms(regionID)
+				if regionTable then
+					normalizedRealms = {}
+					for regionvalue, regionRealms in pairs(regionTable) do
+						for _, realm in pairs(regionRealms) do
+							normalizedRealms[realm:lower():gsub(" ", "")] = regionvalue
+						end
+					end
+				else
+					normalizedRealms = nil
+				end
+			end
+			if not normalizedRealms then return nil end
+			local leaderRealm = name:match("%-(.+)")
+			if leaderRealm then
+				leaderRealm = leaderRealm:lower():gsub(" ", "")
+			else
+				if not playerNormalizedRealm then
+					playerNormalizedRealm = GetRealmName():lower():gsub(" ", "")
+				end
+				leaderRealm = playerNormalizedRealm
+			end
+			return normalizedRealms[leaderRealm]
+		end
+
+		local function SortPartyByRole(a, b)
+			if a[1] ~= b[1] then
+				return a[1] < b[1]
+			else
+				return a[2] < b[2]
+			end
+		end
+
+		local function SortPartyByClass(a, b)
+			return a[2] < b[2]
+		end
+
+		local partymembers = {}
+		local partymemberPool = {}
 
 		--add spec icons and IO and region
 		local function SearchEntry_Update(entry)
@@ -635,50 +684,37 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 			if E.db.ElvUI_EltreumUI.skins.groupfinderDungeonScore then
 				if categoryID == 2 or categoryID == 7 then --not in arenas (4)
 					if E.Retail then
-						if REALMS[GetCurrentRegion()] then
-							local function GetRegion(name)
-								if not name then return nil end
-								local leaderRealm = name:match("%-(.+)")
-								if leaderRealm then
-									leaderRealm = leaderRealm:lower():gsub(" ", "")
-								else
-									leaderRealm = GetRealmName():lower():gsub(" ", "")
-								end
-								for regionvalue, regionRealms in pairs(REALMS[GetCurrentRegion()]) do
-									for _, realm in pairs(regionRealms) do
-										if realm:lower():gsub(" ", "") == leaderRealm then
-											return regionvalue
-										end
-									end
-								end
-							end
+						local regionID = GetCurrentRegion()
+						if regionID == 1 or regionID == 3 then
+							local regionKey = GetRegion(resultInfo.leaderName)
 							local region
-							if REGION_COLORED[GetRegion(resultInfo.leaderName)] then
+							if REGION_COLORED[regionKey] then
 								if E.db.ElvUI_EltreumUI.skins.groupfinderIconStyle == "TEXT" then
-									region = REGION_COLORED[GetRegion(resultInfo.leaderName)]
+									region = REGION_COLORED[regionKey]
 								else
-									region = REGION_FLAG[GetRegion(resultInfo.leaderName)]
+									region = REGION_FLAG[regionKey]
 								end
 							else
 								region = "???"
 							end
 
 							--appears to still double the text sometimes
-							if (entry.ActivityName:GetText()) ~= nil and (entry.ActivityName:GetText()) ~= "" then
-								if not (entry.ActivityName:GetText():match(region)) then
-									entry.ActivityName:SetFormattedText("%s %s", region, entry.ActivityName:GetText())
+							local actText = entry.ActivityName:GetText()
+							if actText ~= nil and actText ~= "" then
+								if not actText:match(region) then
+									entry.ActivityName:SetFormattedText("%s %s", region, actText)
 									entry.ActivityName.EltruismRegion = true
 								else
 									entry.ActivityName.EltruismRegion = false
 								end
 							end
 						end
-						if entry.Name:GetText() ~= nil then
+						local name = entry.Name:GetText()
+						if name ~= nil then
 							local score = resultInfo.leaderOverallDungeonScore or 0
-							local name = entry.Name:GetText() or ""
 							local color = C_ChallengeMode.GetDungeonScoreRarityColor(score) or { r = 1, g = 1, b = 1 }
 							local hex = E:RGBToHex(color.r, color.g, color.b, 'ff')
-							if not entry.Name:GetText():match(hex) then
+							if not name:match(hex) then
 								entry.Name:SetText("[|c"..hex..score.."|r] "..name)
 							end
 							entry.Name:SetWidth(176)
@@ -703,42 +739,48 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 			if categoryID == 2 or categoryID == 4 or categoryID == 7 then
 				local maxNumPlayers = activityTable.maxNumPlayers
 				local numMembers = resultInfo.numMembers
-				local partymembers = {}
+				local memberCount = 0
 
-				for i=1, numMembers do
-					--GetSearchResultMemberInfo is removed in 11.0.7
-					--local role, class, _, specLocalized = C_LFGList.GetSearchResultMemberInfo(entry.resultID, i)
-					--local icon = E.Retail and iconTable[class][specLocalized] or iconTable[class]
-					--[#partymembers+1] = {roleIndex[role], classIndex[class], raidClassColors[class],icon}
+				for i = 1, numMembers do
 					local playerInfo = C_LFGList.GetSearchResultPlayerInfo(entry.resultID, i)
 					if playerInfo then
 						local role, class, specLocalized, isLeaver = playerInfo.assignedRole, playerInfo.classFilename, playerInfo.specName, playerInfo.isLeaver
 						local icon = E.Retail and iconTable[class][specLocalized] or iconTable[class]
-						partymembers[#partymembers+1] = {roleIndex[role], classIndex[class], raidClassColors[class],icon,isLeaver}
+						memberCount = memberCount + 1
+						local member = partymemberPool[memberCount]
+						if not member then
+							member = {}
+							partymemberPool[memberCount] = member
+						end
+						member[1] = roleIndex[role]
+						member[2] = classIndex[class]
+						member[3] = raidClassColors[class]
+						member[4] = icon
+						member[5] = isLeaver
+						partymembers[memberCount] = member
 					end
+				end
+				for j = #partymembers, memberCount + 1, -1 do
+					partymembers[j] = nil
 				end
 
 				if categoryID == 2 then --sort dungeon members
-					tsort(partymembers, function(a,b)
-						if a[1] ~= b[1] then
-							return a[1] < b[1]
-						else
-							return a[2] < b[2]
-						end
-					end)
+					tsort(partymembers, SortPartyByRole)
 				else
-					tsort(partymembers, function(a,b)
-						return a[2] < b[2]
-					end)
+					tsort(partymembers, SortPartyByClass)
 				end
 
 				entry.DataDisplay:SetPoint("RIGHT", entry.DataDisplay:GetParent(), "RIGHT", 0, -5)
 
+				local _, appStatus = C_LFGList.GetApplicationInfo(entry.resultID)
+				local isInactive = entry.isNowFilteredOut or (LFG_LIST_INACTIVE_STATUSES[appStatus] and true or false) or resultInfo.isDelisted
+
 				for i = 1, numMembers do
+					local member = partymembers[i]
+					if not member then break end
 					if not entry.DataDisplay.Enumerate[i] then
 						entry.DataDisplay.Enumerate[i] = entry.DataDisplay:CreateTexture(nil, "BORDER")
 						entry.DataDisplay.Enumerate[i]:SetSize(17, 17)
-
 					end
 					if not entry.DataDisplay.Enumerate[i.."b"] then
 						entry.DataDisplay.Enumerate[i.."b"] = entry.DataDisplay:CreateTexture(nil, "BACKGROUND")
@@ -755,19 +797,14 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 					entry.DataDisplay.Enumerate[i]:SetPoint("RIGHT", entry.DataDisplay.Enumerate, "RIGHT", -13 - 21*(maxNumPlayers-i), -1)
 					entry.DataDisplay.Enumerate[i]:Show()
 					if E.Retail and E.db.ElvUI_EltreumUI.skins.groupfinderSpecIconsType == "SPEC" then
-						entry.DataDisplay.Enumerate[i]:SetTexture(partymembers[i][4])
+						entry.DataDisplay.Enumerate[i]:SetTexture(member[4])
 						entry.DataDisplay.Enumerate[i]:SetTexCoord(0.08,0.92,0.08,0.92)
 					else
 						entry.DataDisplay.Enumerate[i]:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
-						entry.DataDisplay.Enumerate[i]:SetTexCoord(unpack(partymembers[i][4]))
+						entry.DataDisplay.Enumerate[i]:SetTexCoord(unpack(member[4]))
 					end
 
-					local _, appStatus = C_LFGList.GetApplicationInfo(entry.resultID)
-					local isInactive = false
-					if LFG_LIST_INACTIVE_STATUSES[appStatus] then
-						isInactive = true
-					end
-					if entry.isNowFilteredOut or isInactive or resultInfo.isDelisted then
+					if isInactive then
 						entry.DataDisplay.Enumerate[i]:SetDesaturated(true)
 						entry.DataDisplay.Enumerate[i.."b"]:SetDesaturated(true)
 					else
@@ -777,7 +814,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 
 					--leaver icon
 					if E.Retail then
-						if partymembers[i][5] then
+						if member[5] then
 							entry.DataDisplay.Enumerate[i.."c"]:SetPoint("CENTER", entry.DataDisplay.Enumerate[i], "TOPRIGHT", 0, 2)
 							entry.DataDisplay.Enumerate[i.."c"]:Show()
 						else
@@ -785,7 +822,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 						end
 					end
 
-					local r, g, b, _ = partymembers[i][3]:GetRGBA()
+					local r, g, b, _ = member[3]:GetRGBA()
 					entry.DataDisplay.Enumerate[i.."b"]:SetPoint("CENTER", entry.DataDisplay.Enumerate[i], "CENTER", 0, 0)
 					entry.DataDisplay.Enumerate[i.."b"]:Show()
 					entry.DataDisplay.Enumerate[i.."b"]:SetColorTexture(r, g, b, 0.75)

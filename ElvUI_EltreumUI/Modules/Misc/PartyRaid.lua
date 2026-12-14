@@ -8,7 +8,8 @@ local GetNumGroupMembers = _G.GetNumGroupMembers
 local PlaySoundFile = _G.PlaySoundFile
 local GetInstanceInfo = _G.GetInstanceInfo
 local GetSpellTexture = _G.C_Spell and _G.C_Spell.GetSpellTexture or _G.GetSpellTexture
-local GetSpellCharges = _G.C_Spell and _G.C_Spell.GetSpellCharges or _G.GetSpellCharges
+local C_Spell_GetSpellCharges = _G.C_Spell and _G.C_Spell.GetSpellCharges
+local GetSpellCharges = _G.GetSpellCharges
 local InCombatLockdown = _G.InCombatLockdown
 local GetPartyAssignment = _G.GetPartyAssignment
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
@@ -73,6 +74,13 @@ function ElvUI_EltreumUI:RaidDeathGroupCheck()
 			else
 				ElvUI_EltreumUI:UnregisterEvent('COMBAT_LOG_EVENT_UNFILTERED') --for ElvUI_EltreumUI:RaidDeath() to not fire when not in a group
 			end
+		end
+	else
+		deaththrottle = 0
+		if E.Modern then
+			ElvUI_EltreumUI:UnregisterEvent('UNIT_DIED')
+		else
+			ElvUI_EltreumUI:UnregisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 		end
 	end
 end
@@ -154,38 +162,76 @@ local workingIDs = {
 local difficultyok = false
 local instanceok = false
 
+local function QueryBattleResCharges()
+	if C_Spell_GetSpellCharges then
+		local chargeInfo = C_Spell_GetSpellCharges(20484)
+		if chargeInfo then
+			return chargeInfo.currentCharges, chargeInfo.maxCharges, chargeInfo.cooldownStartTime, chargeInfo.cooldownDuration
+		end
+		return
+	end
+	return GetSpellCharges(20484)
+end
+
+local function UpdateBattleRes()
+	local currentCharges, maxCharges, cooldownStart, cooldownDuration = QueryBattleResCharges()
+	if currentCharges == nil or cooldownStart == nil or cooldownDuration == nil then
+		bresframe:SetAlpha(0)
+		return false
+	end
+
+	bresframe:SetAlpha(1)
+	if not E:NotSecretValue(currentCharges) then
+		return false
+	end
+
+	spellcount:SetText(currentCharges)
+	if currentCharges == 0 then
+		spellcount:SetTextColor(1, 0, 0)
+		spellicon:SetDesaturated(true)
+	else
+		spellcount:SetTextColor(1, 1, 1)
+		spellicon:SetDesaturated(false)
+	end
+
+	if not E:NotSecretValue(cooldownStart) or not E:NotSecretValue(cooldownDuration) then
+		return false
+	end
+
+	local isFull = E:NotSecretValue(maxCharges) and maxCharges ~= nil and currentCharges >= maxCharges
+	local cooldown = cooldownDuration > 0 and math.floor(cooldownDuration - (GetTime() - cooldownStart)) or 0
+	if isFull or cooldown <= 0 then
+		spellcd:SetText(_G.READY)
+		return false
+	end
+
+	if cooldown >= 60 then
+		--from https://github.com/tomrus88/BlizzardInterfaceCode/blob/master/Interface/FrameXML/LFGList.lua#L2551, https://www.wowinterface.com/forums/showthread.php?t=36884
+		spellcd:SetFormattedText("%d:%.2d", cooldown/60, cooldown%60)
+	else
+		spellcd:SetText(cooldown)
+	end
+	return true
+end
+
 function ElvUI_EltreumUI:BattleResOnUpdate(elapsed)
 	TimeSinceLastUpdate = TimeSinceLastUpdate + elapsed
 	if TimeSinceLastUpdate >= ONUPDATE_INTERVAL then
 		TimeSinceLastUpdate = 0
-		--currentCharges, maxCharges, cooldownStart, cooldownDuration, chargeModRate = GetSpellCharges(spellId or spellName)
-		local currentCharges, _, cooldownStart, cooldownDuration = GetSpellCharges(20484)
-		if currentCharges ~= nil and cooldownStart ~= nil and cooldownDuration ~= nil then
-			bresframe:SetAlpha(1)
-			local cooldown = math.floor(cooldownDuration - (GetTime() - cooldownStart))
-			if cooldown <= 0 then
-				spellcd:SetText(_G.READY)
-			else
-				if cooldown > 60 then
-					--from https://github.com/tomrus88/BlizzardInterfaceCode/blob/master/Interface/FrameXML/LFGList.lua#L2551, https://www.wowinterface.com/forums/showthread.php?t=36884
-					spellcd:SetFormattedText("%d:%.2d", cooldown/60, cooldown%60)
-				elseif cooldown < 60 then
-					spellcd:SetText(cooldown)
-				end
-			end
-			spellcount:SetText(currentCharges)
-			if currentCharges == 0 then
-				spellcount:SetTextColor(1, 0, 0)
-				spellicon:SetDesaturated(true)
-			else
-				spellcount:SetTextColor(1, 1, 1)
-				spellicon:SetDesaturated(false)
-			end
-		elseif currentCharges == nil then
-			bresframe:SetAlpha(0)
-			--spellcd:SetText(READY)
-			--spellicon:SetDesaturated(true)
+		if not UpdateBattleRes() then
+			bresframe:SetScript('OnUpdate', nil)
 		end
+	end
+end
+
+local function OnBattleResEvent()
+	TimeSinceLastUpdate = 0
+	if UpdateBattleRes() then
+		if not bresframe:GetScript('OnUpdate') then
+			bresframe:SetScript('OnUpdate', ElvUI_EltreumUI.BattleResOnUpdate)
+		end
+	else
+		bresframe:SetScript('OnUpdate', nil)
 	end
 end
 
@@ -229,11 +275,25 @@ function ElvUI_EltreumUI:BattleRes()
 		end
 
 		if IsInGroup() and instanceok and difficultyok then
-			bresframe:SetAlpha(1)
-			bresframe:SetScript('OnUpdate', ElvUI_EltreumUI.BattleResOnUpdate)
+			bresframe:RegisterEvent("SPELL_UPDATE_CHARGES")
+			bresframe:SetScript('OnEvent', OnBattleResEvent)
+			TimeSinceLastUpdate = 0
+			if UpdateBattleRes() then
+				bresframe:SetScript('OnUpdate', ElvUI_EltreumUI.BattleResOnUpdate)
+			else
+				bresframe:SetScript('OnUpdate', nil)
+			end
 		else
+			bresframe:UnregisterEvent("SPELL_UPDATE_CHARGES")
+			bresframe:SetScript('OnEvent', nil)
 			bresframe:SetScript('OnUpdate', nil)
+			bresframe:SetAlpha(0)
 		end
+	elseif bresframe then
+		bresframe:UnregisterEvent("SPELL_UPDATE_CHARGES")
+		bresframe:SetScript('OnEvent', nil)
+		bresframe:SetScript('OnUpdate', nil)
+		bresframe:SetAlpha(0)
 	end
 end
 
@@ -475,18 +535,24 @@ local leaderFuncs = {
 	"Update_PartyFrames",
 	"Update_RaidFrames",
 }
-for _, method in ipairs(leaderFuncs) do
-	if UF[method] then
-		hooksecurefunc(UF, method, OnLeaderHook)
-	end
-end
 local groupFuncs = {
 	"ToggleForceShowGroupFrames",
 	"HeaderConfig",
 }
-for _, method in ipairs(groupFuncs) do
-	if UF[method] then
-		hooksecurefunc(UF, method, OnGroupConfigHook)
+local leaderHooksInitialized = false
+function ElvUI_EltreumUI:SetupLeaderIconHooks()
+	if leaderHooksInitialized then return end
+	if not E.db.ElvUI_EltreumUI.otherstuff.eltruismleadericons and not E.db.ElvUI_EltreumUI.otherstuff.eltruismassisticons and not E.db.ElvUI_EltreumUI.otherstuff.eltruismlootericons then return end
+	leaderHooksInitialized = true
+	for _, method in ipairs(leaderFuncs) do
+		if UF[method] then
+			hooksecurefunc(UF, method, OnLeaderHook)
+		end
+	end
+	for _, method in ipairs(groupFuncs) do
+		if UF[method] then
+			hooksecurefunc(UF, method, OnGroupConfigHook)
+		end
 	end
 end
 
@@ -545,6 +611,7 @@ function ElvUI_EltreumUI:RestIcon(_, frame)
 			_G["EltruismPlayerRestLoop"]:SetFrameLevel(frame:GetFrameLevel()+50)
 			_G["EltruismPlayerRestLoop"]:SetScale(E.db.unitframe.units.player.RestIcon.size/10)
 			hooksecurefunc(frame.RestingIndicator, 'PostUpdate', OnRestingIndicatorPostUpdate)
+			OnRestingIndicatorPostUpdate(frame.RestingIndicator)
 
 			frame.RestingIndicator.EltruismHook = true
 		end
@@ -552,7 +619,15 @@ function ElvUI_EltreumUI:RestIcon(_, frame)
 		_G["EltruismPlayerRestLoop"]:SetScale(E.db.unitframe.units.player.RestIcon.size/10)
 	end
 end
-ElvUI_EltreumUI:SecureHook(UF,"Configure_RestingIndicator", "RestIcon")
+function ElvUI_EltreumUI:SetupRestIconHooks()
+	if not E.db.ElvUI_EltreumUI.unitframes.blizzardresticon then return end
+	if not ElvUI_EltreumUI:IsHooked(UF, "Configure_RestingIndicator") then
+		ElvUI_EltreumUI:SecureHook(UF, "Configure_RestingIndicator", "RestIcon")
+	end
+	if _G["ElvUF_Player"] then
+		ElvUI_EltreumUI:RestIcon(nil, _G["ElvUF_Player"])
+	end
+end
 
 --set correct role for classic/forever
 local PURE_DPS_CLASSES = {
