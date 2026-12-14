@@ -267,7 +267,11 @@ local function OnIconBorderHide(ib)
 end
 
 local function EltruismBorders(frame,isUnitFrameElement)
-	if (isUnitFrameElement and not (frame:GetDebugName() and frame:GetDebugName():match("AuraBar"))) then return end
+	local debugName
+	if isUnitFrameElement then
+		debugName = frame.GetDebugName and frame:GetDebugName()
+		if not (debugName and strfind(debugName, "AuraBar", 1, true)) then return end
+	end
 	if not E:NotSecretValue(frame) then return end --check for secret frame, avoid it
 	if frame.IsForbidden and frame:IsForbidden() then return end
 	if FrameHasRegularBorder(frame) then
@@ -285,18 +289,28 @@ local function EltruismBorders(frame,isUnitFrameElement)
 	local borderTexture = E.LSM:Fetch("border", E.db.ElvUI_EltreumUI.borders.texture)
 	local defR, defG, defB, defA = GetDefaultUniversalBorderColor()
 
-	if not frame.eltruismuniversalborders then
-		frame.eltruismuniversalborders = CreateFrame("Frame", nil, frame, BackdropTemplateMixin and "BackdropTemplate")
-		frame.eltruismuniversalborders:EnableMouse(false)
-		frame.eltruismuniversalborders:SetFrameStrata(E:NotSecretValue(frame:GetFrameStrata()) and frame:GetFrameStrata() or "MEDIUM")
-		frame.eltruismuniversalborders:SetFrameLevel(frame:GetFrameLevel()+2)
+	local ub = frame.eltruismuniversalborders
+	if not ub then
+		ub = CreateFrame("Frame", nil, frame, BackdropTemplateMixin and "BackdropTemplate")
+		ub:EnableMouse(false)
+		ub:SetFrameStrata(E:NotSecretValue(frame:GetFrameStrata()) and frame:GetFrameStrata() or "MEDIUM")
+		ub:SetFrameLevel(frame:GetFrameLevel()+2)
+		frame.eltruismuniversalborders = ub
 	end
 
-	frame.eltruismuniversalborders:ClearAllPoints()
-	frame.eltruismuniversalborders:SetOutside(frame, xOffset, yOffset)
-	universalBackdrop.edgeFile = borderTexture
-	universalBackdrop.edgeSize = thickness
-	frame.eltruismuniversalborders:SetBackdrop(universalBackdrop)
+	if ub.EltruismXOffset ~= xOffset or ub.EltruismYOffset ~= yOffset then
+		ub:ClearAllPoints()
+		ub:SetOutside(frame, xOffset, yOffset)
+		ub.EltruismXOffset = xOffset
+		ub.EltruismYOffset = yOffset
+	end
+	if ub.EltruismEdgeFile ~= borderTexture or ub.EltruismEdgeSize ~= thickness then
+		universalBackdrop.edgeFile = borderTexture
+		universalBackdrop.edgeSize = thickness
+		ub:SetBackdrop(universalBackdrop)
+		ub.EltruismEdgeFile = borderTexture
+		ub.EltruismEdgeSize = thickness
+	end
 
 	--find border color
 	local initR, initG, initB, initA = defR, defG, defB, defA
@@ -309,8 +323,8 @@ local function EltruismBorders(frame,isUnitFrameElement)
 		end
 	end
 
-	frame.eltruismuniversalborders:SetBackdropBorderColor(initR, initG, initB, initA)
-	frame.eltruismuniversalborders:Show()
+	ub:SetBackdropBorderColor(initR, initG, initB, initA)
+	ub:Show()
 
 	--hide elvui's borders
 	HideElvUIBorders(frame)
@@ -334,12 +348,12 @@ local function EltruismBorders(frame,isUnitFrameElement)
 		if frame.IconBorder:IsShown() then
 			local ir, ig, ib_b = frame.IconBorder:GetVertexColor()
 			if ir and ig and ib_b and not (ir == 1 and ig == 1 and ib_b == 1) then
-				frame.eltruismuniversalborders:SetBackdropBorderColor(ir, ig, ib_b, 1)
+				ub:SetBackdropBorderColor(ir, ig, ib_b, 1)
 			end
 		end
 
 		if frame.caerdonButton then
-			frame.eltruismuniversalborders:SetFrameLevel(frame:GetFrameLevel()+1)
+			ub:SetFrameLevel(frame:GetFrameLevel()+1)
 			frame.caerdonButton:SetFrameLevel(frame:GetFrameLevel()+2)
 		end
 	end
@@ -362,23 +376,27 @@ local function EltruismBorders(frame,isUnitFrameElement)
 	end
 
 	-- SharedMedia dropdown preview
-	if frame:GetParent() then
-		if frame:GetParent().displayButton then
-			frame:GetParent().displayButton:SetFrameLevel(frame:GetFrameLevel()+3)
+	local parent = frame:GetParent()
+	if parent then
+		if parent.displayButton then
+			parent.displayButton:SetFrameLevel(frame:GetFrameLevel()+3)
 		end
-		if frame:GetParent().NameBackground and frame:GetParent().artBackdrop then
-			frame:GetParent().artBackdrop:SetOutside(frame.Icon)
+		if parent.NameBackground and parent.artBackdrop then
+			parent.artBackdrop:SetOutside(frame.Icon)
 		end
 	end
 	if _G.ElvNP_TargetClassPowerClassPower and _G.ElvNP_TargetClassPowerClassPower.backdrop and _G.ElvNP_TargetClassPowerClassPower.backdrop.eltruismuniversalborders then
 		_G.ElvNP_TargetClassPowerClassPower.backdrop.eltruismuniversalborders:SetFrameLevel(frame:GetFrameLevel())
 	end
-	if frame:GetDebugName() then
-		if frame:GetDebugName():match("AuraBar") then
-			frame.eltruismuniversalborders:SetFrameLevel(1)
-			frame.eltruismuniversalborders:SetFrameStrata("BACKGROUND")
-		elseif frame:GetDebugName():match("QuestIcons") then
-			frame.eltruismuniversalborders:Hide()
+	if not debugName and frame.GetDebugName then
+		debugName = frame:GetDebugName()
+	end
+	if debugName then
+		if strfind(debugName, "AuraBar", 1, true) then
+			ub:SetFrameLevel(1)
+			ub:SetFrameStrata("BACKGROUND")
+		elseif strfind(debugName, "QuestIcons", 1, true) then
+			ub:Hide()
 		end
 	end
 
@@ -390,25 +408,25 @@ local function EltruismBorders(frame,isUnitFrameElement)
 		if frame.backdrop.eltruismuniversalborders and frame.backdrop ~= frame then
 			frame.backdrop.eltruismuniversalborders:Hide()
 		end
-	elseif frame:GetParent() and frame:GetParent().shadow then
-		frame:GetParent().shadow:Hide()
-	elseif frame:GetParent() and frame:GetParent():GetParent() and frame:GetParent():GetParent().shadow then
-		frame:GetParent():GetParent().shadow:Hide()
+	elseif parent and parent.shadow then
+		parent.shadow:Hide()
+	elseif parent and parent:GetParent() and parent:GetParent().shadow then
+		parent:GetParent().shadow:Hide()
 	end
 
 	-- PetBattle frame exception
-	if frame:GetDebugName() and frame:GetDebugName():match("PetBattleFrame") and (frame:GetDebugName():match("Ally") or frame:GetDebugName():match("Enemy")) and frame.Icon then
-		frame.eltruismuniversalborders:Hide()
+	if debugName and strfind(debugName, "PetBattleFrame", 1, true) and (strfind(debugName, "Ally", 1, true) or strfind(debugName, "Enemy", 1, true)) and frame.Icon then
+		ub:Hide()
 		return
 	end
 
 	-- Wardrobe collection
-	if frame:GetDebugName() and frame:GetDebugName():match("WardrobeCollectionFrame.ItemsCollectionFrame.Model") and frame:GetParent() then
-		if frame:GetParent().HideVisual then
-			frame:GetParent().HideVisual:SetFrameLevel(frame:GetFrameLevel()+2)
+	if debugName and strfind(debugName, "WardrobeCollectionFrame.ItemsCollectionFrame.Model", 1, true) and parent then
+		if parent.HideVisual then
+			parent.HideVisual:SetFrameLevel(frame:GetFrameLevel()+2)
 		end
-		if frame:GetParent().Favorite then
-			frame:GetParent().Favorite:SetFrameLevel(frame:GetFrameLevel()+2)
+		if parent.Favorite then
+			parent.Favorite:SetFrameLevel(frame:GetFrameLevel()+2)
 		end
 	end
 
@@ -472,190 +490,128 @@ local function EltruismBackground(frame,isUnitFrameElement,isNamePlateElement)
 	end
 end
 
-local function EltruisAce3(frame)
-	if not ElvUI_EltreumUI:IsThisASafeSecret() then return end
-	if E.db.ElvUI_EltreumUI.skins.ace3.enable then
-		if not frame.EltruismAce3HooksSetup then
-			E:Delay(0,function()
-				if frame.IsForbidden and frame:IsForbidden() then return end
-				if not _G.InCombatLockdown() and ElvUI_EltreumUI:IsThisASafeSecret(frame,true) and ElvUI_EltreumUI:IsThisASafeSecret(frame:GetParent(),true) then
-					if frame:GetParent() then
-						if frame:GetParent().obj then
-							if frame:GetParent().obj.SetValue then
-								if not frame:GetParent().obj.EltruismHookLabel then
-									hooksecurefunc(frame:GetParent().obj,"SetValue", function(frametext)
-										E:Delay(0, function()
-											if frametext.label then
-												if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-													frametext.label:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-												else
-													frametext.label:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-												end
-											end
-											if frametext.titletext then
-												if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-													frametext.titletext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-												else
-													frametext.titletext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-												end
-											end
-										end)
-									end)
-									frame:GetParent().obj.EltruismHookLabel = true
-								end
-							end
-							if frame:GetParent().obj.SetText then
-								if not frame:GetParent().obj.EltruismHookSetText then
-									hooksecurefunc(frame:GetParent().obj,"SetText", function(frametext)
-										E:Delay(0, function()
-											if frametext.label then
-												if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-													frametext.label:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-												else
-													frametext.label:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-												end
-											end
-											if frametext.titletext then
-												if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-													frametext.titletext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-												else
-													frametext.titletext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-												end
-											end
-										end)
-									end)
-									frame:GetParent().obj.EltruismHookSetText = true
-								end
-							end
-						end
-						if frame:GetParent().label then
-							if frame:GetParent().label.SetText then
-								if not frame:GetParent().EltruismHookSetTextLabel then
-									hooksecurefunc(frame:GetParent().label,"SetText", function(frametext)
-										E:Delay(0, function()
-											if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-												frametext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-											else
-												frametext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-											end
-										end)
-									end)
-									frame:GetParent().EltruismHookSetTextLabel = true
-								end
-							end
-						end
-						if frame:GetParent().titletext then
-							if frame:GetParent().titletext.SetText then
-								if not frame:GetParent().EltruismHookSetTextTitleText then
-									hooksecurefunc(frame:GetParent().titletext,"SetText", function(frametext)
-										E:Delay(0, function()
-											if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-												frametext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-											else
-												frametext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-											end
-										end)
-									end)
-									frame:GetParent().EltruismHookSetTextTitleText = true
-								end
-							end
-						end
+local function GetAce3TextColor()
+	local textEnabled = E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled
+	if not textEnabled.classcolor then
+		return textEnabled.r, textEnabled.g, textEnabled.b
+	else
+		return valuecolors.r, valuecolors.g, valuecolors.b
+	end
+end
+
+local function ApplyAce3ObjTextColor(frametext)
+	local r, g, b = GetAce3TextColor()
+	if frametext.label then
+		frametext.label:SetTextColor(r, g, b)
+	end
+	if frametext.titletext then
+		frametext.titletext:SetTextColor(r, g, b)
+	end
+end
+
+local function OnAce3ObjUpdated(frametext)
+	E:Delay(0, ApplyAce3ObjTextColor, frametext)
+end
+
+local function ApplyAce3FontTextColor(frametext)
+	local r, g, b = GetAce3TextColor()
+	frametext:SetTextColor(r, g, b)
+end
+
+local function OnAce3FontSetText(frametext)
+	E:Delay(0, ApplyAce3FontTextColor, frametext)
+end
+
+local function ApplyAce3Frame(frame)
+	frame.EltruismAce3Pending = nil
+	if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
+	if frame.IsForbidden and frame:IsForbidden() then return end
+
+	local r, g, b = GetAce3TextColor()
+	local parent = frame:GetParent()
+	if not _G.InCombatLockdown() and ElvUI_EltreumUI:IsThisASafeSecret(frame, true) and ElvUI_EltreumUI:IsThisASafeSecret(parent, true) then
+		if parent then
+			if not frame.EltruismAce3HooksSetup then
+				if parent.obj then
+					if parent.obj.SetValue and not parent.obj.EltruismHookLabel then
+						hooksecurefunc(parent.obj, "SetValue", OnAce3ObjUpdated)
+						parent.obj.EltruismHookLabel = true
+					end
+					if parent.obj.SetText and not parent.obj.EltruismHookSetText then
+						hooksecurefunc(parent.obj, "SetText", OnAce3ObjUpdated)
+						parent.obj.EltruismHookSetText = true
 					end
 				end
-			end)
-			frame.EltruismAce3HooksSetup = true
+				if parent.label and parent.label.SetText and not parent.EltruismHookSetTextLabel then
+					hooksecurefunc(parent.label, "SetText", OnAce3FontSetText)
+					parent.EltruismHookSetTextLabel = true
+				end
+				if parent.titletext and parent.titletext.SetText and not parent.EltruismHookSetTextTitleText then
+					hooksecurefunc(parent.titletext, "SetText", OnAce3FontSetText)
+					parent.EltruismHookSetTextTitleText = true
+				end
+				frame.EltruismAce3HooksSetup = true
+			end
+
+			if parent.obj then
+				if parent.obj.label and parent.obj.label.SetTextColor then
+					parent.obj.label:SetTextColor(r, g, b)
+				end
+				if parent.obj.titletext and parent.obj.titletext.SetTextColor then
+					parent.obj.titletext:SetTextColor(r, g, b)
+				end
+			end
+			if parent.label and parent.label.SetText then
+				parent.label:SetTextColor(r, g, b)
+			end
+			if parent.titletext and parent.titletext.SetText then
+				parent.titletext:SetTextColor(r, g, b)
+			end
+			if parent.Label and parent.Label.SetText then
+				parent.Label:SetTextColor(r, g, b)
+			end
 		end
-		E:Delay(0,function()
-			if frame.IsForbidden and frame:IsForbidden() then return end
-			if not _G.InCombatLockdown() and ElvUI_EltreumUI:IsThisASafeSecret(frame,true) and ElvUI_EltreumUI:IsThisASafeSecret(frame:GetParent(),true) then
-				if frame:GetParent() then
-					if frame:GetParent().obj then
-						if frame:GetParent().obj.label and frame:GetParent().obj.label.SetTextColor then
-							if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-								frame:GetParent().obj.label:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-							else
-								frame:GetParent().obj.label:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-							end
-						end
-						if frame:GetParent().obj.titletext and frame:GetParent().obj.titletext.SetTextColor then
-							if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-								frame:GetParent().obj.titletext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-							else
-								frame:GetParent().obj.titletext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-							end
-						end
-					end
-					if frame:GetParent().label then
-						if frame:GetParent().label.SetText then
-							if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-								frame:GetParent().label:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-							else
-								frame:GetParent().label:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-							end
-						end
-					end
-					if frame:GetParent().titletext then
-						if frame:GetParent().titletext.SetText then
-							if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-								frame:GetParent().titletext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-							else
-								frame:GetParent().titletext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-							end
-						end
-					end
-					if frame:GetParent().Label then
-						if frame:GetParent().Label.SetText then
-							if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-								frame:GetParent().Label:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-							else
-								frame:GetParent().Label:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-							end
-						end
-					end
-				end
-			end
-			if ElvUI_EltreumUI:IsThisASafeSecret(frame.name,true) and frame.name and frame.name.SetText then
-				if frame.objectType and frame.objectType == "item" then
-					return
-				end
-				if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-					frame.name:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-				else
-					frame.name:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-				end
-			end
-			if frame.TitleText and frame.TitleText.SetText then
-				if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-					frame.TitleText:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-				else
-					frame.TitleText:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-				end
-			end
-			if frame.TitleContainer and frame.TitleContainer.TitleText and frame.TitleContainer.TitleText.SetText then
-				if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-					frame.TitleContainer.TitleText:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-				else
-					frame.TitleContainer.TitleText:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-				end
-			end
-			if frame.Name and frame.Name.SetText and not frame.HotKey then
-				if frame.objectType and frame.objectType == "item" then
-					return
-				end
-				if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-					frame.Name:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-				else
-					frame.Name:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-				end
-			end
-			if frame.Header and frame.Header.Text and frame.Header.Text.SetText then
-				if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
-					frame.Header.Text:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
-				else
-					frame.Header.Text:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
-				end
-			end
-		end)
+	end
+
+	if ElvUI_EltreumUI:IsThisASafeSecret(frame.name, true) and frame.name and frame.name.SetText then
+		if frame.objectType and frame.objectType == "item" then
+			return
+		end
+		frame.name:SetTextColor(r, g, b)
+	end
+	if frame.TitleText and frame.TitleText.SetText then
+		frame.TitleText:SetTextColor(r, g, b)
+	end
+	if frame.TitleContainer and frame.TitleContainer.TitleText and frame.TitleContainer.TitleText.SetText then
+		frame.TitleContainer.TitleText:SetTextColor(r, g, b)
+	end
+	if frame.Name and frame.Name.SetText and not frame.HotKey then
+		if frame.objectType and frame.objectType == "item" then
+			return
+		end
+		frame.Name:SetTextColor(r, g, b)
+	end
+	if frame.Header and frame.Header.Text and frame.Header.Text.SetText then
+		frame.Header.Text:SetTextColor(r, g, b)
+	end
+end
+
+local function EltruisAce3(frame, isUnitFrameElement, isNamePlateElement, parent)
+	if isUnitFrameElement or isNamePlateElement then return end
+	if not ElvUI_EltreumUI:IsThisASafeSecret() then return end
+	if not (
+		(parent and (parent.obj or parent.label or parent.titletext or parent.Label))
+		or frame.name
+		or frame.TitleText
+		or frame.TitleContainer
+		or frame.Name
+		or frame.Header
+	) then
+		return
+	end
+	if not frame.EltruismAce3Pending then
+		frame.EltruismAce3Pending = true
+		E:Delay(0, ApplyAce3Frame, frame)
 	end
 end
 
@@ -683,47 +639,148 @@ local function EltruismShadow(frame,template,isNamePlateElement,eltruismDB,paren
 			if grandParent and grandParent.__unit then return end
 		end
 		if shadowDB.enable and not eltruismDB.borders.universalborders then
+			if frame.shadow then return end
 			--saved instances shadow
 			if parent and parent.key and parent.key == "SavedInstancesTooltip" then
-				if not frame.shadow then
-					ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
-				end
+				ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
 			end
 
 			--possible widget shadows
 			if grandParent and grandParent.widgetContainer then
-				if not frame.shadow then
-					ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
-				end
+				ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
 			end
 
 			--new dropdowns?
 			if parent and parent.InitScrollLayout then
-				if not frame.shadow then
-					ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
-				end
+				ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
 			end
 
 			--petbattle
 			if parent and parent.PetType then
-				if not frame.shadow then
-					ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
-				end
+				ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
 			end
 			--if ElvUI_EltreumUI:IsThisASafeSecret(frame,true) and ElvUI_EltreumUI:IsThisASafeSecret(nil,nil,true) and ElvUI_EltreumUI:IsThisASafeSecret(frame:GetDebugName(),true) then
 			if E.Mists then
 				if strfind(frame:GetDebugName(), "PetBattleFrame", 1, true) then
-					if not frame.shadow then
-						ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
-					end
-				end
-			end
-			if parent and parent == _G["ElvUIPetBattleActionBar"] then
-				if not frame.shadow then
 					ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
 				end
 			end
+			if parent and parent == _G["ElvUIPetBattleActionBar"] then
+				ElvUI_EltreumUI:CreateFastShadow(frame, shadowLen, shadowDB)
+			end
 		end
+	end
+end
+
+local function OnWidgetDisplayBarValue(widget)
+	local _, maxValue = widget:GetMinMaxValues()
+	S:StatusBarColorGradient(widget, widget:GetValue(), maxValue)
+	widget.backdrop:SetAlpha(E.db.general.backdropfadecolor.a)
+	widget.backdrop:SetBackdropColor(0,0,0)
+	widget:SetStatusBarTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.skins.elvui.widgettexture))
+end
+
+local function OnWidgetShow(widget)
+	if widget.Label then
+		local _, size = widget.Label:GetFont()
+		widget.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+	end
+	if widget.Bar then
+		local atlas = widget.Bar:GetStatusBarTexture():GetAtlas()
+		if atlas and widgetAtlas[atlas] then
+			widget.Bar:GetStatusBarTexture():SetColorTexture(widgetAtlas[atlas].r, widgetAtlas[atlas].g, widgetAtlas[atlas].b, widgetAtlas[atlas].a)
+			widget.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
+		end
+	end
+end
+
+local function OnSetTemplate(frame, template, _, _, _, isUnitFrameElement, isNamePlateElement)
+	if frame:GetObjectType() == "CheckButton" and frame.mask then return end --actionbar masks fix
+	if frame.bgrElvUISkin then return end --baganator elvui skin
+
+	local eltruismDB = E.db.ElvUI_EltreumUI
+	local skinsDB = eltruismDB.skins
+	local bordersDB = eltruismDB.borders
+	local parent = frame:GetParent()
+	local grandParent = parent and parent:GetParent()
+
+	--if frame.showDispellableDebuff then return end --fix RaidDebufs
+	if template ~= "NoBackdrop" then
+		if skinsDB.elvui.SetTemplate then
+			EltruismBackground(frame,isUnitFrameElement,isNamePlateElement)
+		end
+		if bordersDB.universalborders then
+			EltruismBorders(frame,isUnitFrameElement)
+		end
+	else
+		if frame.eltruismbgtexture then
+			frame.eltruismbgtexture:Hide()
+		end
+	end
+
+	if skinsDB.ace3.enable then
+		EltruisAce3(frame, isUnitFrameElement, isNamePlateElement, parent)
+	end
+	if skinsDB.shadow.enable then
+		EltruismShadow(frame,template,isNamePlateElement,eltruismDB,parent,grandParent)
+	end
+
+	--widget things
+	if grandParent and not grandParent.EltruismWidgetHook then
+		if grandParent.widgetContainer then
+			--font/texture
+			if grandParent.Label then
+				local _,size = grandParent.Label:GetFont()
+				grandParent.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+			end
+			if grandParent.Bar and grandParent.Bar.SetStatusBarColor and grandParent.Bar.SetStatusBarTexture then
+				local atlas = grandParent.Bar:GetStatusBarTexture():GetAtlas()
+				--grandParent.Bar.EltruismAtlas = atlas
+				grandParent.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
+				if eltruismDB.dev then
+					ElvUI_EltreumUI:Print("atlas:",atlas)
+				end
+				if widgetAtlas[atlas] then
+					grandParent.Bar:SetStatusBarColor(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
+				end
+				if not grandParent.Bar.EltruismColorHook and grandParent.Bar.DisplayBarValue then
+					hooksecurefunc(grandParent.Bar, "DisplayBarValue", OnWidgetDisplayBarValue)
+					grandParent.Bar.EltruismColorHook = true
+				end
+			end
+
+			-- hook for when label gets added
+			if not grandParent.EltruismLabelHook then
+				grandParent:HookScript("OnShow", OnWidgetShow)
+				grandParent.EltruismLabelHook = true
+			end
+
+			--same as above, but for when its the first parent
+			if parent.Label then
+				local _,size = parent.Label:GetFont()
+				parent.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+			end
+			if parent.Bar then
+				local atlas = parent.Bar:GetStatusBarTexture():GetAtlas()
+				if atlas and widgetAtlas[atlas] then
+					parent.Bar:GetStatusBarTexture():SetColorTexture(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
+					parent.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
+				end
+			end
+
+			-- hook for when label gets added
+			if not parent.EltruismLabelHook then
+				parent:HookScript("OnShow", OnWidgetShow)
+				parent.EltruismLabelHook = true
+			end
+
+			grandParent.EltruismWidgetHook = true
+		end
+	end
+
+	if frame == _G.QuestInfoItemHighlight then --fix the highlight
+		frame:SetBackdropBorderColor(1, 1, 0)
+		frame:SetBackdropColor(0, 0, 0, 0)
 	end
 end
 
@@ -736,126 +793,7 @@ local function SkinFrame(object)
 	if not mt then return end
 	if type(mt) == 'function' then return end
 	if mt.SetTemplate and not mt.SetTemplateEltruismHook then
-		hooksecurefunc(mt, "SetTemplate", function(frame, template, _, _, _, isUnitFrameElement, isNamePlateElement)
-			if frame:GetObjectType() == "CheckButton" and frame.mask then return end --actionbar masks fix
-			if frame.bgrElvUISkin then return end --baganator elvui skin
-
-			local eltruismDB = E.db.ElvUI_EltreumUI
-			local skinsDB = eltruismDB.skins
-			local bordersDB = eltruismDB.borders
-			local parent = frame:GetParent()
-			local grandParent = parent and parent:GetParent()
-
-			--if frame.showDispellableDebuff then return end --fix RaidDebufs
-			if template ~= "NoBackdrop" then
-				if skinsDB.elvui.SetTemplate then
-					EltruismBackground(frame,isUnitFrameElement,isNamePlateElement)
-				end
-				if bordersDB.universalborders then
-					EltruismBorders(frame,isUnitFrameElement)
-				end
-			else
-				if frame.eltruismbgtexture then
-					frame.eltruismbgtexture:Hide()
-				end
-			end
-
-			if skinsDB.ace3.enable then
-				EltruisAce3(frame)
-			end
-			if skinsDB.shadow.enable then
-				EltruismShadow(frame,template,isNamePlateElement,eltruismDB,parent,grandParent)
-			end
-
-			--widget things
-			if grandParent and not grandParent.EltruismWidgetHook then
-				if grandParent.widgetContainer then
-
-					--font/texture
-					if grandParent.Label then
-						local _,size = grandParent.Label:GetFont()
-						grandParent.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-					end
-					if grandParent.Bar and grandParent.Bar.SetStatusBarColor and grandParent.Bar.SetStatusBarTexture then
-						local atlas = grandParent.Bar:GetStatusBarTexture():GetAtlas()
-						--grandParent.Bar.EltruismAtlas = atlas
-						grandParent.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
-						if eltruismDB.dev then
-							ElvUI_EltreumUI:Print("atlas:",atlas)
-						end
-						if widgetAtlas[atlas] then
-							grandParent.Bar:SetStatusBarColor(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
-						end
-						if not grandParent.Bar.EltruismColorHook and grandParent.Bar.DisplayBarValue then
-							hooksecurefunc(grandParent.Bar, "DisplayBarValue", function(widget)
-								local _, maxValue = widget:GetMinMaxValues()
-								S:StatusBarColorGradient(widget, widget:GetValue(), maxValue)
-								widget.backdrop:SetAlpha(E.db.general.backdropfadecolor.a)
-								widget.backdrop:SetBackdropColor(0,0,0)
-								widget:SetStatusBarTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.skins.elvui.widgettexture))
-							end)
-							grandParent.Bar.EltruismColorHook = true
-						end
-					end
-
-					-- hook for when label gets added
-					if not grandParent.EltruismLabelHook then
-						grandParent:HookScript("OnShow", function(widget)
-							if widget.Label then
-								local _,size = widget.Label:GetFont()
-								widget.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-							end
-							if widget.Bar then
-								local atlas = widget.Bar:GetStatusBarTexture():GetAtlas()
-								if atlas then
-									widget.Bar:GetStatusBarTexture():SetColorTexture(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
-									widget.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
-								end
-							end
-						end)
-						grandParent.EltruismLabelHook = true
-					end
-
-					--same as above, but for when its the first parent
-					if parent.Label then
-						local _,size = parent.Label:GetFont()
-						parent.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-					end
-					if parent.Bar then
-						local atlas = parent.Bar:GetStatusBarTexture():GetAtlas()
-						if atlas then
-							parent.Bar:GetStatusBarTexture():SetColorTexture(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
-							parent.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
-						end
-					end
-
-					-- hook for when label gets added
-					if not parent.EltruismLabelHook then
-						parent:HookScript("OnShow", function(widget)
-							if widget.Label then
-								local _,size = widget.Label:GetFont()
-								widget.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-							end
-							if widget.Bar then
-								local atlas = widget.Bar:GetStatusBarTexture():GetAtlas()
-								if atlas then
-									widget.Bar:GetStatusBarTexture():SetColorTexture(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
-									widget.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
-								end
-							end
-						end)
-						parent.EltruismLabelHook = true
-					end
-
-					grandParent.EltruismWidgetHook = true
-				end
-			end
-
-			if frame == _G.QuestInfoItemHighlight then --fix the highlight
-				frame:SetBackdropBorderColor(1, 1, 0)
-				frame:SetBackdropColor(0, 0, 0, 0)
-			end
-		end)
+		hooksecurefunc(mt, "SetTemplate", OnSetTemplate)
 		mt.SetTemplateEltruismHook = true
 	end
 end

@@ -230,29 +230,40 @@ function B.UpdateActionBarAndPanelBorders(bordersDB)
 	end
 end
 
-local ttx, tty, tthpy
+local lastTTX, lastTTY, lastTTHPY, lastStatusShown, lastStatusPos, lastTTSizeX, lastTTSizeY
 
 local function FixTooltipBorderSize(tooltipborder, bordersDB)
 	local gameTooltip = _G.GameTooltip
-	ttx, tty = gameTooltip:GetSize()
-	if not ElvUI_EltreumUI:IsThisASafeSecret(ttx, true) then return end
+	local curX, curY = gameTooltip:GetSize()
+	if not ElvUI_EltreumUI:IsThisASafeSecret(curX, true) or not ElvUI_EltreumUI:IsThisASafeSecret(curY, true) then return end
 	local statusBar = _G.GameTooltipStatusBar
+	local statusShown = statusBar and statusBar:IsShown() and (statusBar:GetAlpha() ~= 0) and true or false
+	local statusPos = E.db.tooltip.healthBar.statusPosition
+	local curHP = statusShown and select(2, statusBar:GetSize()) or nil
+	local hpSafe = (not statusShown) or ElvUI_EltreumUI:IsThisASafeSecret(curHP, true)
+	local cachedHP = hpSafe and curHP or false
+	if curX == lastTTX and curY == lastTTY and cachedHP == lastTTHPY and statusShown == lastStatusShown and statusPos == lastStatusPos and bordersDB.tooltipsizex == lastTTSizeX and bordersDB.tooltipsizey == lastTTSizeY then
+		return
+	end
+	lastTTX, lastTTY, lastTTHPY = curX, curY, cachedHP
+	lastStatusShown, lastStatusPos = statusShown, statusPos
+	lastTTSizeX, lastTTSizeY = bordersDB.tooltipsizex, bordersDB.tooltipsizey
+
 	tooltipborder:ClearAllPoints()
-	if statusBar and statusBar:IsShown() and (statusBar:GetAlpha() ~= 0) then --isshown and isvisible always return true
-		tthpy = select(2, statusBar:GetSize())
-		if not ElvUI_EltreumUI:IsThisASafeSecret(tthpy, true) then
+	if statusShown then --isshown and isvisible always return true
+		if not hpSafe then
 			tooltipborder:SetOutside(gameTooltip)
 		else
-			if E.db.tooltip.healthBar.statusPosition == "TOP" then
-				tooltipborder:SetPoint("CENTER", gameTooltip, "CENTER", 0, tthpy / 2)
+			if statusPos == "TOP" then
+				tooltipborder:SetPoint("CENTER", gameTooltip, "CENTER", 0, curHP / 2)
 			else
-				tooltipborder:SetPoint("CENTER", gameTooltip, "CENTER", 0, -tthpy / 2)
+				tooltipborder:SetPoint("CENTER", gameTooltip, "CENTER", 0, -curHP / 2)
 			end
-			tooltipborder:SetSize(ttx + bordersDB.tooltipsizex, tty + tthpy + bordersDB.tooltipsizey)
+			tooltipborder:SetSize(curX + bordersDB.tooltipsizex, curY + curHP + bordersDB.tooltipsizey)
 		end
 	else
 		tooltipborder:SetPoint("CENTER", gameTooltip, "CENTER", 0, 0)
-		tooltipborder:SetSize(ttx + bordersDB.tooltipsizex, tty + bordersDB.tooltipsizey)
+		tooltipborder:SetSize(curX + bordersDB.tooltipsizex, curY + bordersDB.tooltipsizey)
 	end
 end
 
@@ -324,6 +335,7 @@ end
 function ElvUI_EltreumUI:TooltipBorder()
 	local bordersDB = E.db.ElvUI_EltreumUI.borders
 	if bordersDB.universalborders then return end
+	lastTTX = nil
 	local tooltipborder = GetOrCreateBorder("EltruismTooltipBorder", _G.GameTooltip)
 	ApplyBorderBackdrop(tooltipborder, B.bordertexture, bordersDB.tooltipsize)
 	local c = B.classcolor
@@ -337,7 +349,6 @@ function ElvUI_EltreumUI:TooltipBorder()
 		gameTooltip:HookScript("OnShow", TooltipBorderFix) --when it appears
 		gameTooltip:HookScript("OnEvent", TooltipBorderFix) --for other events
 		gameTooltip:HookScript("OnSizeChanged", TooltipBorderFix) --when comparing
-		gameTooltip:HookScript("OnTooltipCleared", TooltipBorderFix) --on it being cleared
 		tooltipborder.Hooks = true
 	end
 end

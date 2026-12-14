@@ -785,16 +785,20 @@ local cooldownViewerNames = {
 	"BuffBarCooldownViewer",
 }
 
-local function GetCooldownBarBackdrop(bar)
-	if bar.BarBG and bar.BarBG.backdrop then
-		return bar.BarBG.backdrop
-	end
-	for i = 1, bar:GetNumRegions() do
-		local region = select(i, bar:GetRegions())
+local function FindBackdropRegion(...)
+	for i = 1, select("#", ...) do
+		local region = select(i, ...)
 		if region and region.backdrop then
 			return region.backdrop
 		end
 	end
+end
+
+local function GetCooldownBarBackdrop(bar)
+	if bar.BarBG and bar.BarBG.backdrop then
+		return bar.BarBG.backdrop
+	end
+	return FindBackdropRegion(bar:GetRegions())
 end
 
 local function ApplyCooldownManagerItemShadow(frame, len, shadowDB)

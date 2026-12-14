@@ -17,15 +17,22 @@ local auraShadowVersion = 1
 --check whether shadows are enabled for this aura container
 local function ResolveAuraShadowEnabled(container, target, shadowDB, bordersDB)
 	local isBar = (container and container.isAuraBar) or target.isAuraBar
-	local isNP = target.isNameplate or (container and (container.isNameplate or container.nameplateType or (container.parent and (container.parent.nameplateType or container.parent.unitframeType == "nameplate")) or (NP.AuraContainersCreated and NP.AuraContainersCreated[container])))
-	local isUF
-	if not isNP then
-		isUF = target.isUnitframe or (container and (container.isUnitframe or (container.parent and container.parent.unitframeType and container.parent.unitframeType ~= "nameplate") or (container.unitframeType and container.unitframeType ~= "nameplate")))
+	local kind = container and not target.isNameplate and not target.isUnitframe and container.EltruismShadowKind
+	if not kind then
+		local isNP = target.isNameplate or (container and (container.isNameplate or container.nameplateType or (container.parent and (container.parent.nameplateType or container.parent.unitframeType == "nameplate")) or (NP.AuraContainersCreated and NP.AuraContainersCreated[container])))
+		local isUF
+		if not isNP then
+			isUF = target.isUnitframe or (container and (container.isUnitframe or (container.parent and container.parent.unitframeType and container.parent.unitframeType ~= "nameplate") or (container.unitframeType and container.unitframeType ~= "nameplate")))
+		end
+		kind = isNP and "np" or (isUF and "uf" or "aura")
+		if container and not target.isNameplate and not target.isUnitframe then
+			container.EltruismShadowKind = kind
+		end
 	end
 
-	if isNP then
+	if kind == "np" then
 		return isBar, shadowDB.npauras and not (bordersDB.borders and bordersDB.aurabordernp), "np"
-	elseif isUF then
+	elseif kind == "uf" then
 		return isBar, shadowDB.ufaura and not (bordersDB.borders and bordersDB.auraborderuf), "uf"
 	else --minimap auras or aurabars
 		return isBar, shadowDB.aura and not (bordersDB.borders and bordersDB.auraborder), "aura"
@@ -76,7 +83,9 @@ function ElvUI_EltreumUI:Construct_AuraIcon(_, button)
 	end
 	button.EltruismShadowVersion = auraShadowVersion
 end
-ElvUI_EltreumUI:SecureHook(NP, 'Construct_AuraIcon', 'Construct_AuraIcon') --nameplate buffs/debuffs shadows
+if not isMasqueLoaded then
+	ElvUI_EltreumUI:SecureHook(NP, 'Construct_AuraIcon', 'Construct_AuraIcon') --nameplate buffs/debuffs shadows
+end
 
 local function ApplyAuraShadowInternal(button, button2)
 	local target = button2 or button
@@ -172,85 +181,88 @@ function ElvUI_EltreumUI:AuraShadows(button, button2) --button can be container 
 	ApplyAuraShadowInternal(button, button2)
 end
 
-if E.Modern then
-	function ElvUI_EltreumUI:Auras_UpdateButton(_, container, button)
-		if isMasqueLoaded then return end
-		if not button and container and type(container) == "table" and container.GetParent then
-			button = container
-			container = button:GetParent()
-		end
-		if not button or type(button) ~= "table" then return end
+if not isMasqueLoaded then
+	if E.Modern then
+		function ElvUI_EltreumUI:Auras_UpdateButton(_, container, button)
+			if not button and container and type(container) == "table" and container.GetParent then
+				button = container
+				container = button:GetParent()
+			end
+			if not button or type(button) ~= "table" then return end
 
-		local isAuraBar = type(container) == "table" and container.isAuraBar
-		if isAuraBar or button.EltruismShadowVersion ~= auraShadowVersion then
-			if container then
-				ApplyAuraShadowInternal(container, button)
+			local isAuraBar = type(container) == "table" and container.isAuraBar
+			if isAuraBar or button.EltruismShadowVersion ~= auraShadowVersion then
+				if container then
+					ApplyAuraShadowInternal(container, button)
+				end
+			end
+
+			local bordersDB = E.db.ElvUI_EltreumUI.borders
+			if bordersDB.borders or button.EltruismAuraBorder then
+				ElvUI_EltreumUI:UpdateAuraBorder(container, button)
+			end
+
+			if isAuraBar and button.statusbar then
+				ElvUI_EltreumUI:AuraBarRetail(container, button)
 			end
 		end
+		ElvUI_EltreumUI:SecureHook(E, 'Auras_UpdateButton', 'Auras_UpdateButton')
 
-		local bordersDB = E.db.ElvUI_EltreumUI.borders
-		if bordersDB.borders or button.EltruismAuraBorder then
-			ElvUI_EltreumUI:UpdateAuraBorder(container, button)
-		end
+		function ElvUI_EltreumUI:Auras_CreateButton(_, button)
+			if not button or type(button) ~= "table" then return end
+			if button.EltruismShadowVersion == auraShadowVersion then return end
 
-		if isAuraBar and button.statusbar then
-			ElvUI_EltreumUI:AuraBarRetail(container, button)
+			local container = button.container or (button.GetParent and button:GetParent())
+			if not container then return end
+			ApplyAuraShadowInternal(container, button)
 		end
+		ElvUI_EltreumUI:SecureHook(E, 'Auras_CreateButton', 'Auras_CreateButton')
+	else
+		function ElvUI_EltreumUI:CreateIcon(_, button)
+			if not button or type(button) ~= "table" or not button.GetParent then return end
+			local parent = button:GetParent()
+			ElvUI_EltreumUI:UpdateAuraBorder(parent, button)
+			ApplyAuraShadowInternal(button)
+		end
+		ElvUI_EltreumUI:SecureHook(A, 'CreateIcon', 'CreateIcon') --aura (minimap)
 	end
-	ElvUI_EltreumUI:SecureHook(E, 'Auras_UpdateButton', 'Auras_UpdateButton')
 
-	function ElvUI_EltreumUI:Auras_CreateButton(_, button)
-		if isMasqueLoaded then return end
+	function ElvUI_EltreumUI:UFAuraShadows(_, button)
 		if not button or type(button) ~= "table" then return end
 		if button.EltruismShadowVersion == auraShadowVersion then return end
 
-		local container = button.container or (button.GetParent and button:GetParent())
-		if not container then return end
-		ApplyAuraShadowInternal(container, button)
+		local eltreumDB = E.db.ElvUI_EltreumUI
+		local shadowDB = eltreumDB.skins.shadow
+		if not shadowDB.enable or not shadowDB.ufaura or shadowDB.universalshadows then
+			if not shadowDB.universalshadows then
+				HideAuraShadow(button)
+			end
+			button.EltruismShadowVersion = auraShadowVersion
+			return
+		end
+		local bordersDB = eltreumDB.borders
+		if bordersDB.universalborders or (bordersDB.borders and bordersDB.auraborderuf) then
+			HideAuraShadow(button)
+			button.EltruismShadowVersion = auraShadowVersion
+			return
+		end
+
+		if not E:NotSecretValue(button) then return end
+
+		local shadow = AddShadow(button, shadowDB.length, shadowDB)
+		if shadow then
+			shadow.EltruismAuraKind = "uf"
+		end
+		button.EltruismShadowVersion = auraShadowVersion
 	end
-	ElvUI_EltreumUI:SecureHook(E, 'Auras_CreateButton', 'Auras_CreateButton')
-else
+	ElvUI_EltreumUI:SecureHook(UF, 'Construct_AuraIcon', 'UFAuraShadows') --uf aura shadows
+elseif not E.Modern then
 	function ElvUI_EltreumUI:CreateIcon(_, button)
 		if not button or type(button) ~= "table" or not button.GetParent then return end
-		local parent = button:GetParent()
-		ElvUI_EltreumUI:UpdateAuraBorder(parent, button)
-		if not isMasqueLoaded then
-			ApplyAuraShadowInternal(button)
-		end
+		ElvUI_EltreumUI:UpdateAuraBorder(button:GetParent(), button)
 	end
 	ElvUI_EltreumUI:SecureHook(A, 'CreateIcon', 'CreateIcon') --aura (minimap)
 end
-
-function ElvUI_EltreumUI:UFAuraShadows(_, button)
-	if not button or type(button) ~= "table" then return end
-	if button.EltruismShadowVersion == auraShadowVersion then return end
-	if isMasqueLoaded then return end
-
-	local eltreumDB = E.db.ElvUI_EltreumUI
-	local shadowDB = eltreumDB.skins.shadow
-	if not shadowDB.enable or not shadowDB.ufaura or shadowDB.universalshadows then
-		if not shadowDB.universalshadows then
-			HideAuraShadow(button)
-		end
-		button.EltruismShadowVersion = auraShadowVersion
-		return
-	end
-	local bordersDB = eltreumDB.borders
-	if bordersDB.universalborders or (bordersDB.borders and bordersDB.auraborderuf) then
-		HideAuraShadow(button)
-		button.EltruismShadowVersion = auraShadowVersion
-		return
-	end
-
-	if not E:NotSecretValue(button) then return end
-
-	local shadow = AddShadow(button, shadowDB.length, shadowDB)
-	if shadow then
-		shadow.EltruismAuraKind = "uf"
-	end
-	button.EltruismShadowVersion = auraShadowVersion
-end
-ElvUI_EltreumUI:SecureHook(UF, 'Construct_AuraIcon', 'UFAuraShadows') --uf aura shadows
 
 function ElvUI_EltreumUI:InvalidateAuraShadows()
 	auraShadowVersion = auraShadowVersion + 1

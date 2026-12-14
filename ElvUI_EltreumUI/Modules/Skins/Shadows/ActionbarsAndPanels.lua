@@ -8,6 +8,8 @@ local type = _G.type
 local CreateFrame = _G.CreateFrame
 local hooksecurefunc = _G.hooksecurefunc
 local IsAddOnLoaded = (_G.C_AddOns and _G.C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
+local isActionBarMasksLoaded = IsAddOnLoaded("ElvUI_ActionBarMasks")
+local isMasqueLoaded = IsAddOnLoaded("Masque")
 
 local S = ElvUI_EltreumUI.ShadowHelpers
 local AddShadow = S.AddShadow
@@ -32,7 +34,7 @@ local function UpdateExtraButtonShadow(button, len, shadowDB)
 	if not button then return end
 	local eltreumDB = E.db.ElvUI_EltreumUI
 	local bordersDB = eltreumDB.borders
-	local active = E.private.actionbar.enable and E.db.actionbar.extraActionButton.clean and shadowDB.enable and shadowDB.actionbars and not shadowDB.universalshadows and not bordersDB.universalborders and not IsAddOnLoaded("ElvUI_ActionBarMasks") and not IsAddOnLoaded("Masque")
+	local active = E.private.actionbar.enable and E.db.actionbar.extraActionButton.clean and shadowDB.enable and shadowDB.actionbars and not shadowDB.universalshadows and not bordersDB.universalborders and not isActionBarMasksLoaded and not isMasqueLoaded
 	if active and button.IsSkinned then
 		AddShadow(button, len, shadowDB)
 	else
@@ -45,7 +47,7 @@ local function UpdateZoneAbilityShadows(len, shadowDB)
 	if not (zoneFrame and zoneFrame.SpellButtonContainer) then return end
 	local eltreumDB = E.db.ElvUI_EltreumUI
 	local bordersDB = eltreumDB.borders
-	local active = E.private.actionbar.enable and E.db.actionbar.zoneActionButton.clean and shadowDB.enable and shadowDB.actionbars and not shadowDB.universalshadows and not bordersDB.universalborders and not IsAddOnLoaded("ElvUI_ActionBarMasks") and not IsAddOnLoaded("Masque")
+	local active = E.private.actionbar.enable and E.db.actionbar.zoneActionButton.clean and shadowDB.enable and shadowDB.actionbars and not shadowDB.universalshadows and not bordersDB.universalborders and not isActionBarMasksLoaded and not isMasqueLoaded
 	for spellButton in zoneFrame.SpellButtonContainer:EnumerateActive() do
 		if active and spellButton.IsSkinned then
 			AddShadow(spellButton, len, shadowDB)
@@ -209,7 +211,7 @@ end
 
 function S.UpdateActionBarShadows(len, shadowDB, bordersDB, forceUpdate)
 	if shadowDB.actionbars then
-		if E.private.actionbar.enable and not IsAddOnLoaded("ElvUI_ActionBarMasks") and not IsAddOnLoaded("Masque") then
+		if E.private.actionbar.enable and not isActionBarMasksLoaded and not isMasqueLoaded then
 			--elvui action bars
 			for i = 1, 15 do
 				local barDB = E.db.actionbar["bar"..i]

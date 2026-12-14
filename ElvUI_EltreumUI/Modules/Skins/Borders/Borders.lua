@@ -260,7 +260,10 @@ end
 --Borders on frames
 function ElvUI_EltreumUI:Borders()
 	local bordersDB = E.db.ElvUI_EltreumUI.borders
-	if not bordersDB.borders then return end
+	if not bordersDB.borders then
+		B.SetupTargetBorderMonitor(bordersDB)
+		return
+	end
 
 	if E.Classic and not E.db.ElvUI_EltreumUI.skins.classicblueshaman then
 		B.classcolorreaction["SHAMAN"].r = 0.95686066150665
@@ -281,6 +284,7 @@ function ElvUI_EltreumUI:Borders()
 	B.UpdateActionBarAndPanelBorders(bordersDB)
 	ElvUI_EltreumUI:CooldownManagerBorders()
 	B.SetupAuraBorderHooks(bordersDB)
+	B.SetupTargetBorderMonitor(bordersDB)
 end
 
 --Function to toggle borders during install
@@ -317,6 +321,7 @@ function ElvUI_EltreumUI:UpdateBorders()
 	ElvUI_EltreumUI:InvalidateAuraBorders()
 	if not bordersDB.borders then
 		B.HideAllTrackedBorders()
+		B.SetupTargetBorderMonitor(bordersDB)
 		return
 	end
 

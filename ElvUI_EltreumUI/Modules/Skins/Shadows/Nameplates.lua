@@ -18,6 +18,8 @@ local targetClassPowerNames = {
 	"EltruismPowerBar",
 }
 local targetClassPowerShadowed = false
+local cachedBorderTexName
+local cachedBorderTex
 
 local function HideNameplateShadows(nameplate)
 	if nameplate.Health then HideShadow(nameplate.Health.backdrop) end
@@ -91,27 +93,41 @@ function ElvUI_EltreumUI:NameplateShadowsAndBorders(nameplate)
 		HideNameplateShadows(nameplate)
 		local bordertexture
 		if bordersDB.classcolor and nameplate.__unit then
-			local _, className = _G.UnitClass(nameplate.__unit)
-			local isPlayer = _G.UnitIsPlayer(nameplate.__unit) or (E.Retail and _G.UnitInPartyIsAI(nameplate.__unit))
-			if not E:NotSecretValue(className) then --secret class so do something else
-				className = E.myclass
+			local unit = nameplate.__unit
+			local isPlayer = nameplate.isPlayer
+			if isPlayer == nil then
+				isPlayer = _G.UnitIsPlayer(unit)
+			end
+			if not isPlayer and E.Retail then
+				isPlayer = _G.UnitInPartyIsAI(unit)
 			end
 			if isPlayer then
+				local className = nameplate.classFile
+				if not className then
+					local _, uc = _G.UnitClass(unit)
+					className = uc
+				end
+				if not E:NotSecretValue(className) or not className then --secret class so do something else
+					className = E.myclass
+				end
 				bordercolor = ElvUI_EltreumUI:GetClassColorsRGB(className)
 			else
 				local targettype
+				local repReaction = E:NotSecretValue(nameplate.repReaction) and nameplate.repReaction or nil
 				if ElvUI_EltreumUI.GetNameplateTargetType then
-					targettype = ElvUI_EltreumUI:GetNameplateTargetType(nameplate, nameplate.__unit)
+					targettype = ElvUI_EltreumUI:GetNameplateTargetType(nameplate, unit, repReaction)
 				else
-					local reaction = _G.UnitReaction(nameplate.__unit, "player")
-					if reaction and reaction >= 5 then
-						targettype = "NPCFRIENDLY"
-					elseif reaction and reaction == 4 then
-						targettype = "NPCNEUTRAL"
-					elseif reaction and reaction == 3 then
-						targettype = "NPCUNFRIENDLY"
-					elseif reaction and reaction <= 2 then
-						targettype = "NPCHOSTILE"
+					local reaction = repReaction or _G.UnitReaction(unit, "player")
+					if reaction and E:NotSecretValue(reaction) then
+						if reaction >= 5 then
+							targettype = "NPCFRIENDLY"
+						elseif reaction == 4 then
+							targettype = "NPCNEUTRAL"
+						elseif reaction == 3 then
+							targettype = "NPCUNFRIENDLY"
+						elseif reaction <= 2 then
+							targettype = "NPCHOSTILE"
+						end
 					end
 				end
 				bordercolor = ElvUI_EltreumUI:GetClassColorsRGB(targettype)
@@ -119,11 +135,15 @@ function ElvUI_EltreumUI:NameplateShadowsAndBorders(nameplate)
 		end
 
 		if bordersDB.texture then
-			bordertexture = E.LSM:Fetch("border", bordersDB.texture)
-			if bordertexture == nil then --the border was not found so apply the default
-				bordertexture = E.LSM:Fetch("border", "Eltreum-Border-1")
-				bordersDB.texture = "Eltreum-Border-1"
+			if cachedBorderTexName ~= bordersDB.texture then
+				cachedBorderTex = E.LSM:Fetch("border", bordersDB.texture)
+				if cachedBorderTex == nil then --the border was not found so apply the default
+					cachedBorderTex = E.LSM:Fetch("border", "Eltreum-Border-1")
+					bordersDB.texture = "Eltreum-Border-1"
+				end
+				cachedBorderTexName = bordersDB.texture
 			end
+			bordertexture = cachedBorderTex
 		end
 
 		local r, g, b

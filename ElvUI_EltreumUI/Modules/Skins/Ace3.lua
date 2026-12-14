@@ -112,7 +112,19 @@ local function FrameOnHide(frame)
 	frame.EltruismBackupR, frame.EltruismBackupG, frame.EltruismBackupB = nil, nil, nil
 end
 
+local function GameMenuClearedHooks(button, script)
+	if script == "OnEnter" then
+		button:HookScript("OnEnter", FrameOnEnter)
+	elseif script == "OnLeave" then
+		button:HookScript("OnLeave", FrameOnLeave)
+	elseif script == "OnClick" then
+		button:HookScript("OnClick", FrameInteracted)
+	end
+end
+
 local function SetupFrameHooks(frame,isTree)
+	if frame.EltruismHooksSet then return end
+	frame.EltruismHooksSet = true
 	frame.EltruismIsTree = isTree
 	frame:HookScript("OnEnter", FrameOnEnter)
 	frame:HookScript("OnLeave", FrameOnLeave)
@@ -123,6 +135,9 @@ local function SetupFrameHooks(frame,isTree)
 		frame:HookScript("OnClick", FrameInteracted)
 	end
 	frame:HookScript("OnDisable", FrameInteracted)
+	if frame:GetParent() == _G.GameMenuFrame then
+		hooksecurefunc(frame, "SetScript", GameMenuClearedHooks)
+	end
 end
 
 local function CreateFader(frame,isTree)
@@ -136,7 +151,6 @@ local function CreateFader(frame,isTree)
 	if not E.db.ElvUI_EltreumUI.skins.ace3.button then return end
 	if not E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor then return end
 	if not E.db.ElvUI_EltreumUI.skins.ace3.tab then return end
-	ElvUI_EltreumUI:OriginalClassColors() --early so color is correct
 
 	if not frame.EltruismAnimation then
 		frame.EltruismAnimation = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
@@ -155,8 +169,6 @@ local function CreateFader(frame,isTree)
 		frame.EltruismAnimation:SetAlpha(0)
 
 		SetupFrameHooks(frame,isTree)
-	elseif frame:GetParent() == _G.GameMenuFrame then
-		SetupFrameHooks(frame)
 	end
 
 	--fix text color when it shows up originally, so that it also changes before hooks fire
@@ -165,6 +177,7 @@ end
 
 function ElvUI_EltreumUI:Ace3Skin()
 	if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
+	ElvUI_EltreumUI:OriginalClassColors()
 
 	if _G.PluginInstallFrame then --add fader to install frames, but will only work when not using eltruism installer due to the image previews
 		if _G.PluginInstallOption1Button then CreateFader(_G.PluginInstallOption1Button) end
@@ -524,6 +537,7 @@ function ElvUI_EltreumUI:Ace3Skin()
 end
 
 hooksecurefunc(S,"HandleTab",function(_,tab, noBackdrop)
+	if not E.db.ElvUI_EltreumUI or not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
 	if not tab then return end
 	if noBackdrop then return end
 	CreateFader(tab)
@@ -534,6 +548,7 @@ hooksecurefunc(S,"HandleTab",function(_,tab, noBackdrop)
 end)
 
 hooksecurefunc(S,"HandleButton",function(_,button, _, _, noStyle)
+	if not E.db.ElvUI_EltreumUI or not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
 	if not button then return end
 	if button.EltruismAnimationTest then return end
 	if noStyle then return end

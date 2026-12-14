@@ -654,14 +654,7 @@ local function ApplyTargetStyleBorderColor(border, unit)
 	end
 end
 
-function ElvUI_EltreumUI:BordersTargetChanged() --does not work when target of target changes if the target is not in party/raid, no event to register :(
-	local bordersDB = E.db.ElvUI_EltreumUI.borders
-	if not (bordersDB.borders and bordersDB.classcolor) then return end
-
-	SetupPowerMonitors()
-	local unitsDB = E.db.unitframe.units
-
-	--target
+local function UpdateTargetBorders(bordersDB, unitsDB)
 	if unitsDB.target.enable and UnitExists("target") then
 		if unitsDB.target.buffs.enable then
 			local number = (unitsDB.target.buffs.numrows * unitsDB.target.buffs.perrow) or 2
@@ -698,58 +691,95 @@ function ElvUI_EltreumUI:BordersTargetChanged() --does not work when target of t
 			ApplyPowerBarUnitColor(targetPowerBorder, "target", unitColor)
 		end
 	end
+end
 
-	--targettarget
+local function UpdateTargetTargetBorders(bordersDB, unitsDB)
 	if unitsDB.targettarget.enable and bordersDB.targettargetborder and UnitExists("targettarget") then
 		ApplyTargetStyleBorderColor(_G["EltruismTargetTargetBorder"], "targettarget")
 	end
+end
 
-	if not E.Classic then
-		--focus
-		if bordersDB.focusborder and unitsDB.focus.enable and UnitExists("focus") then
-			ApplyTargetStyleBorderColor(_G["EltruismFocusBorder"], "focus")
-			ApplyTargetStyleBorderColor(_G["EltruismFocusCastBarBorder"], "focus")
-		end
+local function UpdateFocusBorders(bordersDB, unitsDB)
+	if bordersDB.focusborder and unitsDB.focus.enable and UnitExists("focus") then
+		ApplyTargetStyleBorderColor(_G["EltruismFocusBorder"], "focus")
+		ApplyTargetStyleBorderColor(_G["EltruismFocusCastBarBorder"], "focus")
+	end
+	if bordersDB.focustargetborder and unitsDB.focustarget.enable and UnitExists("focustarget") then
+		ApplyTargetStyleBorderColor(_G["EltruismFocusTargetBorder"], "focustarget")
+	end
+end
 
-		--focustarget
-		if bordersDB.focustargetborder and unitsDB.focustarget.enable and UnitExists("focustarget") then
-			ApplyTargetStyleBorderColor(_G["EltruismFocusTargetBorder"], "focustarget")
-		end
-
-		--boss
-		if bordersDB.bossborder and unitsDB.boss.enable then
-			for i = 1, 8 do
-				local bossBorder = _G["EltruismBossBorder"..i]
-				if bossBorder and UnitExists("boss"..i) then
-					ApplyTargetStyleBorderColor(bossBorder, "boss"..i)
-				end
-			end
-		end
-
-		--arena
-		if bordersDB.arenaborder and unitsDB.arena.enable then
-			for i = 1, 5 do
-				local arenaBorder = _G["EltruismArenaBorder"..i]
-				if arenaBorder then
-					local arenaunit = UnitExists("arena"..i) and ("arena"..i) or "player"
-					ApplyTargetStyleBorderColor(arenaBorder, arenaunit)
-				end
+local function UpdateBossBorders(bordersDB, unitsDB)
+	if bordersDB.bossborder and unitsDB.boss.enable then
+		for i = 1, 8 do
+			local bossBorder = _G["EltruismBossBorder"..i]
+			if bossBorder and UnitExists("boss"..i) then
+				ApplyTargetStyleBorderColor(bossBorder, "boss"..i)
 			end
 		end
 	end
 end
 
+local function UpdateArenaBorders(bordersDB, unitsDB)
+	if bordersDB.arenaborder and unitsDB.arena.enable then
+		for i = 1, 5 do
+			local arenaBorder = _G["EltruismArenaBorder"..i]
+			if arenaBorder then
+				local arenaunit = UnitExists("arena"..i) and ("arena"..i) or "player"
+				ApplyTargetStyleBorderColor(arenaBorder, arenaunit)
+			end
+		end
+	end
+end
+
+function ElvUI_EltreumUI:BordersTargetChanged() --does not work when target of target changes if the target is not in party/raid, no event to register :(
+	local bordersDB = E.db.ElvUI_EltreumUI.borders
+	if not (bordersDB.borders and bordersDB.classcolor) then return end
+
+	SetupPowerMonitors()
+	local unitsDB = E.db.unitframe.units
+
+	UpdateTargetBorders(bordersDB, unitsDB)
+	UpdateTargetTargetBorders(bordersDB, unitsDB)
+
+	if not E.Classic then
+		UpdateFocusBorders(bordersDB, unitsDB)
+		UpdateBossBorders(bordersDB, unitsDB)
+		UpdateArenaBorders(bordersDB, unitsDB)
+	end
+end
+
 local updatetargettarget = CreateFrame("Frame")
-updatetargettarget:RegisterUnitEvent("UNIT_TARGET", "target")
-updatetargettarget:RegisterUnitEvent("ENCOUNTER_START")
-updatetargettarget:RegisterUnitEvent("PLAYER_FOCUS_CHANGED")
-updatetargettarget:SetScript("OnEvent", function()
+updatetargettarget:SetScript("OnEvent", function(_, event)
 	if not IsAddOnLoaded("ElvUI_EltreumUI") or not E.private.ElvUI_EltreumUI then return end
 	local bordersDB = E.db.ElvUI_EltreumUI.borders
-	if bordersDB.borders and bordersDB.classcolor then
-		ElvUI_EltreumUI:BordersTargetChanged()
+	if not (bordersDB.borders and bordersDB.classcolor) then return end
+	local unitsDB = E.db.unitframe.units
+	if event == "UNIT_TARGET" then
+		UpdateTargetTargetBorders(bordersDB, unitsDB)
+	elseif event == "PLAYER_FOCUS_CHANGED" then
+		UpdateFocusBorders(bordersDB, unitsDB)
+	elseif event == "ENCOUNTER_START" then
+		UpdateBossBorders(bordersDB, unitsDB)
 	end
 end)
+
+function B.SetupTargetBorderMonitor(bordersDB)
+	updatetargettarget:UnregisterAllEvents()
+	if not (bordersDB.borders and bordersDB.classcolor) then return end
+	local unitsDB = E.db.unitframe.units
+	if bordersDB.targettargetborder and unitsDB.targettarget.enable then
+		updatetargettarget:RegisterUnitEvent("UNIT_TARGET", "target")
+	end
+	if not E.Classic then
+		if bordersDB.bossborder and unitsDB.boss.enable then
+			updatetargettarget:RegisterEvent("ENCOUNTER_START")
+		end
+		if (bordersDB.focusborder and unitsDB.focus.enable) or (bordersDB.focustargetborder and unitsDB.focustarget.enable) then
+			updatetargettarget:RegisterEvent("PLAYER_FOCUS_CHANGED")
+		end
+	end
+end
 
 --set class color to party/raid borders
 function ElvUI_EltreumUI:GroupBorderColorUpdate()

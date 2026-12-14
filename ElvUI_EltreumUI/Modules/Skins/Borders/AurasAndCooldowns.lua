@@ -71,16 +71,20 @@ local function RegisterCooldownManagerRestrictionEvent()
 	end)
 end
 
-local function GetCooldownBarBackdrop(bar)
-	if bar.BarBG and bar.BarBG.backdrop then
-		return bar.BarBG.backdrop
-	end
-	for i = 1, bar:GetNumRegions() do
-		local region = select(i, bar:GetRegions())
+local function FindBackdropRegion(...)
+	for i = 1, select("#", ...) do
+		local region = select(i, ...)
 		if region and region.backdrop then
 			return region.backdrop
 		end
 	end
+end
+
+local function GetCooldownBarBackdrop(bar)
+	if bar.BarBG and bar.BarBG.backdrop then
+		return bar.BarBG.backdrop
+	end
+	return FindBackdropRegion(bar:GetRegions())
 end
 
 local function ApplyCooldownManagerBorderTarget(backdrop, levelAnchor, bordersDB, tex, edgeSize, sizeX, sizeY, r, g, b)
@@ -251,26 +255,36 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 		return
 	end
 
-	local isNP = container.isNameplate or button.isNameplate or (NP.AuraContainersCreated and NP.AuraContainersCreated[container])
-	local isUF = false
-	local ufType
-
-	if not isNP then --likely UF
-		ufType = container.unitframeType or (container.parent and container.parent.unitframeType)
-		if not ufType and container.GetParent then
-			local parentFrame = container:GetParent()
-			if parentFrame then
-				ufType = parentFrame.unitframeType
+	local isNP, isUF, isGeneral, ufType
+	local cachedKind = container.EltruismAuraKind
+	if cachedKind and not button.isNameplate and not button.isUnitframe then
+		isNP = cachedKind == "np"
+		isUF = cachedKind == "uf"
+		isGeneral = cachedKind == "aura"
+		ufType = container.EltruismUFType
+	else
+		isNP = container.isNameplate or button.isNameplate or (NP.AuraContainersCreated and NP.AuraContainersCreated[container])
+		isUF = false
+		if not isNP then --likely UF
+			ufType = container.unitframeType or (container.parent and container.parent.unitframeType)
+			if not ufType and container.GetParent then
+				local parentFrame = container:GetParent()
+				if parentFrame then
+					ufType = parentFrame.unitframeType
+				end
+			end
+			if ufType == "nameplate" then
+				isNP = true
+			else
+				isUF = container.isUnitframe or button.isUnitframe or (ufType and true) or false
 			end
 		end
-		if ufType == "nameplate" then
-			isNP = true
-		else
-			isUF = container.isUnitframe or button.isUnitframe or (ufType and true) or false
+		isGeneral = not isUF and not isNP -- Minimap Auras
+		if not button.isNameplate and not button.isUnitframe then
+			container.EltruismAuraKind = isNP and "np" or (isUF and "uf" or "aura")
+			container.EltruismUFType = ufType
 		end
 	end
-
-	local isGeneral = not isUF and not isNP -- Minimap Auras
 	local shouldEnable = false
 
 	if isGeneral then
@@ -300,8 +314,7 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 	end
 
 	local auraType = isDebuff and "debuffs" or "buffs"
-	local edgeSize, strata, level, sizeX, sizeY = ElvUI_EltreumUI:GetBorderDB(isUF, isNP, auraType, bordersDB)
-	local tex = B.bordertexture or B.UpdateBorderTexture(bordersDB)
+	local kind = isNP and "np" or (isUF and "uf" or "aura")
 
 	--in 12.1.5 throws this when swapping profiles, but not on PEW or aura created (even in combat)
 	--Blizzard_SharedXML/Backdrop.lua:226: attempt to perform arithmetic on local 'width' (a secret number value, while execution tainted by 'ElvUI_EltreumUI')
@@ -317,44 +330,50 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 		trackedAuraBorders[auraborder] = true
 	end
 
-	auraborder.eltruismAuraKind = isNP and "np" or (isUF and "uf" or "aura")
-	auraborder.eltruismAuraType = auraType
-	auraborder.eltruismIsRaidUF = (isUF and ufType and raidFrames[ufType]) and true or false
-	auraborder.EltruismBorderVersion = auraBorderVersion
-
 	SetAuraBorderShown(auraborder, true)
-	if auraborder.eltruismSizeX ~= sizeX or auraborder.eltruismSizeY ~= sizeY then
-		auraborder:SetSize(sizeX, sizeY)
-		auraborder.eltruismSizeX = sizeX
-		auraborder.eltruismSizeY = sizeY
-	end
-	ApplyBorderBackdrop(auraborder, tex, edgeSize)
-	if auraborder.eltruismStrata ~= strata then
-		auraborder:SetFrameStrata(strata)
-		auraborder.eltruismStrata = strata
-	end
-	if auraborder.eltruismLevel ~= level then
-		auraborder:SetFrameLevel(level)
-		auraborder.eltruismLevel = level
-	end
 
-	if bordersDB.universalborders and button.eltruismuniversalborders then
-		button.eltruismuniversalborders:Kill()
-		button.eltruismuniversalborders = nil
-	end
+	if auraborder.EltruismBorderVersion ~= auraBorderVersion or auraborder.eltruismAuraType ~= auraType or auraborder.eltruismAuraKind ~= kind then
+		local edgeSize, strata, level, sizeX, sizeY = ElvUI_EltreumUI:GetBorderDB(isUF, isNP, auraType, bordersDB)
+		local tex = B.bordertexture or B.UpdateBorderTexture(bordersDB)
 
-	local count = (button.textFrame and button.textFrame.count) or button.Count or button.count
-	if count and count.GetParent then
-		local countParent = count:GetParent()
-		if countParent then
-			if countParent.eltruismStrata ~= strata then
-				countParent:SetFrameStrata(strata)
-				countParent.eltruismStrata = strata
-			end
-			local countLevel = level + 1
-			if countParent.eltruismLevel ~= countLevel then
-				countParent:SetFrameLevel(countLevel)
-				countParent.eltruismLevel = countLevel
+		auraborder.eltruismAuraKind = kind
+		auraborder.eltruismAuraType = auraType
+		auraborder.eltruismIsRaidUF = (isUF and ufType and raidFrames[ufType]) and true or false
+		auraborder.EltruismBorderVersion = auraBorderVersion
+
+		if auraborder.eltruismSizeX ~= sizeX or auraborder.eltruismSizeY ~= sizeY then
+			auraborder:SetSize(sizeX, sizeY)
+			auraborder.eltruismSizeX = sizeX
+			auraborder.eltruismSizeY = sizeY
+		end
+		ApplyBorderBackdrop(auraborder, tex, edgeSize)
+		if auraborder.eltruismStrata ~= strata then
+			auraborder:SetFrameStrata(strata)
+			auraborder.eltruismStrata = strata
+		end
+		if auraborder.eltruismLevel ~= level then
+			auraborder:SetFrameLevel(level)
+			auraborder.eltruismLevel = level
+		end
+
+		if bordersDB.universalborders and button.eltruismuniversalborders then
+			button.eltruismuniversalborders:Kill()
+			button.eltruismuniversalborders = nil
+		end
+
+		local count = (button.textFrame and button.textFrame.count) or button.Count or button.count
+		if count and count.GetParent then
+			local countParent = count:GetParent()
+			if countParent then
+				if countParent.eltruismStrata ~= strata then
+					countParent:SetFrameStrata(strata)
+					countParent.eltruismStrata = strata
+				end
+				local countLevel = level + 1
+				if countParent.eltruismLevel ~= countLevel then
+					countParent:SetFrameLevel(countLevel)
+					countParent.eltruismLevel = countLevel
+				end
 			end
 		end
 	end
