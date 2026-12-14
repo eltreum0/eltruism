@@ -236,6 +236,121 @@ local function IsTextOnlyMode(frame)
 	return not (frame and frame.backdropInfo)
 end
 
+--reposition dungeon quests tab button in text-only mode
+local function UpdateDungeonTabPosition(main, tab)
+	if not tab or tab._eltruismMoving then return end
+	tab._eltruismMoving = true
+
+	if IsTextOnlyMode(main) then
+		tab:SetSize(22, 22)
+		tab:ClearAllPoints()
+		tab:SetPoint('TOPRIGHT', main, 'TOPRIGHT', -154, -4)
+		tab:SetFrameLevel(main:GetFrameLevel() + 10)
+	else
+		tab:SetSize(28, 44)
+		if tab._eltruismOrigPoint and tab._eltruismOrigPoint[1] then
+			tab:ClearAllPoints()
+			tab:SetPoint(unpack(tab._eltruismOrigPoint))
+		end
+	end
+
+	tab._eltruismMoving = nil
+end
+
+--skin dungeon quest rows inside the dungeon quests panel
+local function SkinDungeonQuestRows(panelChild)
+	if not panelChild then return end
+
+	for _, row in pairs({ panelChild:GetChildren() }) do
+		if row then
+			if row.name and E.LSM:Fetch('font', E.db.general.font) then
+				row.name:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+			end
+			if row.detail and E.LSM:Fetch('font', E.db.general.font) then
+				row.detail:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize - 1, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+			end
+			if row.go and not row.go.IsSkinned then
+				S:HandleButton(row.go)
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then
+					if not row.go.shadow then
+						ElvUI_EltreumUI:CreateFastShadow(row.go, E.db.ElvUI_EltreumUI.skins.shadow.length)
+					end
+				end
+				row.go.IsSkinned = true
+			end
+		end
+	end
+end
+
+--skin and position dungeon quests tab and panel
+local function SkinDungeonQuests(main)
+	if not main then return end
+
+	if not main._eltruismDungeonTab or not main._eltruismDungeonPanel then
+		for _, child in pairs({ main:GetChildren() }) do
+			local w, h = child:GetSize()
+			if not main._eltruismDungeonTab and child:IsObjectType('Button') and not child:GetText() and not child.IsSkinned and child.backdropInfo and w >= 24 and w <= 32 and h >= 40 and h <= 48 then
+				child._eltruismOrigPoint = { child:GetPoint(1) }
+				S:HandleButton(child)
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then
+					if not child.shadow then
+						ElvUI_EltreumUI:CreateFastShadow(child, E.db.ElvUI_EltreumUI.skins.shadow.length)
+					end
+				end
+				hooksecurefunc(child, 'SetPoint', function(self, ...)
+					if self._eltruismMoving then return end
+					self._eltruismOrigPoint = { ... }
+					if IsTextOnlyMode(main) then
+						UpdateDungeonTabPosition(main, self)
+					end
+				end)
+				main._eltruismDungeonTab = child
+			elseif not main._eltruismDungeonPanel and child:IsObjectType('Frame') and child.title and child.scroll and child.child and child.back then
+				child:SetTemplate('Transparent')
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then
+					if not child.shadow then
+						ElvUI_EltreumUI:CreateFastShadow(child, E.db.ElvUI_EltreumUI.skins.shadow.length)
+					end
+				end
+				if E.LSM:Fetch('font', E.db.general.font) then
+					child.title:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize + 1, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+					child.empty:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize - 1, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+				end
+				S:HandleButton(child.back)
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then
+					if not child.back.shadow then
+						ElvUI_EltreumUI:CreateFastShadow(child.back, E.db.ElvUI_EltreumUI.skins.shadow.length)
+					end
+				end
+				for _, sub in pairs({ child:GetChildren() }) do
+					if sub ~= child.back and sub:IsObjectType('Button') then
+						S:HandleCloseButton(sub)
+					end
+				end
+				if child.scroll.ScrollBar then
+					S:HandleScrollBar(child.scroll.ScrollBar)
+					if child.scroll.ScrollBar.thumbTexture then
+						child.scroll.ScrollBar.thumbTexture:SetTexture(E.Media.Textures.Melli)
+						child.scroll.ScrollBar.thumbTexture:SetVertexColor(valuecolors.r, valuecolors.g, valuecolors.b, 1)
+					end
+				end
+				if not child.child._eltruismHooked then
+					hooksecurefunc(child.child, 'SetHeight', function(self)
+						SkinDungeonQuestRows(self)
+					end)
+					child.child._eltruismHooked = true
+				end
+				SkinDungeonQuestRows(child.child)
+				main._eltruismDungeonPanel = child
+			end
+		end
+	end
+
+	if main._eltruismDungeonTab then
+		UpdateDungeonTabPosition(main, main._eltruismDungeonTab)
+	end
+end
+
 --toggle shadow, eltruism bg texture, and universal borders for text-only mode
 local function UpdateMainWindowTextOnly(main)
 	if not main then return end
@@ -278,6 +393,8 @@ local function UpdateMainWindowTextOnly(main)
 			main.eltruismuniversalborders:Show()
 		end
 	end
+
+	SkinDungeonQuests(main)
 end
 
 --skin settings panel
@@ -380,7 +497,6 @@ local function SkinFollowTheArrowMainFrame(main)
 	UpdateMainWindowTextOnly(main)
 
 	local scrollFrame, scrollChild
-	local nextBtn, syncBtn
 	for _, child in pairs({ main:GetChildren() }) do
 		if child:IsObjectType('ScrollFrame') then
 			scrollFrame = child
@@ -407,7 +523,7 @@ local function SkinFollowTheArrowMainFrame(main)
 			local texStr = tex and tostring(tex) or ''
 
 			--close button
-			if p1 == 'TOPRIGHT' and (not text or text == '') and child:GetWidth() >= 20 and child:GetWidth() <= 40 then
+			if child ~= main._eltruismDungeonTab and p1 == 'TOPRIGHT' and (not text or text == '') and child:GetWidth() >= 20 and child:GetWidth() <= 40 and child:GetHeight() <= 40 then
 				S:HandleCloseButton(child)
 				child:ClearAllPoints()
 				child:SetPoint('TOPRIGHT', main, 'TOPRIGHT', -4, -4)
@@ -429,7 +545,6 @@ local function SkinFollowTheArrowMainFrame(main)
 
 			--next button
 			elseif text == 'Next' then
-				nextBtn = child
 				S:HandleButton(child)
 				if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then
 					if not child.shadow then
@@ -440,12 +555,6 @@ local function SkinFollowTheArrowMainFrame(main)
 			--text-only next button
 			elseif not text and regionText == 'Next' then
 				child:SetFrameLevel(main:GetFrameLevel() + 10)
-
-			--sync / refresh button
-			elseif child._icon
-				or (child:GetWidth() >= 20 and child:GetWidth() <= 30 and child:GetHeight() >= 20 and child:GetHeight() <= 30 and (not text or text == '') and p1 ~= 'TOPRIGHT' and p1 ~= 'BOTTOMRIGHT')
-			then
-				syncBtn = child
 
 			--gear / options button
 			elseif child:GetWidth() == 16 and child:GetHeight() == 16 and (texStr:find('UI%-OptionsButton') or p1 == 'LEFT' or p1 == 'TOPLEFT') then
@@ -471,66 +580,6 @@ local function SkinFollowTheArrowMainFrame(main)
 				end
 			end
 		end
-	end
-
-	--fallback sync button search if not found in first pass
-	if not syncBtn then
-		for _, child in pairs({ main:GetChildren() }) do
-			if child:IsObjectType('Button') and (not child:GetText() or child:GetText() == '') and child:GetWidth() >= 20 and child:GetWidth() <= 30 then
-				local p1 = select(1, child:GetPoint())
-				if p1 ~= 'TOPRIGHT' and p1 ~= 'BOTTOMRIGHT' then
-					syncBtn = child
-					break
-				end
-			end
-		end
-	end
-
-	--skin sync / refresh button
-	if syncBtn and not syncBtn.IsSkinned then
-		S:HandleButton(syncBtn)
-		syncBtn:SetSize(22, 22)
-		if nextBtn then
-			syncBtn:ClearAllPoints()
-			syncBtn:SetPoint('LEFT', nextBtn, 'RIGHT', 6, 0)
-		end
-
-		--find or restore icon texture
-		local icon = syncBtn._icon
-		if not icon then
-			for _, r in pairs({ syncBtn:GetRegions() }) do
-				if r:IsObjectType('Texture') then
-					local t = r:GetTexture()
-					local ts = t and tostring(t) or ''
-					if ts:find('Refresh') or ts:find('130839') or r:GetDrawLayer() == 'ARTWORK' then
-						icon = r
-						break
-					end
-				end
-			end
-		end
-
-		if icon then
-			icon:ClearAllPoints()
-			icon:SetPoint('CENTER', syncBtn, 'CENTER', 0, 0)
-			icon:SetSize(16, 16)
-			icon:SetTexture('Interface\\Buttons\\UI-RefreshButton')
-			icon:SetTexCoord(0, 1, 0, 1)
-			syncBtn:HookScript('OnEnter', function()
-				icon:SetVertexColor(valuecolors.r, valuecolors.g, valuecolors.b, 1)
-			end)
-			syncBtn:HookScript('OnLeave', function()
-				icon:SetVertexColor(1, 1, 1, 1)
-			end)
-		end
-
-		if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then
-			if not syncBtn.shadow then
-				ElvUI_EltreumUI:CreateFastShadow(syncBtn, E.db.ElvUI_EltreumUI.skins.shadow.length)
-			end
-		end
-
-		syncBtn.IsSkinned = true
 	end
 
 	--scroll bar
