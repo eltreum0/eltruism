@@ -41,6 +41,133 @@ local UnitCanAttack = _G.UnitCanAttack
 local UnitIsEnemy = _G.UnitIsEnemy
 local UnitIsFriend = _G.UnitIsFriend
 
+local function SetCachedModel(effect, modelType, modelID)
+	if effect.EltruismModelType ~= modelType or effect.EltruismModelID ~= modelID then
+		effect.EltruismModelType = modelType
+		effect.EltruismModelID = modelID
+		if modelID then
+			effect:SetModel(modelID)
+		end
+	end
+end
+
+local function ApplyPowerBarEffectSettings(effect, powerbar, modelsDB, alphaMult, frameAlpha, zoomScale)
+	local modelType = modelsDB.modeltypepower
+	local modelID
+	if modelType == "DEFAULT" then
+		modelID = E.Modern and 1715069 or "spells/arcanepower_state_chest.m2"
+	elseif modelType == "CUSTOM" then
+		modelID = E.Modern and modelsDB.custommodelpower or modelsDB.custommodelclassicpower
+	end
+
+	if effect.EltruismModelType ~= modelType or effect.EltruismModelID ~= modelID then
+		effect.EltruismModelType = modelType
+		effect.EltruismModelID = modelID
+		if modelID then
+			effect:SetModel(modelID)
+		end
+		if modelType == "DEFAULT" then
+			if E.Modern then
+				effect:MakeCurrentCameraCustom()
+				effect:SetTransform(powerModelPosVec, powerModelRotVec, zoomScale)
+				effect:SetPortraitZoom(1)
+			else
+				effect:SetPosition(1.2, 0, -0.5)
+			end
+		end
+	end
+	if modelType == "DEFAULT" then
+		effect:SetAlpha(alphaMult * frameAlpha)
+	end
+
+	if powerbar then
+		local tex = powerbar:GetStatusBarTexture()
+		local level = powerbar:GetFrameLevel()
+		if effect.EltruismParent ~= powerbar then
+			effect:SetParent(powerbar)
+			effect.EltruismParent = powerbar
+			effect.EltruismLevel = nil
+		end
+		if effect.EltruismLevel ~= level then
+			effect:SetFrameLevel(level)
+			effect.EltruismLevel = level
+		end
+		if effect.EltruismAnchor ~= tex then
+			effect:SetInside(tex, 0, 0)
+			effect.EltruismAnchor = tex
+		end
+	end
+end
+
+local function ApplyHealthEffectLayout(effect, unitBar, db, modelsDB, frameAlpha)
+	if effect.EltruismDesaturation ~= modelsDB.ufdesaturation then
+		effect:SetDesaturation(modelsDB.ufdesaturation)
+		effect.EltruismDesaturation = modelsDB.ufdesaturation
+	end
+	if effect.EltruismParent ~= unitBar.Health then
+		effect:SetParent(unitBar.Health)
+		effect.EltruismParent = unitBar.Health
+	end
+	local anchor, level, baseAlpha
+	if db.unitframes.lightmode then
+		anchor = modelsDB.insideHP and unitBar.Health:GetStatusBarTexture() or unitBar.Health
+		level = unitBar.Health:GetFrameLevel()
+		baseAlpha = modelsDB.ufalpha
+	elseif db.unitframes.darkmode then
+		anchor = modelsDB.insideHP and unitBar.Health.bg or unitBar.Health
+		level = unitBar.Health:GetFrameLevel() - 1
+		baseAlpha = modelsDB.ufalphadark
+	else
+		return
+	end
+	if effect.EltruismAnchor ~= anchor then
+		effect:SetInside(anchor, 0, 0)
+		effect.EltruismAnchor = anchor
+	end
+	if effect.EltruismLevel ~= level then
+		effect:SetFrameLevel(level)
+		effect.EltruismLevel = level
+	end
+	effect:SetAlpha(baseAlpha * frameAlpha)
+end
+
+local function ResolveUnitEffectModel(unit, modelsDB, classModels)
+	local modelType = modelsDB.modeltype
+	if modelType == "CLASS" then
+		local _, unitClass = UnitClass(unit)
+		if not E:NotSecretValue(unitClass) or not unitClass then
+			unitClass = E.myclass
+		end
+		if (UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit))) and unitClass then
+			return modelType, classModels[unitClass]
+		end
+		local reaction = UnitReaction(unit, "player")
+		if reaction and E:NotSecretValue(reaction) then
+			if reaction >= 5 then
+				return modelType, classModels["NPCFRIENDLY"]
+			elseif reaction == 4 then
+				return modelType, classModels["NPCNEUTRAL"]
+			elseif reaction == 3 then
+				return modelType, classModels["NPCUNFRIENDLY"]
+			elseif reaction == 2 or reaction == 1 then
+				return modelType, classModels["NPCHOSTILE"]
+			end
+		end
+		local canAttack = UnitCanAttack("player", unit)
+		local isEnemy = UnitIsEnemy("player", unit)
+		if (E:NotSecretValue(canAttack) and canAttack) or (E:NotSecretValue(isEnemy) and isEnemy) then
+			return modelType, classModels["NPCHOSTILE"]
+		end
+		local isFriend = UnitIsFriend("player", unit)
+		if E:NotSecretValue(isFriend) and isFriend then
+			return modelType, classModels["NPCFRIENDLY"]
+		end
+		return modelType, classModels["NPCHOSTILE"]
+	elseif modelType == "CUSTOM" then
+		return modelType, E.Modern and modelsDB.custommodel or modelsDB.custommodelclassic
+	end
+end
+
 --models table, because each version has different texture paths
 --its based on the color of the model, not the name/theme
 local classModels = {
@@ -136,67 +263,18 @@ function ElvUI_EltreumUI:PlayerUFEffects()
 				playerbar.EltruismModelAlphaHooked = true
 			end
 			if modelsDB.modeltype == "CLASS" then
-				--playereffect:ClearModel()
-				playereffect:SetModel(classModels[E.myclass])
+				SetCachedModel(playereffect, "CLASS", classModels[E.myclass])
 			elseif modelsDB.modeltype == "CUSTOM" then
-				--playereffect:ClearModel()
-				if E.Modern then
-					playereffect:SetModel(modelsDB.custommodel)
-				else
-					playereffect:SetModel(modelsDB.custommodelclassic)
-				end
+				SetCachedModel(playereffect, "CUSTOM", E.Modern and modelsDB.custommodel or modelsDB.custommodelclassic)
 			end
 
-			playereffect:SetDesaturation(modelsDB.ufdesaturation)
-			playereffect:SetParent(playerbar.Health)
-			if db.unitframes.lightmode then
-				if modelsDB.insideHP then
-					playereffect:SetInside(playerbar.Health:GetStatusBarTexture(), 0, 0)
-				else
-					playereffect:SetInside(playerbar.Health, 0, 0)
-				end
-				playereffect:SetFrameLevel(playerbar.Health:GetFrameLevel())
-				playereffect:SetAlpha(modelsDB.ufalpha * (playerAlpha))
-			elseif db.unitframes.darkmode then
-				if modelsDB.insideHP then
-					playereffect:SetInside(playerbar.Health.bg, 0, 0)
-				else
-					playereffect:SetInside(playerbar.Health, 0, 0)
-				end
-				playereffect:SetFrameLevel(playerbar.Health:GetFrameLevel()-1)
-				playereffect:SetAlpha(modelsDB.ufalphadark * (playerAlpha))
-			end
+			ApplyHealthEffectLayout(playereffect, playerbar, db, modelsDB, playerAlpha)
 		end
 		if modelsDB.powerbar then
 			local powerbar = _G["ElvUF_Player_PowerBar"]
 			if not powerbar then return end
 			powerbareffectplayer = powerbareffectplayer or CreateFrame("PlayerModel", "EltruismPlayerPowerBarEffect")
-			if modelsDB.modeltypepower == "DEFAULT" then
-				if E.Modern then
-					powerbareffectplayer:SetModel(1715069)
-					powerbareffectplayer:MakeCurrentCameraCustom()
-					powerbareffectplayer:SetTransform(powerModelPosVec, powerModelRotVec, 0.785)
-					powerbareffectplayer:SetPortraitZoom(1)
-					powerbareffectplayer:SetAlpha(0.4 * (playerAlpha)) --might do this
-				else
-					powerbareffectplayer:SetModel("spells/arcanepower_state_chest.m2")
-					powerbareffectplayer:SetPosition(1.2, 0, -0.5)
-					powerbareffectplayer:SetAlpha(0.8 * (playerAlpha)) --might do this
-				end
-			elseif modelsDB.modeltypepower == "CUSTOM" then
-				if E.Modern then
-					powerbareffectplayer:SetModel(modelsDB.custommodelpower)
-				else
-					powerbareffectplayer:SetModel(modelsDB.custommodelclassicpower)
-				end
-			end
-
-			--powerbareffectplayer:SetAlpha(1)
-			--powerbareffectplayer:ClearAllPoints()
-			--powerbareffectplayer:SetAllPoints(powerbar:GetStatusBarTexture())
-			powerbareffectplayer:SetFrameLevel(powerbar:GetFrameLevel())
-			powerbareffectplayer:SetInside(powerbar:GetStatusBarTexture(), 0, 0)
-			powerbareffectplayer:SetParent(powerbar)
+			ApplyPowerBarEffectSettings(powerbareffectplayer, powerbar, modelsDB, E.Modern and 0.4 or 0.8, playerAlpha, 0.785)
 		end
 	end
 end
@@ -238,69 +316,11 @@ function ElvUI_EltreumUI:TargetUFEffects()
 				end)
 				targetbar.EltruismModelAlphaHooked = true
 			end
-			local reactiontarget = UnitReaction("target", "player")
-			local _, targetclass = UnitClass("target")
-			if not E:NotSecretValue(targetclass) or not targetclass then
-				targetclass = E.myclass
+			local mType, mID = ResolveUnitEffectModel("target", modelsDB, classModels)
+			if mType then
+				SetCachedModel(targeteffect, mType, mID)
 			end
-			if modelsDB.modeltype == "CLASS" then
-				--targeteffect:ClearModel()
-				if (UnitIsPlayer("target") or (E.Retail and UnitInPartyIsAI("target"))) and targetclass then
-					targeteffect:SetModel(classModels[targetclass])
-				else
-					local npcModel
-					if reactiontarget and E:NotSecretValue(reactiontarget) then
-						if reactiontarget >= 5 then
-							npcModel = classModels["NPCFRIENDLY"]
-						elseif reactiontarget == 4 then
-							npcModel = classModels["NPCNEUTRAL"]
-						elseif reactiontarget == 3 then
-							npcModel = classModels["NPCUNFRIENDLY"]
-						elseif reactiontarget == 2 or reactiontarget == 1 then
-							npcModel = classModels["NPCHOSTILE"]
-						end
-					end
-					if not npcModel then
-						if (UnitCanAttack and E:NotSecretValue(UnitCanAttack("player", "target")) and UnitCanAttack("player", "target")) or (UnitIsEnemy and E:NotSecretValue(UnitIsEnemy("player", "target")) and UnitIsEnemy("player", "target")) then
-							npcModel = classModels["NPCHOSTILE"]
-						elseif UnitIsFriend and E:NotSecretValue(UnitIsFriend("player", "target")) and UnitIsFriend("player", "target") then
-							npcModel = classModels["NPCFRIENDLY"]
-						else
-							npcModel = classModels["NPCHOSTILE"]
-						end
-					end
-					if npcModel then
-						targeteffect:SetModel(npcModel)
-					end
-				end
-			elseif modelsDB.modeltype == "CUSTOM" then
-				--targeteffect:ClearModel()
-				if E.Modern then
-					targeteffect:SetModel(modelsDB.custommodel)
-				else
-					targeteffect:SetModel(modelsDB.custommodelclassic)
-				end
-			end
-
-			targeteffect:SetDesaturation(modelsDB.ufdesaturation)
-			targeteffect:SetParent(targetbar.Health)
-			if db.unitframes.lightmode then
-				if modelsDB.insideHP then
-					targeteffect:SetInside(targetbar.Health:GetStatusBarTexture(), 0, 0)
-				else
-					targeteffect:SetInside(targetbar.Health, 0, 0)
-				end
-				targeteffect:SetFrameLevel(targetbar.Health:GetFrameLevel())
-				targeteffect:SetAlpha(modelsDB.ufalpha * (targetAlpha))
-			elseif db.unitframes.darkmode then
-				if modelsDB.insideHP then
-					targeteffect:SetInside(targetbar.Health.bg, 0, 0)
-				else
-					targeteffect:SetInside(targetbar.Health, 0, 0)
-				end
-				targeteffect:SetFrameLevel(targetbar.Health:GetFrameLevel()-1)
-				targeteffect:SetAlpha(modelsDB.ufalphadark * (targetAlpha))
-			end
+			ApplyHealthEffectLayout(targeteffect, targetbar, db, modelsDB, targetAlpha)
 			--targeteffect:AddMaskTexture(targetbar.Health:GetStatusBarTexture())
 		end
 
@@ -308,31 +328,7 @@ function ElvUI_EltreumUI:TargetUFEffects()
 			local targetpowerbar = _G["ElvUF_Target_PowerBar"]
 			if not targetpowerbar then return end
 			powerbareffecttarget = powerbareffecttarget or CreateFrame("PlayerModel", "EltruismTargetPowerBarEffect")
-			if modelsDB.modeltypepower == "DEFAULT" then
-				if E.Modern then
-					powerbareffecttarget:SetModel(1715069)
-					powerbareffecttarget:MakeCurrentCameraCustom()
-					powerbareffecttarget:SetTransform(powerModelPosVec, powerModelRotVec, 0.585)
-					powerbareffecttarget:SetPortraitZoom(1)
-					powerbareffecttarget:SetAlpha(0.4 * (targetAlpha)) --might do this
-				else
-					powerbareffecttarget:SetModel("spells/arcanepower_state_chest.m2")
-					powerbareffecttarget:SetPosition(1.2, 0, -0.5)
-					powerbareffecttarget:SetAlpha(0.8 * (targetAlpha)) --might do this
-				end
-			elseif modelsDB.modeltypepower == "CUSTOM" then
-				if E.Modern then
-					powerbareffecttarget:SetModel(modelsDB.custommodelpower)
-				else
-					powerbareffecttarget:SetModel(modelsDB.custommodelclassicpower)
-				end
-			end
-			--powerbareffecttarget:SetAlpha(1)
-			--powerbareffecttarget:ClearAllPoints()
-			--powerbareffecttarget:SetAllPoints(targetpowerbar:GetStatusBarTexture())
-			powerbareffecttarget:SetFrameLevel(targetpowerbar:GetFrameLevel())
-			powerbareffecttarget:SetInside(targetpowerbar:GetStatusBarTexture(), 0, 0)
-			powerbareffecttarget:SetParent(targetpowerbar)
+			ApplyPowerBarEffectSettings(powerbareffecttarget, targetpowerbar, modelsDB, E.Modern and 0.4 or 0.8, targetAlpha, 0.585)
 		end
 	end
 end
@@ -373,100 +369,18 @@ function ElvUI_EltreumUI:TargetTargetUFEffects()
 				end)
 				targettargetbar.EltruismModelAlphaHooked = true
 			end
-			local reactiontargettarget = UnitReaction("targettarget", "player")
-			local _, targettargetclass = UnitClass("targettarget")
-			if not E:NotSecretValue(targettargetclass) or not targettargetclass then
-				targettargetclass = E.myclass
+			local mType, mID = ResolveUnitEffectModel("targettarget", modelsDB, classModels)
+			if mType then
+				SetCachedModel(targettargeteffect, mType, mID)
 			end
-
-			if modelsDB.modeltype == "CLASS" then
-				if (UnitIsPlayer("targettarget") or (E.Retail and UnitInPartyIsAI("targettarget"))) and targettargetclass then
-					targettargeteffect:SetModel(classModels[targettargetclass])
-				else
-					local npcModel
-					if reactiontargettarget and E:NotSecretValue(reactiontargettarget) then
-						if reactiontargettarget >= 5 then
-							npcModel = classModels["NPCFRIENDLY"]
-						elseif reactiontargettarget == 4 then
-							npcModel = classModels["NPCNEUTRAL"]
-						elseif reactiontargettarget == 3 then
-							npcModel = classModels["NPCUNFRIENDLY"]
-						elseif reactiontargettarget == 2 or reactiontargettarget == 1 then
-							npcModel = classModels["NPCHOSTILE"]
-						end
-					end
-					if not npcModel then
-						if (UnitCanAttack and E:NotSecretValue(UnitCanAttack("player", "targettarget")) and UnitCanAttack("player", "targettarget")) or (UnitIsEnemy and E:NotSecretValue(UnitIsEnemy("player", "targettarget")) and UnitIsEnemy("player", "targettarget")) then
-							npcModel = classModels["NPCHOSTILE"]
-						elseif UnitIsFriend and E:NotSecretValue(UnitIsFriend("player", "targettarget")) and UnitIsFriend("player", "targettarget") then
-							npcModel = classModels["NPCFRIENDLY"]
-						else
-							npcModel = classModels["NPCHOSTILE"]
-						end
-					end
-					if npcModel then
-						targettargeteffect:SetModel(npcModel)
-					end
-				end
-			elseif modelsDB.modeltype == "CUSTOM" then
-				if E.Modern then
-					targettargeteffect:SetModel(modelsDB.custommodel)
-				else
-					targettargeteffect:SetModel(modelsDB.custommodelclassic)
-				end
-			end
-
-			targettargeteffect:SetDesaturation(modelsDB.ufdesaturation)
-			targettargeteffect:SetParent(targettargetbar.Health)
-			if db.unitframes.lightmode then
-				if modelsDB.insideHP then
-					targettargeteffect:SetInside(targettargetbar.Health:GetStatusBarTexture(), 0, 0)
-				else
-					targettargeteffect:SetInside(targettargetbar.Health, 0, 0)
-				end
-				targettargeteffect:SetFrameLevel(targettargetbar.Health:GetFrameLevel())
-				targettargeteffect:SetAlpha(modelsDB.ufalpha * (targettargetAlpha))
-			elseif db.unitframes.darkmode then
-				if modelsDB.insideHP then
-					targettargeteffect:SetInside(targettargetbar.Health.bg, 0, 0)
-				else
-					targettargeteffect:SetInside(targettargetbar.Health, 0, 0)
-				end
-				targettargeteffect:SetFrameLevel(targettargetbar.Health:GetFrameLevel()-1)
-				targettargeteffect:SetAlpha(modelsDB.ufalphadark * (targettargetAlpha))
-			end
+			ApplyHealthEffectLayout(targettargeteffect, targettargetbar, db, modelsDB, targettargetAlpha)
 		end
 
 		if modelsDB.powerbar then
 			local targettargetpowerbar = _G["ElvUF_TargetTarget_PowerBar"]
 			if not targettargetpowerbar then return end
 			powerbareffecttargettarget = powerbareffecttargettarget or CreateFrame("PlayerModel", "EltruismTargetTargetPowerBarEffect")
-			if modelsDB.modeltypepower == "DEFAULT" then
-				if E.Modern then
-					powerbareffecttargettarget:SetModel(1715069)
-					powerbareffecttargettarget:MakeCurrentCameraCustom()
-					powerbareffecttargettarget:SetTransform(powerModelPosVec, powerModelRotVec, 0.585)
-					powerbareffecttargettarget:SetPortraitZoom(1)
-					powerbareffecttargettarget:SetAlpha(0.4 * (targettargetAlpha)) --might do this
-				else
-					powerbareffecttargettarget:SetModel("spells/arcanepower_state_chest.m2")
-					powerbareffecttargettarget:SetPosition(1.2, 0, -0.5)
-					powerbareffecttargettarget:SetAlpha(0.8 * (targettargetAlpha)) --might do this
-				end
-			elseif modelsDB.modeltypepower == "CUSTOM" then
-				if E.Modern then
-					powerbareffecttargettarget:SetModel(modelsDB.custommodelpower)
-				else
-					powerbareffecttargettarget:SetModel(modelsDB.custommodelclassicpower)
-				end
-			end
-
-			--powerbareffecttargettarget:SetAlpha(1)
-			--powerbareffecttargettarget:ClearAllPoints()
-			--powerbareffecttargettarget:SetAllPoints(targettargetpowerbar:GetStatusBarTexture())
-			powerbareffecttargettarget:SetFrameLevel(targettargetpowerbar:GetFrameLevel())
-			powerbareffecttargettarget:SetInside(targettargetpowerbar:GetStatusBarTexture(), 0, 0)
-			powerbareffecttargettarget:SetParent(targettargetpowerbar)
+			ApplyPowerBarEffectSettings(powerbareffecttargettarget, targettargetpowerbar, modelsDB, E.Modern and 0.4 or 0.8, targettargetAlpha, 0.585)
 		end
 	end
 end
@@ -499,102 +413,17 @@ function ElvUI_EltreumUI:FocusUFEffects()
 				end)
 				focusbar.EltruismModelAlphaHooked = true
 			end
-			local reactionfocus = UnitReaction("focus", "player")
-			local _, focusclass = UnitClass("focus")
-			if not E:NotSecretValue(focusclass) or not focusclass then
-				focusclass = E.myclass
+			local mType, mID = ResolveUnitEffectModel("focus", modelsDB, classModels)
+			if mType then
+				SetCachedModel(focuseffect, mType, mID)
 			end
-
-			if modelsDB.modeltype == "CLASS" then
-				--focuseffect:ClearModel()
-				if (UnitIsPlayer("focus") or (E.Retail and UnitInPartyIsAI("focus"))) and focusclass then
-					focuseffect:SetModel(classModels[focusclass])
-				else
-					local npcModel
-					if reactionfocus and E:NotSecretValue(reactionfocus) then
-						if reactionfocus >= 5 then
-							npcModel = classModels["NPCFRIENDLY"]
-						elseif reactionfocus == 4 then
-							npcModel = classModels["NPCNEUTRAL"]
-						elseif reactionfocus == 3 then
-							npcModel = classModels["NPCUNFRIENDLY"]
-						elseif reactionfocus == 2 or reactionfocus == 1 then
-							npcModel = classModels["NPCHOSTILE"]
-						end
-					end
-					if not npcModel then
-						if (UnitCanAttack and E:NotSecretValue(UnitCanAttack("player", "focus")) and UnitCanAttack("player", "focus")) or (UnitIsEnemy and E:NotSecretValue(UnitIsEnemy("player", "focus")) and UnitIsEnemy("player", "focus")) then
-							npcModel = classModels["NPCHOSTILE"]
-						elseif UnitIsFriend and E:NotSecretValue(UnitIsFriend("player", "focus")) and UnitIsFriend("player", "focus") then
-							npcModel = classModels["NPCFRIENDLY"]
-						else
-							npcModel = classModels["NPCHOSTILE"]
-						end
-					end
-					if npcModel then
-						focuseffect:SetModel(npcModel)
-					end
-				end
-			elseif modelsDB.modeltype == "CUSTOM" then
-				--focuseffect:ClearModel()
-				if E.Modern then
-					focuseffect:SetModel(modelsDB.custommodel)
-				else
-					focuseffect:SetModel(modelsDB.custommodelclassic)
-				end
-			end
-
-			focuseffect:SetDesaturation(modelsDB.ufdesaturation)
-			focuseffect:SetParent(focusbar.Health)
-			if db.unitframes.lightmode then
-				if modelsDB.insideHP then
-					focuseffect:SetInside(focusbar.Health:GetStatusBarTexture(), 0, 0)
-				else
-					focuseffect:SetInside(focusbar.Health, 0, 0)
-				end
-				focuseffect:SetFrameLevel(focusbar.Health:GetFrameLevel())
-				focuseffect:SetAlpha(modelsDB.ufalpha * (focusAlpha))
-			elseif db.unitframes.darkmode then
-				if modelsDB.insideHP then
-					focuseffect:SetInside(focusbar.Health.bg, 0, 0)
-				else
-					focuseffect:SetInside(focusbar.Health, 0, 0)
-				end
-				focuseffect:SetFrameLevel(focusbar.Health:GetFrameLevel()-1)
-				focuseffect:SetAlpha(modelsDB.ufalphadark * (focusAlpha))
-			end
+			ApplyHealthEffectLayout(focuseffect, focusbar, db, modelsDB, focusAlpha)
 		end
 
 		if modelsDB.powerbar then
 			local focuspowerbar = _G["ElvUF_Focus_PowerBar"]
 			powerbareffectfocus = powerbareffectfocus or CreateFrame("PlayerModel", "EltruismFocusPowerBarEffect")
-			if modelsDB.modeltypepower == "DEFAULT" then
-				if E.Modern then
-					powerbareffectfocus:SetModel(1715069)
-					powerbareffectfocus:MakeCurrentCameraCustom()
-					powerbareffectfocus:SetTransform(powerModelPosVec, powerModelRotVec, 0.585)
-					powerbareffectfocus:SetPortraitZoom(1)
-					powerbareffectfocus:SetAlpha(0.4 * (focusAlpha)) --might do this
-				else
-					powerbareffectfocus:SetModel("spells/arcanepower_state_chest.m2")
-					powerbareffectfocus:SetPosition(1.2, 0, -0.5)
-					powerbareffectfocus:SetAlpha(0.8 * (focusAlpha)) --might do this
-				end
-			elseif modelsDB.modeltypepower == "CUSTOM" then
-				if E.Modern then
-					powerbareffectfocus:SetModel(modelsDB.custommodelpower)
-				else
-					powerbareffectfocus:SetModel(modelsDB.custommodelclassicpower)
-				end
-			end
-			if focuspowerbar then
-				--powerbareffectfocus:SetAlpha(1)
-				--powerbareffectfocus:ClearAllPoints()
-				--powerbareffectfocus:SetAllPoints(focuspowerbar:GetStatusBarTexture())
-				powerbareffectfocus:SetFrameLevel(focuspowerbar:GetFrameLevel())
-				powerbareffectfocus:SetInside(focuspowerbar:GetStatusBarTexture(), 0, 0)
-				powerbareffectfocus:SetParent(focuspowerbar)
-			end
+			ApplyPowerBarEffectSettings(powerbareffectfocus, focuspowerbar, modelsDB, E.Modern and 0.4 or 0.8, focusAlpha, 0.585)
 		end
 	end
 end
@@ -629,79 +458,29 @@ function ElvUI_EltreumUI:PetUFEffects()
 				end)
 				petbar.EltruismModelAlphaHooked = true
 			end
-			local reactionpet = UnitReaction("pet", "player")
-
 			if modelsDB.modeltype == "CLASS" then
-				--peteffect:ClearModel()
+				local reactionpet = UnitReaction("pet", "player")
 				if reactionpet then
 					if reactionpet >= 5 then
-						peteffect:SetModel(classModels["NPCFRIENDLY"])
+						SetCachedModel(peteffect, "CLASS", classModels["NPCFRIENDLY"])
 					elseif reactionpet == 4 then
-						peteffect:SetModel(classModels["NPCNEUTRAL"])
+						SetCachedModel(peteffect, "CLASS", classModels["NPCNEUTRAL"])
 					elseif reactionpet == 3 then
-						peteffect:SetModel(classModels["NPCUNFRIENDLY"])
+						SetCachedModel(peteffect, "CLASS", classModels["NPCUNFRIENDLY"])
 					elseif reactionpet == 2 or reactionpet == 1 then
-						peteffect:SetModel(classModels["NPCHOSTILE"])
+						SetCachedModel(peteffect, "CLASS", classModels["NPCHOSTILE"])
 					end
 				end
 			elseif modelsDB.modeltype == "CUSTOM" then
-				--peteffect:ClearModel()
-				if E.Modern then
-					peteffect:SetModel(modelsDB.custommodel)
-				else
-					peteffect:SetModel(modelsDB.custommodelclassic)
-				end
+				SetCachedModel(peteffect, "CUSTOM", E.Modern and modelsDB.custommodel or modelsDB.custommodelclassic)
 			end
 
-			peteffect:SetDesaturation(modelsDB.ufdesaturation)
-			peteffect:SetParent(petbar.Health)
-			if db.unitframes.lightmode then
-				if modelsDB.insideHP then
-					peteffect:SetInside(petbar.Health:GetStatusBarTexture(), 0, 0)
-				else
-					peteffect:SetInside(petbar.Health, 0, 0)
-				end
-				peteffect:SetFrameLevel(petbar.Health:GetFrameLevel())
-				peteffect:SetAlpha(modelsDB.ufalpha * (petAlpha))
-			elseif db.unitframes.darkmode then
-				if modelsDB.insideHP then
-					peteffect:SetInside(petbar.Health.bg, 0, 0)
-				else
-					peteffect:SetInside(petbar.Health, 0, 0)
-				end
-				peteffect:SetFrameLevel(petbar.Health:GetFrameLevel()-1)
-				peteffect:SetAlpha(modelsDB.ufalphadark * (petAlpha))
-			end
+			ApplyHealthEffectLayout(peteffect, petbar, db, modelsDB, petAlpha)
 		end
 		if modelsDB.powerbar then
 			local petpowerbar = _G["ElvUF_Pet_PowerBar"]
 			powerbareffectpet = powerbareffectpet or CreateFrame("PlayerModel", "EltruismPetPowerBarEffect")
-			if modelsDB.modeltypepower == "DEFAULT" then
-				if E.Modern then
-					powerbareffectpet:SetModel(1715069)
-					powerbareffectpet:MakeCurrentCameraCustom()
-					powerbareffectpet:SetTransform(powerModelPosVec, powerModelRotVec, 0.585)
-					powerbareffectpet:SetPortraitZoom(1)
-					powerbareffectpet:SetAlpha(0.8 * (petAlpha)) --might do this
-				else
-					powerbareffectpet:SetModel("spells/arcanepower_state_chest.m2")
-					powerbareffectpet:SetPosition(1.2, 0, -0.5)
-					powerbareffectpet:SetAlpha(0.6 * (petAlpha)) --might do this
-				end
-			elseif modelsDB.modeltypepower == "CUSTOM" then
-				if E.Modern then
-					powerbareffectpet:SetModel(modelsDB.custommodelpower)
-				else
-					powerbareffectpet:SetModel(modelsDB.custommodelclassicpower)
-				end
-			end
-			if petpowerbar then
-				--powerbareffectpet:ClearAllPoints()
-				--powerbareffectpet:SetAllPoints(petpowerbar:GetStatusBarTexture())
-				powerbareffectpet:SetFrameLevel(petpowerbar:GetFrameLevel())
-				powerbareffectpet:SetInside(petpowerbar:GetStatusBarTexture(), 0, 0)
-				powerbareffectpet:SetParent(petpowerbar)
-			end
+			ApplyPowerBarEffectSettings(powerbareffectpet, petpowerbar, modelsDB, E.Modern and 0.8 or 0.6, petAlpha, 0.585)
 		end
 	end
 end
@@ -728,44 +507,89 @@ function ElvUI_EltreumUI:CastbarEffects()
 			targetcastbar = _G["ElvUF_Target_CastBar"]
 
 			if modelsDB.modeltypecast == "DEFAULT" then
-				if E.Modern then
-					castbareffectplayer:SetModel(165821)
-					castbareffecttarget:SetModel(165821)
-				else
-					castbareffectplayer:SetModel("spells/corruption_impactdot_med_base.m2")
-					castbareffecttarget:SetModel("spells/corruption_impactdot_med_base.m2")
+				local castModelID = E.Modern and 165821 or "spells/corruption_impactdot_med_base.m2"
+				if castbareffectplayer.EltruismModelType ~= "DEFAULT" or castbareffectplayer.EltruismModelID ~= castModelID then
+					castbareffectplayer.EltruismModelType = "DEFAULT"
+					castbareffectplayer.EltruismModelID = castModelID
+					castbareffectplayer:SetModel(castModelID)
+					castbareffectplayer:SetPosition(0, -0.85, 1.65)
+					castbareffectplayer:SetFacing(rad(180))
 				end
-				castbareffectplayer:SetPosition(0, -0.85, 1.65)
-				castbareffectplayer:SetFacing(rad(180))
-				castbareffecttarget:SetPosition(0, -0.85, 1.65)
-				castbareffecttarget:SetFacing(rad(180))
+				if castbareffecttarget.EltruismModelType ~= "DEFAULT" or castbareffecttarget.EltruismModelID ~= castModelID then
+					castbareffecttarget.EltruismModelType = "DEFAULT"
+					castbareffecttarget.EltruismModelID = castModelID
+					castbareffecttarget:SetModel(castModelID)
+					castbareffecttarget:SetPosition(0, -0.85, 1.65)
+					castbareffecttarget:SetFacing(rad(180))
+				end
 			elseif modelsDB.modeltypecast == "CUSTOM" then
-				if E.Modern then
-					castbareffectplayer:SetModel(modelsDB.custommodelcast)
-					castbareffecttarget:SetModel(modelsDB.custommodelcast)
-				else
-					castbareffectplayer:SetModel(modelsDB.custommodelclassiccast)
-					castbareffecttarget:SetModel(modelsDB.custommodelclassiccast)
-				end
+				local castModelID = E.Modern and modelsDB.custommodelcast or modelsDB.custommodelclassiccast
+				SetCachedModel(castbareffectplayer, "CUSTOM", castModelID)
+				SetCachedModel(castbareffecttarget, "CUSTOM", castModelID)
 			end
 
 			if castbar then
 				castbareffectplayer:SetAlpha(1)
-				--castbareffectplayer:SetAllPoints(castbar:GetStatusBarTexture())
-				castbareffectplayer:SetFrameLevel(castbar:GetFrameLevel())
-				castbareffectplayer:SetInside(castbar:GetStatusBarTexture(), 0, 0)
-				castbareffectplayer:SetParent(castbar)
+				local level = castbar:GetFrameLevel()
+				local tex = castbar:GetStatusBarTexture()
+				if castbareffectplayer.EltruismParent ~= castbar then
+					castbareffectplayer:SetParent(castbar)
+					castbareffectplayer.EltruismParent = castbar
+					castbareffectplayer.EltruismLevel = nil
+				end
+				if castbareffectplayer.EltruismLevel ~= level then
+					castbareffectplayer:SetFrameLevel(level)
+					castbareffectplayer.EltruismLevel = level
+				end
+				if castbareffectplayer.EltruismAnchor ~= tex then
+					castbareffectplayer:SetInside(tex, 0, 0)
+					castbareffectplayer.EltruismAnchor = tex
+				end
+				if not castbar.EltruismModelShowHook then
+					castbar.EltruismModelShowHook = true
+					castbar:HookScript("OnShow", function()
+						if castbareffectplayer then
+							castbareffectplayer.EltruismModelID = nil
+							ElvUI_EltreumUI:CastbarEffects()
+						end
+					end)
+				end
 			end
 
 			if targetcastbar then
 				castbareffecttarget:SetAlpha(1)
-				--castbareffecttarget:ClearAllPoints()
-				--castbareffecttarget:SetAllPoints(targetcastbar:GetStatusBarTexture())
-				castbareffecttarget:SetFrameLevel(targetcastbar:GetFrameLevel())
-				castbareffecttarget:SetInside(targetcastbar:GetStatusBarTexture(), 0, 0)
-				castbareffecttarget:SetParent(targetcastbar)
+				local level = targetcastbar:GetFrameLevel()
+				local tex = targetcastbar:GetStatusBarTexture()
+				if castbareffecttarget.EltruismParent ~= targetcastbar then
+					castbareffecttarget:SetParent(targetcastbar)
+					castbareffecttarget.EltruismParent = targetcastbar
+					castbareffecttarget.EltruismLevel = nil
+				end
+				if castbareffecttarget.EltruismLevel ~= level then
+					castbareffecttarget:SetFrameLevel(level)
+					castbareffecttarget.EltruismLevel = level
+				end
+				if castbareffecttarget.EltruismAnchor ~= tex then
+					castbareffecttarget:SetInside(tex, 0, 0)
+					castbareffecttarget.EltruismAnchor = tex
+				end
+				if not targetcastbar.EltruismModelShowHook then
+					targetcastbar.EltruismModelShowHook = true
+					targetcastbar:HookScript("OnShow", function()
+						if castbareffecttarget then
+							castbareffecttarget.EltruismModelID = nil
+							ElvUI_EltreumUI:CastbarEffects()
+						end
+					end)
+				end
 			end
 		end
+	end
+end
+
+local function ResetModelEffectCache(effect)
+	if effect then
+		effect.EltruismModelID = nil
 	end
 end
 
@@ -774,10 +598,31 @@ modelupdater:SetScript("OnEvent", function(_, event)
 	if not uf.UFmodifications then return end
 	local modelsDB = uf.models
 	if not (modelsDB.unitframe or modelsDB.powerbar or modelsDB.castbar) then return end
-	ElvUI_EltreumUI:TargetTargetUFEffects()
-	ElvUI_EltreumUI:FocusUFEffects()
-	if E.Modern then --forever seems to have the bug too, but it always returns isvisible true and alpha 1 for power bar
-		if event == 'PLAYER_ENTERING_WORLD' or event == "PLAYER_FLAGS_CHANGED" or event == "CINEMATIC_STOP" or event == "PLAYER_REGEN_DISABLED" then
+
+	if event == "UNIT_TARGET" then
+		ElvUI_EltreumUI:TargetTargetUFEffects()
+	elseif event == "PLAYER_FOCUS_CHANGED" then
+		ElvUI_EltreumUI:FocusUFEffects()
+	elseif event == "UNIT_PET" then
+		if not E.Modern or (_G["ElvUF_Pet"] and _G["ElvUF_Pet"]:GetAlpha() ~= 0) then
+			ElvUI_EltreumUI:PetUFEffects()
+		end
+	elseif event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_FLAGS_CHANGED" or event == "CINEMATIC_STOP" or (E.Modern and event == "PLAYER_REGEN_DISABLED") then
+		ResetModelEffectCache(targettargeteffect)
+		ResetModelEffectCache(powerbareffecttargettarget)
+		ResetModelEffectCache(focuseffect)
+		ResetModelEffectCache(powerbareffectfocus)
+		ResetModelEffectCache(playereffect)
+		ResetModelEffectCache(powerbareffectplayer)
+		ResetModelEffectCache(targeteffect)
+		ResetModelEffectCache(powerbareffecttarget)
+		ResetModelEffectCache(peteffect)
+		ResetModelEffectCache(powerbareffectpet)
+		ResetModelEffectCache(castbareffectplayer)
+		ResetModelEffectCache(castbareffecttarget)
+		ElvUI_EltreumUI:TargetTargetUFEffects()
+		ElvUI_EltreumUI:FocusUFEffects()
+		if E.Modern then --forever seems to have the bug too, but it always returns isvisible true and alpha 1 for power bar
 			if _G["ElvUF_Player"] and _G["ElvUF_Player"]:GetAlpha() ~= 0 then
 				ElvUI_EltreumUI:PlayerUFEffects()
 			end
@@ -785,22 +630,11 @@ modelupdater:SetScript("OnEvent", function(_, event)
 			if _G["ElvUF_Pet"] and _G["ElvUF_Pet"]:GetAlpha() ~= 0 then
 				ElvUI_EltreumUI:PetUFEffects()
 			end
-			ElvUI_EltreumUI:CastbarEffects()
-		end
-		if event == "UNIT_PET" then
-			if _G["ElvUF_Pet"] and _G["ElvUF_Pet"]:GetAlpha() ~= 0 then
-				ElvUI_EltreumUI:PetUFEffects()
-			end
-		end
-	else
-		if event == 'PLAYER_ENTERING_WORLD' or event == "PLAYER_FLAGS_CHANGED" or event == "CINEMATIC_STOP" then
+		else
 			ElvUI_EltreumUI:PlayerUFEffects()
 			ElvUI_EltreumUI:TargetUFEffects()
 			ElvUI_EltreumUI:PetUFEffects()
-			ElvUI_EltreumUI:CastbarEffects()
 		end
-		if event == "UNIT_PET" then
-			ElvUI_EltreumUI:PetUFEffects()
-		end
+		ElvUI_EltreumUI:CastbarEffects()
 	end
 end)

@@ -2,12 +2,128 @@ local E = unpack(ElvUI)
 local _G = _G
 local UnitClass = _G.UnitClass
 local UnitGroupRolesAssigned = _G.UnitGroupRolesAssigned
+local strfind = _G.string.find
+
+function ElvUI_EltreumUI:BlizzardTexturesGradientFrame(frame, onlyHealthColor, onlyRoleIcon)
+	if not frame or frame:IsForbidden() or not frame.displayedUnit or not frame.healthBar then return end
+	local ufDB = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.unitframes
+	if not ufDB or not ufDB.UFmodifications or not ufDB.blizzardraidframes then return end
+
+	local isRaidOrParty = frame.EltruismIsCompactRaid
+	if isRaidOrParty == nil then
+		local name = frame:GetName()
+		isRaidOrParty = name and (strfind(name, "^CompactRaid") or strfind(name, "^CompactPartyFrameMember")) or false
+		frame.EltruismIsCompactRaid = isRaidOrParty
+	end
+	if not isRaidOrParty then return end
+	if strfind(frame.displayedUnit, "nameplate", 1, true) then return end
+
+	local texVersion = ElvUI_EltreumUI.EltruismTextureVersion or 0
+
+	if onlyRoleIcon then
+		if frame.roleIcon then
+			local role = UnitGroupRolesAssigned(frame.displayedUnit)
+			if role and E:NotSecretValue(role) then
+				frame.roleIcon:SetTexCoord(0, 1, 0, 1)
+				frame.roleIcon:SetTexture(ElvUI_EltreumUI:GetRoleIcon(role))
+			end
+		end
+		return
+	end
+
+	local _, unitclass = UnitClass(frame.displayedUnit)
+	if not unitclass or not E:NotSecretValue(unitclass) then
+		return
+	end
+
+	local gradientDB = ufDB.gradientmode
+	local customTexDB = ufDB.ufcustomtexture
+	local needsFullRefresh = (frame.EltruismTexVersion ~= texVersion) or (frame.EltruismClass ~= unitclass) or not onlyHealthColor
+
+	if needsFullRefresh then
+		--textures
+		local bgAlpha = E.db.general.backdropfadecolor.a
+		if frame.background and (frame.EltruismBgAlpha ~= bgAlpha or frame.EltruismTexVersion ~= texVersion) then
+			frame.background:SetColorTexture(0, 0, 0, bgAlpha)
+			frame.EltruismBgAlpha = bgAlpha
+		end
+
+		if frame.EltruismTexVersion ~= texVersion or frame.EltruismClass ~= unitclass then
+			local statusTex = frame.healthBar:GetStatusBarTexture()
+			if customTexDB.enable then
+				if not customTexDB.noclasstexture then
+					statusTex:SetTexture(ElvUI_EltreumUI:UnitframeClassTextureCustom(unitclass))
+				else
+					statusTex:SetTexture(ElvUI_EltreumUI:UnitframeClassTexture(unitclass))
+				end
+			elseif gradientDB.enable and gradientDB.enablegroupunits then
+				if not gradientDB.useUFtexture then
+					statusTex:SetTexture(E.LSM:Fetch("statusbar", gradientDB.texture))
+				end
+			else
+				statusTex:SetTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
+			end
+		end
+
+		--shadows
+		if E.db.ElvUI_EltreumUI.skins.shadow.enable then
+			if E.db.ElvUI_EltreumUI.skins.shadow.raid and not (E.db.ElvUI_EltreumUI.borders.borders and E.db.ElvUI_EltreumUI.borders.raidborders) then
+				if not frame.healthBar.shadow then
+					ElvUI_EltreumUI:CreateFastShadow(frame.healthBar)
+				end
+			end
+		end
+
+		--font
+		local fontName = E.db.general.font
+		local fontStyle = E.db.general.fontStyle
+		if frame.name and (frame.EltruismFontName ~= fontName or frame.EltruismFontStyle ~= fontStyle or frame.EltruismTexVersion ~= texVersion) then
+			frame.name:SetFont(E.LSM:Fetch("font", fontName), 10, ElvUI_EltreumUI:FontFlag(fontStyle))
+			frame.EltruismFontName = fontName
+			frame.EltruismFontStyle = fontStyle
+		end
+
+		--role icons
+		if frame.roleIcon then
+			local role = UnitGroupRolesAssigned(frame.displayedUnit)
+			if role and E:NotSecretValue(role) then
+				frame.roleIcon:SetTexCoord(0, 1, 0, 1)
+				frame.roleIcon:SetTexture(ElvUI_EltreumUI:GetRoleIcon(role))
+			end
+		end
+
+		frame.EltruismTexVersion = texVersion
+		frame.EltruismClass = unitclass
+	end
+
+	--gradient
+	if gradientDB.enable and gradientDB.enablegroupunits then
+		local statusTex = frame.healthBar:GetStatusBarTexture()
+		if gradientDB.customcolor then
+			statusTex:SetGradient(gradientDB.orientation, ElvUI_EltreumUI:GradientColorsCustom(unitclass, false, false))
+		else
+			statusTex:SetGradient(gradientDB.orientation, ElvUI_EltreumUI:GradientColors(unitclass, false, false))
+		end
+	end
+end
+
+local function BlizzardTexturesGradientHealthColor(frame)
+	ElvUI_EltreumUI:BlizzardTexturesGradientFrame(frame, true, false)
+end
+
+local function BlizzardTexturesGradientAll(frame)
+	ElvUI_EltreumUI:BlizzardTexturesGradientFrame(frame, false, false)
+end
+
+local function BlizzardTexturesGradientRole(frame)
+	ElvUI_EltreumUI:BlizzardTexturesGradientFrame(frame, false, true)
+end
 
 local function HookCompactUnitFrames()
 	if not ElvUI_EltreumUI.BlizzardRaidFramesHooked then
-		ElvUI_EltreumUI:SecureHook("CompactUnitFrame_UpdateHealthColor", "BlizzardTexturesGradient")
-		ElvUI_EltreumUI:SecureHook("CompactUnitFrame_UpdateAll", "BlizzardTexturesGradient")
-		ElvUI_EltreumUI:SecureHook("CompactUnitFrame_UpdateRoleIcon", "BlizzardTexturesGradient")
+		ElvUI_EltreumUI:SecureHook("CompactUnitFrame_UpdateHealthColor", BlizzardTexturesGradientHealthColor)
+		ElvUI_EltreumUI:SecureHook("CompactUnitFrame_UpdateAll", BlizzardTexturesGradientAll)
+		ElvUI_EltreumUI:SecureHook("CompactUnitFrame_UpdateRoleIcon", BlizzardTexturesGradientRole)
 		ElvUI_EltreumUI.BlizzardRaidFramesHooked = true
 	end
 end
@@ -21,189 +137,26 @@ function ElvUI_EltreumUI:BlizzardTexturesGradient()
 			if _G["CompactRaidGroup1Member1"] and _G["CompactRaidGroup1Member1"]:IsVisible() then
 				for k = 1, 8 do
 					for l = 1, 5 do
-						if _G["CompactRaidGroup"..k.."Member"..l] then
-							if _G["CompactRaidGroup"..k.."Member"..l].displayedUnit then
-								local _ , unitclass = UnitClass(_G["CompactRaidGroup"..k.."Member"..l].displayedUnit)
-								if not E:NotSecretValue(unitclass) then --secret class so do something else
-									return
-								end
-								if unitclass and _G["CompactRaidGroup"..k.."Member"..l].healthBar then
-
-									--textures
-									_G["CompactRaidGroup"..k.."Member"..l].background:SetColorTexture(0,0,0,E.db.general.backdropfadecolor.a)
-									if E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-										if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.noclasstexture then
-											_G["CompactRaidGroup"..k.."Member"..l].healthBar:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTextureCustom(unitclass))
-										else
-											_G["CompactRaidGroup"..k.."Member"..l].healthBar:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTexture(unitclass))
-										end
-									else
-										if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable then
-											if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable and not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-												_G["CompactRaidGroup"..k.."Member"..l].healthBar:GetStatusBarTexture():SetTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
-											end
-										end
-									end
-
-									--shadows
-									if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-										if E.db.ElvUI_EltreumUI.skins.shadow.raid and not (E.db.ElvUI_EltreumUI.borders.borders and E.db.ElvUI_EltreumUI.borders.raidborders) then
-											if not _G["CompactRaidGroup"..k.."Member"..l].healthBar.shadow then
-												ElvUI_EltreumUI:CreateFastShadow(_G["CompactRaidGroup"..k.."Member"..l].healthBar)
-											end
-										end
-									end
-
-									--gradient
-									if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable and E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablegroupunits then
-										if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-											if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.useUFtexture then
-												_G["CompactRaidGroup"..k.."Member"..l].healthBar:GetStatusBarTexture():SetTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.unitframes.gradientmode.texture))
-											end
-										end
-										if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-											_G["CompactRaidGroup"..k.."Member"..l].healthBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsCustom(unitclass, false, false))
-										else
-											_G["CompactRaidGroup"..k.."Member"..l].healthBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColors(unitclass, false, false))
-										end
-									end
-
-									--font
-									_G["CompactRaidGroup"..k.."Member"..l].name:SetFont(E.LSM:Fetch("font", E.db.general.font), 10, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-
-									--role icons
-									local role = UnitGroupRolesAssigned(_G["CompactRaidGroup"..k.."Member"..l].displayedUnit)
-									_G["CompactRaidGroup"..k.."Member"..l].roleIcon:SetTexCoord(0,1,0,1)
-									_G["CompactRaidGroup"..k.."Member"..l].roleIcon:SetTexture(ElvUI_EltreumUI:GetRoleIcon(role))
-								end
-							end
+						local member = _G["CompactRaidGroup"..k.."Member"..l]
+						if member then
+							ElvUI_EltreumUI:BlizzardTexturesGradientFrame(member, false, false)
 						end
 					end
 				end
 			elseif _G["CompactRaidFrame1"] and _G["CompactRaidFrame1"]:IsVisible() then
 				for i = 1, 40 do
-					if _G["CompactRaidFrame"..i] then
-						if _G["CompactRaidFrame"..i].displayedUnit then
-							local _ , unitclass = UnitClass(_G["CompactRaidFrame"..i].displayedUnit)
-							if not E:NotSecretValue(unitclass) then --secret class so do something else
-								return
-							end
-							if unitclass and _G["CompactRaidFrame"..i].healthBar then
-
-								--textures
-								_G["CompactRaidFrame"..i].background:SetColorTexture(0,0,0,E.db.general.backdropfadecolor.a)
-								if E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-									if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.noclasstexture then
-										_G["CompactRaidFrame"..i].healthBar:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTextureCustom(unitclass))
-									else
-										_G["CompactRaidFrame"..i].healthBar:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTexture(unitclass))
-									end
-								else
-									if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable then
-										if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable and not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-											_G["CompactRaidFrame"..i].healthBar:GetStatusBarTexture():SetTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
-										end
-									end
-								end
-
-								--shadows
-								if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-									if E.db.ElvUI_EltreumUI.skins.shadow.raid and not (E.db.ElvUI_EltreumUI.borders.borders and E.db.ElvUI_EltreumUI.borders.raidborders) then
-										if not _G["CompactRaidFrame"..i].healthBar.shadow then
-											ElvUI_EltreumUI:CreateFastShadow(_G["CompactRaidFrame"..i].healthBar)
-										end
-									end
-								end
-
-								--gradient
-								if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable and E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablegroupunits then
-									if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-										if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.useUFtexture then
-											_G["CompactRaidFrame"..i].healthBar:GetStatusBarTexture():SetTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.unitframes.gradientmode.texture))
-										end
-									end
-									if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-										_G["CompactRaidFrame"..i].healthBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsCustom(unitclass, false, false))
-									else
-										_G["CompactRaidFrame"..i].healthBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColors(unitclass, false, false))
-									end
-								end
-
-								--font
-								_G["CompactRaidFrame"..i].name:SetFont(E.LSM:Fetch("font", E.db.general.font), 10, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-
-								--role icons
-								local role = UnitGroupRolesAssigned(_G["CompactRaidFrame"..i].displayedUnit)
-								_G["CompactRaidFrame"..i].roleIcon:SetTexCoord(0,1,0,1)
-								_G["CompactRaidFrame"..i].roleIcon:SetTexture(ElvUI_EltreumUI:GetRoleIcon(role))
-							end
-						end
+					local member = _G["CompactRaidFrame"..i]
+					if member then
+						ElvUI_EltreumUI:BlizzardTexturesGradientFrame(member, false, false)
 					end
 				end
 			end
 		elseif _G["CompactPartyFrame"] and _G["CompactPartyFrame"]:IsVisible() then
 			if _G["CompactPartyFrameMember1"] and _G["CompactPartyFrameMember1"]:IsVisible() then
 				for l = 1, 5 do
-					if _G["CompactPartyFrameMember"..l] then
-						--[[if not _G["CompactPartyFrameMember"..l].templateset then
-							_G["CompactPartyFrameMember"..l]:SetTemplate("Transparent")
-							_G["CompactPartyFrameMember"..l].templateset = true
-						end]] --not sure yet about setting a template since maybe it will break some stuff
-						if _G["CompactPartyFrameMember"..l].displayedUnit then
-							local _ , unitclass = UnitClass(_G["CompactPartyFrameMember"..l].displayedUnit)
-							if not E:NotSecretValue(unitclass) then --secret class so do something else
-								return
-							end
-							if unitclass and _G["CompactPartyFrameMember"..l].healthBar then
-
-								--textures
-								_G["CompactPartyFrameMember"..l].background:SetColorTexture(0,0,0,E.db.general.backdropfadecolor.a)
-								if E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-									if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.noclasstexture then
-										_G["CompactPartyFrameMember"..l].healthBar:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTextureCustom(unitclass))
-									else
-										_G["CompactPartyFrameMember"..l].healthBar:GetStatusBarTexture():SetTexture(ElvUI_EltreumUI:UnitframeClassTexture(unitclass))
-									end
-								else
-									if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable then
-										if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable and not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-											_G["CompactPartyFrameMember"..l].healthBar:GetStatusBarTexture():SetTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
-										end
-									end
-								end
-
-								--shadows
-								if E.db.ElvUI_EltreumUI.skins.shadow.enable then
-									if E.db.ElvUI_EltreumUI.skins.shadow.raid and not (E.db.ElvUI_EltreumUI.borders.borders and E.db.ElvUI_EltreumUI.borders.raidborders) then
-										if not _G["CompactPartyFrameMember"..l].healthBar.shadow then
-											ElvUI_EltreumUI:CreateFastShadow(_G["CompactPartyFrameMember"..l].healthBar)
-										end
-									end
-								end
-
-								--gradient
-								if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable and E.db.ElvUI_EltreumUI.unitframes.gradientmode.enablegroupunits then
-									if not E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture.enable then
-										if not E.db.ElvUI_EltreumUI.unitframes.gradientmode.useUFtexture then
-											_G["CompactPartyFrameMember"..l].healthBar:GetStatusBarTexture():SetTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.unitframes.gradientmode.texture))
-										end
-									end
-									if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-										_G["CompactPartyFrameMember"..l].healthBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColorsCustom(unitclass, false, false))
-									else
-										_G["CompactPartyFrameMember"..l].healthBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, ElvUI_EltreumUI:GradientColors(unitclass, false, false))
-									end
-								end
-
-								--font
-								_G["CompactPartyFrameMember"..l].name:SetFont(E.LSM:Fetch("font", E.db.general.font), 10, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-
-								--role icons
-								local role = UnitGroupRolesAssigned(_G["CompactPartyFrameMember"..l].displayedUnit)
-								_G["CompactPartyFrameMember"..l].roleIcon:SetTexCoord(0,1,0,1)
-								_G["CompactPartyFrameMember"..l].roleIcon:SetTexture(ElvUI_EltreumUI:GetRoleIcon(role))
-							end
-						end
+					local member = _G["CompactPartyFrameMember"..l]
+					if member then
+						ElvUI_EltreumUI:BlizzardTexturesGradientFrame(member, false, false)
 					end
 				end
 			end

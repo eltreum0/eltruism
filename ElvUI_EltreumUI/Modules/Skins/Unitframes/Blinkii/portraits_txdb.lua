@@ -1,9 +1,7 @@
 local E = unpack(ElvUI)
 
-local textures
 local function GetTexturesTable()
-	if not textures then
-		textures = {
+	return {
 	circle = {
 		texture = {
 			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_txa.tga",
@@ -924,15 +922,11 @@ local function GetTexturesTable()
 			},
 		},
 	},
-		}
-	end
-	return textures
+	}
 end
 
-local old_textures
 local function GetOldTexturesTable()
-	if not old_textures then
-		old_textures = {
+	return {
 	CI = {
 		texture = {
 			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_txa.tga",
@@ -1177,9 +1171,7 @@ local function GetOldTexturesTable()
 			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_rare_shadow.tga",
 		},
 	},
-		}
-	end
-	return old_textures
+	}
 end
 
 local old = {
@@ -1307,14 +1299,22 @@ function ElvUI_EltreumUI:GetTextures(style)
 	else
 		OldSytleCheck()
 
-		local texturesTable = GetTexturesTable()
-		local oldTexturesTable = GetOldTexturesTable()
-
 		-- prevent nil erorr if the providing addon is not loaded
-		if not (ElvUI_EltreumUI.Media.CustomPortraits[style] or oldTexturesTable[style] or texturesTable[style]) then style = "drop" end
+		local textures_source
+		if old[style] then
+			textures_source = GetOldTexturesTable()
+			if not textures_source[style] then
+				style = "drop"
+				textures_source = GetTexturesTable()
+			end
+		else
+			textures_source = GetTexturesTable()
+			if not textures_source[style] then
+				style = "drop"
+			end
+		end
 
 		local variant = E.db.ElvUI_EltreumUI.unitframes.portraits.general.style
-		local textures_source = old[style] and oldTexturesTable or texturesTable
 
 		tmp_db.texture = textures_source[style].texture[variant]
 		tmp_db.border = textures_source[style].border

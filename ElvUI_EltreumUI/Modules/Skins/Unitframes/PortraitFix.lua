@@ -11,18 +11,25 @@ local UnitHealth = _G.UnitHealth
 local canaccessvalue = _G.canaccessvalue
 
 local function IsUnitDeadHelper(unit)
-	if not unit or not UnitExists(unit) then return false end
-	local isFeign = UnitIsFeignDeath(unit)
-	if canaccessvalue(isFeign) and isFeign then return false end
+	if not unit then return false end
 	local isDeadOrGhost = UnitIsDeadOrGhost(unit)
 	if canaccessvalue(isDeadOrGhost) then
-		if isDeadOrGhost then return true end
-	else
-		local isDead = UnitIsDead(unit)
-		if canaccessvalue(isDead) and isDead then return true end
-		local isGhost = UnitIsGhost(unit)
-		if canaccessvalue(isGhost) and isGhost then return true end
+		if not isDeadOrGhost then
+			return false
+		end
+		local isFeign = UnitIsFeignDeath(unit)
+		if canaccessvalue(isFeign) and isFeign then
+			return false
+		end
+		return true
 	end
+	if not UnitExists(unit) then return false end
+	local isFeign = UnitIsFeignDeath(unit)
+	if canaccessvalue(isFeign) and isFeign then return false end
+	local isDead = UnitIsDead(unit)
+	if canaccessvalue(isDead) and isDead then return true end
+	local isGhost = UnitIsGhost(unit)
+	if canaccessvalue(isGhost) and isGhost then return true end
 	local health = UnitHealth(unit)
 	if canaccessvalue(health) and health <= 0 then return true end
 	return false
@@ -76,7 +83,10 @@ local function UpdateUnitPortraitDead(frame, unit, force)
 end
 ElvUI_EltreumUI.UpdateUnitPortraitDead = UpdateUnitPortraitDead
 
-local druidshamanfix = {
+local druidshamanfix
+local function GetDruidShamanFix()
+	if not druidshamanfix then
+		druidshamanfix = {
 	[1272625] = true, --""druidbear2_artifact1.m2",
 	[1272606] = true, --""druidbear2_artifact2.m2",
 	[1272605] = true, --""druidbear2_artifact3.m2",
@@ -120,7 +130,10 @@ local druidshamanfix = {
 	[123688] = true, --cata feral druid tauren
 	[123682] = true, --cata feral druid night elf
 	[393783] = true, --cata feral druid worgen
-}
+		}
+	end
+	return druidshamanfix
+end
 
 local dracthyrlikefix = {
 	[4207724] = true, --"dracthyr",
@@ -135,7 +148,10 @@ local catabearform = {
 }
 
 --character models that should be rotated
-local modelsRotate = {
+local modelsRotate
+local function GetModelsRotate()
+	if not modelsRotate then
+		modelsRotate = {
 	[118355] = true, --dwarf male
 	[118135] = true, --dwarf female
 	[1838560] = true, --dwarfmale_hd_sdr.m2
@@ -545,7 +561,10 @@ local modelsRotate = {
 	[3049179] = true, --Valeera Sanguinar
 	[7478494] = true, --female skyborne
 	[7478487] = true, --male skyborne
-}
+		}
+	end
+	return modelsRotate
+end
 
 local targetlike = {
 	["boss1"] = true,
@@ -576,7 +595,7 @@ local playerlike = {
 }
 
 function ElvUI_EltreumUI:ShouldRotatePortrait(modelID)
-	if modelsRotate[modelID] then
+	if GetModelsRotate()[modelID] then
 		return true
 	else
 		return false
@@ -584,16 +603,24 @@ function ElvUI_EltreumUI:ShouldRotatePortrait(modelID)
 end
 
 --fix portrait rotation since they dont align correctly due to how blizzard makes models
-local modelcheck = CreateFrame("PlayerModel", "EltruismPortraitFixModel")
+local modelcheck
+function ElvUI_EltreumUI:GetPortraitModelCheck()
+	if not modelcheck then
+		modelcheck = CreateFrame("PlayerModel", "EltruismPortraitFixModel")
+	end
+	return modelcheck
+end
+
 function ElvUI_EltreumUI:PortraitFix(portrait, unit)
 	if not portrait or not portrait.playerModel then return end
 	if ElvUI_EltreumUI:EncounterCheck() then return end
 	if E.db.ElvUI_EltreumUI.unitframes.portraitfix then
 		local model = portrait:GetModelFileID()
 		if not model then
-			modelcheck:SetUnit(unit) --use a different model to get the file id since the file id is nil when the frame has 0 alpha from fader
-			model = modelcheck:GetModelFileID()
-			modelcheck:ClearModel()
+			local mc = ElvUI_EltreumUI:GetPortraitModelCheck()
+			mc:SetUnit(unit) --use a different model to get the file id since the file id is nil when the frame has 0 alpha from fader
+			model = mc:GetModelFileID()
+			mc:ClearModel()
 		end
 		local newrotation = 0
 		local xOffset = 0
@@ -614,7 +641,7 @@ function ElvUI_EltreumUI:PortraitFix(portrait, unit)
 
 		if unit == 'player' or playerlike[unit] then
 			if not model then return end
-			if modelsRotate[model]then
+			if GetModelsRotate()[model] then
 				newrotation = 0
 			elseif model == 926251 then
 				newrotation = 99
@@ -635,7 +662,7 @@ function ElvUI_EltreumUI:PortraitFix(portrait, unit)
 					xOffset = 0.62 --bear
 				elseif model == 4207724 then
 					xOffset = 0.5 --dracthyr
-				elseif druidshamanfix[model] or model == 926251 then
+				elseif GetDruidShamanFix()[model] or model == 926251 then
 					xOffset = -0.39 --other bears
 					if portrait:GetParent() and portrait:GetParent().unitframeType == "party" then
 						xOffset = -1
@@ -653,7 +680,7 @@ function ElvUI_EltreumUI:PortraitFix(portrait, unit)
 			end
 		elseif unit == 'target' or targetlike[unit] then
 			if not model then return end
-			if modelsRotate[model] then
+			if GetModelsRotate()[model] then
 				newrotation = 291
 			elseif catabearform[model] then
 				newrotation = 270 --cata bears
@@ -661,7 +688,7 @@ function ElvUI_EltreumUI:PortraitFix(portrait, unit)
 			if E.db.ElvUI_EltreumUI.unitframes.portraitfixoffset then
 				if model == 5091437 then
 					xOffset = 0 --druid things
-				elseif model == 1273833 or druidshamanfix[model] or model == 926251 or model == 1043712 then
+				elseif model == 1273833 or GetDruidShamanFix()[model] or model == 926251 or model == 1043712 then
 					xOffset = -0.59 --druid things
 				elseif model == 1505169 or model == 5143717 then
 					xOffset = 0.25 --bear

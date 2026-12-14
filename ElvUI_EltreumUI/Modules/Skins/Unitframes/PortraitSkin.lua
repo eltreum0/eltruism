@@ -93,7 +93,6 @@ local function IsUnitOffline(unit)
 end
 
 --create and update the portraits
-local modelcheck = CreateFrame("PlayerModel", "EltruismPortraitFixModel")
 local function CreatePorfraitFrameAndTexture(frame,name,invert,update,db)
 	if not frame then return end
 	if not frame.USE_PORTRAIT then return end
@@ -107,14 +106,6 @@ local function CreatePorfraitFrameAndTexture(frame,name,invert,update,db)
 
 	if db == "party" and E.db.ElvUI_EltreumUI.unitframes.portrait[db].position.align == "RIGHT" then
 		invert = true
-	end
-
-	local model = modelcheck:GetModelFileID()
-	if not model then
-		modelcheck:SetUnit(frame.__unit)
-		model = modelcheck:GetModelFileID()
-		modelcheck:ClearModel()
-		frame.EltruismModelID = model
 	end
 
 	local isPlayerCustom
@@ -162,68 +153,18 @@ local function CreatePorfraitFrameAndTexture(frame,name,invert,update,db)
 		frame.EltruismPortrait.background:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\maskcircle.tga")
 		frame.EltruismPortrait.background:SetAllPoints(frame.EltruismPortrait)
 		frame.EltruismPortrait.background:SetVertexColor(1,0,0,0)
+		update = true
+	else
+		if frame.Portrait then
+			frame.Portrait:Hide()
+			frame.Portrait:Kill()
+		end
 	end
-
-	if not frame.EltruismPortrait then return end
 
 	if invert then
 		frame.EltruismPortrait.rare:SetTexCoord(1, 0, 0, 1)
 	else
 		frame.EltruismPortrait.rare:SetTexCoord(0, 1, 0, 1)
-	end
-	if not dragonEnabled or E.db.ElvUI_EltreumUI.unitframes.portrait[db].type ~= "CIRCLE" then
-		frame.EltruismPortrait.rare:SetTexture()
-		frame.EltruismPortrait.rare:ClearAllPoints()
-		frame.EltruismPortrait.rare:SetAllPoints(frame.EltruismPortrait)
-	else
-		local texture = GetDragonTexture(frame, db)
-		frame.EltruismPortrait.rare:SetTexture(texture)
-		local xOff, yOff = GetDragonOffset(texture, E.db.ElvUI_EltreumUI.unitframes.portrait[db].size, invert)
-		frame.EltruismPortrait.rare:ClearAllPoints()
-		frame.EltruismPortrait.rare:SetPoint("CENTER", frame.EltruismPortrait, "CENTER", xOff, yOff)
-		frame.EltruismPortrait.rare:SetSize(E.db.ElvUI_EltreumUI.unitframes.portrait[db].size, E.db.ElvUI_EltreumUI.unitframes.portrait[db].size)
-		if (texture == portraitBoss1) or (texture == portraitBoss2) then
-			frame.EltruismPortrait.rare:SetSize(E.db.ElvUI_EltreumUI.unitframes.portrait[db].size * 1.05, E.db.ElvUI_EltreumUI.unitframes.portrait[db].size * 1.05)
-		end
-	end
-	if E.db.ElvUI_EltreumUI.unitframes.portrait[db].type ~= "BLIZZARD" or not E.db.ElvUI_EltreumUI.unitframes.portrait[db].edge then
-		frame.EltruismPortrait.edge:SetTexture()
-	end
-	if E.db.ElvUI_EltreumUI.unitframes.portrait[db].type == "BLIZZARD" then
-		if E.db.ElvUI_EltreumUI.unitframes.portrait.shadow then
-			frame.EltruismPortrait.border:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\PortraitShadow.tga")
-		else
-			frame.EltruismPortrait.border:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Portrait.tga")
-		end
-		if invert then
-			frame.EltruismPortrait.border:SetTexCoord(1, 0, 0, 1)
-			if isPlayerCustom then
-				if notexcoord[E.db.ElvUI_EltreumUI.unitframes.portrait[db].style] then
-					frame.EltruismPortrait.portrait:SetTexCoord(0.85 - E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, 0.15 + E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, 0.15 + E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, 0.85 - E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale)
-				else
-					frame.EltruismPortrait.portrait:SetTexCoord(1.15 - E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, -0.15 + E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, -0.15 + E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, 1.15 - E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale)
-				end
-			end
-			frame.EltruismPortrait.edge:SetTexCoord(1, 0, 0, 1)
-			frame.EltruismPortrait.Mask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\maskinvert.tga", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-		else
-			frame.EltruismPortrait.border:SetTexCoord(0, 1, 0, 1)
-			frame.EltruismPortrait.edge:SetTexCoord(0, 1, 0, 1)
-			frame.EltruismPortrait.Mask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\mask.tga", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-		end
-	else
-		if E.db.ElvUI_EltreumUI.unitframes.portrait.shadow then
-			frame.EltruismPortrait.border:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\CircleShadow.tga")
-		else
-			frame.EltruismPortrait.border:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Circle.tga")
-		end
-		frame.EltruismPortrait.Mask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\maskcircle.tga", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-	end
-
-	if frame.Portrait then
-		frame.Portrait:Hide()
-		frame.Portrait:Kill()
-		--frame.Portrait:ClearAllPoints()
 	end
 
 	if not frame.isForced and IsUnitOffline(frame.__unit) then
@@ -257,7 +198,19 @@ local function CreatePorfraitFrameAndTexture(frame,name,invert,update,db)
 			frame.EltruismPortrait.portrait:AddMaskTexture(frame.EltruismPortrait.Mask)
 
 			if not isPlayerCustom then
-				if (ElvUI_EltreumUI:ShouldRotatePortrait(model) or db == "pet") and db ~= "player" and db ~= "boss" and (db ~= "party" or (db == "party" and E.db.ElvUI_EltreumUI.unitframes.portrait[db].position.align == "RIGHT")) then
+				local rotate = db == "pet"
+				if not rotate and db ~= "player" and db ~= "boss" and (db ~= "party" or E.db.ElvUI_EltreumUI.unitframes.portrait[db].position.align == "RIGHT") then
+					local model
+					if UnitExists(frame.__unit) then
+						local mc = ElvUI_EltreumUI:GetPortraitModelCheck()
+						mc:SetUnit(frame.__unit)
+						model = mc:GetModelFileID()
+						mc:ClearModel()
+						frame.EltruismModelID = model
+					end
+					rotate = ElvUI_EltreumUI:ShouldRotatePortrait(model)
+				end
+				if rotate then
 					frame.EltruismPortrait.portrait:SetTexCoord(1 - E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, 1 - E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale)
 				else
 					frame.EltruismPortrait.portrait:SetTexCoord(E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, 1 - E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale, 1 - E.db.ElvUI_EltreumUI.unitframes.portrait[db].scale)
@@ -507,41 +460,50 @@ local function CreatePorfraitFrameAndTexture(frame,name,invert,update,db)
 	end
 end
 
+local portraitUnitMap = {
+	player = { frameName = "ElvUF_Player", invert = false, db = "player" },
+	target = { frameName = "ElvUF_Target", invert = true, db = "target" },
+	targettarget = { frameName = "ElvUF_TargetTarget", invert = true, db = "targettarget" },
+	pet = { frameName = "ElvUF_Pet", invert = false, db = "pet" },
+	focus = { frameName = "ElvUF_Focus", invert = false, db = "focus", noClassic = true },
+	focustarget = { frameName = "ElvUF_FocusTarget", invert = false, db = "focustarget", noClassic = true },
+}
+local bossUnitMap = {
+	boss1 = "ElvUF_Boss1", boss2 = "ElvUF_Boss2", boss3 = "ElvUF_Boss3", boss4 = "ElvUF_Boss4",
+	boss5 = "ElvUF_Boss5", boss6 = "ElvUF_Boss6", boss7 = "ElvUF_Boss7", boss8 = "ElvUF_Boss8",
+}
+local partyUnitMap = {
+	party1 = true, party2 = true, party3 = true, party4 = true, party5 = true,
+}
+
 --main hook
-function ElvUI_EltreumUI:BlizzPortraits(unit,hasStateChanged)
-	if E.db.ElvUI_EltreumUI.unitframes.portrait.enable then
-		if unit == "player" then
-			CreatePorfraitFrameAndTexture(_G["ElvUF_Player"],"ElvUF_Player",false,hasStateChanged,"player")
+function ElvUI_EltreumUI:BlizzPortraits(unit, hasStateChanged)
+	if not hasStateChanged or not unit then return end
+	if not E.db.ElvUI_EltreumUI.unitframes.portrait.enable then return end
+
+	local cfg = portraitUnitMap[unit]
+	if cfg then
+		if cfg.noClassic and (E.Classic or E.ClassicHC) then return end
+		CreatePorfraitFrameAndTexture(_G[cfg.frameName], cfg.frameName, cfg.invert, hasStateChanged, cfg.db)
+		return
+	end
+
+	local bossFrameName = bossUnitMap[unit]
+	if bossFrameName then
+		local bossFrame = _G[bossFrameName]
+		if bossFrame and bossFrame.__unit then
+			CreatePorfraitFrameAndTexture(bossFrame, bossFrameName, false, true, "boss")
 		end
-		if unit == "target" then
-			CreatePorfraitFrameAndTexture(_G["ElvUF_Target"],"ElvUF_Target",true,hasStateChanged,"target")
-		end
-		if unit == "targettarget" then
-			CreatePorfraitFrameAndTexture(_G["ElvUF_TargetTarget"],"ElvUF_TargetTarget",true,hasStateChanged,"targettarget")
-		end
-		if unit == "pet" then
-			CreatePorfraitFrameAndTexture(_G["ElvUF_Pet"],"ElvUF_Pet",false,hasStateChanged,"pet")
-		end
-		if not (E.Classic or E.ClassicHC) then
-			if unit == "focus" then
-				CreatePorfraitFrameAndTexture(_G["ElvUF_Focus"],"ElvUF_Focus",false,hasStateChanged,"focus")
-			end
-			if unit == "focustarget" then
-				CreatePorfraitFrameAndTexture(_G["ElvUF_FocusTarget"],"ElvUF_FocusTarget",false,hasStateChanged,"focustarget")
-			end
-		end
-		for i = 1, 8 do
-			if _G["ElvUF_Boss"..i] and _G["ElvUF_Boss"..i].__unit then
-				CreatePorfraitFrameAndTexture(_G["ElvUF_Boss"..i],"ElvUF_Boss"..i,false,true,"boss")
-			end
-		end
-		if IsInGroup() and not IsInRaid() then
-			for i = 1, 5 do
-				if _G["ElvUF_PartyGroup1UnitButton"..i] and _G["ElvUF_PartyGroup1UnitButton"..i].__unit then
-					CreatePorfraitFrameAndTexture(_G["ElvUF_PartyGroup1UnitButton"..i],"ElvUF_PartyGroup1UnitButton"..i,false,true,"party")
-				else
-					break
-				end
+		return
+	end
+
+	if partyUnitMap[unit] and IsInGroup() and not IsInRaid() then
+		for i = 1, 5 do
+			local partyFrame = _G["ElvUF_PartyGroup1UnitButton"..i]
+			if partyFrame and partyFrame.__unit then
+				CreatePorfraitFrameAndTexture(partyFrame, "ElvUF_PartyGroup1UnitButton"..i, false, true, "party")
+			else
+				break
 			end
 		end
 	end
@@ -558,31 +520,38 @@ function ElvUI_EltreumUI:UF_PortraitUpdate(portrait, unit, hasStateChanged)
 end
 ElvUI_EltreumUI:SecureHook(UF, "PortraitUpdate", "UF_PortraitUpdate")
 
+local function DelayedCreatePortrait(frame)
+	CreatePorfraitFrameAndTexture(frame, frame.EltruismPendingPortraitName, frame.EltruismPendingPortraitInvert, true, frame.EltruismPendingPortraitDB)
+end
+
 --hook for party frames and others
 function ElvUI_EltreumUI:BlizzPortraitsGroup(frameOrUF, maybeFrame)
 	local frame = (frameOrUF == UF and maybeFrame) or frameOrUF
 	if not frame or type(frame) ~= "table" then return end
-	if E.db.ElvUI_EltreumUI.unitframes.portrait.enable then
-		if not frame.USE_PORTRAIT then return end
-		local frameName = frame:GetName()
-		if not frameName then return end
-		if frameName:find("PartyGroup", 1, true) and not frameName:find("Pet", 1, true) then
-			E:Delay(0, function() CreatePorfraitFrameAndTexture(frame,frameName,false,true,"party") end)
+	local frameName = frame:GetName()
+	if not frameName then return end
+	local isParty = frameName:find("PartyGroup", 1, true) and not frameName:find("Pet", 1, true)
+	if E.db.ElvUI_EltreumUI.unitframes.portrait.enable and frame.USE_PORTRAIT then
+		local portraitInvert, portraitDB
+		if isParty then
+			portraitInvert, portraitDB = false, "party"
+		elseif frameName:find("FocusTarget", 1, true) then
+			portraitInvert, portraitDB = false, "focustarget"
+		elseif frameName:find("Focus", 1, true) then
+			portraitInvert, portraitDB = false, tostring(frame.__unit)
+		elseif frameName:find("TargetTarget", 1, true) then
+			portraitInvert, portraitDB = true, "targettarget"
+		elseif frameName:find("Boss", 1, true) then
+			portraitInvert, portraitDB = false, "boss"
 		end
-		if frameName:find("Focus", 1, true) then
-			E:Delay(0, function() CreatePorfraitFrameAndTexture(frame,frameName,false,true,tostring(frame.__unit)) end)
-		end
-		if frameName:find("FocusTarget", 1, true) then
-			E:Delay(0, function() CreatePorfraitFrameAndTexture(frame,frameName,false,true,"focustarget") end)
-		end
-		if frameName:find("TargetTarget", 1, true) then
-			E:Delay(0, function() CreatePorfraitFrameAndTexture(frame,frameName,true,true,"targettarget") end)
-		end
-		if frameName:find("Boss", 1, true) then
-			E:Delay(0, function() CreatePorfraitFrameAndTexture(frame,frameName,false,true,"boss") end)
+		if portraitDB then
+			frame.EltruismPendingPortraitName = frameName
+			frame.EltruismPendingPortraitInvert = portraitInvert
+			frame.EltruismPendingPortraitDB = portraitDB
+			E:Delay(0, DelayedCreatePortrait, frame)
 		end
 	end
-	if E.db.ElvUI_EltreumUI.borders.borders then
+	if isParty and E.db.ElvUI_EltreumUI.borders.borders then
 		ElvUI_EltreumUI:PartyBorders()
 	end
 end

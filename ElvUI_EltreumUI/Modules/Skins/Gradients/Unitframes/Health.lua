@@ -166,34 +166,6 @@ function ElvUI_EltreumUI:ApplyGradientBackdrop(unit,frame,englishClass,reactionu
 		local missingPlayerClass = isPlayer and not hasClass
 
 		local barTex = UFdb.darkmode and frame.Health:GetStatusBarTexture() or nil
-		if not frame.EltruismDebuffExists then
-			local minColor, maxColor = ElvUI_EltreumUI:GetBackdropGradient(colorClass, invert, db.customcolor, missingPlayerClass)
-
-			if UFdb.lightmode then
-				if frame.Health.bg then
-					frame.Health.bg:SetGradient(orientation, minColor, maxColor)
-				end
-			elseif barTex then
-				barTex:SetGradient(orientation, minColor, maxColor)
-			end
-		else
-			local debuffColor = frame.EltruismDebuffColor
-			if not debuffColor or frame.EltruismDebuffColorR ~= frame.EltruismDebuffr or frame.EltruismDebuffColorG ~= frame.EltruismDebuffg or frame.EltruismDebuffColorB ~= frame.EltruismDebuffb or frame.EltruismDebuffColorA ~= frame.EltruismDebuffa then
-				debuffColor = CreateColor(frame.EltruismDebuffr, frame.EltruismDebuffg, frame.EltruismDebuffb, frame.EltruismDebuffa)
-				frame.EltruismDebuffColor = debuffColor
-				frame.EltruismDebuffColorR = frame.EltruismDebuffr
-				frame.EltruismDebuffColorG = frame.EltruismDebuffg
-				frame.EltruismDebuffColorB = frame.EltruismDebuffb
-				frame.EltruismDebuffColorA = frame.EltruismDebuffa
-			end
-			if UFdb.lightmode then
-				if frame.Health.bg then
-					frame.Health.bg:SetGradient("HORIZONTAL", debuffColor, debuffColor)
-				end
-			elseif barTex then
-				barTex:SetGradient("HORIZONTAL", debuffColor, debuffColor)
-			end
-		end
 		if deadState > 0 then
 			local stateMin, stateMax
 			if deadState == 1 then
@@ -211,6 +183,39 @@ function ElvUI_EltreumUI:ApplyGradientBackdrop(unit,frame,englishClass,reactionu
 				elseif barTex then
 					barTex:SetGradient("HORIZONTAL", stateMin, stateMax)
 				end
+			end
+		elseif frame.EltruismDebuffExists then
+			local debuffColor = frame.EltruismDebuffColor
+			if not debuffColor then
+				debuffColor = CreateColor(frame.EltruismDebuffr, frame.EltruismDebuffg, frame.EltruismDebuffb, frame.EltruismDebuffa)
+				frame.EltruismDebuffColor = debuffColor
+				frame.EltruismDebuffColorR = frame.EltruismDebuffr
+				frame.EltruismDebuffColorG = frame.EltruismDebuffg
+				frame.EltruismDebuffColorB = frame.EltruismDebuffb
+				frame.EltruismDebuffColorA = frame.EltruismDebuffa
+			elseif frame.EltruismDebuffColorR ~= frame.EltruismDebuffr or frame.EltruismDebuffColorG ~= frame.EltruismDebuffg or frame.EltruismDebuffColorB ~= frame.EltruismDebuffb or frame.EltruismDebuffColorA ~= frame.EltruismDebuffa then
+				debuffColor:SetRGBA(frame.EltruismDebuffr, frame.EltruismDebuffg, frame.EltruismDebuffb, frame.EltruismDebuffa)
+				frame.EltruismDebuffColorR = frame.EltruismDebuffr
+				frame.EltruismDebuffColorG = frame.EltruismDebuffg
+				frame.EltruismDebuffColorB = frame.EltruismDebuffb
+				frame.EltruismDebuffColorA = frame.EltruismDebuffa
+			end
+			if UFdb.lightmode then
+				if frame.Health.bg then
+					frame.Health.bg:SetGradient("HORIZONTAL", debuffColor, debuffColor)
+				end
+			elseif barTex then
+				barTex:SetGradient("HORIZONTAL", debuffColor, debuffColor)
+			end
+		else
+			local minColor, maxColor = ElvUI_EltreumUI:GetBackdropGradient(colorClass, invert, db.customcolor, missingPlayerClass)
+
+			if UFdb.lightmode then
+				if frame.Health.bg then
+					frame.Health.bg:SetGradient(orientation, minColor, maxColor)
+				end
+			elseif barTex then
+				barTex:SetGradient(orientation, minColor, maxColor)
 			end
 		end
 	end
@@ -872,15 +877,32 @@ function ElvUI_EltreumUI:UF_Update_StatusBars()
 end
 ElvUI_EltreumUI:SecureHook(UF, "Update_StatusBars", "UF_Update_StatusBars")
 
+local function Update_UnitFrameTransparencyFix(frame)
+	local UFdb = E.db.ElvUI_EltreumUI.unitframes
+	if frame and frame.Health and UFdb.UFmodifications then
+		local frameType = frame.unitframeType
+		if frameType then
+			local info = individualUnits[frameType]
+			if info then
+				ElvUI_EltreumUI:ApplyUnitCustomTexture(frame.__unit or frameType, info.name, info.db, nil, frame)
+				if UFdb.gradientmode.enable and UFdb.hasMode then
+					ElvUI_EltreumUI:ApplyUnitGradient(frame.__unit or frameType, info.name, info.db, nil, frame)
+				end
+			end
+		end
+		if frame.Power and UFdb.gradientmode.enablepower then
+			frame.Power.EltruismTextureVersion = nil
+			ElvUI_EltreumUI:UF_PostUpdatePowerColor(frame.Power, frame.__unit or frame.unit)
+		end
+	end
+end
+
 function ElvUI_EltreumUI:UF_CreateAndUpdateUF(_, unit)
-	if ElvUI_EltreumUI.CustomTexture then
-		ElvUI_EltreumUI:CustomTexture(unit)
-	end
-	if ElvUI_EltreumUI.GradientUF then
-		ElvUI_EltreumUI:GradientUF(unit)
-	end
-	if ElvUI_EltreumUI.GradientPower then
-		ElvUI_EltreumUI:GradientPower(unit)
+	if unit then
+		local frame = UF[unit]
+		if frame then
+			Update_UnitFrameTransparencyFix(frame)
+		end
 	end
 end
 
@@ -888,25 +910,6 @@ end
 --since it loads before other frames
 if E.CoroutineCallback then
 	ElvUI_EltreumUI:SecureHook(UF, "CreateAndUpdateUF", "UF_CreateAndUpdateUF")
-	local function Update_UnitFrameTransparencyFix(frame)
-		local UFdb = E.db.ElvUI_EltreumUI.unitframes
-		if frame and frame.Health and UFdb.UFmodifications then
-			local frameType = frame.unitframeType
-			if frameType then
-				local info = individualUnits[frameType]
-				if info then
-					ElvUI_EltreumUI:ApplyUnitCustomTexture(frame.__unit or frameType, info.name, info.db, nil, frame)
-					if UFdb.gradientmode.enable and UFdb.hasMode then
-						ElvUI_EltreumUI:ApplyUnitGradient(frame.__unit or frameType, info.name, info.db, nil, frame)
-					end
-				end
-			end
-			if frame.Power and UFdb.gradientmode.enablepower then
-				frame.Power.EltruismTextureVersion = nil
-				ElvUI_EltreumUI:UF_PostUpdatePowerColor(frame.Power, frame.__unit or frame.unit)
-			end
-		end
-	end
 	E:CoroutineCallback(UF.Update_UnitFrame, function(_, frame)
 		Update_UnitFrameTransparencyFix(frame)
 	end)

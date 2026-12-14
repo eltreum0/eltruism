@@ -605,7 +605,7 @@ else
 				RefreshFrameGlow(_G.ElvUF_TargetTargetTarget, "targettargettarget")
 			end
 		elseif event == "UNIT_TARGET" then --refresh target of target or focus target frames when their unit target changes
-			if arg1 == ("target" or "player") then
+			if arg1 == "target" or arg1 == "player" then
 				if _G.ElvUF_TargetTarget then
 					RefreshFrameGlow(_G.ElvUF_TargetTarget, "targettarget")
 				end

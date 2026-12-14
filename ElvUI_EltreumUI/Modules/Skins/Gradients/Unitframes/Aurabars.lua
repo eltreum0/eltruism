@@ -12,6 +12,25 @@ local DebuffColors = (_G.DebuffTypeColor) or (E.Libs and E.Libs.Dispel and E.Lib
 local type = _G.type
 local aurabarMin = CreateColor(1, 1, 1, 1)
 local aurabarMax = CreateColor(1, 1, 1, 1)
+local isMasqueLoaded = IsAddOnLoaded and IsAddOnLoaded("Masque")
+local cachedSparkTexName, cachedSparkTex
+local cachedUFStatusbarName, cachedUFStatusbarTex
+
+local function GetSparkTexture(texName)
+	if cachedSparkTexName ~= texName then
+		cachedSparkTexName = texName
+		cachedSparkTex = E.LSM:Fetch("statusbar", texName)
+	end
+	return cachedSparkTex
+end
+
+local function GetUFStatusbarTexture(texName)
+	if cachedUFStatusbarName ~= texName then
+		cachedUFStatusbarName = texName
+		cachedUFStatusbarTex = E.LSM:Fetch('statusbar', texName)
+	end
+	return cachedUFStatusbarTex
+end
 
 --Gradient Aurabars (not retail)
 function ElvUI_EltreumUI:AuraBarGradient(_, unit, bar) --could use isStealable to add a glow or something
@@ -45,21 +64,28 @@ function ElvUI_EltreumUI:AuraBarGradient(_, unit, bar) --could use isStealable t
 		bar.EltruismHook = true
 	end
 
-	local isTarget = unit == "target"
-	local sparkKey = isTarget and "EltruismSparkTarget" or "EltruismSparkPlayer"
-	if db.sparkcustomcolor.enableaurabars and not bar[sparkKey] then
-		bar.spark:SetTexture(E.LSM:Fetch("statusbar", db.sparkcustomcolor.texture))
+	local spark = bar.spark
+	if db.sparkcustomcolor.enableaurabars and spark then
 		local reverseFill = E.db.unitframe.units[unit] and E.db.unitframe.units[unit].aurabar and E.db.unitframe.units[unit].aurabar.reverseFill
-		if db.sparkcustomcolor.texture == 'Eltreum-Fade' and not reverseFill then
-			bar.spark:SetTexCoord(1, 0, 0, 1)
+		local sparkTexName = db.sparkcustomcolor.texture
+		local sparkWidth = db.sparkcustomcolor.width
+		if spark.EltruismSparkUnit ~= unit or spark.EltruismSparkTex ~= sparkTexName or spark.EltruismSparkRev ~= reverseFill or spark.EltruismSparkW ~= sparkWidth then
+			spark:SetTexture(GetSparkTexture(sparkTexName))
+			if sparkTexName == 'Eltreum-Fade' and not reverseFill then
+				spark:SetTexCoord(1, 0, 0, 1)
+			else
+				spark:SetTexCoord(0, 1, 0, 1)
+			end
+			spark:SetBlendMode('BLEND')
+			spark:SetWidth(sparkWidth)
+			spark.EltruismSparkUnit = unit
+			spark.EltruismSparkTex = sparkTexName
+			spark.EltruismSparkRev = reverseFill
+			spark.EltruismSparkW = sparkWidth
 		end
-		bar.spark:SetBlendMode('BLEND')
-		--bar.spark:SetVertexColor(E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.r, E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.g, E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.b, 1)
-		bar.spark:SetWidth(db.sparkcustomcolor.width)
-		bar[sparkKey] = true
 	end
 
-	if db.thinmodeaurabars then --thin mode aurabars?
+	if db.thinmodeaurabars and not bar.EltruismThinApplied then --thin mode aurabars?
 		bar:SetHeight(5)
 		bar.icon:SetSize(25, 15)
 		bar.icon:ClearAllPoints()
@@ -73,6 +99,7 @@ function ElvUI_EltreumUI:AuraBarGradient(_, unit, bar) --could use isStealable t
 		if ElvUI_EltreumUI:IsThisASafeSecret(bar, true) then
 			bar.icon:SetTexCoord(0.08, 0.92, 0.2799995956419, 0.7200004043581)
 		end
+		bar.EltruismThinApplied = true
 	end
 end
 
@@ -95,7 +122,11 @@ function ElvUI_EltreumUI:AuraBarTexture(frame)
 		local borderDB = eltruismDB.borders
 		local unitColors = E.db.unitframe.colors
 
-		bar:SetStatusBarTexture(E.LSM:Fetch('statusbar', UF.db.statusbar))
+		local ufTex = GetUFStatusbarTexture(UF.db.statusbar)
+		if bar.EltruismBarTex ~= ufTex then
+			bar:SetStatusBarTexture(ufTex)
+			bar.EltruismBarTex = ufTex
+		end
 		local fadeAlpha = E.db.general.backdropfadecolor.a
 
 		if shadowDB.enable and shadowDB.aura and not bar.shadow and not borderDB.universalborders then
@@ -236,8 +267,11 @@ function ElvUI_EltreumUI:ApplyAuraBarBackdropRetail(container, button)
 	if not barTexture or not ElvUI_EltreumUI:IsThisASafeSecret(barTexture, true) then return end
 
 	local br, bg, bb, ba = ElvUI_EltreumUI:GetAuraBarBackdropColorRetail()
-	local bgTexture = (container and container.statusbarTexture) or E.LSM:Fetch('statusbar', UF.db.statusbar) or E.media.normTex
-	barTexture:SetTexture(bgTexture)
+	local bgTexture = (container and container.statusbarTexture) or GetUFStatusbarTexture(UF.db.statusbar) or E.media.normTex
+	if barTexture.EltruismBgTex ~= bgTexture then
+		barTexture:SetTexture(bgTexture)
+		barTexture.EltruismBgTex = bgTexture
+	end
 
 	button.statusbar.isSettingBackdrop = true
 	button.statusbar:SetStatusBarColor(br, bg, bb, ba)
@@ -245,12 +279,14 @@ function ElvUI_EltreumUI:ApplyAuraBarBackdropRetail(container, button)
 	barTexture:SetAlpha(ba)
 	button.statusbar.isSettingBackdrop = false
 
-	if button.dispelBorder and button.border then
+	if button.dispelBorder and button.border and button.dispelBorder.EltruismAnchored ~= button.border then
 		button.dispelBorder:ClearAllPoints()
 		button.dispelBorder:SetAllPoints(button.border)
+		button.dispelBorder.EltruismAnchored = button.border
 	end
-	if button.statusbar.backdrop and button.statusbar.backdrop.Center then
+	if button.statusbar.backdrop and button.statusbar.backdrop.Center and not button.statusbar.backdrop.Center.EltruismHidden then
 		button.statusbar.backdrop.Center:Hide()
+		button.statusbar.backdrop.Center.EltruismHidden = true
 	end
 	if button.backdrop and button.backdrop.Center then
 		button.backdrop.Center:SetVertexColor(0, 0, 0, ba)
@@ -300,15 +336,22 @@ function ElvUI_EltreumUI:ApplyAuraBarSparkRetail(container, button)
 
 	spark:Show()
 	local reverseFill = container and container.reverseFill
-	spark:SetTexture(E.LSM:Fetch("statusbar", sparkDB.texture))
-	if sparkDB.texture == 'Eltreum-Fade' and not reverseFill then
-		spark:SetTexCoord(1, 0, 0, 1)
-	else
-		spark:SetTexCoord(0, 1, 0, 1)
+	local sparkTexName = sparkDB.texture
+	local sparkWidth = sparkDB.width
+	if spark.EltruismSparkTex ~= sparkTexName or spark.EltruismSparkRev ~= reverseFill or spark.EltruismSparkW ~= sparkWidth then
+		spark:SetTexture(GetSparkTexture(sparkTexName))
+		if sparkTexName == 'Eltreum-Fade' and not reverseFill then
+			spark:SetTexCoord(1, 0, 0, 1)
+		else
+			spark:SetTexCoord(0, 1, 0, 1)
+		end
+		spark:SetBlendMode('BLEND')
+		spark:SetWidth(sparkWidth)
+		spark:SetDrawLayer("OVERLAY", 7)
+		spark.EltruismSparkTex = sparkTexName
+		spark.EltruismSparkRev = reverseFill
+		spark.EltruismSparkW = sparkWidth
 	end
-	spark:SetBlendMode('BLEND')
-	spark:SetWidth(sparkDB.width)
-	spark:SetDrawLayer("OVERLAY", 7)
 end
 
 function ElvUI_EltreumUI:ApplyThinModeRetail(container, button)
@@ -320,6 +363,19 @@ function ElvUI_EltreumUI:ApplyThinModeRetail(container, button)
 	if not db.thinmodeaurabars then return end
 
 	local reverseFill = container and container.reverseFill
+	local barTexture = button.statusbar:GetStatusBarTexture()
+	local shadowDB = eltruismDB.skins.shadow
+	local borderDB = eltruismDB.borders
+	local wantsShadow = shadowDB.enable and shadowDB.aura and not (borderDB.borders and borderDB.auraborder) and not isMasqueLoaded and not borderDB.universalborders and not shadowDB.universalshadows
+	local shadowLen = wantsShadow and shadowDB.length or false
+
+	if button.EltruismThinApplied and button.EltruismThinRev == reverseFill and button.EltruismThinBarTex == barTexture and button.EltruismThinShadowLen == shadowLen then
+		return
+	end
+	button.EltruismThinApplied = true
+	button.EltruismThinRev = reverseFill
+	button.EltruismThinBarTex = barTexture
+	button.EltruismThinShadowLen = shadowLen
 
 	button.statusbar:ClearAllPoints()
 	button.statusbar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", 0, 0)
@@ -330,7 +386,6 @@ function ElvUI_EltreumUI:ApplyThinModeRetail(container, button)
 		button.border:ClearAllPoints()
 		button.border:SetPoint("TOP", button.statusbar, "TOP")
 		button.border:SetPoint("BOTTOM", button.statusbar, "BOTTOM")
-		local barTexture = button.statusbar:GetStatusBarTexture()
 		if barTexture then
 			if not reverseFill then
 				button.border:SetPoint("LEFT", button.statusbar, "LEFT")
@@ -358,6 +413,7 @@ function ElvUI_EltreumUI:ApplyThinModeRetail(container, button)
 	if button.dispelBorder and button.border then
 		button.dispelBorder:ClearAllPoints()
 		button.dispelBorder:SetAllPoints(button.border)
+		button.dispelBorder.EltruismAnchored = button.border
 	end
 
 	--icon texture
@@ -397,9 +453,7 @@ function ElvUI_EltreumUI:ApplyThinModeRetail(container, button)
 	end
 
 	--shadows
-	local shadowDB = eltruismDB.skins.shadow
-	local borderDB = eltruismDB.borders
-	if shadowDB.enable and shadowDB.aura and not (borderDB.borders and borderDB.auraborder) and not (IsAddOnLoaded and IsAddOnLoaded("Masque")) and not borderDB.universalborders and not shadowDB.universalshadows then
+	if wantsShadow then
 		if button.backdrop then
 			if not button.iconShadow then
 				button.iconShadow = ElvUI_EltreumUI:CreateFastShadow(button, shadowDB.length, shadowDB, nil, true)
@@ -470,16 +524,6 @@ local function OnRetailAuraBarSetTexture(tex)
 	end
 end
 
-local function OnRetailAuraBarSetText(fs)
-	local tf = fs:GetParent()
-	local btn = tf and tf:GetParent()
-	if not btn then return end
-	local cont = btn.container or btn:GetParent()
-	if cont and cont.isAuraBar then
-		ElvUI_EltreumUI:UpdateRetailAuraBar(cont, btn)
-	end
-end
-
 local function OnRetailAuraBarBorderSetVertexColor(border)
 	if border.isSettingGradient then return end
 	local btn = border:GetParent()
@@ -506,10 +550,6 @@ function ElvUI_EltreumUI:AuraBarRetail(container, button)
 
 		if button.texture then
 			hooksecurefunc(button.texture, "SetTexture", OnRetailAuraBarSetTexture)
-		end
-
-		if button.textFrame and button.textFrame.nameText then
-			hooksecurefunc(button.textFrame.nameText, "SetText", OnRetailAuraBarSetText)
 		end
 
 		if button.border then

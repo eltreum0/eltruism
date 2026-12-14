@@ -7,6 +7,35 @@ local UnitReaction = _G.UnitReaction
 local UnitIsPlayer = _G.UnitIsPlayer
 local UnitInPartyIsAI = _G.UnitInPartyIsAI
 local hooksecurefunc = _G.hooksecurefunc
+local cachedTexPaths = {}
+
+local function GetCachedStatusbar(name)
+	if not name then return end
+	local path = cachedTexPaths[name]
+	if not path then
+		path = E.LSM:Fetch("statusbar", name)
+		cachedTexPaths[name] = path
+	end
+	return path
+end
+
+local function ApplyCastbarBarTextures(castbar, ufCustom, gm)
+	local textureVersion = ElvUI_EltreumUI.EltruismTextureVersion or 0
+	if castbar.EltruismCastbarTexVer == textureVersion then return end
+	if ufCustom.enable then
+		castbar:SetStatusBarTexture(GetCachedStatusbar(ufCustom.castbartexture))
+	elseif gm.enable then
+		if gm.useUFtexture then
+			castbar:SetStatusBarTexture(GetCachedStatusbar(E.db.unitframe.statusbar))
+		else
+			castbar:SetStatusBarTexture(GetCachedStatusbar(gm.texture))
+		end
+	end
+	if castbar.bg and ufCustom.backdroptexture and not ufCustom.backdrophidden then
+		castbar.bg:SetTexture(GetCachedStatusbar(ufCustom.backdroptexture))
+	end
+	castbar.EltruismCastbarTexVer = textureVersion
+end
 
 --elvui castbar texture/gradient
 function ElvUI_EltreumUI:CastBarTextureGradient(castbar, unit)
@@ -26,40 +55,49 @@ function ElvUI_EltreumUI:CastBarTextureGradient(castbar, unit)
 	local gm = E.db.ElvUI_EltreumUI.unitframes.gradientmode
 	local ufCustom = E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture
 
-	if E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.enable and castbar.Spark_ then
-		castbar.Spark_:SetTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.texture))
-		if E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.texture == 'Eltreum-Fade' and not (db and db.reverse) then
-			castbar.Spark_:SetTexCoord(1, 0, 0, 1)
+	local ufDB = E.db.ElvUI_EltreumUI.unitframes
+	local sparkDB = ufDB.sparkcustomcolor
+	if sparkDB.enable and castbar.Spark_ then
+		local isReverse = db and db.reverse
+		local isEmpowering = castbar.empowering and true or false
+		local sparkTexName = sparkDB.texture
+		local sparkW = sparkDB.width
+		if castbar.EltruismSparkTex ~= sparkTexName or castbar.EltruismSparkRev ~= isReverse then
+			castbar.Spark_:SetTexture(GetCachedStatusbar(sparkTexName))
+			if sparkTexName == 'Eltreum-Fade' and not isReverse then
+				castbar.Spark_:SetTexCoord(1, 0, 0, 1)
+			else
+				castbar.Spark_:SetTexCoord(0, 1, 0, 1)
+			end
+			castbar.EltruismSparkTex = sparkTexName
+			castbar.EltruismSparkRev = isReverse
 		end
-		if castbar.empowering then
-			castbar.Spark_:SetBlendMode('ADD')
-			castbar.Spark_:SetVertexColor(E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.empoweringr, E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.empoweringg, E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.empoweringb, 1)
-		else
-			castbar.Spark_:SetBlendMode('BLEND')
-			castbar.Spark_:SetVertexColor(E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.r, E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.g, E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.b, 1)
+		if castbar.EltruismSparkEmpower ~= isEmpowering then
+			castbar.EltruismSparkEmpower = isEmpowering
+			if isEmpowering then
+				castbar.Spark_:SetBlendMode('ADD')
+				castbar.Spark_:SetVertexColor(sparkDB.empoweringr, sparkDB.empoweringg, sparkDB.empoweringb, 1)
+			else
+				castbar.Spark_:SetBlendMode('BLEND')
+				castbar.Spark_:SetVertexColor(sparkDB.r, sparkDB.g, sparkDB.b, 1)
+			end
 		end
-		castbar.Spark_:SetWidth(E.db.ElvUI_EltreumUI.unitframes.sparkcustomcolor.width)
+		if castbar.EltruismSparkW ~= sparkW then
+			castbar.Spark_:SetWidth(sparkW)
+			castbar.EltruismSparkW = sparkW
+		end
 	end
 
-	if castbar.SafeZone then
-		castbar.SafeZone:SetTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
+	local textureVersion = ElvUI_EltreumUI.EltruismTextureVersion or 0
+	if castbar.SafeZone and castbar.EltruismSafeZoneVer ~= textureVersion then
+		castbar.SafeZone:SetTexture(GetCachedStatusbar(E.db.unitframe.statusbar))
+		castbar.EltruismSafeZoneVer = textureVersion
 	end
 
-	if ufCustom.enable then
-		castbar:SetStatusBarTexture(E.LSM:Fetch("statusbar", ufCustom.castbartexture))
-	elseif gm.enable then
-		if gm.useUFtexture then
-			castbar:SetStatusBarTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
-		else
-			castbar:SetStatusBarTexture(E.LSM:Fetch("statusbar", gm.texture))
-		end
-	end
+	ApplyCastbarBarTextures(castbar, ufCustom, gm)
 
 	local isHidden = ufCustom.backdrophidden
 	local backdropAlpha = isHidden and 0 or (ufCustom.backdropalpha or 1)
-	if castbar.bg and ufCustom.backdroptexture and not isHidden then
-		castbar.bg:SetTexture(E.LSM:Fetch("statusbar", ufCustom.backdroptexture))
-	end
 	if not isHidden then
 		if E.db.unitframe.colors.customcastbarbackdrop then
 			local cb = E.db.unitframe.colors.castbar_backdrop
@@ -90,14 +128,14 @@ function ElvUI_EltreumUI:CastBarTextureGradient(castbar, unit)
 		else
 			if not gm.enablecastbar then return end
 			local isPlayer = (unit == "player") or UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit))
-			local _, unitclass = UnitClass(unit)
-			if not E:NotSecretValue(unitclass) then
-				unitclass = E.myclass
-			end
 			if isPlayer then
 				if isCustom and not gm.classcolorcastbar then
 					c1, c2 = ElvUI_EltreumUI:GetCastbarGradient("castbar_custom", isReverse)
 				elseif gm.classcolorcastbar then
+					local _, unitclass = UnitClass(unit)
+					if not E:NotSecretValue(unitclass) or not unitclass then
+						unitclass = E.myclass
+					end
 					c1, c2 = ElvUI_EltreumUI:GetHealthGradient(unitclass, isReverse, isCustom)
 				else
 					c1, c2 = ElvUI_EltreumUI:GetCastbarGradient(isCustom and "interruptible_custom" or "interruptible_default", isReverse)
@@ -140,9 +178,6 @@ function ElvUI_EltreumUI:UF_PostCastStart(castbar, unit)
 	if ElvUI_EltreumUI.CastBarTextureGradient then
 		ElvUI_EltreumUI:CastBarTextureGradient(castbar, unit)
 	end
-	if ElvUI_EltreumUI.CastbarEffects then
-		ElvUI_EltreumUI:CastbarEffects()
-	end
 end
 ElvUI_EltreumUI:SecureHook(UF, 'Construct_Castbar', 'UF_Construct_Castbar')
 ElvUI_EltreumUI:SecureHook(UF, 'PostCastStart', 'UF_PostCastStart')
@@ -157,15 +192,7 @@ function ElvUI_EltreumUI:CastBarTextureGradientFail(castbar)
 	if not E.db.ElvUI_EltreumUI.unitframes.UFmodifications then return end
 	local ufCustom = E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture
 
-	if ufCustom.enable then
-		castbar:SetStatusBarTexture(E.LSM:Fetch("statusbar", ufCustom.castbartexture))
-	elseif gm.enable then
-		if gm.useUFtexture then
-			castbar:SetStatusBarTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
-		else
-			castbar:SetStatusBarTexture(E.LSM:Fetch("statusbar", gm.texture))
-		end
-	end
+	ApplyCastbarBarTextures(castbar, ufCustom, gm)
 
 	local isHidden = ufCustom.backdrophidden
 	local backdropAlpha = isHidden and 0 or (ufCustom.backdropalpha or 1)
@@ -209,12 +236,17 @@ function ElvUI_EltreumUI:UF_Configure_Castbar(arg1, arg2)
 	if not (gm and gm.enable and gm.enablecastbarnoninterruptible) then return end
 
 	local ufCustom = E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture
+	local texKey
 	if ufCustom and ufCustom.enable then
-		castbar.Shield:SetTexture(E.LSM:Fetch("statusbar", ufCustom.castbartexture))
+		texKey = ufCustom.castbartexture
 	elseif gm.useUFtexture then
-		castbar.Shield:SetTexture(E.LSM:Fetch("statusbar", E.db.unitframe.statusbar))
+		texKey = E.db.unitframe.statusbar
 	else
-		castbar.Shield:SetTexture(E.LSM:Fetch("statusbar", gm.texture))
+		texKey = gm.texture
+	end
+	if castbar.Shield.EltruismTexKey ~= texKey then
+		castbar.Shield.EltruismTexKey = texKey
+		castbar.Shield:SetTexture(GetCachedStatusbar(texKey))
 	end
 
 	local orientation = gm.orientation or "HORIZONTAL"

@@ -72,7 +72,7 @@ local function ApplyPowerTextures(bar, ufCustom, gm, UFdb)
 end
 
 --Apply Gradient Power Colors to Unit
-function ElvUI_EltreumUI:ApplyUnitGradientPower(unit, name)
+function ElvUI_EltreumUI:ApplyUnitGradientPower(unit, name, unitframe)
 	if not unit then return end
 	if E:NotSecretUnit(unit) and UnitExists(unit) then --can error now in 12.0.7?
 	--if ElvUI_EltreumUI:IsThisASafeSecret(unit,true) and UnitExists(unit) then
@@ -84,7 +84,7 @@ function ElvUI_EltreumUI:ApplyUnitGradientPower(unit, name)
 		local UFdb = E.db.unitframe
 		local colorDB = UFdb.colors
 
-		local unitframe = _G["ElvUF_"..name]
+		unitframe = unitframe or _G["ElvUF_"..name]
 		if unitframe and unitframe.Power and powertype then
 			local gm = E.db.ElvUI_EltreumUI.unitframes.gradientmode
 			local ufCustom = E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture
@@ -107,8 +107,13 @@ function ElvUI_EltreumUI:ApplyUnitGradientPower(unit, name)
 				end
 			end
 
-			if ElvUI_EltreumUI.ApplyBackdropAlphas then
-				ElvUI_EltreumUI.ApplyBackdropAlphas(E.db.ElvUI_EltreumUI.unitframes, unitframe.Power.bg, unitframe.Power.backdrop, nil, transparent, nil, false, unitframe.Power)
+			local alphaVer = ElvUI_EltreumUI.EltruismTextureVersion or 0
+			local powerBar = unitframe.Power
+			if ElvUI_EltreumUI.ApplyBackdropAlphas and (powerBar.EltruismAlphaVersion ~= alphaVer or powerBar.EltruismBackdropAlpha ~= backdropAlpha or powerBar.EltruismTransparent ~= transparent) then
+				powerBar.EltruismAlphaVersion = alphaVer
+				powerBar.EltruismBackdropAlpha = backdropAlpha
+				powerBar.EltruismTransparent = transparent
+				ElvUI_EltreumUI.ApplyBackdropAlphas(E.db.ElvUI_EltreumUI.unitframes, powerBar.bg, powerBar.backdrop, nil, transparent, nil, false, powerBar)
 			end
 
 			--gradients
@@ -195,8 +200,13 @@ function ElvUI_EltreumUI:ApplyGroupGradientPower(groupunitframe)
 			end
 		end
 
-		if ElvUI_EltreumUI.ApplyBackdropAlphas then
-			ElvUI_EltreumUI.ApplyBackdropAlphas(E.db.ElvUI_EltreumUI.unitframes, groupunitframe.Power.bg, groupunitframe.Power.backdrop, nil, transparent, nil, false, groupunitframe.Power)
+		local alphaVer = ElvUI_EltreumUI.EltruismTextureVersion or 0
+		local powerBar = groupunitframe.Power
+		if ElvUI_EltreumUI.ApplyBackdropAlphas and (powerBar.EltruismAlphaVersion ~= alphaVer or powerBar.EltruismBackdropAlpha ~= backdropAlpha or powerBar.EltruismTransparent ~= transparent) then
+			powerBar.EltruismAlphaVersion = alphaVer
+			powerBar.EltruismBackdropAlpha = backdropAlpha
+			powerBar.EltruismTransparent = transparent
+			ElvUI_EltreumUI.ApplyBackdropAlphas(E.db.ElvUI_EltreumUI.unitframes, powerBar.bg, powerBar.backdrop, nil, transparent, nil, false, powerBar)
 		end
 
 		--gradients
@@ -247,9 +257,14 @@ function ElvUI_EltreumUI:ApplyGroupGradientPower(groupunitframe)
 				local rawAlpha = ufCustom.backdropalpha or 1
 				local backdropAlpha = isHidden and 0 or rawAlpha
 				local barAlpha = colorDB.transparentPower and rawAlpha or 1
-				ApplyPowerTextures(groupunitframe.AlternativePower, ufCustom, gm, UFdb)
-				if ElvUI_EltreumUI.ApplyBackdropAlphas then
-					ElvUI_EltreumUI.ApplyBackdropAlphas(E.db.ElvUI_EltreumUI.unitframes, groupunitframe.AlternativePower.bg, groupunitframe.AlternativePower.backdrop, nil, colorDB.transparentPower, nil, false, groupunitframe.AlternativePower)
+				local altBar = groupunitframe.AlternativePower
+				ApplyPowerTextures(altBar, ufCustom, gm, UFdb)
+				local alphaVer = ElvUI_EltreumUI.EltruismTextureVersion or 0
+				if ElvUI_EltreumUI.ApplyBackdropAlphas and (altBar.EltruismAlphaVersion ~= alphaVer or altBar.EltruismBackdropAlpha ~= backdropAlpha or altBar.EltruismTransparent ~= colorDB.transparentPower) then
+					altBar.EltruismAlphaVersion = alphaVer
+					altBar.EltruismBackdropAlpha = backdropAlpha
+					altBar.EltruismTransparent = colorDB.transparentPower
+					ElvUI_EltreumUI.ApplyBackdropAlphas(E.db.ElvUI_EltreumUI.unitframes, altBar.bg, altBar.backdrop, nil, colorDB.transparentPower, nil, false, altBar)
 				end
 				fallbackMin:SetRGBA(E:Clamp(r - 0.4, 0, 1), E:Clamp(g - 0.4, 0, 1), E:Clamp(b - 0.4, 0, 1), barAlpha)
 				fallbackMax:SetRGBA(E:Clamp(r + 0.2, 0, 1), E:Clamp(g + 0.2, 0, 1), E:Clamp(b + 0.2, 0, 1), barAlpha)
@@ -271,23 +286,29 @@ end
 --additional power gradient/combo/runes as well
 local function gradientclassbar(powerbar,powerType)
 	if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar and E.db.ElvUI_EltreumUI.unitframes.UFmodifications then
+		local UFdb = E.db.unitframe
+		local colorDB = UFdb.colors
+		local isRunes = powerType == 'RUNES'
+		local colors, powers, fallback = UF:ClassPower_GetColor(UF.db.colors, powerType)
+		local orient = E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientationpower
+		local isSpaced = UFdb.units.player.classbar.fill == "spaced"
+		local backdropFadeA = E.db.general.backdropfadecolor.a
 		for index, bar in ipairs(powerbar) do
-			local isRunes = powerType == 'RUNES'
-			local colors, powers, fallback = UF:ClassPower_GetColor(UF.db.colors, powerType)
+			local r, g, b
 			local color = UF:ClassPower_BarColor(bar, index, colors, powers, isRunes)
 			if not color or not color.r then
 				if powerbar.GetVertexColor then
-					color.r,color.g,color.b = powerbar:GetVertexColor()
+					r, g, b = powerbar:GetVertexColor()
 				else
-					color = fallback
+					r, g, b = fallback.r, fallback.g, fallback.b
 				end
+			else
+				r, g, b = color.r, color.g, color.b
 			end
-			local UFdb = E.db.unitframe
-			local colorDB = UFdb.colors
-			fallbackMin:SetRGBA(E:Clamp(color.r - 0.3, 0, 1), E:Clamp(color.g - 0.3, 0, 1), E:Clamp(color.b - 0.3, 0, 1), 1)
-			fallbackMax:SetRGBA(E:Clamp(color.r, 0, 1), E:Clamp(color.g, 0, 1), E:Clamp(color.b, 0, 1), 1)
-			bar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientationpower, fallbackMin, fallbackMax)
-			if UFdb.units.player.classbar.fill == "spaced" then
+			fallbackMin:SetRGBA(E:Clamp(r - 0.3, 0, 1), E:Clamp(g - 0.3, 0, 1), E:Clamp(b - 0.3, 0, 1), 1)
+			fallbackMax:SetRGBA(E:Clamp(r, 0, 1), E:Clamp(g, 0, 1), E:Clamp(b, 0, 1), 1)
+			bar:GetStatusBarTexture():SetGradient(orient, fallbackMin, fallbackMax)
+			if isSpaced then
 				local bgA = bar.bg:GetAlpha()
 				if ElvUI_EltreumUI:IsThisASafeSecret(bgA, true) and bgA ~= 0 then
 					bar.bg:SetAlpha(0)
@@ -297,8 +318,8 @@ local function gradientclassbar(powerbar,powerType)
 				end
 			else
 				local bgA = bar.bg:GetAlpha()
-				if ElvUI_EltreumUI:IsThisASafeSecret(bgA, true) and bgA ~= E.db.general.backdropfadecolor.a then
-					bar.bg:SetAlpha(E.db.general.backdropfadecolor.a)
+				if ElvUI_EltreumUI:IsThisASafeSecret(bgA, true) and bgA ~= backdropFadeA then
+					bar.bg:SetAlpha(backdropFadeA)
 				end
 			end
 		end
@@ -354,7 +375,7 @@ local function PowerBar_PostUpdatePowerColor(powerBar, unit)
 
 	local name = individualPowerUnits[frameType]
 	if name then
-		ElvUI_EltreumUI:ApplyUnitGradientPower(unit or frameType, name)
+		ElvUI_EltreumUI:ApplyUnitGradientPower(unit or frameType, name, parent)
 	elseif frameType == "boss" or frameType == "arena" then
 		local shortName = parent.EltruismShortName
 		if not shortName then
@@ -365,7 +386,7 @@ local function PowerBar_PostUpdatePowerColor(powerBar, unit)
 			end
 		end
 		if shortName then
-			ElvUI_EltreumUI:ApplyUnitGradientPower(unit or parent.unit or parent.__unit, shortName)
+			ElvUI_EltreumUI:ApplyUnitGradientPower(unit or parent.unit or parent.__unit, shortName, parent)
 		end
 	else
 		if unit then
@@ -536,7 +557,6 @@ function ElvUI_EltreumUI:UF_PostUpdatePowerColor(powerBar, unit)
 		PowerBar_PostUpdatePowerColor(powerBar, unit)
 	end
 end
-ElvUI_EltreumUI:SecureHook(UF, "Construct_PowerBar", "GradientPower")
 ElvUI_EltreumUI:SecureHook(UF, "PostUpdatePowerColor", "UF_PostUpdatePowerColor")
 
 function ElvUI_EltreumUI:Configure_Power(_, frame)

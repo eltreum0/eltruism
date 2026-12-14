@@ -24,6 +24,7 @@ local unpack = _G.unpack
 local type = _G.type
 local pairs = _G.pairs
 local ipairs = _G.ipairs
+local wipe = _G.wipe
 
 ElvUI_EltreumUI.Portraits = {}
 local module = ElvUI_EltreumUI.Portraits
@@ -105,8 +106,14 @@ local function getColor(unit, isPlayer, isDead)
 		if E.db.ElvUI_EltreumUI.unitframes.portraits.general.reaction then
 			local playerFaction = cachedFaction.player or select(1, UnitFactionGroup("player"))
 			cachedFaction.player = playerFaction
-			local unitFaction = cachedFaction[UnitGUID(unit)] or select(1, UnitFactionGroup(unit))
-			cachedFaction[UnitGUID(unit)] = unitFaction
+			local guid = UnitGUID(unit)
+			local unitFaction
+			if guid and E:NotSecretValue(guid) then
+				unitFaction = cachedFaction[guid] or select(1, UnitFactionGroup(unit))
+				cachedFaction[guid] = unitFaction
+			else
+				unitFaction = select(1, UnitFactionGroup(unit))
+			end
 
 			return colors[(playerFaction == unitFaction) and "friendly" or "enemy"]
 		else
@@ -445,7 +452,7 @@ end
 
 local castEvents = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP" }
 local empowerEvents = { "UNIT_SPELLCAST_EMPOWER_START", "UNIT_SPELLCAST_EMPOWER_STOP" }
-local partyEvents = { "GROUP_ROSTER_UPDATE", "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
+local partyUnitEvents = { "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
 local unitEventsList = { "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
 local allPortraitUnits = {
 	"Player",
@@ -485,43 +492,50 @@ local function SetCastEvents(portrait, unregistering)
 			end
 		end
 	else
+		local targetUnit = portrait.__unit
+		if portrait.isPartyFrame and not targetUnit then return end
 		for _, event in pairs(castEvents) do
-			if portrait.isPartyFrame then
-				portrait:RegisterEvent(event)
-			else
-				portrait:RegisterUnitEvent(event, portrait.__unit)
-			end
+			portrait:RegisterUnitEvent(event, targetUnit)
 			tinsert(portrait.allEvents, event)
 		end
 
 		if E.Retail then
 			for _, event in pairs(empowerEvents) do
-				if portrait.isPartyFrame then
-					portrait:RegisterEvent(event)
-				else
-					portrait:RegisterUnitEvent(event, portrait.__unit)
-				end
+				portrait:RegisterUnitEvent(event, targetUnit)
 				tinsert(portrait.allEvents, event)
 			end
 		end
 	end
 end
 
+local function UpdatePartyUnitRegistration(portrait)
+	local newUnit = portrait.parent and portrait.parent.__unit or portrait.__unit
+	if not newUnit or newUnit == portrait.registeredUnit then return end
+
+	portrait.__unit = newUnit
+	for _, event in ipairs(partyUnitEvents) do
+		portrait:RegisterUnitEvent(event, newUnit)
+		tinsert(portrait.allEvents, event)
+	end
+
+	if E.db.ElvUI_EltreumUI.unitframes.portraits.general.desaturation or E.db.ElvUI_EltreumUI.unitframes.portraits.general.deathcolor then
+		portrait:RegisterUnitEvent("UNIT_HEALTH", newUnit)
+		tinsert(portrait.allEvents, "UNIT_HEALTH")
+	end
+
+	if portrait.settings.cast then
+		SetCastEvents(portrait)
+		portrait.castEventsSet = true
+	end
+
+	portrait.registeredUnit = newUnit
+end
+
 local function SetScripts(portrait, force)
 	if not portrait.isBuild then
 		-- party event
 		if portrait.isPartyFrame then
-			-- events for all party frames
-			for _, event in ipairs(partyEvents) do
-				portrait:RegisterEvent(event)
-				tinsert(portrait.allEvents, event)
-			end
-
-			-- events for cast icon
-			if portrait.settings.cast then
-				SetCastEvents(portrait)
-				portrait.castEventsSet = true
-			end
+			UpdatePartyUnitRegistration(portrait)
 		else
 			-- specific events for unit
 			for _, event in ipairs(unitEventsList) do
@@ -529,10 +543,9 @@ local function SetScripts(portrait, force)
 				tinsert(portrait.allEvents, event)
 			end
 
-			if E.db.ElvUI_EltreumUI.unitframes.portraits.general.desaturation then
-				local healthEvent = "UNIT_HEALTH"
-				portrait:RegisterUnitEvent(healthEvent, portrait.__unit)
-				tinsert(portrait.allEvents, healthEvent)
+			if E.db.ElvUI_EltreumUI.unitframes.portraits.general.desaturation or E.db.ElvUI_EltreumUI.unitframes.portraits.general.deathcolor then
+				portrait:RegisterUnitEvent("UNIT_HEALTH", portrait.__unit)
+				tinsert(portrait.allEvents, "UNIT_HEALTH")
 			end
 
 			-- specific events for player and pet if player is in vehicle
@@ -636,14 +649,19 @@ local function AddCastIcon(self)
 end
 
 local function RemovePortrait(unitPortrait)
-	if unitPortrait and unitPortrait.allEvents then
+	if not unitPortrait then return end
+	if unitPortrait.allEvents then
 		for _, event in pairs(unitPortrait.allEvents) do
 			unitPortrait:UnregisterEvent(event)
 		end
+		wipe(unitPortrait.allEvents)
 	end
 
+	unitPortrait.registeredUnit = nil
+	unitPortrait.isBuild = nil
+	unitPortrait.scriptsSet = nil
+	unitPortrait.castEventsSet = nil
 	unitPortrait:Hide()
-	unitPortrait = nil
 end
 
 local castStarted = {
@@ -712,32 +730,40 @@ end
 
 local forceUpdateParty = {
 	UNIT_CONNECTION = true,
-	GROUP_ROSTER_UPDATE = true,
 	PARTY_MEMBER_ENABLE = true,
 	PARTY_MEMBER_DISABLE = true,
 	PORTRAITS_UPDATED = true,
 }
 
+local function HandleHealthUpdate(self)
+	local isDead = UnitIsDead(self.__unit)
+	if isDead ~= self.unit_is_dead then
+		self.unit_is_dead = isDead
+		if E.db.ElvUI_EltreumUI.unitframes.portraits.general.desaturation then
+			DeadDesaturation(self)
+		end
+		if E.db.ElvUI_EltreumUI.unitframes.portraits.general.deathcolor then
+			UpdatePortraitTexture(self, self.__unit)
+		end
+	end
+end
+
 local function PartyUnitOnEvent(self, event, eventUnit)
 	if not UnitExists(self.parent.__unit) then return end
 
-	if event == "UNIT_HEALTH" and eventUnit == self.__unit then DeadDesaturation(self) end
-
-	self.__unit = self.parent.__unit
-
-	if E.db.ElvUI_EltreumUI.unitframes.portraits.general.desaturation and not self.eventDesaturationIsSet then
-		self:RegisterUnitEvent("UNIT_HEALTH", self.__unit)
-		tinsert(self.allEvents, "UNIT_HEALTH")
-		self.eventDesaturationIsSet = true
+	if event == "UNIT_HEALTH" then
+		if eventUnit == self.__unit then
+			HandleHealthUpdate(self)
+		end
+		return
 	end
 
-	if event == "GROUP_ROSTER_UPDATE" then
-		-- force party portraits update
-		for i = 1, 5 do
-			module["Party" .. i].__unit = module["Party" .. i].parent.__unit
-			UnitEvent(module["Party" .. i], event)
-		end
-	elseif eventUnit == self.__unit or forceUpdateParty[event] then
+	self.__unit = self.parent.__unit
+	if self.__unit ~= self.registeredUnit then
+		UpdatePartyUnitRegistration(self)
+	end
+
+	if eventUnit == self.__unit or forceUpdateParty[event] then
 		UnitEvent(self, event)
 	end
 end
@@ -745,7 +771,12 @@ end
 local function BossUnitOnEvent(self, event, eventUnit)
 	if not UnitExists(self.parent.__unit) then return end
 
-	if event == "UNIT_HEALTH" and eventUnit == self.__unit then DeadDesaturation(self) end
+	if event == "UNIT_HEALTH" then
+		if eventUnit == self.__unit then
+			HandleHealthUpdate(self)
+		end
+		return
+	end
 
 	if eventUnit == self.__unit or event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" or event == "PORTRAITS_UPDATED" then UnitEvent(self, event) end
 end
@@ -753,7 +784,12 @@ end
 local function PlayerPetUnitOnEvent(self, event, eventUnit)
 	if not UnitExists(self.parent.__unit) then return end
 
-	if event == "UNIT_HEALTH" and eventUnit == self.__unit then DeadDesaturation(self) end
+	if event == "UNIT_HEALTH" then
+		if eventUnit == self.__unit then
+			HandleHealthUpdate(self)
+		end
+		return
+	end
 
 	if eventUnit == "vehicle" or _G.ElvUF_Player.__unit == "vehicle" then
 		self.__unit = (self.parent.realUnit == "player") and "pet" or "player"
@@ -767,10 +803,34 @@ end
 local function OtherUnitOnEvent(self, event, eventUnit)
 	if not UnitExists(self.__unit) then return end
 
-	if event == "UNIT_HEALTH" and eventUnit == self.__unit then DeadDesaturation(self) end
+	if event == "UNIT_HEALTH" then
+		if eventUnit == self.__unit then
+			HandleHealthUpdate(self)
+		end
+		return
+	end
 
 	if shouldHandleEvent(event, eventUnit, self) then UnitEvent(self, event) end
 end
+
+local portraitEventFrame = CreateFrame("Frame")
+portraitEventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+portraitEventFrame:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_ENTERING_WORLD" then
+		wipe(cachedFaction)
+	elseif event == "GROUP_ROSTER_UPDATE" then
+		for i = 1, 5 do
+			local partyPortrait = module["Party" .. i]
+			if partyPortrait then
+				partyPortrait.__unit = partyPortrait.parent and partyPortrait.parent.__unit
+				UpdatePartyUnitRegistration(partyPortrait)
+				if partyPortrait.__unit and UnitExists(partyPortrait.__unit) then
+					UnitEvent(partyPortrait, event)
+				end
+			end
+		end
+	end
+end)
 
 local partyFrames = {
 	Party1 = true,
@@ -886,12 +946,16 @@ function ElvUI_EltreumUI:InitializePortraits(force)
 		end
 
 		if _G.ElvUF_PartyGroup1UnitButton1 and E.db.ElvUI_EltreumUI.unitframes.portraits.party.enable then
+			if not portraitEventFrame:IsEventRegistered("GROUP_ROSTER_UPDATE") then
+				portraitEventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
+			end
 			for i = 1, 5 do
 				if _G["ElvUF_PartyGroup1UnitButton" .. i] then
 					CreatePortraits("Party" .. i, _G["ElvUF_PartyGroup1UnitButton" .. i].unit, _G["ElvUF_PartyGroup1UnitButton" .. i], E.db.ElvUI_EltreumUI.unitframes.portraits.party)
 				end
 			end
 		elseif module.Party1 then
+			portraitEventFrame:UnregisterEvent("GROUP_ROSTER_UPDATE")
 			for i = 1, 5 do
 				RemovePortrait(module["Party" .. i])
 			end
@@ -924,6 +988,7 @@ function ElvUI_EltreumUI:InitializePortraits(force)
 		-- update all portraits, force = update cast events
 		UpdateAllPortraits(force)
 	else
+		portraitEventFrame:UnregisterEvent("GROUP_ROSTER_UPDATE")
 		for _, unitPortrait in pairs(module) do
 			if type(unitPortrait) == "table" and unitPortrait.portrait then RemovePortrait(unitPortrait) end
 		end

@@ -743,7 +743,6 @@ function ElvUI_EltreumUI:PostUpdateHealth(bar, unit)
 	end
 end
 ElvUI_EltreumUI:SecureHook(UF, "PostUpdateHealthColor", "PostUpdateHealth")
-ElvUI_EltreumUI:SecureHook(UF, "Style", "CustomTexture") --old target of target hook
 
 -- replace absorb texture with unitframe texture
 function ElvUI_EltreumUI:SetTexture_HealComm(_, obj)

@@ -170,56 +170,9 @@ function ElvUI_EltreumUI:ToggleTransparentStatusBar(_, isTransparent, statusBar,
 	local customTex = db.ufcustomtexture
 
 	local isHidden = customTex and customTex.backdrophidden
-	local backdropAlpha = isHidden and 0 or (customTex and customTex.backdropalpha or 1)
 	local bg = statusBar.bg or statusBar.BG
 	local backdroptextureName = customTex and customTex.backdroptexture
 	local fetchedBackdropTex = backdroptextureName and E.LSM:Fetch("statusbar", backdroptextureName)
-
-	if isHealthBar then
-		if not isHidden then
-			if db.lightmode and bg then
-				bg:SetTexture(fetchedBackdropTex)
-				if E.db.unitframe.colors.transparentHealth then
-					bg:SetVertexColor(0, 0, 0, backdropAlpha)
-				end
-			elseif db.darkmode then
-				if statusBar.backdrop and statusBar.backdrop.Center then
-					statusBar.backdrop.Center:SetTexture(fetchedBackdropTex)
-					statusBar.backdrop.Center:SetAlpha(backdropAlpha)
-				end
-				if E.db.unitframe.colors.transparentHealth and backdropTex then
-					backdropTex:SetAlpha(backdropAlpha)
-				end
-			end
-		else
-			if db.lightmode and bg then
-				bg:SetAlpha(0)
-			elseif db.darkmode and E.db.unitframe.colors.transparentHealth and backdropTex then
-				backdropTex:SetAlpha(customTex and customTex.backdropalpha or 1)
-			end
-			if statusBar.backdrop then
-				if E.db.unitframe.thinBorders then
-					statusBar.backdrop:Hide()
-				elseif statusBar.backdrop.Center then
-					statusBar.backdrop.Center:Hide()
-				end
-			end
-		end
-	elseif isHidden then
-		if bg then
-			bg:SetAlpha(0)
-		end
-		if backdropTex then
-			backdropTex:SetAlpha(0)
-		end
-		if statusBar.backdrop then
-			if E.db.unitframe.thinBorders then
-				statusBar.backdrop:Hide()
-			elseif statusBar.backdrop.Center then
-				statusBar.backdrop.Center:Hide()
-			end
-		end
-	end
 
 	local orientation = statusBar:GetOrientation()
 	if db.UForientation == "VERTICAL" and isHealthBar then
@@ -287,6 +240,10 @@ function ElvUI_EltreumUI:ToggleTransparentStatusBar(_, isTransparent, statusBar,
 		local bgTex = fetchedBackdropTex or fetchedTex
 		UF:Update_StatusBar(bg, bgTex)
 
+		if isHealthBar and db.darkmode and not isHidden and fetchedBackdropTex and statusBar.backdrop and statusBar.backdrop.Center then
+			statusBar.backdrop.Center:SetTexture(fetchedBackdropTex)
+		end
+
 		if adjustBackdropPoints then
 			UF:SetStatusBarBackdropPoints(statusBar, barTexture, backdropTex, orientation, reverseFill)
 		end
@@ -297,5 +254,14 @@ function ElvUI_EltreumUI:ToggleTransparentStatusBar(_, isTransparent, statusBar,
 	end
 
 	ApplyBackdropAlphas(db, bg, statusBar.backdrop, backdropTex, isTransparent, barTexture, isHealthBar, statusBar)
+end
+function ElvUI_EltreumUI:OrientationHook()
+	if E.db.ElvUI_EltreumUI.unitframes.UFmodifications then
+		if not ElvUI_EltreumUI:IsHooked(UF, "ToggleTransparentStatusBar") then
+			ElvUI_EltreumUI:SecureHook(UF, "ToggleTransparentStatusBar", "ToggleTransparentStatusBar")
+		end
+	elseif ElvUI_EltreumUI:IsHooked(UF, "ToggleTransparentStatusBar") then
+		ElvUI_EltreumUI:Unhook(UF, "ToggleTransparentStatusBar")
+	end
 end
 ElvUI_EltreumUI:SecureHook(UF, "ToggleTransparentStatusBar", "ToggleTransparentStatusBar")
