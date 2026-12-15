@@ -214,6 +214,7 @@ function C.ApplyFlavorCharacterStats()
 
 	--add class crest
 	C.ApplyClassCrest(CharacterModelFrame, 150, -4, skinsDB)
+	ClassCrestFrame:SetFrameLevel(1)
 
 	--fix buttons
 	if _G.PetPaperDollCloseButton then

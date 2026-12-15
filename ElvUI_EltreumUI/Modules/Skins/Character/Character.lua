@@ -203,9 +203,9 @@ function C.HideCharacterModelBackground()
 	end
 end
 
-function C.ApplyArmoryBackground(bgTex, faderTex, bgParent, faderParent, drawLayer, drawSubLevel, classCoord, raceCoord, defaultCoord, customCoord, classToken, raceToken, skinsDB)
-	faderTex:SetAllPoints(faderParent)
-	faderTex:SetParent(faderParent)
+function C.ApplyArmoryBackground(bgTex, faderTex, bgAnchor, parent, drawLayer, drawSubLevel, classCoord, raceCoord, defaultCoord, customCoord, classToken, raceToken, skinsDB)
+	faderTex:SetAllPoints(bgAnchor)
+	faderTex:SetParent(parent)
 	faderTex:SetDrawLayer("ARTWORK", 7)
 	faderTex:SetAlpha(skinsDB.armoryvignettealpha)
 	if skinsDB.armoryvignette then
@@ -243,8 +243,8 @@ function C.ApplyArmoryBackground(bgTex, faderTex, bgParent, faderParent, drawLay
 	end
 
 	bgTex:SetAlpha(skinsDB.expandarmorybgalpha)
-	bgTex:SetAllPoints(bgParent)
-	bgTex:SetParent(faderParent)
+	bgTex:SetAllPoints(bgAnchor)
+	bgTex:SetParent(parent)
 	bgTex:SetDrawLayer(drawLayer, drawSubLevel)
 	bgTex:Show()
 end
