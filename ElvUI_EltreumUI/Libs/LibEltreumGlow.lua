@@ -5235,7 +5235,7 @@ tinsert(GlowListBuilders, function(list)
 		},
 		annoyFrequency = {
 			name = "Annoy frequency",
-			desc = "Frequency of annoy Bling if eenabled",
+			desc = "Frequency of annoy Bling if enabled",
 			type = "range",
 			min = 0.05,
 			softMin = 0.25,
