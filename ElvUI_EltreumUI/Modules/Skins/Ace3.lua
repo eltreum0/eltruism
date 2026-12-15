@@ -537,7 +537,7 @@ function ElvUI_EltreumUI:Ace3Skin()
 end
 
 hooksecurefunc(S,"HandleTab",function(_,tab, noBackdrop)
-	if not E.db.ElvUI_EltreumUI or not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
+	if not (E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins and E.db.ElvUI_EltreumUI.skins.ace3 and E.db.ElvUI_EltreumUI.skins.ace3.enable) then return end
 	if not tab then return end
 	if noBackdrop then return end
 	CreateFader(tab)
@@ -548,7 +548,7 @@ hooksecurefunc(S,"HandleTab",function(_,tab, noBackdrop)
 end)
 
 hooksecurefunc(S,"HandleButton",function(_,button, _, _, noStyle)
-	if not E.db.ElvUI_EltreumUI or not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
+	if not (E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins and E.db.ElvUI_EltreumUI.skins.ace3 and E.db.ElvUI_EltreumUI.skins.ace3.enable) then return end
 	if not button then return end
 	if button.EltruismAnimationTest then return end
 	if noStyle then return end
