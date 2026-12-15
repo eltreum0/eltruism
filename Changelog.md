@@ -1,6 +1,9 @@
 ### 🌌 Next Version
 The future is uncertain
 ___
+### 5.2.4.1
+Fixed possible issues due to database not being loaded  
+___
 ### 5.2.4
 Added Shadows to Forever Shard Transfer frames, Group Finder tooltips, and Shaman Totem buttons  
 Added options to hide the Blizzard Main Hand and Off Hand Swing Timers in Forever  

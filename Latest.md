@@ -1,4 +1,4 @@
-### 5.2.4 [Complete Changelog](https://github.com/eltreum0/eltruism/blob/main/Changelog.md)
+### 5.2.4.1 [Complete Changelog](https://github.com/eltreum0/eltruism/blob/main/Changelog.md)
 ___
 Added Shadows to Forever Shard Transfer frames, Group Finder tooltips, and Shaman Totem buttons  
 Added options to hide the Blizzard Main Hand and Off Hand Swing Timers in Forever  
@@ -27,3 +27,4 @@ Fixed an error in Nameplate Classification Icons when boss data was not yet load
 Fixed hiding Party, Raid, and Arena unitframes in Battlegrounds and Arenas  
 Fixed missing gradient colors on the Target Nameplate Class Power bar  
 Fixed Edit Mode installer setup creating duplicate profiles  
+Fixed possible issues due to database not being loaded  

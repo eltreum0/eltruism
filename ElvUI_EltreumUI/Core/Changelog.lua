@@ -53,6 +53,7 @@ Fixed an error in Nameplate Classification Icons when boss data was not yet load
 Fixed hiding Party, Raid, and Arena unitframes in Battlegrounds and Arenas
 Fixed missing gradient colors on the Target Nameplate Class Power bar
 Fixed Edit Mode installer setup creating duplicate profiles
+Fixed possible issues due to database not being loaded
 ]], 7, "small", nil, nil, nil, nil, "full")
 
 	--other
