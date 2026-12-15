@@ -487,7 +487,7 @@ local nameplateclasscolors
 
 --automatically hide classbar when targeting friendly targets
 function ElvUI_EltreumUI:NamePlateClassBarAutoHide()
-	if not (E.private.nameplates.enable and E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.classbarautohide) then return end
+	if not (E.private.nameplates.enable and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.nameplates and E.db.ElvUI_EltreumUI.nameplates.nameplateOptions and E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.classbarautohide) then return end
 	if not UnitExists("target") then return end
 
 	if UnitCanAttack("player", "target") then
@@ -603,7 +603,7 @@ end
 -- Nameplate options for Border and Glow and Texture
 function ElvUI_EltreumUI:NamePlateOptions()
 	nameplateclasscolors = E.myClassColor
-	if E.private.nameplates.enable then
+	if E.private.nameplates.enable and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.nameplates and E.db.ElvUI_EltreumUI.nameplates.nameplateOptions then
 
 		--fix threat
 		--[[if E.global.nameplates.filters.EltreumTarget then

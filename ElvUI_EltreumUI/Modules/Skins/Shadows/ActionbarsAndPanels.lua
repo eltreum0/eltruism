@@ -492,6 +492,7 @@ ElvUI_EltreumUI:SecureHook(M, "SkinBubble", "ChatBubblesShadows")
 --datatexts
 function ElvUI_EltreumUI:DataTextShadowsAndBorders(_, name)
 	local eltreumDB = E.db.ElvUI_EltreumUI
+	if not (eltreumDB and eltreumDB.skins and eltreumDB.skins.shadow and eltreumDB.borders) then return end
 	local shadowDB = eltreumDB.skins.shadow
 	if eltreumDB.borders.universalborders or shadowDB.universalshadows then return end
 	if not name or type(name) ~= "string" then return end

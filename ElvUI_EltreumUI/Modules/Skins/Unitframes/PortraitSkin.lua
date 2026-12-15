@@ -531,7 +531,9 @@ function ElvUI_EltreumUI:BlizzPortraitsGroup(frameOrUF, maybeFrame)
 	local frameName = frame:GetName()
 	if not frameName then return end
 	local isParty = frameName:find("PartyGroup", 1, true) and not frameName:find("Pet", 1, true)
-	if E.db.ElvUI_EltreumUI.unitframes.portrait.enable and frame.USE_PORTRAIT then
+	local eltreumDB = E.db.ElvUI_EltreumUI
+	if not eltreumDB then return end
+	if eltreumDB.unitframes and eltreumDB.unitframes.portrait and eltreumDB.unitframes.portrait.enable and frame.USE_PORTRAIT then
 		local portraitInvert, portraitDB
 		if isParty then
 			portraitInvert, portraitDB = false, "party"
@@ -551,7 +553,7 @@ function ElvUI_EltreumUI:BlizzPortraitsGroup(frameOrUF, maybeFrame)
 			E:Delay(0, DelayedCreatePortrait, frame)
 		end
 	end
-	if isParty and E.db.ElvUI_EltreumUI.borders.borders then
+	if isParty and eltreumDB.borders and eltreumDB.borders.borders then
 		ElvUI_EltreumUI:PartyBorders()
 	end
 end

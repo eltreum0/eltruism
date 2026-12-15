@@ -264,12 +264,12 @@ end
 
 --hook or unhook item tooltip formatting
 function ElvUI_EltreumUI:TooltipItemHook()
-	if not E.db.ElvUI_EltreumUI then return end
+	if not (E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins) then return end
 
 	if E.Modern then
 		if not ElvUI_EltreumUI.EltruismTooltipItemHooked then
 			_G.TooltipDataProcessor.AddTooltipPostCall(_G.Enum.TooltipDataType.Item, function(tt)
-				if tt == GameTooltip and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins.gradienttooltip then
+				if tt == GameTooltip and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins and E.db.ElvUI_EltreumUI.skins.gradienttooltip then
 					ApplyTooltipItemFormatting(GameTooltip, "GameTooltip", false)
 				end
 			end)

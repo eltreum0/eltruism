@@ -157,7 +157,7 @@ end
 -- Unitframe Backdrop Texture/Alpha/Fill Direction
 function ElvUI_EltreumUI:ToggleTransparentStatusBar(_, isTransparent, statusBar, backdropTex, adjustBackdropPoints, _, reverseFill)
 	if not statusBar then return end
-	if not E.db.ElvUI_EltreumUI.unitframes.UFmodifications then return end
+	if not (E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.unitframes and E.db.ElvUI_EltreumUI.unitframes.UFmodifications) then return end
 
 	local statusbarname = statusBar.GetName and statusBar:GetName()
 	local isHealthBar = statusbarname and statusbarname:find("HealthBar", 1, true) ~= nil

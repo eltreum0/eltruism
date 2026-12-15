@@ -754,7 +754,7 @@ local function DelayedUpdatePlayerPortraitDead()
 end
 
 local function DeathEventDispatch(_, event, unit)
-	if not E.private.unitframe.enable or not E.db.ElvUI_EltreumUI.unitframes.portraitfix or not E.db.ElvUI_EltreumUI.unitframes.portraitdead then return end
+	if not E.private.unitframe.enable or not (E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.unitframes and E.db.ElvUI_EltreumUI.unitframes.portraitfix and E.db.ElvUI_EltreumUI.unitframes.portraitdead) then return end
 
 	if event == "PLAYER_DEAD" or event == "PLAYER_UNGHOST" or event == "PLAYER_ALIVE" then
 		if _G["ElvUF_Player"] then
