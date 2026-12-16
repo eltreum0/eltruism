@@ -131,30 +131,6 @@ local GetPvpPowerHealing = _G.GetPvpPowerHealing
 local canaccessvalue = _G.canaccessvalue
 local UnitDefense = _G.UnitDefense or _G.UnitDefenseSkill
 local BreakUpLargeNumbers = _G.BreakUpLargeNumbers
-local AbbreviateNumbers = _G.AbbreviateNumbers
-
-local mp5AbbrevConfig = E.Modern and {
-	breakpointData = {
-		{
-			breakpoint = 0,
-			abbreviation = "",
-			fractionDivisor = 1,
-			significandDivisor = 0.2,
-			abbreviationIsGlobal = false,
-		},
-	},
-}
-local speedAbbrevConfig = E.Modern and {
-	breakpointData = {
-		{
-			breakpoint = 0,
-			abbreviation = "",
-			fractionDivisor = 1,
-			significandDivisor = _G.BASE_MOVEMENT_SPEED * 0.01,
-			abbreviationIsGlobal = false,
-		},
-	},
-}
 
 local invBaseSpeed = 100 / _G.BASE_MOVEMENT_SPEED
 local versatilityLabel = E:ShortenString(STATS.STAT_VERSATILITY, 4)
@@ -165,7 +141,7 @@ local avoidanceLabel = E:ShortenString(STATS.STAT_AVOIDANCE, 5)
 
 --prebuild format strings on valuecolor changes to avoid allocations per update
 local cachedHex, naText
-local tooltipNumFormat, tooltipPctFormat, tooltipFloatFormat, tooltipSecFormat, tooltipSpeedFormat, tooltipSpeedStrFormat, tooltipVersFormat, tooltipExpFormat, tooltipResilFormat, tooltipBreakdownFormat
+local tooltipNumFormat, tooltipPctFormat, tooltipFloatFormat, tooltipSecFormat, tooltipPerSecFormat, tooltipSpeedFormat, tooltipSpeedYdsFormat, tooltipVersFormat, tooltipExpFormat, tooltipResilFormat, tooltipBreakdownFormat
 local stat1Format, stat1HasteNA
 local stat2Format, stat2SecondNA
 local stat3Format, stat3ClassicFormat
@@ -179,8 +155,9 @@ local function ValueColorUpdate(_, hex)
 	tooltipPctFormat = hex.."%.2f%%|r"
 	tooltipFloatFormat = hex.."%.2f|r"
 	tooltipSecFormat = hex.."%.2fs|r"
+	tooltipPerSecFormat = hex.."%s/s|r"
 	tooltipSpeedFormat = hex.."%.0f%%|r"
-	tooltipSpeedStrFormat = hex.."%s%%|r"
+	tooltipSpeedYdsFormat = hex.."%.1f yd/s|r"
 	tooltipVersFormat = hex.."%.2f%% / %.2f%%|r"
 	tooltipExpFormat = hex.."%d (%.2f%%)|r"
 	tooltipResilFormat = hex.."%s (%.2f%%)|r"
@@ -485,10 +462,10 @@ local function AddResourceRegenLines()
 				AddNumberLine(LABELS.MANA_REGEN_COMBAT, combatRegen)
 			end
 		elseif E.Retail then
-			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN, stringformat(tooltipNumFormat, AbbreviateNumbers(combatRegen, mp5AbbrevConfig)), 1, 1, 1)
+			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN, stringformat(tooltipPerSecFormat, BreakUpLargeNumbers(combatRegen)), 1, 1, 1)
 		else
-			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN, stringformat(tooltipNumFormat, AbbreviateNumbers(baseRegen, mp5AbbrevConfig)), 1, 1, 1)
-			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN_COMBAT, stringformat(tooltipNumFormat, AbbreviateNumbers(combatRegen, mp5AbbrevConfig)), 1, 1, 1)
+			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN, stringformat(tooltipPerSecFormat, BreakUpLargeNumbers(baseRegen)), 1, 1, 1)
+			DT.tooltip:AddDoubleLine(LABELS.MANA_REGEN_COMBAT, stringformat(tooltipPerSecFormat, BreakUpLargeNumbers(combatRegen)), 1, 1, 1)
 		end
 	end
 	if powerType == 3 then
@@ -519,7 +496,7 @@ local function AddMovementSpeedLine()
 	if not E.Modern or canaccessvalue(speed) then
 		DT.tooltip:AddDoubleLine(LABELS.STAT_MOVEMENT_SPEED, stringformat(tooltipSpeedFormat, speed * invBaseSpeed), 1, 1, 1)
 	else
-		DT.tooltip:AddDoubleLine(LABELS.STAT_MOVEMENT_SPEED, stringformat(tooltipSpeedStrFormat, AbbreviateNumbers(speed, speedAbbrevConfig)), 1, 1, 1)
+		DT.tooltip:AddDoubleLine(LABELS.STAT_MOVEMENT_SPEED, stringformat(tooltipSpeedYdsFormat, speed), 1, 1, 1)
 	end
 end
 

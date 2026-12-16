@@ -325,7 +325,7 @@ local blizzShadowHandlers = {
 			elseif frame then
 				AddShadow(frame.backdrop, len, shadowDB)
 			end
-			for i = 1, 6 do
+			for i = 1, 8 do
 				local tab = _G["GuildBankTab"..i]
 				if tab then
 					AddShadow(tab.Button, len, shadowDB)
