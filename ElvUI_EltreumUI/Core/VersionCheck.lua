@@ -81,8 +81,12 @@ function ElvUI_EltreumUI:ElvUIVersionCheck()
 	--game version check
 	local currentversion = select(4,GetBuildInfo())
 	local requiredversion = tonumber(GetAddOnMetadata("ElvUI_EltreumUI", 'X-Interface'))
-	if _G.PTR_IssueReporter and (currentversion == tonumber(GetAddOnMetadata("ElvUI_EltreumUI", 'X-InterfacePTR'))) then
-		requiredversion = tonumber(GetAddOnMetadata("ElvUI_EltreumUI", 'X-InterfacePTR'))
+	local retailPTR = tonumber(GetAddOnMetadata("ElvUI_EltreumUI", 'X-InterfacePTR'))
+	local foreverPTR = tonumber(GetAddOnMetadata("ElvUI_EltreumUI", 'X-InterfacePTRForever'))
+	local isPTR = (currentversion == retailPTR) or (currentversion == foreverPTR)
+
+	if _G.PTR_IssueReporter and isPTR then
+		requiredversion = currentversion
 	elseif E.Classic then
 		requiredversion = tonumber(GetAddOnMetadata("ElvUI_EltreumUI", 'X-InterfaceVanilla'))
 	elseif E.TBC then
