@@ -9,7 +9,10 @@ local PlaySoundFile = _G.PlaySoundFile
 local GetInstanceInfo = _G.GetInstanceInfo
 local GetSpellTexture = _G.C_Spell and _G.C_Spell.GetSpellTexture or _G.GetSpellTexture
 local C_Spell_GetSpellCharges = _G.C_Spell and _G.C_Spell.GetSpellCharges
-local GetSpellCharges = _G.GetSpellCharges
+local C_Spell_GetSpellChargeDuration = _G.C_Spell and _G.C_Spell.GetSpellChargeDuration
+local C_DurationUtil_CreateDurationTextBinding = _G.C_DurationUtil and _G.C_DurationUtil.CreateDurationTextBinding
+local C_StringUtil_CreateSecondsFormatter = _G.C_StringUtil and _G.C_StringUtil.CreateSecondsFormatter
+local Enum = _G.Enum
 local InCombatLockdown = _G.InCombatLockdown
 local GetPartyAssignment = _G.GetPartyAssignment
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
@@ -108,7 +111,7 @@ function ElvUI_EltreumUI:RaidDeath(destFlags)
 end
 
 --bres
-local bresframe, spellicon, spellcount, spellcd
+local bresframe, spellicon, spellcount, spellcd, durationBinding
 local function CreateBattleResFrame()
 	bresframe = CreateFrame("Frame", "EltruismBattleResFrame")
 	spellicon = bresframe:CreateTexture("EltruismBattleResFrameTexture")
@@ -126,10 +129,25 @@ local function CreateBattleResFrame()
 	spellcd:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize + 4, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 	spellcd:SetTextColor(1, 1, 1)
 	spellcd:SetText(_G.READY)
-	bresframe:SetPoint("TOPLEFT", E.UIParent, "TOPLEFT", 342, -28)
-	if E.Modern then
-		E:CreateMover(bresframe, "MoverEltruismBRES", "EltruismBattleRes", nil, nil, nil, "ALL,PARTY,RAID,ELTREUMUI", nil, 'ElvUI_EltreumUI,party')
+	if C_DurationUtil_CreateDurationTextBinding and C_StringUtil_CreateSecondsFormatter then
+		local formatter = C_StringUtil_CreateSecondsFormatter()
+		formatter:SetDefaultAbbreviation(Enum.SecondsFormatterAbbreviation.OneLetter)
+		formatter:SetRounding(Enum.SecondsFormatterRounding.Truncate)
+		formatter:SetMinInterval(Enum.SecondsFormatterInterval.Seconds)
+		formatter:SetMaxInterval(Enum.SecondsFormatterInterval.Minutes)
+		formatter:SetDesiredUnitCount(2)
+		formatter:SetStripIntervalWhitespace(Enum.SecondsFormatterIntervalWhitespace.Strip)
+
+		durationBinding = C_DurationUtil_CreateDurationTextBinding()
+		durationBinding:SetFontString(spellcd)
+		durationBinding:SetFormatter(formatter)
+		durationBinding:SetUpdateInterval(1)
+		durationBinding:SetExpiredText(_G.READY)
+		durationBinding:SetZeroDurationText(_G.READY)
+		durationBinding:Disable()
 	end
+	bresframe:SetPoint("TOPLEFT", E.UIParent, "TOPLEFT", 342, -28)
+	E:CreateMover(bresframe, "MoverEltruismBRES", "EltruismBattleRes", nil, nil, nil, "ALL,PARTY,RAID,ELTREUMUI", nil, 'ElvUI_EltreumUI,party')
 	bresframe:SetParent(E.UIParent)
 	bresframe:SetAlpha(0)
 	--bresframe:RegisterEvent("PLAYER_REGEN_DISABLED")
@@ -152,41 +170,30 @@ local workingIDs = {
 	[15] = true, --heroic
 	[16] = true, --mythic
 	[17] = true, --lfr
+	[33] = true, --timewalking raid
 	[148] = true, --heroic (warfront)
 	[151] = true, --lfr (timewalking)
 	[173] = true, --normal (classic)
 	[174] = true, --heroic (classic)
 	[175] = true, --10man (classic)
 	[176] = true, --25man (classic)
+	[220] = true, --story raid
+	[233] = true, --mythic flexible
 }
 local difficultyok = false
 local instanceok = false
 
-local function QueryBattleResCharges()
-	if C_Spell_GetSpellCharges then
-		local chargeInfo = C_Spell_GetSpellCharges(20484)
-		if chargeInfo then
-			return chargeInfo.currentCharges, chargeInfo.maxCharges, chargeInfo.cooldownStartTime, chargeInfo.cooldownDuration
-		end
-		return
-	end
-	return GetSpellCharges(20484)
-end
-
 local function UpdateBattleRes()
-	local currentCharges, maxCharges, cooldownStart, cooldownDuration = QueryBattleResCharges()
-	if currentCharges == nil or cooldownStart == nil or cooldownDuration == nil then
+	local chargeInfo = C_Spell_GetSpellCharges(20484)
+	if not chargeInfo then
+		if durationBinding then durationBinding:Disable() end
 		bresframe:SetAlpha(0)
 		return false
 	end
 
 	bresframe:SetAlpha(1)
-	if not E:NotSecretValue(currentCharges) then
-		return false
-	end
-
-	spellcount:SetText(currentCharges)
-	if currentCharges == 0 then
+	spellcount:SetText(chargeInfo.currentCharges)
+	if E:NotSecretValue(chargeInfo.currentCharges) and chargeInfo.currentCharges == 0 then
 		spellcount:SetTextColor(1, 0, 0)
 		spellicon:SetDesaturated(true)
 	else
@@ -194,13 +201,29 @@ local function UpdateBattleRes()
 		spellicon:SetDesaturated(false)
 	end
 
-	if not E:NotSecretValue(cooldownStart) or not E:NotSecretValue(cooldownDuration) then
+	if not chargeInfo.isActive then
+		if durationBinding then durationBinding:Disable() end
+		spellcd:SetText(_G.READY)
 		return false
 	end
 
-	local isFull = E:NotSecretValue(maxCharges) and maxCharges ~= nil and currentCharges >= maxCharges
+	local cooldownStart = chargeInfo.cooldownStartTime
+	local cooldownDuration = chargeInfo.cooldownDuration
+	if not E:NotSecretValue(cooldownStart) or not E:NotSecretValue(cooldownDuration) then
+		if durationBinding and C_Spell_GetSpellChargeDuration then
+			local chargeDuration = C_Spell_GetSpellChargeDuration(20484)
+			if chargeDuration then
+				durationBinding:SetDuration(chargeDuration)
+				durationBinding:Enable()
+				durationBinding:UpdateFontString()
+			end
+		end
+		return false
+	end
+
+	if durationBinding then durationBinding:Disable() end
 	local cooldown = cooldownDuration > 0 and math.floor(cooldownDuration - (GetTime() - cooldownStart)) or 0
-	if isFull or cooldown <= 0 then
+	if cooldown <= 0 then
 		spellcd:SetText(_G.READY)
 		return false
 	end
@@ -236,7 +259,7 @@ local function OnBattleResEvent()
 end
 
 function ElvUI_EltreumUI:BattleRes()
-	if E.Modern and E.db.ElvUI_EltreumUI.otherstuff.bres then
+	if E.Retail and E.db.ElvUI_EltreumUI.otherstuff.bres then
 		if not bresframe then CreateBattleResFrame() end
 		local instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
 		local DifficultyID = select(3, GetInstanceInfo())
@@ -284,12 +307,14 @@ function ElvUI_EltreumUI:BattleRes()
 				bresframe:SetScript('OnUpdate', nil)
 			end
 		else
+			if durationBinding then durationBinding:Disable() end
 			bresframe:UnregisterEvent("SPELL_UPDATE_CHARGES")
 			bresframe:SetScript('OnEvent', nil)
 			bresframe:SetScript('OnUpdate', nil)
 			bresframe:SetAlpha(0)
 		end
 	elseif bresframe then
+		if durationBinding then durationBinding:Disable() end
 		bresframe:UnregisterEvent("SPELL_UPDATE_CHARGES")
 		bresframe:SetScript('OnEvent', nil)
 		bresframe:SetScript('OnUpdate', nil)

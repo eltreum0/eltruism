@@ -331,6 +331,7 @@ local function FlushGroupRosterUpdate()
 	rosterUpdatePending = false
 	ElvUI_EltreumUI:UpdateAllLeaderIcons()
 	ElvUI_EltreumUI:SetGroupRoleClassic()
+	ElvUI_EltreumUI:BattleRes()
 	if _G.IsInRaid() then
 		ElvUI_EltreumUI:RaidShadows()
 	end
@@ -475,6 +476,7 @@ function ElvUI_EltreumUI:ZONE_CHANGED_NEW_AREA()
 	ElvUI_EltreumUI:UpdateInstanceType()
 	E:Delay(5, DelayedFriendlyNameplates)
 	ElvUI_EltreumUI:QuestItem()
+	ElvUI_EltreumUI:BattleRes()
 	if E.db.ElvUI_EltreumUI.otherstuff.minimapcardinaldirections.rotate then
 		ElvUI_EltreumUI:MinimapCardinalDirectionsRotateInstance()
 	end
@@ -562,6 +564,7 @@ end
 function ElvUI_EltreumUI:CHALLENGE_MODE_COMPLETED(event)
 	ElvUI_EltreumUI:AutoScreenshot()
 	ElvUI_EltreumUI:QuestCombat(event)
+	ElvUI_EltreumUI:BattleRes()
 end
 
 function ElvUI_EltreumUI:PLAYER_AVG_ITEM_LEVEL_UPDATE()
@@ -608,15 +611,18 @@ end
 function ElvUI_EltreumUI:CHALLENGE_MODE_START(event)
 	ElvUI_EltreumUI:QuestCombat(event)
 	ElvUI_EltreumUI:InstanceIndicator()
+	ElvUI_EltreumUI:BattleRes()
 end
 
 function ElvUI_EltreumUI:CHALLENGE_MODE_RESET(event)
 	ElvUI_EltreumUI:QuestCombat(event)
 	ElvUI_EltreumUI:InstanceIndicator()
+	ElvUI_EltreumUI:BattleRes()
 end
 
 function ElvUI_EltreumUI:PLAYER_DIFFICULTY_CHANGED()
 	ElvUI_EltreumUI:InstanceIndicator()
+	ElvUI_EltreumUI:BattleRes()
 end
 
 function ElvUI_EltreumUI:GUILD_PARTY_STATE_UPDATED()
