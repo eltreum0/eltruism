@@ -26,6 +26,7 @@ local barButtons = {}
 local visibleButtons = {}
 local isUpdatingBar = false
 local lastMinimapChildCount = 0
+local lastMinimapBackdropChildCount = 0
 
 --frames on minimap that are part of blizzard/elvui/eltruism or map pins and should not be treated as addon buttons
 local skippedMinimapFrames = {
@@ -39,6 +40,7 @@ local skippedMinimapFrames = {
 	["MiniMapTrackingButton"] = true,
 	["MiniMapMailFrame"] = true,
 	["MiniMapLFGFrame"] = true,
+	["MiniMapLFGButton"] = true,
 	["LFGMinimapFrame"] = true,
 	["QueueStatusMinimapButton"] = true,
 	["QueueStatusButton"] = true,
@@ -53,6 +55,7 @@ local skippedMinimapFrames = {
 	["MMHolder"] = true,
 	["MiniMapInstanceDifficulty"] = true,
 	["GuildInstanceDifficulty"] = true,
+	["MiniMapChallengeMode"] = true,
 	["InstanceDifficulty"] = true,
 	["MiniMapBattlefieldFrame"] = true,
 	["BattlegroundShine"] = true,
@@ -244,7 +247,7 @@ local function IsValidAddonButton(frame)
 	local name = frame:GetName()
 	if not name or skippedMinimapFrames[name] then return false end
 	local lower = string.lower(name)
-	if string.find(lower, "pin") or string.find(lower, "node") or string.find(lower, "note") or string.find(lower, "pointer") or string.find(lower, "questie") or string.find(lower, "gather") or string.find(lower, "handynotes") or string.find(lower, "tomtom") or string.find(lower, "elvui") or string.find(lower, "eltruism") or string.find(lower, "difficulty") or string.find(lower, "queue") or string.find(lower, "instance") or string.find(lower, "lfg") or string.find(lower, "lfd") or string.find(lower, "dungeon") or string.find(lower, "raid") or string.find(lower, "scenario") or string.find(lower, "boss") or string.find(lower, "cluster") or string.find(lower, "backdrop") then
+	if string.find(lower, "pin") or string.find(lower, "node") or string.find(lower, "note") or string.find(lower, "pointer") or string.find(lower, "questie") or string.find(lower, "gather") or string.find(lower, "handynotes") or string.find(lower, "tomtom") or string.find(lower, "elvui") or string.find(lower, "eltruism") or string.find(lower, "difficulty") or string.find(lower, "cluster") or string.find(lower, "backdrop") then
 		return false
 	end
 
@@ -301,6 +304,16 @@ function ElvUI_EltreumUI:ScanMinimapButtons(forceScan)
 		if forceScan or numChildren ~= lastMinimapChildCount then
 			lastMinimapChildCount = numChildren
 			if ScanMinimapChildren(Minimap:GetChildren()) then
+				foundNew = true
+			end
+		end
+	end
+
+	if _G.MinimapBackdrop then
+		local numBackdropChildren = _G.MinimapBackdrop:GetNumChildren()
+		if forceScan or numBackdropChildren ~= lastMinimapBackdropChildCount then
+			lastMinimapBackdropChildCount = numBackdropChildren
+			if ScanMinimapChildren(_G.MinimapBackdrop:GetChildren()) then
 				foundNew = true
 			end
 		end
