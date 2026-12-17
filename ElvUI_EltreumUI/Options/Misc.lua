@@ -89,7 +89,7 @@ function ElvUI_EltreumUI:MiscOptions()
 	ElvUI_EltreumUI.Options.args.misc.args.datatext.args.teleporttype = E.Libs.ACH:Select(L["Select which type of teleports to use on double click"], nil, 13, {
 		["ITEM"] = _G.ITEMS,
 		["SPELL"] = _G.SPELLS,
-	}, false, nil, function() return E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype end, function(_, value) E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype = value end)
+	}, false, nil, function() return E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype end, function(_, value) E.db.ElvUI_EltreumUI.otherstuff.datatextteleporttype = value E:GetModule("DataTexts"):ForceUpdate_DataText("EltruismTeleports") end)
 	ElvUI_EltreumUI.Options.args.misc.args.datatext.args.teleporttype.style = "radio"
 	ElvUI_EltreumUI.Options.args.misc.args.datatext.args.teleport = E.Libs.ACH:Select(L["Select Spell/Item"], nil, 14, function()
 		local tpspellsitems = {}
@@ -146,6 +146,7 @@ function ElvUI_EltreumUI:MiscOptions()
 			local name = GetItemInfo(value)
 			E.db.ElvUI_EltreumUI.otherstuff.datatextteleport = _G.tostring(name)
 		end
+		E:GetModule("DataTexts"):ForceUpdate_DataText("EltruismTeleports")
 	end)
-	ElvUI_EltreumUI.Options.args.misc.args.datatext.args.teleportnolabel = E.Libs.ACH:Toggle(L["No Label"], nil, 15, nil, false, "full", function() return E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel end, function(_, value) E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel = value end)
+	ElvUI_EltreumUI.Options.args.misc.args.datatext.args.teleportnolabel = E.Libs.ACH:Toggle(L["No Label"], nil, 15, nil, false, "full", function() return E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel end, function(_, value) E.db.ElvUI_EltreumUI.otherstuff.datatextteleportnolabel = value E:GetModule("DataTexts"):ForceUpdate_DataText("EltruismTeleports") end)
 end
