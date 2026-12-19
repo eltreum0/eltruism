@@ -84,10 +84,7 @@ local function GetExtraQuestItems()
 	return extraQuestItems
 end
 
-local barFrame = CreateFrame("Frame", "EltruismQuestItem", E.UIParent)
-barFrame:SetPoint("BOTTOM", E.UIParent, "BOTTOM", 0, 34)
-barFrame:SetSize(36, 36)
-E:CreateMover(barFrame, "MoverEltruismQuestItem", "EltruismQuestItemBar", nil, nil, nil, "ALL,SOLO,ELTREUMUI", nil, 'ElvUI_EltreumUI,quests,item')
+local barFrame
 
 local buttonPool = {}
 local seenItems = {}
@@ -396,7 +393,7 @@ local function ScheduleRefresh()
 	end
 end
 
-barFrame:SetScript("OnEvent", function(_, event)
+local function OnQuestItemEvent(_, event)
 	if event == "PLAYER_REGEN_ENABLED" then
 		if pendingStateUpdate then
 			pendingStateUpdate = false
@@ -417,13 +414,26 @@ barFrame:SetScript("OnEvent", function(_, event)
 	else
 		ScheduleRefresh()
 	end
-end)
+end
+
+local function EnsureQuestItemBar()
+	if barFrame then return end
+	barFrame = CreateFrame("Frame", "EltruismQuestItem", E.UIParent)
+	barFrame:SetPoint("BOTTOM", E.UIParent, "BOTTOM", 0, 34)
+	barFrame:SetSize(36, 36)
+	E:CreateMover(barFrame, "MoverEltruismQuestItem", "EltruismQuestItemBar", nil, nil, nil, "ALL,SOLO,ELTREUMUI", nil, 'ElvUI_EltreumUI,quests,item')
+	barFrame:SetScript("OnEvent", OnQuestItemEvent)
+end
 
 function ElvUI_EltreumUI:QuestItem()
 	local db = E.db.ElvUI_EltreumUI.quests
+	if db.questitems then
+		EnsureQuestItemBar()
+	end
 	local shouldRun = db.questitems and (ElvUI_EltreumUI:IsInInstance(nil, nil, nil, true) == "none")
 
 	if not shouldRun then
+		if not barFrame then return end
 		barFrame:UnregisterAllEvents()
 		if InCombatLockdown() then
 			pendingStateUpdate = true
