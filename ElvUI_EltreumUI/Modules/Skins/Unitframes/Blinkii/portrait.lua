@@ -452,7 +452,8 @@ end
 
 local castEvents = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_CHANNEL_START", "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_CHANNEL_STOP" }
 local empowerEvents = { "UNIT_SPELLCAST_EMPOWER_START", "UNIT_SPELLCAST_EMPOWER_STOP" }
-local partyUnitEvents = { "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE", "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
+local partyEvents = { "PARTY_MEMBER_ENABLE", "PARTY_MEMBER_DISABLE" }
+local partyUnitEvents = { "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
 local unitEventsList = { "UNIT_MODEL_CHANGED", "UNIT_PORTRAIT_UPDATE", "UNIT_CONNECTION" }
 local allPortraitUnits = {
 	"Player",
@@ -513,6 +514,10 @@ local function UpdatePartyUnitRegistration(portrait)
 	if not newUnit or newUnit == portrait.registeredUnit then return end
 
 	portrait.__unit = newUnit
+	for _, event in ipairs(partyEvents) do
+		portrait:RegisterEvent(event)
+		tinsert(portrait.allEvents, event)
+	end
 	for _, event in ipairs(partyUnitEvents) do
 		portrait:RegisterUnitEvent(event, newUnit)
 		tinsert(portrait.allEvents, event)
@@ -566,7 +571,7 @@ local function SetScripts(portrait, force)
 
 			if portrait.events then
 				for _, event in pairs(portrait.events) do
-					portrait:RegisterUnitEvent(event)
+					portrait:RegisterEvent(event)
 					tinsert(portrait.allEvents, event)
 				end
 			end
@@ -974,10 +979,11 @@ function ElvUI_EltreumUI:InitializePortraits(force)
 		end
 
 		if _G.ElvUF_Arena1 and E.db.ElvUI_EltreumUI.unitframes.portraits.arena.enable then
+			local arenaEvents = E.Retail and { "ARENA_OPPONENT_UPDATE", "ARENA_PREP_OPPONENT_SPECIALIZATIONS" } or { "ARENA_OPPONENT_UPDATE" }
 			for i = 1, 5 do
-				CreatePortraits("Arena" .. i, _G["ElvUF_Arena" .. i].unit, _G["ElvUF_Arena" .. i], E.db.ElvUI_EltreumUI.unitframes.portraits.arena, { "ARENA_OPPONENT_UPDATE" }, { "UNIT_NAME_UPDATE" })
-
-				if E.Retail then tinsert(module["Arena" .. i].events, "ARENA_PREP_OPPONENT_SPECIALIZATIONS") end
+				if _G["ElvUF_Arena" .. i] then
+					CreatePortraits("Arena" .. i, _G["ElvUF_Arena" .. i].unit, _G["ElvUF_Arena" .. i], E.db.ElvUI_EltreumUI.unitframes.portraits.arena, arenaEvents, { "UNIT_NAME_UPDATE" })
+				end
 			end
 		elseif module.Arena1 then
 			for i = 1, 5 do
