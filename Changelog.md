@@ -1,6 +1,19 @@
 ### 🌌 Next Version
 The future is uncertain
 ___
+### 5.2.4.2
+Updated performance and memory usage by delaying frame creation, reducing event and glow overhead, and splitting flavor-specific data  
+Updated textures with a compression pass to reduce addon size and memory usage  
+Updated Battle Res tracking and disabled it outside of Retail  
+Updated for Retail Patch 12.2 and Forever PTR  
+Updated Minimap Button Bar with additional button icon support  
+Updated Waypoints option checks  
+Fixed Teleports Datatext missing text and combat usage issues  
+Fixed a possible error in Glows when using the annoy flash option  
+Fixed event registration issues in Portraits and Dispel Glow  
+Fixed Classic Sockets options appearing on Retail, Forever, and Mists  
+Fixed a shadow check typo in the Objective Tracker skin  
+___
 ### 5.2.4.1
 Fixed possible issues due to database not being loaded  
 ___
