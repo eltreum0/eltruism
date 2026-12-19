@@ -1,1221 +1,68 @@
 local E = unpack(ElvUI)
 
-local function GetTexturesTable()
-	return {
-	circle = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_shadow.tga",
-			},
-		},
-	},
-	thincircle = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_circle\\thin_circle_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_circle\\thin_circle_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_circle\\thin_circle_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_circle\\thin_circle_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_circle\\thin_circle_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_circle\\thin_circle_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_circle\\thin_circle_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_shadow.tga",
-			},
-		},
-	},
-	diamond = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_shadow.tga",
-			},
-		},
-	},
-	thindiamond = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_diamond\\thin_diamond_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_diamond\\thin_diamond_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_diamond\\thin_diamond_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_diamond\\thin_diamond_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_diamond\\thin_diamond_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_diamond\\thin_diamond_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin_diamond\\thin_diamond_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare4_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\diamond\\diamond_rare5_shadow.tga",
-			},
-		},
-	},
-	drop = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_mask_a.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_mask_c.tga",
-		},
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_shadow.tga",
-			},
-		},
-		corner = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_border.tga",
-		},
-	},
-	dropflip = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_mask_b.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_mask_d.tga",
-		},
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_shadow.tga",
-			},
-		},
-		corner = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_border.tga",
-		},
-	},
-	dropsharp = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_mask_a.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_mask_c.tga",
-		},
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_shadow.tga",
-			},
-		},
-		corner = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_border.tga",
-		},
-	},
-	dropsharpflip = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_sharp_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_mask_b.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_mask_d.tga",
-		},
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_shadow.tga",
-			},
-		},
-		corner = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_corner_border.tga",
-		},
-	},
-	octagon = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare4_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare5_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare5_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare5_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare5_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\octagon\\octagon_rare5_shadow.tga",
-			},
-		},
-	},
-	pad = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare4_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare5_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare5_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare5_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare5_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pad\\pad_rare5_shadow.tga",
-			},
-		},
-	},
-	pure = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_mask_a.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_mask_b.tga",
-		},
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_shadow.tga",
-			},
-		},
-	},
-	puresharp = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_sharp_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_sharp_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_sharp_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_sharp_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_sharp_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_mask_a.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_mask_b.tga",
-		},
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\circle\\circle_rare4_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\pure\\pure_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare2_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\drop\\drop_rare3_shadow.tga",
-			},
-		},
-	},
-	shield = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare4_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare5_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare5_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare5_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare5_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\shield\\shield_rare5_shadow.tga",
-			},
-		},
-	},
-	square = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare4_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare5_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare5_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare5_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare5_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\square\\square_rare5_shadow.tga",
-			},
-		},
-	},
-	thin = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_mask.tga",
-		rare = {
-			a = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare1_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare1_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare1_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare1_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare1_shadow.tga",
-			},
-			b = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare2_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare2_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare2_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare2_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare2_shadow.tga",
-			},
-			c = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare3_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare3_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare3_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare3_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare3_shadow.tga",
-			},
-			d = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare4_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare4_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare4_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare4_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare4_shadow.tga",
-			},
-			e = {
-				texture = {
-					a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare5_txa.tga",
-					b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare5_txb.tga",
-					c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare5_txc.tga",
-				},
-				border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare5_border.tga",
-				shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\thin\\thin_rare5_shadow.tga",
-			},
-		},
-	},
-	}
-end
+local BASE = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\"
 
-local function GetOldTexturesTable()
-	return {
-	CI = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_mask.tga",
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_rare_shadow.tga",
-		},
-	},
-	RA = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_mask.tga",
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\diamond\\old_diamond_rare_shadow.tga",
-		},
-	},
-	RO = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_mask_a.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_mask_c.tga",
-		},
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_shadow.tga",
-		},
-		corner = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_border.tga",
-		},
-	},
-	ROT = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_mask_b.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_mask_d.tga",
-		},
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_shadow.tga",
-		},
-		corner = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_border.tga",
-		},
-	},
-	SQ = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_mask_a.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_mask_c.tga",
-		},
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_shadow.tga",
-		},
-		corner = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_border.tga",
-		},
-	},
-	SQT = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_sharp_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_inner.tga",
-		mask = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_mask_b.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_mask_d.tga",
-		},
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_rare_shadow.tga",
-		},
-		corner = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\drop\\old_drop_corner_border.tga",
-		},
-	},
-	MO = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\circle\\old_circle_mask.tga",
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\moon\\old_moon_rare_shadow.tga",
-		},
-	},
-	PI = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_mask.tga",
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\pad\\old_pad_rare_shadow.tga",
-		},
-	},
-	QA = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_mask.tga",
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\square\\old_square_rare_shadow.tga",
-		},
-	},
-	TH = {
-		texture = {
-			a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_txa.tga",
-			b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_txb.tga",
-			c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_txc.tga",
-		},
-		border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_border.tga",
-		shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_shadow.tga",
-		inner = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_inner.tga",
-		mask = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_mask.tga",
-		rare = {
-			texture = {
-				a = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_rare_txa.tga",
-				b = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_rare_txb.tga",
-				c = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_rare_txc.tga",
-			},
-			border = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_rare_border.tga",
-			shadow = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\old\\thin\\old_thin_rare_shadow.tga",
-		},
-	},
-	}
-end
-
-local old = {
-	SQ = true,
-	RO = true,
-	CI = true,
-	PI = true,
-	RA = true,
-	QA = true,
-	MO = true,
-	SQT = true,
-	ROT = true,
-	TH = true,
+local rareIndex = {
+	a = "1",
+	b = "2",
+	c = "3",
+	d = "4",
+	e = "5",
 }
 
-local corner = {
-	SQ = true,
-	RO = true,
-	SQT = true,
-	ROT = true,
-	drop = true,
-	dropsharp = true,
-	dropflip = true,
-	dropsharpflip = true,
+local rareCircle = {
+	a = "circle\\circle_rare1",
+	b = "circle\\circle_rare2",
+	c = "circle\\circle_rare3",
+	d = "drop\\drop_rare3",
+	e = "circle\\circle_rare4",
 }
 
-local extraMask = {
-	SQ = true,
-	RO = true,
-	SQT = true,
-	ROT = true,
-	drop = true,
-	dropsharp = true,
-	dropflip = true,
-	dropsharpflip = true,
-	pure = true,
-	puresharp = true,
+local rareDrop = {
+	a = "drop\\drop_rare1",
+	b = "drop\\drop_rare2",
+	c = "drop\\drop_rare3",
+	d = "pure\\pure_rare1",
+	e = "circle\\circle_rare4",
 }
 
-local fliped = {
-	SQT = true,
-	ROT = true,
-	dropflip = true,
-	dropsharpflip = true,
+local rarePure = {
+	a = "pure\\pure_rare1",
+	b = "circle\\circle_rare4",
+	c = "pure\\pure_rare3",
+	d = "drop\\drop_rare2",
+	e = "drop\\drop_rare3",
+}
+
+local newStyles = {
+	circle = { base = "circle\\circle", rare = rareCircle },
+	thincircle = { base = "thin_circle\\thin_circle", rare = rareCircle },
+	diamond = { base = "diamond\\diamond" },
+	thindiamond = { base = "thin_diamond\\thin_diamond", rarePrefix = "diamond\\diamond" },
+	drop = { base = "drop\\drop", mask = { "a", "c" }, rare = rareDrop, corner = "drop\\drop_corner" },
+	dropflip = { base = "drop\\drop", mask = { "b", "d" }, rare = rareDrop, corner = "drop\\drop_corner", flip = true },
+	dropsharp = { base = "drop\\drop_sharp", inner = "drop\\drop", maskBase = "drop\\drop", mask = { "a", "c" }, rare = rareDrop, corner = "drop\\drop_corner" },
+	dropsharpflip = { base = "drop\\drop_sharp", inner = "drop\\drop", maskBase = "drop\\drop", mask = { "b", "d" }, rare = rareDrop, corner = "drop\\drop_corner", flip = true },
+	octagon = { base = "octagon\\octagon" },
+	pad = { base = "pad\\pad" },
+	pure = { base = "pure\\pure", mask = { "a", "b" }, rare = rarePure },
+	puresharp = { base = "pure\\pure_sharp", inner = "pure\\pure", maskBase = "pure\\pure", mask = { "a", "b" }, rare = rarePure },
+	shield = { base = "shield\\shield" },
+	square = { base = "square\\square" },
+	thin = { base = "thin\\thin" },
+}
+
+local oldStyles = {
+	CI = { base = "old\\circle\\old_circle" },
+	RA = { base = "old\\diamond\\old_diamond" },
+	RO = { base = "old\\drop\\old_drop", mask = { "a", "c" }, corner = "old\\drop\\old_drop_corner" },
+	ROT = { base = "old\\drop\\old_drop", mask = { "b", "d" }, corner = "old\\drop\\old_drop_corner", flip = true },
+	SQ = { base = "old\\drop\\old_drop_sharp", inner = "old\\drop\\old_drop", maskBase = "old\\drop\\old_drop", mask = { "a", "c" }, rareBase = "old\\drop\\old_drop_rare", corner = "old\\drop\\old_drop_corner" },
+	SQT = { base = "old\\drop\\old_drop_sharp", inner = "old\\drop\\old_drop", maskBase = "old\\drop\\old_drop", mask = { "b", "d" }, rareBase = "old\\drop\\old_drop_rare", corner = "old\\drop\\old_drop_corner", flip = true },
+	MO = { base = "old\\moon\\old_moon", inner = "old\\circle\\old_circle", maskBase = "old\\circle\\old_circle" },
+	PI = { base = "old\\pad\\old_pad" },
+	QA = { base = "old\\square\\old_square" },
+	TH = { base = "old\\thin\\old_thin" },
 }
 
 local styleOKCheck = {
@@ -1223,6 +70,7 @@ local styleOKCheck = {
 	b = true,
 	c = true,
 }
+
 local function OldSytleCheck()
 	local style = E.db.ElvUI_EltreumUI.unitframes.portraits.general.style
 	if style == "flat" then
@@ -1234,6 +82,21 @@ local function OldSytleCheck()
 	elseif not styleOKCheck[style] then
 		E.db.ElvUI_EltreumUI.unitframes.portraits.general.style = "a"
 	end
+end
+
+local function BuildExtra(prefix, variant)
+	return {
+		texture = BASE .. prefix .. "_tx" .. variant .. ".tga",
+		border = BASE .. prefix .. "_border.tga",
+		shadow = BASE .. prefix .. "_shadow.tga",
+	}
+end
+
+local function GetRarePrefix(desc, extraStyle)
+	if desc.rare then
+		return desc.rare[extraStyle]
+	end
+	return (desc.rarePrefix or desc.base) .. "_rare" .. rareIndex[extraStyle]
 end
 
 function ElvUI_EltreumUI:GetTextures(style)
@@ -1299,85 +162,54 @@ function ElvUI_EltreumUI:GetTextures(style)
 	else
 		OldSytleCheck()
 
-		-- prevent nil erorr if the providing addon is not loaded
-		local textures_source
-		if old[style] then
-			textures_source = GetOldTexturesTable()
-			if not textures_source[style] then
-				style = "drop"
-				textures_source = GetTexturesTable()
-			end
-		else
-			textures_source = GetTexturesTable()
-			if not textures_source[style] then
-				style = "drop"
-			end
+		-- prevent nil error if the providing addon is not loaded
+		local isOld = oldStyles[style] ~= nil
+		local desc = isOld and oldStyles[style] or newStyles[style]
+		if not desc then
+			isOld = false
+			desc = newStyles.drop
 		end
 
 		local variant = E.db.ElvUI_EltreumUI.unitframes.portraits.general.style
+		local base = desc.base
+		local maskBase = desc.maskBase or base
 
-		tmp_db.texture = textures_source[style].texture[variant]
-		tmp_db.border = textures_source[style].border
-		tmp_db.shadow = textures_source[style].shadow
-		tmp_db.inner = textures_source[style].inner
-		tmp_db.flip = fliped[style]
+		tmp_db.texture = BASE .. base .. "_tx" .. variant .. ".tga"
+		tmp_db.border = BASE .. base .. "_border.tga"
+		tmp_db.shadow = BASE .. base .. "_shadow.tga"
+		tmp_db.inner = BASE .. (desc.inner or base) .. "_inner.tga"
+		tmp_db.flip = desc.flip
 
-		if extraMask[style] then
+		if desc.mask then
 			tmp_db.extraMask = true
 			tmp_db.mask = {
-				a = textures_source[style].mask.a,
-				b = textures_source[style].mask.b,
+				a = BASE .. maskBase .. "_mask_" .. desc.mask[1] .. ".tga",
+				b = BASE .. maskBase .. "_mask_" .. desc.mask[2] .. ".tga",
 			}
 		else
 			tmp_db.extraMask = false
-			tmp_db.mask = textures_source[style].mask
+			tmp_db.mask = BASE .. maskBase .. "_mask.tga"
 		end
 
-		if E.db.ElvUI_EltreumUI.unitframes.portraits.general.corner and corner[style] then
+		if E.db.ElvUI_EltreumUI.unitframes.portraits.general.corner and desc.corner then
 			tmp_db.corner = {
-				texture = textures_source[style].corner.texture[variant],
-				border = textures_source[style].corner.border,
+				texture = BASE .. desc.corner .. "_tx" .. variant .. ".tga",
+				border = BASE .. desc.corner .. "_border.tga",
 			}
 		else
 			tmp_db.corner = false
 		end
 
-		if old[style] then
-			tmp_db.rare = {
-				texture = textures_source[style].rare.texture[variant],
-				border = textures_source[style].rare.border,
-				shadow = textures_source[style].rare.shadow,
-			}
-			tmp_db.elite = {
-				texture = textures_source[style].rare.texture[variant],
-				border = textures_source[style].rare.border,
-				shadow = textures_source[style].rare.shadow,
-			}
-			tmp_db.boss = {
-				texture = textures_source[style].rare.texture[variant],
-				border = textures_source[style].rare.border,
-				shadow = textures_source[style].rare.shadow,
-			}
+		if isOld then
+			local rareBase = desc.rareBase or (base .. "_rare")
+			tmp_db.rare = BuildExtra(rareBase, variant)
+			tmp_db.elite = BuildExtra(rareBase, variant)
+			tmp_db.boss = BuildExtra(rareBase, variant)
 		else
-			local rareStyle = E.db.ElvUI_EltreumUI.unitframes.portraits.extra.rare
-			local eliteStyle = E.db.ElvUI_EltreumUI.unitframes.portraits.extra.elite
-			local bossStyle = E.db.ElvUI_EltreumUI.unitframes.portraits.extra.boss
-
-			tmp_db.rare = {
-				texture = textures_source[style].rare[rareStyle].texture[variant],
-				border = textures_source[style].rare[rareStyle].border,
-				shadow = textures_source[style].rare[rareStyle].shadow,
-			}
-			tmp_db.elite = {
-				texture = textures_source[style].rare[eliteStyle].texture[variant],
-				border = textures_source[style].rare[eliteStyle].border,
-				shadow = textures_source[style].rare[eliteStyle].shadow,
-			}
-			tmp_db.boss = {
-				texture = textures_source[style].rare[bossStyle].texture[variant],
-				border = textures_source[style].rare[bossStyle].border,
-				shadow = textures_source[style].rare[bossStyle].shadow,
-			}
+			local extra = E.db.ElvUI_EltreumUI.unitframes.portraits.extra
+			tmp_db.rare = BuildExtra(GetRarePrefix(desc, extra.rare), variant)
+			tmp_db.elite = BuildExtra(GetRarePrefix(desc, extra.elite), variant)
+			tmp_db.boss = BuildExtra(GetRarePrefix(desc, extra.boss), variant)
 		end
 	end
 	return tmp_db
