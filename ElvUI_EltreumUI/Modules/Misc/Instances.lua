@@ -9,13 +9,7 @@ local C_ChallengeMode = _G.C_ChallengeMode
 local classcolors = E.myClassColor
 local textgradient,backuptext
 
-local instancedifficulty = CreateFrame("FRAME")
-instancedifficulty:SetSize(10, 10)
-instancedifficulty:SetPoint("CENTER", Minimap , -50, 50)
-instancedifficulty:SetParent(Minimap)
-instancedifficulty:Hide()
-instancedifficulty.Text = instancedifficulty:CreateFontString(nil,"ARTWORK")
-instancedifficulty.Text:SetPoint("CENTER", instancedifficulty)
+local instancedifficulty
 
 local garrisons = {
 	[1662] = true,
@@ -56,7 +50,16 @@ function ElvUI_EltreumUI:InstanceIndicator()
 	if not E.db.ElvUI_EltreumUI.skins.instances then return end
 	if not E.db.ElvUI_EltreumUI.skins.instances.enable then return end
 
-	--create mover only if setting is enabled
+	--create frame and mover only if setting is enabled
+	if not instancedifficulty then
+		instancedifficulty = CreateFrame("FRAME")
+		instancedifficulty:SetSize(10, 10)
+		instancedifficulty:SetPoint("CENTER", Minimap , -50, 50)
+		instancedifficulty:SetParent(Minimap)
+		instancedifficulty:Hide()
+		instancedifficulty.Text = instancedifficulty:CreateFontString(nil,"ARTWORK")
+		instancedifficulty.Text:SetPoint("CENTER", instancedifficulty)
+	end
 	if not instancedifficulty.movercreated then
 		E:CreateMover(instancedifficulty, "MoverEltruismInstanceDifficulty", "EltruismInstanceDifficulty", nil, nil, nil, "ELTREUMUI,PARTY,RAID,ALL", nil, 'ElvUI_EltreumUI,party,instances')
 		instancedifficulty.movercreated = true
