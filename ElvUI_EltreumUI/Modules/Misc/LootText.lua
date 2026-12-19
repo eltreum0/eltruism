@@ -58,32 +58,14 @@ local specifierPatterns = {
 	g = "%-?%d+%.?%d*"
 }
 
---Create the loottext frame
-local LootTextframe = CreateFrame("Frame", "EltruismLoot")
-local combatindicatorframe = CreateFrame("Frame")
+--Create the loottext frame lazily
+local LootTextframe, combatindicatorframe, EltruismCombatText
 local errorthrottle = false
 local patternsCompiled = false
 local lootPatterns, moneyPatterns, currencyPatterns, honorPatterns = {}, {}, {}, {}
 local goldPattern, silverPattern, copperPattern
 local cachedHonorIcon, cachedHonorName
 local skillQueue = {}
-
---recreate blizzard combat text (somewhat) to get it working again
-local EltruismCombatText = CreateFrame("Frame", "EltruismCombatText", _G.UIParent)
-EltruismCombatText:SetSize(250, 40)
-EltruismCombatText:SetPoint("BOTTOM", _G.UIParent, "BOTTOM", 0, 277)
-EltruismCombatText.fontStringPool = CreateFontStringPool(EltruismCombatText, "ARTWORK", 0, "CombatTextFont")
-EltruismCombatText.activeFontStrings = {}
-EltruismCombatText.textLocations = {
-	startX = 0,
-	startY = 0,
-	endX = 0,
-	endY = 160
-}
-EltruismCombatText.xDir = 1
-EltruismCombatText.textSpacing = 10
-EltruismCombatText.textOffsetAdjustment = 40
-EltruismCombatText.textOffsetMax = 60
 
 local function EltruismScroll(frame, value)
 	local scrollSpeed = _G.CombatTextConstants and _G.CombatTextConstants.MessageScrollSpeed or defaultScrollSpeed
@@ -92,15 +74,14 @@ local function EltruismScroll(frame, value)
 	local yPos = value.startY + (((value.endY or 160) - (textLocations.startY or 0)) * value.scrollTime / scrollSpeed)
 	return xPos, yPos
 end
-EltruismCombatText.StandardScroll = EltruismScroll
 
 --CombatTextMixin:EnumerateActiveFontStrings()
-function EltruismCombatText:EnumerateActiveFontStrings()
+local function CombatText_EnumerateActiveFontStrings(self)
 	return ipairs(self.activeFontStrings)
 end
 
 --CombatTextMixin:ReleaseFontString(fontString)
-function EltruismCombatText:ReleaseFontString(fontString)
+local function CombatText_ReleaseFontString(self, fontString)
 	local index = tIndexOf(self.activeFontStrings, fontString)
 	if index then
 		self.fontStringPool:Release(fontString)
@@ -112,7 +93,7 @@ function EltruismCombatText:ReleaseFontString(fontString)
 end
 
 --CombatTextMixin:AcquireFontString() but with my font options
-function EltruismCombatText:InitializeFontString(fontString)
+local function CombatText_InitializeFontString(self, fontString)
 	fontString:SetFontObject(_G.CombatTextFont)
 	fontString:SetAlpha(0)
 	fontString:ClearAllPoints()
@@ -132,7 +113,7 @@ function EltruismCombatText:InitializeFontString(fontString)
 end
 
 --CombatTextMixin:AcquireFontString()
-function EltruismCombatText:AcquireFontString()
+local function CombatText_AcquireFontString(self)
 	local fontString = self.fontStringPool:Acquire()
 	if fontString then
 		self:InitializeFontString(fontString)
@@ -141,7 +122,7 @@ function EltruismCombatText:AcquireFontString()
 end
 
 --CombatTextMixin:ClearAnimationList()
-function EltruismCombatText:ClearAnimationList()
+local function CombatText_ClearAnimationList(self)
 	for _, fontString in self:EnumerateActiveFontStrings() do
 		fontString:SetAlpha(0)
 		fontString:Hide()
@@ -151,12 +132,12 @@ function EltruismCombatText:ClearAnimationList()
 end
 
 --CombatTextMixin:UpdateDisplayedMessages
-function EltruismCombatText:UpdateDisplayedMessages()
+local function CombatText_UpdateDisplayedMessages()
 	-- do nothing so blizzard doesnt change stuff
 end
 
 --CombatTextMixin:OnUpdate
-function EltruismCombatText:OnUpdate(elapsed)
+local function CombatText_OnUpdate(self, elapsed)
 	local constants = _G.CombatTextConstants
 	local scrollSpeed = constants and constants.MessageScrollSpeed or defaultScrollSpeed
 	local fadeOutTime = constants and constants.MessageFadeOutTime or defaultFadeOutTime
@@ -189,7 +170,7 @@ function EltruismCombatText:OnUpdate(elapsed)
 end
 
 --Blizzard_CombatText, but with custom stuff
-function EltruismCombatText:AddMessage(message, scrollFunction, r, g, b, _, isStaggered)
+local function CombatText_AddMessage(self, message, scrollFunction, r, g, b, _, isStaggered)
 	local fontString = self:AcquireFontString()
 	if not fontString then return end
 
@@ -262,6 +243,39 @@ function EltruismCombatText:AddMessage(message, scrollFunction, r, g, b, _, isSt
 	if not self:GetScript("OnUpdate") then
 		self:SetScript("OnUpdate", self.OnUpdate)
 	end
+end
+
+local function EnsureCombatTextFrame()
+	if EltruismCombatText then return end
+	EltruismCombatText = CreateFrame("Frame", "EltruismCombatText", _G.UIParent)
+	EltruismCombatText:SetSize(250, 40)
+	EltruismCombatText:SetPoint("BOTTOM", _G.UIParent, "BOTTOM", 0, 277)
+	EltruismCombatText.fontStringPool = CreateFontStringPool(EltruismCombatText, "ARTWORK", 0, "CombatTextFont")
+	EltruismCombatText.activeFontStrings = {}
+	EltruismCombatText.textLocations = {
+		startX = 0,
+		startY = 0,
+		endX = 0,
+		endY = 160
+	}
+	EltruismCombatText.xDir = 1
+	EltruismCombatText.textSpacing = 10
+	EltruismCombatText.textOffsetAdjustment = 40
+	EltruismCombatText.textOffsetMax = 60
+	EltruismCombatText.StandardScroll = EltruismScroll
+	EltruismCombatText.EnumerateActiveFontStrings = CombatText_EnumerateActiveFontStrings
+	EltruismCombatText.ReleaseFontString = CombatText_ReleaseFontString
+	EltruismCombatText.InitializeFontString = CombatText_InitializeFontString
+	EltruismCombatText.AcquireFontString = CombatText_AcquireFontString
+	EltruismCombatText.ClearAnimationList = CombatText_ClearAnimationList
+	EltruismCombatText.UpdateDisplayedMessages = CombatText_UpdateDisplayedMessages
+	EltruismCombatText.OnUpdate = CombatText_OnUpdate
+	EltruismCombatText.AddMessage = CombatText_AddMessage
+	E:CreateMover(EltruismCombatText, "MoverEltruismLootText", L["LootText"] or "LootText", nil, nil, nil, "ALL,SOLO,ELTREUMUI", nil, 'ElvUI_EltreumUI,loot,loottext')
+end
+
+function ElvUI_EltreumUI:EnsureLootTextFrame()
+	EnsureCombatTextFrame()
 end
 
 local function isSafeString(val)
@@ -634,25 +648,28 @@ function ElvUI_EltreumUI:UpdateLootText()
 end
 
 function ElvUI_EltreumUI:LootText()
-	--moving the combat text
-	if not EltruismCombatText.IsInitialized then
-		E:CreateMover(EltruismCombatText, "MoverEltruismLootText", L["LootText"] or "LootText", nil, nil, nil, "ALL,SOLO,ELTREUMUI", nil, 'ElvUI_EltreumUI,loot,loottext')
-		EltruismCombatText.IsInitialized = true
+	local db = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.loot and E.db.ElvUI_EltreumUI.loot.loottext
+	if db and (db.enable or db.combatindicator) then
+		EnsureCombatTextFrame()
+		ElvUI_EltreumUI:UpdateLootText()
 	end
 
-	ElvUI_EltreumUI:UpdateLootText()
-
-	local db = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.loot and E.db.ElvUI_EltreumUI.loot.loottext
 	if db and db.combatindicator then
+		if not combatindicatorframe then
+			combatindicatorframe = CreateFrame("Frame")
+		end
 		combatindicatorframe:RegisterEvent("PLAYER_REGEN_ENABLED")
 		combatindicatorframe:RegisterEvent("PLAYER_REGEN_DISABLED")
 		combatindicatorframe:SetScript("OnEvent", onCombatIndicatorEvent)
-	else
+	elseif combatindicatorframe then
 		combatindicatorframe:UnregisterAllEvents()
 		combatindicatorframe:SetScript("OnEvent", nil)
 	end
 
 	if db and db.enable then
+		if not LootTextframe then
+			LootTextframe = CreateFrame("Frame", "EltruismLoot")
+		end
 		ensurePatternsCompiled()
 		LootTextframe:RegisterEvent("UI_ERROR_MESSAGE")
 		LootTextframe:RegisterEvent("CHAT_MSG_LOOT")
@@ -661,7 +678,7 @@ function ElvUI_EltreumUI:LootText()
 		LootTextframe:RegisterEvent("CHAT_MSG_COMBAT_HONOR_GAIN")
 		LootTextframe:RegisterEvent("CHAT_MSG_SKILL") --profession level up
 		LootTextframe:SetScript("OnEvent", onLootEvent)
-	else
+	elseif LootTextframe then
 		LootTextframe:UnregisterAllEvents()
 		LootTextframe:SetScript("OnEvent", nil)
 	end

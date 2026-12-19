@@ -10,11 +10,11 @@ local CreateFrame = _G.CreateFrame
 local GetCoinIcon = _G.C_CurrencyInfo and _G.C_CurrencyInfo.GetCoinIcon or _G.GetCoinIcon
 local print = _G.print
 local strlower = _G.strlower
-local C_Container= _G.C_Container
-local GetContainerNumSlots = E.Modern and C_Container.GetContainerNumSlots or _G.GetContainerNumSlots
-local GetContainerItemID = E.Modern and C_Container.GetContainerItemID or _G.GetContainerItemID
-local GetContainerItemLink = E.Modern and C_Container.GetContainerItemLink or _G.GetContainerItemLink
-local UseContainerItem = E.Modern and C_Container.UseContainerItem or _G.UseContainerItem
+local C_Container = _G.C_Container
+local GetContainerNumSlots = C_Container.GetContainerNumSlots
+local GetContainerItemID = C_Container.GetContainerItemID
+local GetContainerItemLink = C_Container.GetContainerItemLink
+local UseContainerItem = C_Container.UseContainerItem
 local next = _G.next
 local SendChatMessage = _G.C_ChatInfo and _G.C_ChatInfo.SendChatMessage or _G.SendChatMessage
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
@@ -124,6 +124,7 @@ function ElvUI_EltreumUI:RunCommands(message)
 	elseif message == 'loot' then
 		--_G.CombatText:AddMessage(message, scrollFunction, r, g, b, displayType, isStaggered)
 		if E.db.ElvUI_EltreumUI.loot.loottext.enable then
+			ElvUI_EltreumUI:EnsureLootTextFrame()
 			local goldIcon = GetCoinIcon(9999999999)
 			local silverIcon = GetCoinIcon(100)
 			local copperIcon = GetCoinIcon(1)
@@ -133,8 +134,10 @@ function ElvUI_EltreumUI:RunCommands(message)
 			else
 				_G.EltruismCombatText:AddMessage("|T" .. goldIcon .. ":22:22:0:0:64:64:5:59:5:59|t " .. "214.748 Gold |T" .. silverIcon .. ":22:22:0:0:64:64:5:59:5:59|t " .. "36 Silver |T" .. copperIcon .. ":22:22:0:0:64:64:5:59:5:59|t " .. "47 Copper", _G.EltruismCombatText.StandardScroll, 1, 1, 1, nil, true)
 			end
-		else
+		elseif _G.EltruismCombatText then
 			_G.EltruismCombatText:AddMessage("|T" .. 136176 .. ":22:22:-11:-11:64:64:5:59:5:59|t " .. "Eltruism Loot is currently disabled!", _G.EltruismCombatText.StandardScroll, 1, 1, 1, nil, true)
+		else
+			ElvUI_EltreumUI:Print("Eltruism Loot is currently disabled!")
 		end
 	elseif message == 'config' or message == 'options' or message == '' then
 		if not InCombatLockdown() then
