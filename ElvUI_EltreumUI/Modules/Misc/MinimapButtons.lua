@@ -19,8 +19,7 @@ local math = _G.math
 local table = _G.table
 local string = _G.string
 
-local buttonBar = CreateFrame("Frame", "EltruismMinimapButtonBar", E.UIParent, "BackdropTemplate")
-local eventFrame = CreateFrame("Frame", "EltruismMinimapButtonBarEvents")
+local buttonBar, eventFrame
 local toggleButton
 local barButtons = {}
 local visibleButtons = {}
@@ -271,11 +270,11 @@ end
 
 --scan LibDBIcon and Minimap children for addon buttons
 function ElvUI_EltreumUI:ScanMinimapButtons(forceScan)
+	if not E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.enable or not eventFrame then return end
 	if InCombatLockdown() then
 		eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 		return
 	end
-	if not E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons.enable then return end
 
 	local foundNew = false
 
@@ -370,12 +369,12 @@ end
 
 --handle moving or restoring blizzard minimap buttons
 function ElvUI_EltreumUI:HandleBlizzardButtons()
+	local db = E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons
+	if not db.enable or not eventFrame then return end
 	if InCombatLockdown() then
 		eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 		return
 	end
-	local db = E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons
-	if not db.enable then return end
 
 	--mail (only move if mail animation is not enabled)
 	local mailFrame = _G.MiniMapMailFrame or (_G.MinimapCluster and _G.MinimapCluster.IndicatorFrame and _G.MinimapCluster.IndicatorFrame.MailFrame)
@@ -553,7 +552,7 @@ end
 
 --update button bar layout, size, backdrop and visibility
 function ElvUI_EltreumUI:UpdateMinimapButtonBar()
-	if not buttonBar.EltruismMoverCreated then
+	if not buttonBar or not buttonBar.EltruismMoverCreated then
 		return
 	end
 	if InCombatLockdown() then
@@ -726,6 +725,7 @@ function ElvUI_EltreumUI:MinimapButtonBar()
 	local db = E.db.ElvUI_EltreumUI.otherstuff.minimapbuttons
 
 	if not db.enable then
+		if not buttonBar then return end
 		UnregisterStateDriver(buttonBar, "visibility")
 		buttonBar:Hide()
 		if toggleButton then toggleButton:Hide() end
@@ -741,6 +741,11 @@ function ElvUI_EltreumUI:MinimapButtonBar()
 			ElvUI_EltreumUI:UpdateMinimapButtonBar()
 		end
 		return
+	end
+
+	if not buttonBar then
+		buttonBar = CreateFrame("Frame", "EltruismMinimapButtonBar", E.UIParent, "BackdropTemplate")
+		eventFrame = CreateFrame("Frame", "EltruismMinimapButtonBarEvents")
 	end
 
 	if not buttonBar.EltruismMoverCreated then
