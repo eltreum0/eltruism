@@ -1,8 +1,6 @@
 local E = unpack(ElvUI)
 local L = ElvUI_EltreumUI.L
 local _G = _G
-local select = _G.select
-local GetBuildInfo = _G.GetBuildInfo
 local GetCVar = _G.C_CVar and _G.C_CVar.GetCVar or _G.GetCVar
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
 local LOW_LATENCY_MODE = _G.LOW_LATENCY_MODE or "Low Latency Mode"

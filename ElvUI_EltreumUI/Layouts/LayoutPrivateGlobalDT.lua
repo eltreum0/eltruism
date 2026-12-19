@@ -1,4 +1,4 @@
-local E, L = unpack(ElvUI)
+local E = unpack(ElvUI)
 local _G = _G
 local tostring = _G.tostring
 local math = _G.math

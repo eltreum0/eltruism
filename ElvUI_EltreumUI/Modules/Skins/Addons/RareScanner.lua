@@ -1,4 +1,4 @@
-local E, L = unpack(ElvUI)
+local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 local _G = _G
 local pairs = _G.pairs
