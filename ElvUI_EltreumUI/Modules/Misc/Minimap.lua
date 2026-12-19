@@ -355,6 +355,9 @@ local lastMinimapChildCount = 0
 local pinClipElapsed = 0
 local pinClipActive = false
 local PIN_SCAN_INTERVAL = 0.25
+local PIN_IDLE_INTERVAL = 1.5
+local PIN_STABLE_TICKS = 8
+local pinStableTicks = 0
 local MAX_DIRECT_CHILDREN = 1000
 local hookedPins = setmetatable({}, { __mode = "k" })
 local hiddenPins = setmetatable({}, { __mode = "k" })
@@ -679,8 +682,12 @@ end
 local function ScanMinimapPins(force)
 	local numChildren = Minimap:GetNumChildren()
 	if not force and numChildren == lastMinimapChildCount then
+		if pinStableTicks < PIN_STABLE_TICKS then
+			pinStableTicks = pinStableTicks + 1
+		end
 		return
 	end
+	pinStableTicks = 0
 	isScanningPins = true
 	local expectedNew = numChildren - lastMinimapChildCount
 	if numChildren <= MAX_DIRECT_CHILDREN then
@@ -698,8 +705,12 @@ end
 local pinClipFrame = CreateFrame("Frame")
 
 local function OnPinClipUpdate(_, elapsed)
+	if not Minimap:IsShown() then
+		return
+	end
 	pinClipElapsed = pinClipElapsed + elapsed
-	if pinClipElapsed < PIN_SCAN_INTERVAL then
+	local interval = pinStableTicks >= PIN_STABLE_TICKS and PIN_IDLE_INTERVAL or PIN_SCAN_INTERVAL
+	if pinClipElapsed < interval then
 		return
 	end
 	pinClipElapsed = 0
@@ -707,6 +718,8 @@ local function OnPinClipUpdate(_, elapsed)
 end
 
 local function OnPinClipEvent(_, event)
+	pinStableTicks = 0
+	pinClipElapsed = 0
 	if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
 		ScanMinimapPins(true)
 	else
@@ -721,6 +734,8 @@ function ElvUI_EltreumUI:UpdateMinimapPinClip()
 		clipHalfHeight = 0
 		lastMinimapChildCount = 0
 		lastEnumeratedFrame = nil
+		pinStableTicks = 0
+		pinClipElapsed = 0
 		UpdateMinimapArrowInsets(0)
 		if pinClipActive then
 			pinClipFrame:UnregisterAllEvents()
@@ -777,6 +792,7 @@ function ElvUI_EltreumUI:UpdateMinimapPinClip()
 		pinClipFrame:SetScript("OnUpdate", OnPinClipUpdate)
 	end
 
+	pinStableTicks = 0
 	ScanMinimapPins(true)
 	for pin in pairs(hookedPins) do
 		ApplyPinClip(pin)
