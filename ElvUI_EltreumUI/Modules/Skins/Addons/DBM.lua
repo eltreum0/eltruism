@@ -4,6 +4,7 @@ local _G = _G
 local unpack = _G.unpack
 local pairs = _G.pairs
 local ipairs = _G.ipairs
+local select = _G.select
 local type = _G.type
 local getmetatable = _G.getmetatable
 local hooksecurefunc = _G.hooksecurefunc
@@ -254,6 +255,8 @@ local function SkinTooltipBackdrop(frame)
 	end
 end
 
+local SkinPanelChildren
+
 local function SkinPanelTree(frame)
 	if not frame or (frame.IsForbidden and frame:IsForbidden()) then
 		return
@@ -307,10 +310,13 @@ local function SkinPanelTree(frame)
 
 	frame.EltruismChildCount = numChildren
 	if numChildren > 0 then
-		local children = { frame:GetChildren() }
-		for _, child in ipairs(children) do
-			SkinPanelTree(child)
-		end
+		SkinPanelChildren(frame:GetChildren())
+	end
+end
+
+SkinPanelChildren = function(...)
+	for i = 1, select("#", ...) do
+		SkinPanelTree(select(i, ...))
 	end
 end
 
