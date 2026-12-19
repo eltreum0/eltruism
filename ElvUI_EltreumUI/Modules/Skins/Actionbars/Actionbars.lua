@@ -861,24 +861,27 @@ end
 --hooksecurefunc(AB, "UpdatePet", ElvUI_EltreumUI.SkillGlowPet)
 
 --Preview the Glow as asked by Releaf
-local EltruismGlowPreview = CreateFrame("Frame", "EltruismGlowPreview")
-EltruismGlowPreview:SetSize(40, 40)
-EltruismGlowPreview:ClearAllPoints()
-EltruismGlowPreview:SetPoint("BOTTOM", E.UIParent, "BOTTOM", 0, 50)
-EltruismGlowPreview:SetFrameStrata("DIALOG")
-local EltruismGlowTexture = EltruismGlowPreview:CreateTexture()
-EltruismGlowPreview:Hide()
+local EltruismGlowPreview, EltruismGlowTexture
 function ElvUI_EltreumUI:PreviewGlow()
 	if not E.private.ElvUI_EltreumUI then
 		return
 	end
-	EltruismGlowTexture:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\GlowPreview")
-	EltruismGlowTexture:SetAllPoints(EltruismGlowPreview)
-	EltruismGlowPreview:SetMovable(true)
-	EltruismGlowPreview:EnableMouse(true)
-	EltruismGlowPreview:RegisterForDrag("LeftButton")
-	EltruismGlowPreview:SetScript("OnDragStart", EltruismGlowPreview.StartMoving)
-	EltruismGlowPreview:SetScript("OnDragStop",EltruismGlowPreview.StopMovingOrSizing)
+	if not EltruismGlowPreview then
+		EltruismGlowPreview = CreateFrame("Frame", "EltruismGlowPreview")
+		EltruismGlowPreview:SetSize(40, 40)
+		EltruismGlowPreview:ClearAllPoints()
+		EltruismGlowPreview:SetPoint("BOTTOM", E.UIParent, "BOTTOM", 0, 50)
+		EltruismGlowPreview:SetFrameStrata("DIALOG")
+		EltruismGlowTexture = EltruismGlowPreview:CreateTexture()
+		EltruismGlowTexture:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\GlowPreview")
+		EltruismGlowTexture:SetAllPoints(EltruismGlowPreview)
+		EltruismGlowPreview:SetMovable(true)
+		EltruismGlowPreview:EnableMouse(true)
+		EltruismGlowPreview:RegisterForDrag("LeftButton")
+		EltruismGlowPreview:SetScript("OnDragStart", EltruismGlowPreview.StartMoving)
+		EltruismGlowPreview:SetScript("OnDragStop",EltruismGlowPreview.StopMovingOrSizing)
+		EltruismGlowPreview:Hide()
+	end
 
 	if not EltruismGlowPreview.shadow then
 		ElvUI_EltreumUI:CreateFastShadow(EltruismGlowPreview)

@@ -131,24 +131,29 @@ local function PromoteEntryToCooldown(i, v, status, start, duration)
 end
 
 --createframes
-local DCP = CreateFrame("FRAME","EltruismDoomCDPulse")
-local DCP_EventFrame = CreateFrame("FRAME")
-DCP:SetPoint("CENTER",E.UIParent,"CENTER", 0, 350)
-DCP:SetSize(80,80)
-DCP:SetAlpha(0)
+local DCP, DCP_EventFrame, DCPT
 
-DCP.TextFrame = DCP:CreateFontString("EltruismDoomCDPulseText", "ARTWORK")
-DCP.TextFrame:SetShadowOffset(1,-1)
-DCP.TextFrame:SetPoint("CENTER",DCP,"CENTER")
-DCP.TextFrame:SetWidth(300)
-DCP.TextFrame:SetJustifyH("CENTER")
-DCP.TextFrame:SetTextColor(1,1,1)
+local function EnsureDoomFrames()
+	if DCP then return end
+	DCP = CreateFrame("FRAME","EltruismDoomCDPulse")
+	DCP_EventFrame = CreateFrame("FRAME")
+	DCP:SetPoint("CENTER",E.UIParent,"CENTER", 0, 350)
+	DCP:SetSize(80,80)
+	DCP:SetAlpha(0)
 
-local DCPT = DCP:CreateTexture("EltruismDoomCDPulseTexture","BACKGROUND")
-DCPT:SetAllPoints(DCP)
+	DCP.TextFrame = DCP:CreateFontString("EltruismDoomCDPulseText", "ARTWORK")
+	DCP.TextFrame:SetShadowOffset(1,-1)
+	DCP.TextFrame:SetPoint("CENTER",DCP,"CENTER")
+	DCP.TextFrame:SetWidth(300)
+	DCP.TextFrame:SetJustifyH("CENTER")
+	DCP.TextFrame:SetTextColor(1,1,1)
 
--- create mover
-E:CreateMover(DCP, "EltruismDoomMover", L["EltruismDoom"], nil, nil, nil, 'ALL,SOLO,ELTREUMUI', nil, 'ElvUI_EltreumUI,cooldown')
+	DCPT = DCP:CreateTexture("EltruismDoomCDPulseTexture","BACKGROUND")
+	DCPT:SetAllPoints(DCP)
+
+	-- create mover
+	E:CreateMover(DCP, "EltruismDoomMover", L["EltruismDoom"], nil, nil, nil, 'ALL,SOLO,ELTREUMUI', nil, 'ElvUI_EltreumUI,cooldown')
+end
 
 local function OnUpdate(_,update)
 	elapsed = elapsed + update
@@ -335,6 +340,7 @@ end
 
 -- preview function
 function ElvUI_EltreumUI:PreviewDoom()
+	EnsureDoomFrames()
 	if not E.Classic then
 		DCPT:SetTexture("Interface\\Icons\\Spell_Nature_Earthbind")
 	else
@@ -373,6 +379,7 @@ function ElvUI_EltreumUI:Doom()
 	if IsAddOnLoaded("Doom_CooldownPulse") then return end
 	local doomdb = E.db.ElvUI_EltreumUI.skins.doom
 	if doomdb.enable then
+		EnsureDoomFrames()
 
 		--set the general elvui font
 		DCP.TextFrame:SetFont(E.LSM:Fetch("font", E.db.general.font), doomdb.iconSize/5, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
