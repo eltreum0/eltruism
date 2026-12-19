@@ -16,7 +16,7 @@ local lib = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
 local Masque = LibStub("Masque", true)
 
-local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
+local isRetail = _G.WOW_PROJECT_ID == _G.WOW_PROJECT_MAINLINE
 local issecretvalue = _G.issecretvalue
 local textureList = {
 	empty = [[Interface\AdventureMap\BrokenIsles\AM_29]],
@@ -108,7 +108,7 @@ local function SetTextureRotation(tex, radians, cx, cy)
 	end
 end
 
-local GlowParent = UIParent
+local GlowParent = _G.UIParent
 
 local GLOW_INTERVAL = 0.016 --~60hz cap
 local activeGlowUpdaters = {}
@@ -4109,6 +4109,7 @@ tinsert(GlowListBuilders, function(list)
 end)
 
 ---- Border Pulse Glow ----
+local CopyBlingOptionsInto
 local function BorderPulseUpdate(self, elapsed)
 	local inf = self.inf
 	if not inf then
@@ -4225,7 +4226,7 @@ local borderPulseTemplates = {
 	},
 }
 
-local function CopyBlingOptionsInto(dest, src, def)
+CopyBlingOptionsInto = function(dest, src, def)
 	local s = src or def
 	dest.flash = s.flash or def.flash
 	dest.startPoint = s.startPoint or def.startPoint
@@ -5501,7 +5502,7 @@ end)
 
 ---- Action Button Glow ----
 local function ButtonGlowResetter(_, frame)
-	frame:SetScript("OnUpdate", nil)
+	UnregisterGlowUpdate(frame)
 	local parent = frame:GetParent()
 	if parent and parent._ButtonGlow then
 		parent._ButtonGlow = nil
@@ -5803,7 +5804,6 @@ function lib.ButtonGlow_Start(r, colorOrOptions, frequency, frameLevel)
 		end
 		f._legAlpha = nil
 		f._cdTimer = nil
-		f:SetScript("OnUpdate", bgUpdate)
 		f.animIn:Play()
 		if Masque and Masque.UpdateSpellAlert then
 			Masque:UpdateSpellAlert(r, f)
@@ -5817,6 +5817,7 @@ function lib.ButtonGlow_Start(r, colorOrOptions, frequency, frameLevel)
 	f:SetPoint("TOPLEFT", r, "TOPLEFT", -width * 0.2, height * 0.2)
 	f:SetPoint("BOTTOMRIGHT", r, "BOTTOMRIGHT", width * 0.2, -height * 0.2)
 	f.throttle = throttle
+	RegisterGlowUpdate(f, bgUpdate)
 end
 
 function lib.ButtonGlow_Stop(r, force)
