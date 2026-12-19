@@ -11,6 +11,7 @@
 	<Include file='Character/load_character_classic.xml'/>
 	<Script file='Nameplates/Nameplates.lua'/>
 	<Script file='Nameplates/Powerbar.lua'/>
+	<Script file='Nameplates/ClassificationBossIDs.lua'/>
 	<Script file='Nameplates/ClassificationIcons.lua'/>
 	<Script file='Nameplates/Height.lua'/>
 	<Script file='Nameplates/Models.lua'/>
