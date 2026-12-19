@@ -17,12 +17,8 @@ local CreateColor = _G.CreateColor
 local questLineColor1 = CreateColor(1, 1, 1, 1)
 local questLineColor2 = CreateColor(1, 1, 1, 1)
 local ScenarioObjectiveBlockBackground
-local wowheadbutton = CreateFrame("Button", "EltruismWowheadButton")
+local wowheadbutton
 local dontexpandanymorequests = 0
-if E.Modern then
-	ScenarioObjectiveBlockBackground = CreateFrame("Frame", "EltruismScenarioBlockBg")
-	S:HandleFrame(ScenarioObjectiveBlockBackground)
-end
 local format = _G.format
 local C_QuestLog = _G.C_QuestLog
 local C_Map = _G.C_Map
@@ -153,6 +149,9 @@ function ElvUI_EltreumUI:SkinQuests()
 
 	--create the button for wowhead
 	if E.db.ElvUI_EltreumUI.skins.questswowhead then
+		if not wowheadbutton then
+			wowheadbutton = CreateFrame("Button", "EltruismWowheadButton")
+		end
 		if E.Modern then
 			wowheadbutton:SetWidth(80)
 			wowheadbutton:SetHeight(20)
@@ -318,9 +317,7 @@ function ElvUI_EltreumUI:SkinQuests()
 				getquestid:RegisterEvent("QUEST_LOG_UPDATE")
 				getquestid:SetScript("OnEvent", function()
 					questID = QuestMapFrame_GetDetailQuestID()
-					if questID ~= nil then
-						questID = questID
-					elseif questID == nil then
+					if questID == nil then
 						questID = C_SuperTrack.GetSuperTrackedQuestID()
 					end
 				end)
@@ -356,7 +353,9 @@ function ElvUI_EltreumUI:SkinQuests()
 			wowheadbutton.EltruismHooked = true
 		end
 	else
-		wowheadbutton:Hide()
+		if wowheadbutton then
+			wowheadbutton:Hide()
+		end
 	end
 
 	if E.db.ElvUI_EltreumUI.skins.quests and E.private.skins.blizzard.objectiveTracker and E.private.skins.blizzard.enable then
@@ -996,6 +995,10 @@ function ElvUI_EltreumUI:SkinQuests()
 				end
 
 				local function positionScenarioObjectiveBlockBackground()
+					if not ScenarioObjectiveBlockBackground then
+						ScenarioObjectiveBlockBackground = CreateFrame("Frame", "EltruismScenarioBlockBg")
+						S:HandleFrame(ScenarioObjectiveBlockBackground)
+					end
 					if not ScenarioObjectiveBlockBackground.SizeSet then
 						ScenarioObjectiveBlockBackground:SetSize(243, 80)
 						ScenarioObjectiveBlockBackground.SizeSet = true
@@ -1135,7 +1138,7 @@ function ElvUI_EltreumUI:SkinQuests()
 											module.Header.EltruismStatusLine:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation, questLineColor1, questLineColor2)
 										end
 										module.Header.EltruismStatusLine:SetFrameLevel(1)
-										if E.db.ElvUI_EltreumUI.skins.questsettings.lineshadow and not ScenarioObjectiveBlockBackground.shadow and E.private.general.pixelPerfect and not E.db.ElvUI_EltreumUI.borders.universalborders then
+										if E.db.ElvUI_EltreumUI.skins.questsettings.lineshadow and not module.Header.EltruismStatusLine.shadow and E.private.general.pixelPerfect and not E.db.ElvUI_EltreumUI.borders.universalborders then
 											--module.Header.EltruismStatusLine:CreateBackdrop('Transparent')
 											ElvUI_EltreumUI:CreateFastShadow(module.Header.EltruismStatusLine, E.db.ElvUI_EltreumUI.skins.shadow.length)
 											module.Header.EltruismStatusLine.shadow:SetFrameStrata("LOW")
