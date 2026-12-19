@@ -276,6 +276,9 @@ function ElvUI_EltreumUI:PlayerUFEffects()
 			powerbareffectplayer = powerbareffectplayer or CreateFrame("PlayerModel", "EltruismPlayerPowerBarEffect")
 			ApplyPowerBarEffectSettings(powerbareffectplayer, powerbar, modelsDB, E.Modern and 0.4 or 0.8, playerAlpha, 0.785)
 		end
+		if modelsDB.unitframe or modelsDB.powerbar then
+			ElvUI_EltreumUI:UpdatePortraitModelAlphaFix()
+		end
 	end
 end
 

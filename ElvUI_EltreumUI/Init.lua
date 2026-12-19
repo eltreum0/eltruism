@@ -223,6 +223,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 		ElvUI_EltreumUI:BagProfessions() -- add profession buttons to bags
 		ElvUI_EltreumUI:PerformanceCVars(false,true) --set some cvars that reset on login
 		ElvUI_EltreumUI:InitializePortraits(true) --blinkii's mmediatag portraits
+		ElvUI_EltreumUI:UpdatePortraitDeathEvents()
 
 		--hardcore requires loading tags later so db is confirmed loaded
 		if not self.TagsLoaded then
@@ -251,6 +252,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 	ElvUI_EltreumUI:BattleRes() --bres count/cd
 	ElvUI_EltreumUI:NameplateRestedOverlaps() -- sets overlaps depending if rested/not
 	ElvUI_EltreumUI:PlayerUFEffects() -- model effect on player/target
+	ElvUI_EltreumUI:UpdatePortraitModelAlphaFix()
 	ElvUI_EltreumUI:ArenaQuest() --hides quests when in arena/bgs
 	ElvUI_EltreumUI:UpdateZoneQuests() --only show quests in current map
 	ElvUI_EltreumUI:AutoCombatLog() -- automatic combat logging inside instances + advanced log for warcraftlogs

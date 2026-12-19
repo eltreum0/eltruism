@@ -737,24 +737,14 @@ local partyUnits = {
 	party5 = true,
 }
 
-local unitdeath = CreateFrame("FRAME")
-unitdeath:RegisterEvent("PLAYER_DEAD")
-unitdeath:RegisterEvent("PLAYER_UNGHOST")
-unitdeath:RegisterEvent("PLAYER_ALIVE")
-unitdeath:RegisterEvent("PLAYER_TARGET_CHANGED")
-unitdeath:RegisterEvent("PLAYER_FOCUS_CHANGED")
-unitdeath:RegisterEvent("PARTY_MEMBER_DISABLE")
-unitdeath:RegisterEvent("PARTY_MEMBER_ENABLE")
-unitdeath:RegisterEvent("GROUP_ROSTER_UPDATE")
-unitdeath:RegisterUnitEvent("UNIT_FLAGS","player")
---unitdeath:RegisterEvent("UNIT_HEALTH")
+local unitdeath
 
 local function DelayedUpdatePlayerPortraitDead()
 	UpdateUnitPortraitDead(_G["ElvUF_Player"], "player", true)
 end
 
 local function DeathEventDispatch(_, event, unit)
-	if not E.private.unitframe.enable or not (E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.unitframes and E.db.ElvUI_EltreumUI.unitframes.portraitfix and E.db.ElvUI_EltreumUI.unitframes.portraitdead) then return end
+	if not E.private.unitframe.enable or not E.db.ElvUI_EltreumUI.unitframes.portraitfix or not E.db.ElvUI_EltreumUI.unitframes.portraitdead then return end
 
 	if event == "PLAYER_DEAD" or event == "PLAYER_UNGHOST" or event == "PLAYER_ALIVE" then
 		if _G["ElvUF_Player"] then
@@ -814,7 +804,25 @@ local function DeathEventDispatch(_, event, unit)
 	end
 end
 
-unitdeath:SetScript("OnEvent", DeathEventDispatch)
+function ElvUI_EltreumUI:UpdatePortraitDeathEvents()
+	if E.private.unitframe.enable and E.db.ElvUI_EltreumUI.unitframes.portraitfix and E.db.ElvUI_EltreumUI.unitframes.portraitdead then
+		if not unitdeath then
+			unitdeath = CreateFrame("FRAME")
+			unitdeath:SetScript("OnEvent", DeathEventDispatch)
+		end
+		unitdeath:RegisterEvent("PLAYER_DEAD")
+		unitdeath:RegisterEvent("PLAYER_UNGHOST")
+		unitdeath:RegisterEvent("PLAYER_ALIVE")
+		unitdeath:RegisterEvent("PLAYER_TARGET_CHANGED")
+		unitdeath:RegisterEvent("PLAYER_FOCUS_CHANGED")
+		unitdeath:RegisterEvent("PARTY_MEMBER_DISABLE")
+		unitdeath:RegisterEvent("PARTY_MEMBER_ENABLE")
+		unitdeath:RegisterEvent("GROUP_ROSTER_UPDATE")
+		unitdeath:RegisterUnitEvent("UNIT_FLAGS", "player")
+	elseif unitdeath then
+		unitdeath:UnregisterAllEvents()
+	end
+end
 
 --hoping this is a temporary fix and blizzard actually fixes models not inherithing the parent's alpha
 
@@ -888,19 +896,10 @@ local function PEWDelayCheck()
 	end
 end
 
---fix alpha on login
-local pewcheck = CreateFrame("FRAME")
-pewcheck:RegisterEvent("PLAYER_ENTERING_WORLD")
-pewcheck:SetScript("OnEvent",function()
-	if _G["ElvUF_Player"] and E.db.unitframe.units.player.fader.enable and E.db.unitframe.units.player.fader.minAlpha == 0 then
-		E:Delay(0, PEWDelayCheck)
-
-	end
-end)
-
 --flags changed fix
-local flagcheck = CreateFrame("FRAME")
-flagcheck:RegisterUnitEvent("PLAYER_FLAGS_CHANGED", "player") --model seems to update when flags are changed
+local flagcheck
+local fadeHooksAdded = false
+
 local function PlayerFlagUpdate()
 	local pAlpha = _G["ElvUF_Player"]:GetAlpha()
 	if ElvUI_EltreumUI:IsThisASafeSecret(pAlpha, true) and pAlpha == 0 then
@@ -925,7 +924,7 @@ local function PetFlagUpdate()
 	end
 end
 
-flagcheck:SetScript("OnEvent",function()
+local function FlagCheckOnEvent()
 	if ElvUI_EltreumUI:EncounterCheck() then return end
 	if _G["ElvUF_Player"] and E.db.unitframe.units.player.fader.enable and E.db.unitframe.units.player.fader.minAlpha == 0 then
 		E:Delay(0, PlayerFlagUpdate)
@@ -933,10 +932,9 @@ flagcheck:SetScript("OnEvent",function()
 	if _G["ElvUF_Pet"] and E.db.unitframe.units.pet.fader.enable and E.db.unitframe.units.pet.fader.minAlpha == 0 then
 		E:Delay(0, PetFlagUpdate)
 	end
-end)
+end
 
---hook if frame has smoothing
-if E.db.unitframe.units.player.fader.smooth > 0 then
+local function InstallPortraitFadeHooks()
 	hooksecurefunc(E, "UIFrameFadeIn", function(_, frame,_, _, endAlpha)
 		if not (_G["EltruismPlayerEffect"] or _G["EltruismPlayerPowerBarEffect"] or _G["EltruismPetEffect"] or _G["EltruismPetPowerBarEffect"]) then return end
 		if not frame or not endAlpha then return end
@@ -1029,4 +1027,33 @@ if E.db.unitframe.units.player.fader.smooth > 0 then
 			end
 		end
 	end)
+end
+
+function ElvUI_EltreumUI:UpdatePortraitModelAlphaFix()
+	local hasEffects = _G["EltruismPlayerEffect"] or _G["EltruismPlayerPowerBarEffect"] or _G["EltruismPetEffect"] or _G["EltruismPetPowerBarEffect"]
+	if not hasEffects then
+		if flagcheck then
+			flagcheck:UnregisterAllEvents()
+		end
+		return
+	end
+
+	local playerFader = E.db.unitframe.units.player.fader
+	local petFader = E.db.unitframe.units.pet.fader
+	if _G["ElvUF_Player"] and playerFader.enable and playerFader.minAlpha == 0 then
+		E:Delay(0, PEWDelayCheck)
+	end
+	if (playerFader.enable and playerFader.minAlpha == 0) or (petFader.enable and petFader.minAlpha == 0) then
+		if not flagcheck then
+			flagcheck = CreateFrame("FRAME")
+			flagcheck:SetScript("OnEvent", FlagCheckOnEvent)
+		end
+		flagcheck:RegisterUnitEvent("PLAYER_FLAGS_CHANGED", "player")
+	elseif flagcheck then
+		flagcheck:UnregisterAllEvents()
+	end
+	if not fadeHooksAdded and playerFader.smooth > 0 then
+		InstallPortraitFadeHooks()
+		fadeHooksAdded = true
+	end
 end
