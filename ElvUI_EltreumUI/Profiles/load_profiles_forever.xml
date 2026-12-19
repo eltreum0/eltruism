@@ -1,0 +1,4 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file='Questie.lua'/>
+	<Script file='WindTools.lua'/>
+</Ui>

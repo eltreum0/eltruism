@@ -1,0 +1,6 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file='FCT.lua'/>
+	<Script file='Gladdy.lua'/>
+	<Script file='NameplateSCT.lua'/>
+	<Script file='Questie.lua'/>
+</Ui>

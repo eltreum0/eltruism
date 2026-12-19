@@ -46,5 +46,8 @@ Modules\load_modules.xml [AllowLoadGameType standard]
 Modules\load_modules_Forever.xml [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Modules\load_modules_Classic.xml [AllowLoadGameType vanilla, tbc, wrath, mists]
 Profiles\load_profiles.xml
+Profiles\load_profiles_retail.xml [AllowLoadGameType standard]
+Profiles\load_profiles_forever.xml [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
+Profiles\load_profiles_classic.xml [AllowLoadGameType vanilla, tbc, wrath, mists]
 Layouts\load_layouts.xml
 Options\load_options.xml
