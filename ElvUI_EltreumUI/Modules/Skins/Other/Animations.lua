@@ -14,22 +14,27 @@ local GetPlayerAuraBySpellID = _G.C_UnitAuras and _G.C_UnitAuras.GetPlayerAuraBy
 local pairs = _G.pairs
 
 --Dark Souls Death, my first weakaura adapted
-local deathFrame = CreateFrame("FRAME", "EltruismDeathFrame", WorldFrame)
-deathFrame:SetParent(WorldFrame)
-deathFrame:Hide()
-local deathBg = deathFrame:CreateTexture()
-deathBg:SetAllPoints(deathFrame)
-
-local deathContent = CreateFrame("FRAME", nil, deathFrame)
-deathContent:SetAllPoints(deathFrame)
-local deathBanner = deathContent:CreateTexture()
-
-deathFrame.Text = deathContent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-deathFrame.scaler = deathFrame.Text:CreateAnimationGroup()
-
-local scaleOut = deathFrame.scaler:CreateAnimation("Scale")
-local moveOut = deathFrame.scaler:CreateAnimation("Translation")
+local deathFrame, deathBg, deathContent, deathBanner, scaleOut, moveOut
 local isAnimationPlaying = false
+
+local function EnsureDeathFrame()
+	if deathFrame then return end
+	deathFrame = CreateFrame("FRAME", "EltruismDeathFrame", WorldFrame)
+	deathFrame:SetParent(WorldFrame)
+	deathFrame:Hide()
+	deathBg = deathFrame:CreateTexture()
+	deathBg:SetAllPoints(deathFrame)
+
+	deathContent = CreateFrame("FRAME", nil, deathFrame)
+	deathContent:SetAllPoints(deathFrame)
+	deathBanner = deathContent:CreateTexture()
+
+	deathFrame.Text = deathContent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+	deathFrame.scaler = deathFrame.Text:CreateAnimationGroup()
+
+	scaleOut = deathFrame.scaler:CreateAnimation("Scale")
+	moveOut = deathFrame.scaler:CreateAnimation("Translation")
+end
 
 local IGNORED_SPELLS = {
 	[20711] = true, -- Spirit of Redemption
@@ -70,6 +75,7 @@ local function PlayDeathAnimation()
 	end
 
 	isAnimationPlaying = true
+	EnsureDeathFrame()
 
 	E:Delay(0.08, function()
 		if _G["ElvUF_Player"] and _G["ElvUF_Player"].Portrait3D then
@@ -219,9 +225,12 @@ function ElvUI_EltreumUI:PlayerDeathAnimation(preview)
 	end
 
 	if isActive then
+		EnsureDeathFrame()
 		deathFrame:RegisterEvent("PLAYER_DEAD")
 	else
-		deathFrame:UnregisterEvent("PLAYER_DEAD")
+		if deathFrame then
+			deathFrame:UnregisterEvent("PLAYER_DEAD")
+		end
 		return
 	end
 
