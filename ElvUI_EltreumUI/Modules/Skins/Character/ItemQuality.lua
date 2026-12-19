@@ -179,6 +179,14 @@ local function RunPlayerItemQuality()
 	end
 end
 
+local refreshplayer = CreateFrame("FRAME")
+
+local function RegisterItemQualityEvents()
+	refreshplayer:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+	refreshplayer:RegisterUnitEvent("UNIT_FLAGS", "player")
+	refreshplayer:RegisterEvent("SPELL_UPDATE_COOLDOWN")
+end
+
 --Player Item Quality Texture
 function ElvUI_EltreumUI:PlayerItemQuality(unit)
 	if not E.private.skins.blizzard.enable then return end
@@ -186,8 +194,13 @@ function ElvUI_EltreumUI:PlayerItemQuality(unit)
 	if ElvUI_EltreumUI:SLCheck('char') then return end
 
 	if not E.db.ElvUI_EltreumUI.skins.itemquality then
+		refreshplayer:UnregisterAllEvents()
 		HidePlayerItemQuality()
 		return
+	end
+
+	if CharacterFrame:IsShown() then
+		RegisterItemQualityEvents()
 	end
 
 	pendingUnit = unit
@@ -197,20 +210,17 @@ function ElvUI_EltreumUI:PlayerItemQuality(unit)
 	end
 end
 
-local refreshplayer = CreateFrame("FRAME")
-refreshplayer:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-refreshplayer:RegisterUnitEvent("UNIT_FLAGS", "player")
 refreshplayer:SetScript("OnEvent", function(_, event)
-	if CharacterFrame:IsShown() then
-		if event ~= "SPELL_UPDATE_COOLDOWN" or not InCombatLockdown() then
-			ElvUI_EltreumUI:PlayerItemQuality("player")
-		end
+	if event ~= "SPELL_UPDATE_COOLDOWN" or not InCombatLockdown() then
+		ElvUI_EltreumUI:PlayerItemQuality("player")
 	end
 end)
 CharacterFrame:HookScript("OnShow", function()
-	refreshplayer:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-	ElvUI_EltreumUI:PlayerItemQuality("player")
+	if E.db.ElvUI_EltreumUI.skins.itemquality then
+		RegisterItemQualityEvents()
+		ElvUI_EltreumUI:PlayerItemQuality("player")
+	end
 end)
 CharacterFrame:HookScript("OnHide", function()
-	refreshplayer:UnregisterEvent("SPELL_UPDATE_COOLDOWN")
+	refreshplayer:UnregisterAllEvents()
 end)
