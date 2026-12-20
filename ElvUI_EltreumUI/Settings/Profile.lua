@@ -467,6 +467,7 @@ P.ElvUI_EltreumUI = {
 			ring = 'Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Cursor\\ring3.tga',
 			size = '-1',
 			cooldown = false,
+			cooldownshadow = false,
 			cooldownsound = false,
 			cooldownfile = "! - Metal Gear Solid",
 			petcooldown = false,

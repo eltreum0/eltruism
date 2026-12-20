@@ -65,6 +65,7 @@ local EltruismCooldownDisplay
 local EltruismCooldownText
 local EltruismCooldownIcon
 local EltruismCooldownMask
+local EltruismCooldownShadow
 local EltruismNativeCooldown
 local CooldownEventFrame
 local EltruismCursorCooldownOnUpdate
@@ -87,6 +88,8 @@ local function EnsureCooldownFrames()
 	--EltruismCooldownMask:SetTexture([[Interface\CHARACTERFRAME\TempPortraitAlphaMask]], "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 	EltruismCooldownMask:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\circle_mask.TGA", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 	EltruismCooldownMask:SetAllPoints(EltruismCooldownFrame)
+	EltruismCooldownShadow = EltruismCooldownDisplay:CreateTexture("EltruismCooldownShadow", "BACKGROUND")
+	EltruismCooldownShadow:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\circle_shadow.tga")
 	EltruismCooldownFrame:Hide()
 
 	--native cooldown widget for secret-value countdown numbers and completion events
@@ -207,6 +210,11 @@ local function triggerSecretReady()
 	lastSecretCheck = 0
 end
 
+function ElvUI_EltreumUI:UpdateCooldownShadow()
+	if not EltruismCooldownShadow then return end
+	EltruismCooldownShadow:SetShown(E.db.ElvUI_EltreumUI.cursors.cursor.cooldownshadow)
+end
+
 function ElvUI_EltreumUI:CooldownEnable()
 	EnsureCooldownFrames()
 	if not EltruismNativeCooldown.eltruismDoneHooked then
@@ -237,6 +245,10 @@ function ElvUI_EltreumUI:CooldownEnable()
 	EltruismCooldownIcon:ClearAllPoints()
 	EltruismCooldownIcon:SetPoint("CENTER")
 	EltruismCooldownIcon:SetSize(cooldownsize + 2, cooldownsize + 2)
+	EltruismCooldownShadow:ClearAllPoints()
+	EltruismCooldownShadow:SetPoint("CENTER")
+	EltruismCooldownShadow:SetSize(cooldownsize + 2, cooldownsize + 2)
+	EltruismCooldownShadow:SetShown(E.db.ElvUI_EltreumUI.cursors.cursor.cooldownshadow)
 	if not ElvUI_EltreumUI:IsHooked("UseAction", "checkActionCooldown") then
 		ElvUI_EltreumUI:SecureHook("UseAction", "checkActionCooldown") --this enables tracking actions that are not macros
 	end
@@ -337,6 +349,7 @@ EltruismCursorCooldownOnUpdate = function(_, elapsed)
 				EltruismCooldownDisplay:SetAlpha(1)
 				EltruismCooldownText:SetText(nil)
 				EltruismCooldownIcon:SetTexture(nil)
+				EltruismCooldownFrame:Hide()
 				ElvUI_EltreumUI:updateCooldown()
 				return
 			end
@@ -410,6 +423,7 @@ EltruismCursorCooldownOnUpdate = function(_, elapsed)
 			end
 			EltruismCooldownText:SetText(nil)
 			EltruismCooldownIcon:SetTexture(nil)
+			EltruismCooldownFrame:Hide()
 			ElvUI_EltreumUI:updateCooldown() -- check lastType, lastID
 			return
 		elseif not endStamp or now >= endStamp then
