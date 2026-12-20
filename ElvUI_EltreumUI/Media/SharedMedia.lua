@@ -90,6 +90,7 @@ LSM:Register("statusbar", "Eltreum-Fade", [[Interface\Addons\ElvUI_EltreumUI\Med
 LSM:Register("statusbar", "Eltreum-Fade2", [[Interface\Addons\ElvUI_EltreumUI\Media\Statusbar\EltreumFade2.tga]])
 LSM:Register("statusbar", "Eltreum-Fade3", [[Interface\Addons\ElvUI_EltreumUI\Media\Statusbar\EltreumFade3.tga]])
 LSM:Register("statusbar", "Eltreum-Transparent", [[Interface\Addons\ElvUI_EltreumUI\Media\Statusbar\Eltreum-Transparent.tga]])
+LSM:Register("statusbar", "Eltreum-Diagonal", [[Interface\Addons\ElvUI_EltreumUI\Media\Statusbar\Eltreum-Diagonal.tga]])
 
 --from dragonflight/10.0
 LSM:Register("statusbar", "Dragonflight01", [[Interface\Addons\ElvUI_EltreumUI\Media\Statusbar\Dragonflight01.tga]])
@@ -227,6 +228,8 @@ LSM:Register("border", "RenaitreFade11blk", [[Interface\Addons\ElvUI_EltreumUI\M
 LSM:Register("border", "RenaitreFade11x", [[Interface\Addons\ElvUI_EltreumUI\Media\border\RenaitreFade11x.tga]])
 LSM:Register("border", "RenaitreFade11xblk", [[Interface\Addons\ElvUI_EltreumUI\Media\border\RenaitreFade11xblk.tga]])
 LSM:Register("border", "BlizzAB", [[Interface\Addons\ElvUI_EltreumUI\Media\border\BlizzAB.tga]])
+LSM:Register("border", "Eltreum-Border-Glow-Overlay", [[Interface\Addons\ElvUI_EltreumUI\Media\border\border-glow-overlay.tga]])
+LSM:Register("border", "Eltreum-Border-Rounded-Small", [[Interface\Addons\ElvUI_EltreumUI\Media\border\rounded-border-small.tga]])
 
 -- Background
 LSM:Register("background", "Eltreum-Tile01", [[Interface\Addons\ElvUI_EltreumUI\Media\Textures\FrameBG\framebg1.tga]])
@@ -271,5 +274,24 @@ if IsAddOnLoaded("Details") then
 	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\details-ugg-bw.tga", ElvUI_EltreumUI.Name.." UGG B&W", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\details-ugg-bw.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
 	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\eltruism-symbols.tga", ElvUI_EltreumUI.Name.." Symbols", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\eltruism-symbols.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
 	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\spec_icons_eltruism.tga", ElvUI_EltreumUI.Name.." Spec Icons", true, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\spec_icons_eltruism.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_border.tga", ElvUI_EltreumUI.Name.." mMT HD", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_border.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_classcolored_border.tga", ElvUI_EltreumUI.Name.." mMT HD Black", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_classcolored_border.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_black.tga", ElvUI_EltreumUI.Name.." mMT HD Black BG", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_black.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_border.tga", ElvUI_EltreumUI.Name.." mMT HD Border", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_border.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_class.tga", ElvUI_EltreumUI.Name.." mMT HD Class", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_class.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_round.tga", ElvUI_EltreumUI.Name.." mMT HD Round", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_round.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent.tga", ElvUI_EltreumUI.Name.." mMT Transp. A", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_shadow.tga", ElvUI_EltreumUI.Name.." mMT Transp. B", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_shadow.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_colorboost.tga", ElvUI_EltreumUI.Name.." mMT Transp. C", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_colorboost.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_colorboost_shadow.tga", ElvUI_EltreumUI.Name.." mMT Transp. D", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_colorboost_shadow.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline.tga", ElvUI_EltreumUI.Name.." mMT Outline A", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_shadow.tga", ElvUI_EltreumUI.Name.." mMT Outline B", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_shadow.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_colorboost.tga", ElvUI_EltreumUI.Name.." mMT Outline C", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_colorboost.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_shadow_colorboost.tga", ElvUI_EltreumUI.Name.." mMT Outline D", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_shadow_colorboost.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple.tga", ElvUI_EltreumUI.Name.." mMT Simple", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_border.tga", ElvUI_EltreumUI.Name.." mMT Simple Border", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_border.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_class.tga", ElvUI_EltreumUI.Name.." mMT Simple Class", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_class.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_trans.tga", ElvUI_EltreumUI.Name.." mMT Simple Transp.", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_trans.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
+	_G.Details:AddCustomIconSet("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_class_bg.tga", ElvUI_EltreumUI.Name.." mMT Simple Class BG", false, "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_class_bg.tga", detailsTexCoords, detailsIconSize, detailsIconColor)
 end
 

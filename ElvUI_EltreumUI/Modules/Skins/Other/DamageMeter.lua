@@ -316,6 +316,101 @@ do
 			["isSpec"] = false,
 			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\eltruism-symbols",
 		},
+		["mMTHD"] = {
+			["DisplayName"] = "mMT HD",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_border",
+		},
+		["mMTHDBlack"] = {
+			["DisplayName"] = "mMT HD Black",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_classcolored_border",
+		},
+		["mMTHDBlackBG"] = {
+			["DisplayName"] = "mMT HD Black BG",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_black",
+		},
+		["mMTHDBorder"] = {
+			["DisplayName"] = "mMT HD Border",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_border",
+		},
+		["mMTHDClass"] = {
+			["DisplayName"] = "mMT HD Class",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_class",
+		},
+		["mMTHDRound"] = {
+			["DisplayName"] = "mMT HD Round",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_hd_round",
+		},
+		["mMTTranspA"] = {
+			["DisplayName"] = "mMT Transp. A",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent",
+		},
+		["mMTTranspB"] = {
+			["DisplayName"] = "mMT Transp. B",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_shadow",
+		},
+		["mMTTranspC"] = {
+			["DisplayName"] = "mMT Transp. C",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_colorboost",
+		},
+		["mMTTranspD"] = {
+			["DisplayName"] = "mMT Transp. D",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_colorboost_shadow",
+		},
+		["mMTOutlineA"] = {
+			["DisplayName"] = "mMT Outline A",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline",
+		},
+		["mMTOutlineB"] = {
+			["DisplayName"] = "mMT Outline B",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_shadow",
+		},
+		["mMTOutlineC"] = {
+			["DisplayName"] = "mMT Outline C",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_colorboost",
+		},
+		["mMTOutlineD"] = {
+			["DisplayName"] = "mMT Outline D",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_transparent_outline_shadow_colorboost",
+		},
+		["mMTSimple"] = {
+			["DisplayName"] = "mMT Simple",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple",
+		},
+		["mMTSimpleBorder"] = {
+			["DisplayName"] = "mMT Simple Border",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_border",
+		},
+		["mMTSimpleClass"] = {
+			["DisplayName"] = "mMT Simple Class",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_class",
+		},
+		["mMTSimpleTransp"] = {
+			["DisplayName"] = "mMT Simple Transp.",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_trans",
+		},
+		["mMTSimpleClassBG"] = {
+			["DisplayName"] = "mMT Simple Class BG",
+			["isSpec"] = false,
+			["path"] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Details\\mmt\\mmt_simple_class_bg",
+		},
 		--[[["EltruismSpec"] = {
 			["DisplayName"] = ElvUI_EltreumUI.Name.." Spec",
 			["isSpec"] = true,
