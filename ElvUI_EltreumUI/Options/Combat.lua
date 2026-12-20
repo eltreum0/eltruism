@@ -192,4 +192,5 @@ function ElvUI_EltreumUI:CombatMusicOptions()
 	ElvUI_EltreumUI.Options.args.combat.args.holdtocast.args.diagnostics = E.Libs.ACH:Execute(L["Diagnostics"], L["Prints Hold to Cast status and keybind diagnostics to chat"], 8, function()
 		ElvUI_EltreumUI:HoldToCastDiagnostics()
 	end)
+	ElvUI_EltreumUI.Options.args.combat.args.holdtocast.args.startattacknote = E.Libs.ACH:Description("\n" .. L["Note: Macros using /startattack cannot be converted and will not repeat with Hold to Cast (Blizzard restriction). Keep /startattack on a tap opener macro and use direct spells for held casts."], 9, "medium", nil, nil, nil, nil, "full", not E.Forever)
 end

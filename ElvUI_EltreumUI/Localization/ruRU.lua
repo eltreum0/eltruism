@@ -1865,3 +1865,4 @@ L["Hide Main Hand Swing Timer"] = "Скрыть таймер правой рук
 L["Hides the Blizzard Main Hand Swing Timer when no swing timer is active"] = "Скрывает таймер правой руки Blizzard, когда таймер не активен"
 L["Hide Off Hand Swing Timer"] = "Скрыть таймер левой руки"
 L["Hides the Blizzard Off Hand Swing Timer when no swing timer is active"] = "Скрывает таймер левой руки Blizzard, когда таймер не активен"
+L["Note: Macros using /startattack cannot be converted and will not repeat with Hold to Cast (Blizzard restriction). Keep /startattack on a tap opener macro and use direct spells for held casts."] = "Примечание: Макросы с /startattack не могут быть преобразованы и не будут повторяться при использовании «Удержания для применения» (ограничение Blizzard). Оставьте /startattack в макросе для первого нажатия, а для удержания используйте прямые заклинания."

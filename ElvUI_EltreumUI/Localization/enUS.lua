@@ -1864,3 +1864,4 @@ L["Hide Main Hand Swing Timer"] = true
 L["Hides the Blizzard Main Hand Swing Timer when no swing timer is active"] = true
 L["Hide Off Hand Swing Timer"] = true
 L["Hides the Blizzard Off Hand Swing Timer when no swing timer is active"] = true
+L["Note: Macros using /startattack cannot be converted and will not repeat with Hold to Cast (Blizzard restriction). Keep /startattack on a tap opener macro and use direct spells for held casts."] = true
