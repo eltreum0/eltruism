@@ -419,7 +419,7 @@ function ElvUI_EltreumUI:LoadIconTags()
 		end
 		return ElvUI_EltreumUI:GetClassIcons("UGG",englishClass,false,"64")
 	end)
-	E:AddTagInfo("eltruism:classIcon:ugg", tagCategory, [[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\ClassSymbols\]]..myClassFormatted..[[UGG:0:0:0:0|t ]].."Shows U.GG Class Icons")
+	E:AddTagInfo("eltruism:classIcon:ugg", tagCategory, [[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Classes\32\]]..myClassFormatted..[[UGG:0:0:0:0|t ]].."Shows U.GG Class Icons")
 
 	--U.GG class icons, but black and white instead
 	E:AddTag("eltruism:classIcon:uggbw", "UNIT_NAME_UPDATE", function(unit)
@@ -431,7 +431,7 @@ function ElvUI_EltreumUI:LoadIconTags()
 		end
 		return ElvUI_EltreumUI:GetClassIcons("UGGGREY",englishClass,false,"64")
 	end)
-	E:AddTagInfo("eltruism:classIcon:uggbw", tagCategory, [[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\ClassSymbols\]]..myClassFormatted..[[UGG:0:0:0:0|t ]].."Shows U.GG Class Icons, but in greyscale")
+	E:AddTagInfo("eltruism:classIcon:uggbw", tagCategory, [[|TInterface\AddOns\ElvUI_EltreumUI\Media\Textures\Classes\32\]]..myClassFormatted..[[UGGBW:0:0:0:0|t ]].."Shows U.GG Class Icons, but in greyscale")
 
 	-- Releaf Logo
 	E:AddTag("releaf", "UNIT_NAME_UPDATE", function()
