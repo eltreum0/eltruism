@@ -34,7 +34,6 @@ local function IsUnitDeadHelper(unit)
 	if canaccessvalue(health) and health <= 0 then return true end
 	return false
 end
-ElvUI_EltreumUI.IsUnitDeadHelper = IsUnitDeadHelper
 
 local function UpdateUnitPortraitDead(frame, unit, force)
 	if not frame or not E.db.ElvUI_EltreumUI.unitframes.portraitdead then return end

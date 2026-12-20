@@ -450,5 +450,4 @@ function ElvUI_EltreumUI:GradientNameplatesHooks()
 		end
 	end
 end
-ElvUI_EltreumUI.GraidnetNameplatesHooks = ElvUI_EltreumUI.GradientNameplatesHooks
 

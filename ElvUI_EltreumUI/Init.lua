@@ -46,7 +46,6 @@ else
 	ElvUI_EltreumUI.Version = stringgsub(rawVersion, "^v", "")
 	ElvUI_EltreumUI.DevRelease = false
 end
-ElvUI_EltreumUI.Config = {}
 --ElvUI_EltreumUI.Name = '|cff82B4ffEltruism|r'
 ElvUI_EltreumUI.Name = E:TextGradient("Eltruism", 0.50, 0.70, 1, 0.67, 0.95, 1)
 ElvUI_EltreumUI.Spec = 0

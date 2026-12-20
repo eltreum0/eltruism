@@ -298,8 +298,6 @@ P.ElvUI_EltreumUI = {
 		screenvignettealpha = 1,
 		blizzframes = {
 			hideerrorframe = false,
-			raidbossframe = true,
-			raidbossframefontsize = 14,
 			hidealert = false,
 			hidezone = false,
 			hideboss = false,
@@ -510,7 +508,6 @@ P.ElvUI_EltreumUI = {
 			ClassBorderNameplate = false,
 			nameplatetexture = false,
 			classbarautohide = false,
-			targetclasstexture = false,
 			enableHealthHeight = false,
 			outofcombatHeight = 4,
 			incombatHeight = 14,
@@ -582,9 +579,6 @@ P.ElvUI_EltreumUI = {
 			customrare = "",
 			customrareelite = "",
 		},
-		disableFriendlyClick = false,
-		customizeFriendlySize = false,
-		customizeFriendlySizeX = 100,
 		backdrop = {
 			BDmodifications = false,
 			backdrophidden = false,
@@ -1056,9 +1050,6 @@ P.ElvUI_EltreumUI = {
 		totembar = true,
 		totemxborder = 51,
 		totemyborder = 51,
-		totemedgesize = 13,
-		totemstrata = "LOW",
-		totemlevel = 3,
 
 		stanceborders = true,
 		stancexborder = 49,
@@ -1601,7 +1592,6 @@ P.ElvUI_EltreumUI = {
 				boss = "a",
 			},
 			player = {
-				flipe = false,
 				cast = false,
 				enable = true,
 				texture = "drop",
@@ -1615,7 +1605,6 @@ P.ElvUI_EltreumUI = {
 				level = 20,
 			},
 			pet = {
-				flipe = false,
 				enable = false,
 				texture = "drop",
 				mirror = false,
@@ -1628,7 +1617,6 @@ P.ElvUI_EltreumUI = {
 				level = 20,
 			},
 			target = {
-				flipe = false,
 				cast = false,
 				enable = true,
 				texture = "drop",
@@ -1643,7 +1631,6 @@ P.ElvUI_EltreumUI = {
 				level = 20,
 			},
 			targettarget = {
-				flipe = false,
 				enable = true,
 				texture = "drop",
 				extraEnable = true,
@@ -1657,7 +1644,6 @@ P.ElvUI_EltreumUI = {
 				level = 20,
 			},
 			focus = {
-				flipe = false,
 				cast = false,
 				enable = false,
 				texture = "drop",
@@ -1672,7 +1658,6 @@ P.ElvUI_EltreumUI = {
 				level = 20,
 			},
 			party = {
-				flipe = false,
 				cast = false,
 				enable = true,
 				texture = "drop",
@@ -1686,7 +1671,6 @@ P.ElvUI_EltreumUI = {
 				level = 20,
 			},
 			boss = {
-				flipe = false,
 				cast = false,
 				enable = false,
 				texture = "drop",
@@ -1700,7 +1684,6 @@ P.ElvUI_EltreumUI = {
 				level = 20,
 			},
 			arena = {
-				flipe = false,
 				cast = false,
 				enable = false,
 				texture = "drop",
@@ -1962,10 +1945,6 @@ P.ElvUI_EltreumUI = {
 			nporientation = "VERTICAL",
 			npcustomcolor = false,
 
-			stylefilterr = -0.4,
-			stylefilterg = -0.4,
-			stylefilterb = -0.4,
-
 			goodthreatR1 = 0.278,
 			goodthreatR2 = 0.952,
 			goodthreatG1 = 1,
@@ -2200,7 +2179,6 @@ P.ElvUI_EltreumUI = {
 
 	otherstuff = {
 		eltruismroleicons = false,
-		eltruismroleiconscustom = false,
 		eltruismroleiconscustomtank = "",
 		eltruismroleiconscustomhealer = "",
 		eltruismroleiconscustomdps = "",

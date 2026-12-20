@@ -40,22 +40,6 @@ local reactionToGradient = {
 	[8] = "NPCFRIENDLY",
 }
 
-local function IsUnitDeadHelper(unit)
-	if not unit or not UnitExists(unit) then return false end
-	local feign = UnitIsFeignDeath(unit)
-	if E:NotSecretValue(feign) and feign then return false end
-	local dead = UnitIsDead(unit)
-	if E:NotSecretValue(dead) and dead then return true end
-	local ghost = UnitIsGhost(unit)
-	if E:NotSecretValue(ghost) and ghost then return true end
-	local deadOrGhost = UnitIsDeadOrGhost(unit)
-	if E:NotSecretValue(deadOrGhost) and deadOrGhost then return true end
-	local health = UnitHealth(unit)
-	if health and E:NotSecretValue(health) and health <= 0 then return true end
-	return false
-end
-ElvUI_EltreumUI.IsUnitDeadHelper = IsUnitDeadHelper
-
 function ElvUI_EltreumUI:UpdateCachedHealthTagTextures()
 	if E.db and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.otherstuff then
 		local hpicons = E.db.ElvUI_EltreumUI.otherstuff

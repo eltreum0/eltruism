@@ -175,12 +175,6 @@ local function ApplyAuraShadowInternal(button, button2)
 	end
 end
 
-function ElvUI_EltreumUI:AuraShadows(button, button2) --button can be container or the bar, so check for the second arg, which then will be the bar itself
-	if isMasqueLoaded then return end
-	if not button then return end
-	ApplyAuraShadowInternal(button, button2)
-end
-
 if not isMasqueLoaded then
 	if E.Modern then
 		function ElvUI_EltreumUI:Auras_UpdateButton(_, container, button)
