@@ -28,7 +28,7 @@ local rareDrop = {
 
 local rarePure = {
 	a = "pure\\pure_rare1",
-	b = "circle\\circle_rare4",
+	b = "pure\\pure_rare2",
 	c = "pure\\pure_rare3",
 	d = "drop\\drop_rare2",
 	e = "drop\\drop_rare3",
