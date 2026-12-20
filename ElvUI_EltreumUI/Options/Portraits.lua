@@ -157,16 +157,6 @@ local function BuildIconStylesTable()
 	for iconStyle, value in pairs(ElvUI_EltreumUI.ClassIcons.mMT) do
 		ClassIconStyle[iconStyle] = value.name
 	end
-
-	for iconStyle, value in pairs(ElvUI_EltreumUI.ClassIcons.Custom) do
-		ClassIconStyle[iconStyle] = value.name
-	end
-end
-
-local function BuildCustomTexturesTable()
-	for textureStyle, value in pairs(ElvUI_EltreumUI.Media.CustomPortraits) do
-		form[textureStyle] = value.name
-	end
 end
 
 -- Eltruism portrait options, using code from mmediatag with authorization from Blinkii
@@ -429,7 +419,6 @@ function ElvUI_EltreumUI:PortraitOptions()
 	local sizeString = ":16:16:0:0:64:64:4:60:4:60"
 
 	BuildIconStylesTable()
-	BuildCustomTexturesTable()
 
 	ElvUI_EltreumUI.Options.args.unitframes.args.portraits.args.portraitmmt = E.Libs.ACH:Group("|CFF6559F1m|r|CFF7A4DEFM|r|CFF8845ECe|r|CFFA037E9d|r|CFFA435E8i|r|CFFB32DE6a|r|CFFBC26E5T|r|CFFCB1EE3a|r|CFFDD14E0g|r", nil, 2, "tab", nil, nil, function() return E.db.ElvUI_EltreumUI.unitframes.portrait.enable end)
 	local Args = ElvUI_EltreumUI.Options.args.unitframes.args.portraits.args.portraitmmt.args

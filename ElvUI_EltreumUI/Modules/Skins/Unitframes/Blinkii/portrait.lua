@@ -28,7 +28,6 @@ local wipe = _G.wipe
 
 ElvUI_EltreumUI.Portraits = {}
 local module = ElvUI_EltreumUI.Portraits
-if not module then return end
 
 local colors = {}
 local isTrilinear = true
@@ -40,7 +39,6 @@ local bg_textures = {
 	[3] = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\bg_3.tga",
 	[4] = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\bg_4.tga",
 	[5] = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\bg_5.tga",
-	empty = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\empty.tga",
 	unknown = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Portrait\\Blinkii\\unknown.tga",
 }
 
@@ -187,7 +185,7 @@ local function SetPortraits(frame, unit, mirror)
 		end
 
 		local style = E.db.ElvUI_EltreumUI.unitframes.portraits.general.classiconstyle
-		local classIcons = ElvUI_EltreumUI.ClassIcons.mMT[style] or ElvUI_EltreumUI.ClassIcons.Custom[style]
+		local classIcons = ElvUI_EltreumUI.ClassIcons.mMT[style]
 
 		if not classIcons then
 			SetPortraitTexture(frame.portrait, unit, true)
@@ -390,7 +388,7 @@ local function UpdatePortrait(portraitFrame, force)
 		UpdateTexture(portraitFrame, "innerShadow", texture, 2, E.db.ElvUI_EltreumUI.unitframes.portraits.shadow.innerColor)
 		portraitFrame.innerShadow:Show()
 	elseif portraitFrame.innerShadow then
-		portraitFrame.innerShadow:Show()
+		portraitFrame.innerShadow:Hide()
 	end
 
 	-- Portrait Border
@@ -716,7 +714,6 @@ local function UnitEvent(self, event)
 		UpdatePortraitTexture(self, unit)
 	elseif self.isCasting or castStarted[event] then
 		if self.settings.cast or self.isCasting then
-			self.empowering = (event == "UNIT_SPELLCAST_EMPOWER_START")
 			self.isCasting = true
 
 			AddCastIcon(self)
@@ -999,6 +996,4 @@ function ElvUI_EltreumUI:InitializePortraits(force)
 			if type(unitPortrait) == "table" and unitPortrait.portrait then RemovePortrait(unitPortrait) end
 		end
 	end
-
-	module.loaded = E.db.ElvUI_EltreumUI.unitframes.portraits.general.enable
 end

@@ -127,38 +127,6 @@ function ElvUI_EltreumUI:GetTextures(style)
 			border = E.db.ElvUI_EltreumUI.unitframes.portraits.custom.bossborder,
 			shadow = E.db.ElvUI_EltreumUI.unitframes.portraits.custom.bossshadow,
 		}
-	elseif ElvUI_EltreumUI.Media.CustomPortraits[style] then
-		tmp_db.texture = ElvUI_EltreumUI.Media.CustomPortraits[style].texture
-		tmp_db.border = ElvUI_EltreumUI.Media.CustomPortraits[style].border
-		tmp_db.shadow = ElvUI_EltreumUI.Media.CustomPortraits[style].shadow
-		tmp_db.inner = ElvUI_EltreumUI.Media.CustomPortraits[style].inner
-
-		if ElvUI_EltreumUI.Media.CustomPortraits[style].maskb then
-			tmp_db.extraMask = true
-			tmp_db.mask = {
-				a = ElvUI_EltreumUI.Media.CustomPortraits[style].mask,
-				b = ElvUI_EltreumUI.Media.CustomPortraits[style].maskb ~= "" and E.db.ElvUI_EltreumUI.unitframes.portraits.custom.maskb or E.db.ElvUI_EltreumUI.unitframes.portraits.custom.mask,
-			}
-		else
-			tmp_db.extraMask = false
-			tmp_db.mask = ElvUI_EltreumUI.Media.CustomPortraits[style].mask
-		end
-
-		tmp_db.rare = {
-			texture = ElvUI_EltreumUI.Media.CustomPortraits[style].rare,
-			border = ElvUI_EltreumUI.Media.CustomPortraits[style].rareborder,
-			shadow = ElvUI_EltreumUI.Media.CustomPortraits[style].rareshadow,
-		}
-		tmp_db.elite = {
-			texture = ElvUI_EltreumUI.Media.CustomPortraits[style].elite,
-			border = ElvUI_EltreumUI.Media.CustomPortraits[style].eliteborder,
-			shadow = ElvUI_EltreumUI.Media.CustomPortraits[style].eliteshadow,
-		}
-		tmp_db.boss = {
-			texture = ElvUI_EltreumUI.Media.CustomPortraits[style].boss,
-			border = ElvUI_EltreumUI.Media.CustomPortraits[style].bossborder,
-			shadow = ElvUI_EltreumUI.Media.CustomPortraits[style].bossshadow,
-		}
 	else
 		OldSytleCheck()
 

@@ -1,111 +1,69 @@
-local L = ElvUI_EltreumUI.L
 local _G = _G
-local type = _G.type
 
-ElvUI_EltreumUI.Media = {}
-ElvUI_EltreumUI.Media.CustomPortraits = {}
 ElvUI_EltreumUI.ClassIcons = {}
 ElvUI_EltreumUI.ClassIcons.mMT = {}
-ElvUI_EltreumUI.ClassIcons.Custom = {}
 ElvUI_EltreumUI.ClassIcons.data = {
 	WARRIOR = {
-		texString = "0:128:0:128",
 		texCoords = { 0, 0, 0, 0.125, 0.125, 0, 0.125, 0.125 },
 	},
 	MAGE = {
-		texString = "128:256:0:128",
 		texCoords = { 0.125, 0, 0.125, 0.125, 0.25, 0, 0.25, 0.125 },
 	},
 	ROGUE = {
-		texString = "256:384:0:128",
 		texCoords = { 0.25, 0, 0.25, 0.125, 0.375, 0, 0.375, 0.125 },
 	},
 	DRUID = {
-		texString = "384:512:0:128",
 		texCoords = { 0.375, 0, 0.375, 0.125, 0.5, 0, 0.5, 0.125 },
 	},
 	EVOKER = {
-		texString = "512:640:0:128",
 		texCoords = { 0.5, 0, 0.5, 0.125, 0.625, 0, 0.625, 0.125 },
 	},
 	HUNTER = {
-		texString = "0:128:128:256",
 		texCoords = { 0, 0.125, 0, 0.25, 0.125, 0.125, 0.125, 0.25 },
 	},
 	SHAMAN = {
-		texString = "128:256:128:256",
 		texCoords = { 0.125, 0.125, 0.125, 0.25, 0.25, 0.125, 0.25, 0.25 },
 	},
 	PRIEST = {
-		texString = "256:384:128:256",
 		texCoords = { 0.25, 0.125, 0.25, 0.25, 0.375, 0.125, 0.375, 0.25 },
 	},
 	WARLOCK = {
-		texString = "384:512:128:256",
 		texCoords = { 0.375, 0.125, 0.375, 0.25, 0.5, 0.125, 0.5, 0.25 },
 	},
 	PALADIN = {
-		texString = "0:128:256:384",
 		texCoords = { 0, 0.25, 0, 0.375, 0.125, 0.25, 0.125, 0.375 },
 	},
 	DEATHKNIGHT = {
-		texString = "128:256:256:384",
 		texCoords = { 0.125, 0.25, 0.125, 0.375, 0.25, 0.25, 0.25, 0.375 },
 	},
 	MONK = {
-		texString = "256:384:256:384",
 		texCoords = { 0.25, 0.25, 0.25, 0.375, 0.375, 0.25, 0.375, 0.375 },
 	},
 	DEMONHUNTER = {
-		texString = "384:512:256:384",
 		texCoords = { 0.375, 0.25, 0.375, 0.375, 0.5, 0.25, 0.5, 0.375 },
 	},
 }
 
 local path = "Interface\\Addons\\ElvUI_EltreumUI\\Media\\Details\\mmt\\"
 
--- style = texture style, textur = path to the texture, table with texture coords for each class, name = optional name to show in dropdown menu
-function ElvUI_EltreumUI:AddClassIcons(style, texture, texCoords, name)
-	if not (style and texture and texCoords) then
-		ElvUI_EltreumUI:Print("|CFFEA1818Error|r: "..L["Could not add the texture."])
-		return false, "missingArgs"
-	end
-
-	local icon = {
-		name = name or style,
-		texture = texture,
-	}
-
-	if texCoords ~= "default" then
-		if type(texCoords) ~= "table" then
-			ElvUI_EltreumUI:Print("|CFFEA1818Error|r: "..L["The texture coordinates must be passed as a table."])
-			return false, "invalidCoords"
-		end
-		icon.texCoords = texCoords
-	end
-
-	if not ElvUI_EltreumUI.ClassIcons.mMT[style] then
-		ElvUI_EltreumUI.ClassIcons.mMT[style] = icon
-		return true
-	else
-		ElvUI_EltreumUI:Print("|CFFEA1818Error|r: "..L["The style already exists."])
-		return false, "duplicate"
-	end
-end
-
-local function AddClassIcons(style, texture, name)
+local function AddClassIcons(style, texture, name, texCoords)
 	if not (style and texture) then return end
 
 	ElvUI_EltreumUI.ClassIcons.mMT[style] = {
 		name = name or style,
 		texture = texture,
+		texCoords = texCoords,
 	}
 end
 
-ElvUI_EltreumUI:AddClassIcons("BLIZZARD", "Interface\\WorldStateFrame\\Icons-Classes", _G.CLASS_ICON_TCOORDS, "Blizzard")
+AddClassIcons("BLIZZARD", "Interface\\WorldStateFrame\\Icons-Classes", "Blizzard", _G.CLASS_ICON_TCOORDS)
 
 AddClassIcons("mmt_hd", path .. "mmt_border.tga", "mMT HD")
 AddClassIcons("mmt_hd_black", path .. "mmt_classcolored_border.tga", "mMT HD Black")
+AddClassIcons("mmt_hd_black_bg", path .. "mmt_hd_black.tga", "mMT HD Black BG")
+AddClassIcons("mmt_hd_border", path .. "mmt_hd_border.tga", "mMT HD Border")
+AddClassIcons("mmt_hd_class", path .. "mmt_hd_class.tga", "mMT HD Class")
+AddClassIcons("mmt_hd_round", path .. "mmt_hd_round.tga", "mMT HD Round")
 
 AddClassIcons("mmt_transparent", path .. "mmt_transparent.tga", "mMT Transp. A")
 AddClassIcons("mmt_transparent_shadow", path .. "mmt_transparent_shadow.tga", "mMT Transp. B")
