@@ -30,7 +30,9 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["general"]["guildBank"]["countFontOutline"] = fontStyle
 	E.db["general"]["guildBank"]["itemLevelFontOutline"] = fontStyle
 	E.db["general"]["queueStatus"]["fontOutline"] = fontStyle
-	E.db["general"]["totems"]["fontOutline"] = fontStyle
+	E.db["general"]["cooldownManager"]["nameFontOutline"] = fontStyle
+	E.db["general"]["cooldownManager"]["durationFontOutline"] = fontStyle
+	E.db["general"]["cooldownManager"]["countFontOutline"] = fontStyle
 	E.db["general"]["itemLevel"]["totalLevelFontOutline"] = fontStyle
 
 	-- Cooldown
@@ -38,6 +40,7 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	--E.db["WeakAuras"]["cooldown"]["fonts"]["fontOutline"] = fontStyle
 	E.db["cooldown"]["actionbar"]["fontOutline"] = fontStyle
 	E.db["cooldown"]["aurabars"]["fontOutline"] = fontStyle
+	E.db["cooldown"]["auraindicator"]["fontOutline"] = fontStyle
 	E.db["cooldown"]["auras"]["fontOutline"] = fontStyle
 	E.db["cooldown"]["bags"]["fontOutline"] = fontStyle
 	E.db["cooldown"]["bossbutton"]["fontOutline"] = fontStyle
@@ -47,6 +50,19 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["cooldown"]["totemtracker"]["fontOutline"] = fontStyle
 	E.db["cooldown"]["unitframe"]["fontOutline"] = fontStyle
 	E.db["cooldown"]["zonebutton"]["fontOutline"] = fontStyle
+	for _, bar in next, E.db["cooldown"]["actionbar"]["override"] do
+		bar["fontOutline"] = fontStyle
+	end
+	for _, unit in next, E.db["cooldown"]["nameplates"]["override"] do
+		for _, aura in next, unit do
+			aura["fontOutline"] = fontStyle
+		end
+	end
+	for _, unit in next, E.db["cooldown"]["unitframe"]["override"] do
+		for _, aura in next, unit do
+			aura["fontOutline"] = fontStyle
+		end
+	end
 
 	-- Private
 	E.private["general"]["nameplateFontOutline"] = fontStyle
@@ -57,11 +73,13 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["databars"]["honor"]["fontOutline"] = fontStyle
 	E.db["databars"]["azerite"]["fontOutline"] = fontStyle
 	E.db["databars"]["experience"]["fontOutline"] = fontStyle
+	E.db["databars"]["petExperience"]["fontOutline"] = fontStyle
 	E.db["databars"]["reputation"]["fontOutline"] = fontStyle
 	E.db["databars"]["threat"]["fontOutline"] = fontStyle
 
 	-- Bags
 	--E.db["bags"]["cooldown"]["fonts"]["fontOutline"] = fontStyle
+	E.db["bags"]["bagBar"]["fontOutline"] = fontStyle
 	E.db["bags"]["countFontOutline"] = fontStyle
 	E.db["bags"]["itemInfoFontOutline"] = fontStyle
 	E.db["bags"]["itemLevelFontOutline"] = fontStyle
@@ -80,13 +98,12 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 
 	-- Auras
 	E.db["auras"]["buffs"]["countFontOutline"] = fontStyle
-	E.db["auras"]["buffs"]["timeFontOutline"] = fontStyle
 	E.db["auras"]["debuffs"]["countFontOutline"] = fontStyle
-	E.db["auras"]["debuffs"]["timeFontOutline"] = fontStyle
 
 	-- Actionbars
 	E.db["actionbar"]["fontOutline"] = fontStyle
 	E.db["actionbar"]["stanceBar"]["hotkeyFontOutline"] = fontStyle
+	E.db["actionbar"]["totemBar"]["fontOutline"] = fontStyle
 	E.db["actionbar"]["vehicleExitButton"]["hotkeyFontOutline"] = fontStyle
 	--E.db["actionbar"]["cooldown"]["fonts"]["fontOutline"] = fontStyle
 	E.db["actionbar"]["extraActionButton"]["hotkeyFontOutline"] = fontStyle
@@ -96,6 +113,15 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["actionbar"]["bar10"]["countFontOutline"] = fontStyle
 	E.db["actionbar"]["bar10"]["hotkeyFontOutline"] = fontStyle
 	E.db["actionbar"]["bar10"]["macroFontOutline"] = fontStyle
+	E.db["actionbar"]["bar13"]["countFontOutline"] = fontStyle
+	E.db["actionbar"]["bar13"]["hotkeyFontOutline"] = fontStyle
+	E.db["actionbar"]["bar13"]["macroFontOutline"] = fontStyle
+	E.db["actionbar"]["bar14"]["countFontOutline"] = fontStyle
+	E.db["actionbar"]["bar14"]["hotkeyFontOutline"] = fontStyle
+	E.db["actionbar"]["bar14"]["macroFontOutline"] = fontStyle
+	E.db["actionbar"]["bar15"]["countFontOutline"] = fontStyle
+	E.db["actionbar"]["bar15"]["hotkeyFontOutline"] = fontStyle
+	E.db["actionbar"]["bar15"]["macroFontOutline"] = fontStyle
 	E.db["actionbar"]["bar2"]["countFontOutline"] = fontStyle
 	E.db["actionbar"]["bar2"]["hotkeyFontOutline"] = fontStyle
 	E.db["actionbar"]["bar2"]["macroFontOutline"] = fontStyle
@@ -177,6 +203,7 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["unitframe"]["units"]["tank"]["buffIndicator"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["tank"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["tank"]["debuffs"]["countFontOutline"] = fontStyle
+	E.db["unitframe"]["units"]["pet"]["aurabar"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["pet"]["auras"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["pet"]["auras"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["pet"]["buffs"]["sourceText"]["fontOutline"] = fontStyle
@@ -206,6 +233,7 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["unitframe"]["units"]["target"]["buffIndicator"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["target"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["target"]["debuffs"]["countFontOutline"] = fontStyle
+	E.db["unitframe"]["units"]["focus"]["aurabar"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["focus"]["auras"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["focus"]["auras"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["focus"]["buffs"]["sourceText"]["fontOutline"] = fontStyle
@@ -229,6 +257,7 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["unitframe"]["units"]["boss"]["debuffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["boss"]["castbar"]["customTimeFont"]["fontStyle"] = fontStyle
 	E.db["unitframe"]["units"]["boss"]["castbar"]["customTextFont"]["fontStyle"] = fontStyle
+	E.db["unitframe"]["units"]["boss"]["buffIndicator"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["boss"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["boss"]["debuffs"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["focustarget"]["auras"]["countFontOutline"] = fontStyle
@@ -250,6 +279,7 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["unitframe"]["units"]["raidpet"]["buffIndicator"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["raidpet"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["raidpet"]["debuffs"]["countFontOutline"] = fontStyle
+	E.db["unitframe"]["units"]["raidpet"]["rdebuffs"]["fontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["targettarget"]["auras"]["countFontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["targettarget"]["auras"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["unitframe"]["units"]["targettarget"]["buffs"]["sourceText"]["fontOutline"] = fontStyle
@@ -264,7 +294,10 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["unitframe"]["units"]["targettargettarget"]["debuffs"]["countFontOutline"] = fontStyle
 
 	-- Nameplates
+	E.db["nameplates"]["fontOutline"] = fontStyle
 	--E.db["nameplates"]["cooldown"]["fonts"]["fontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["ENEMY_NPC"]["auras"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["ENEMY_NPC"]["auras"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["health"]["text"]["fontOutline"] = fontStyle
@@ -273,9 +306,12 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["questIcon"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["title"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["power"]["text"]["fontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["auras"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["auras"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["castbar"]["targetFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["name"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["title"]["fontOutline"] = fontStyle
@@ -283,10 +319,14 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["castbar"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["debuffs"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["debuffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["health"]["text"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["level"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["power"]["text"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["questIcon"]["fontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["auras"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["auras"]["sourceText"]["fontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["castbar"]["targetFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["castbar"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["health"]["text"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["level"]["fontOutline"] = fontStyle
@@ -295,21 +335,29 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["title"]["fontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["auras"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["auras"]["sourceText"]["fontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["castbar"]["targetFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["buffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["castbar"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["debuffs"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["debuffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["health"]["text"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["level"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["name"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["title"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["power"]["text"]["fontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["PLAYER"]["auras"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["PLAYER"]["auras"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["PLAYER"]["castbar"]["targetFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["PLAYER"]["buffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["PLAYER"]["buffs"]["countFontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["PLAYER"]["castbar"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["PLAYER"]["debuffs"]["countFontOutline"] = fontStyle
+	E.db["nameplates"]["units"]["PLAYER"]["debuffs"]["sourceText"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["PLAYER"]["health"]["text"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["PLAYER"]["level"]["fontOutline"] = fontStyle
 	E.db["nameplates"]["units"]["PLAYER"]["name"]["fontOutline"] = fontStyle
@@ -472,6 +520,15 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 								end
 							end
 						end
+						if data.unitframe.units.assist then
+							if data.unitframe.units.assist.customTexts then
+								for _, customText in next, data.unitframe.units.assist.customTexts do
+									if customText then
+										customText["fontOutline"] = fontStyle
+									end
+								end
+							end
+						end
 					end
 				end
 			end
@@ -479,6 +536,7 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 	end
 
 	--Custom Datatext Panels
+	E.global["datatexts"]["newPanelInfo"]["fonts"]["fontOutline"] = fontStyle
 	for profile,data in pairs(ElvDB.global) do
 		if profile == "datatexts" and data then
 			if data.customPanels then

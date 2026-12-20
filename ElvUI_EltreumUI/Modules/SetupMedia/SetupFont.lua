@@ -14,10 +14,11 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	E.db["general"]["minimap"]["locationFont"] = fontvalue
 	E.db["general"]["minimap"]["timeFont"] = fontvalue
 	E.db["general"]["queueStatus"]["font"] = fontvalue
-	E.db["general"]["totems"]["font"] = fontvalue
+	E.db["general"]["cooldownManager"]["nameFont"] = fontvalue
+	E.db["general"]["cooldownManager"]["durationFont"] = fontvalue
+	E.db["general"]["cooldownManager"]["countFont"] = fontvalue
 	E.db["general"]["addonCompartment"]["font"] = fontvalue
 	E.db["general"]["guildBank"]["countFont"] = fontvalue
-	E.db["general"]["guildBank"]["itemLevelFontOutline"] = fontvalue
 	E.db["general"]["guildBank"]["itemLevelFont"] = fontvalue
 	E.db["general"]["lootRoll"]["nameFont"] = fontvalue
 	E.db["general"]["fonts"]["worldsubzone"]["font"] = fontvalue
@@ -44,11 +45,10 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 
 	-- Auras
 	E.db["auras"]["buffs"]["countFont"] = fontvalue
-	E.db["auras"]["buffs"]["timeFont"] = fontvalue
 	E.db["auras"]["debuffs"]["countFont"] = fontvalue
-	E.db["auras"]["debuffs"]["timeFont"] = fontvalue
 
 	-- Bags
+	E.db["bags"]["bagBar"]["font"] = fontvalue
 	E.db["bags"]["countFont"] = fontvalue
 	E.db["bags"]["itemInfoFont"] = fontvalue
 	E.db["bags"]["itemLevelFont"] = fontvalue
@@ -63,6 +63,7 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	--E.db["WeakAuras"]["cooldown"]["fonts"]["font"] = fontvalue
 	E.db["cooldown"]["actionbar"]["font"] = fontvalue
 	E.db["cooldown"]["aurabars"]["font"] = fontvalue
+	E.db["cooldown"]["auraindicator"]["font"] = fontvalue
 	E.db["cooldown"]["auras"]["font"] = fontvalue
 	E.db["cooldown"]["bags"]["font"] = fontvalue
 	E.db["cooldown"]["bossbutton"]["font"] = fontvalue
@@ -72,11 +73,25 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	E.db["cooldown"]["totemtracker"]["font"] = fontvalue
 	E.db["cooldown"]["unitframe"]["font"] = fontvalue
 	E.db["cooldown"]["zonebutton"]["font"] = fontvalue
+	for _, bar in next, E.db["cooldown"]["actionbar"]["override"] do
+		bar["font"] = fontvalue
+	end
+	for _, unit in next, E.db["cooldown"]["nameplates"]["override"] do
+		for _, aura in next, unit do
+			aura["font"] = fontvalue
+		end
+	end
+	for _, unit in next, E.db["cooldown"]["unitframe"]["override"] do
+		for _, aura in next, unit do
+			aura["font"] = fontvalue
+		end
+	end
 
 	-- Databars
 	E.db["databars"]["honor"]["font"] = fontvalue
 	E.db["databars"]["azerite"]["font"] = fontvalue
 	E.db["databars"]["experience"]["font"] = fontvalue
+	E.db["databars"]["petExperience"]["font"] = fontvalue
 	E.db["databars"]["reputation"]["font"] = fontvalue
 	E.db["databars"]["threat"]["font"] = fontvalue
 
@@ -96,6 +111,15 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	E.db["actionbar"]["bar10"]["countFont"] = fontvalue
 	E.db["actionbar"]["bar10"]["hotkeyFont"] = fontvalue
 	E.db["actionbar"]["bar10"]["macroFont"] = fontvalue
+	E.db["actionbar"]["bar13"]["countFont"] = fontvalue
+	E.db["actionbar"]["bar13"]["hotkeyFont"] = fontvalue
+	E.db["actionbar"]["bar13"]["macroFont"] = fontvalue
+	E.db["actionbar"]["bar14"]["countFont"] = fontvalue
+	E.db["actionbar"]["bar14"]["hotkeyFont"] = fontvalue
+	E.db["actionbar"]["bar14"]["macroFont"] = fontvalue
+	E.db["actionbar"]["bar15"]["countFont"] = fontvalue
+	E.db["actionbar"]["bar15"]["hotkeyFont"] = fontvalue
+	E.db["actionbar"]["bar15"]["macroFont"] = fontvalue
 	E.db["actionbar"]["bar2"]["countFont"] = fontvalue
 	E.db["actionbar"]["bar2"]["hotkeyFont"] = fontvalue
 	E.db["actionbar"]["bar2"]["macroFont"] = fontvalue
@@ -125,54 +149,74 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	E.db["actionbar"]["extraActionButton"]["hotkeyFont"] = fontvalue
 	E.db["actionbar"]["font"] = fontvalue
 	E.db["actionbar"]["stanceBar"]["hotkeyFont"] = fontvalue
+	E.db["actionbar"]["totemBar"]["font"] = fontvalue
 	E.db["actionbar"]["vehicleExitButton"]["hotkeyFont"] = fontvalue
 
 	--Nameplates
+	E.db["nameplates"]["font"] = fontvalue
 	--E.db["nameplates"]["cooldown"]["fonts"]["font"] = fontvalue
+	E.db["nameplates"]["units"]["ENEMY_NPC"]["auras"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["ENEMY_NPC"]["auras"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["targetFont"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["countFont"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["castbar"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["health"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["level"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["name"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["power"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["questIcon"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_NPC"]["title"]["font"] = fontvalue
+	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["auras"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["auras"]["sourceText"]["font"] = fontvalue
+	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["castbar"]["targetFont"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["countFont"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["castbar"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["health"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["level"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["name"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["power"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["ENEMY_PLAYER"]["title"]["font"] = fontvalue
+	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["auras"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["auras"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["castbar"]["targetFont"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["buffs"]["countFont"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["buffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["castbar"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["debuffs"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["debuffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["health"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["level"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["name"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["power"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["questIcon"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_NPC"]["title"]["font"] = fontvalue
+	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["auras"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["auras"]["sourceText"]["font"] = fontvalue
+	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["castbar"]["targetFont"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["buffs"]["countFont"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["buffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["castbar"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["debuffs"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["debuffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["health"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["level"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["name"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["power"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["FRIENDLY_PLAYER"]["title"]["font"] = fontvalue
+	E.db["nameplates"]["units"]["PLAYER"]["auras"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["PLAYER"]["auras"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["PLAYER"]["castbar"]["targetFont"] = fontvalue
 	E.db["nameplates"]["units"]["PLAYER"]["buffs"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["PLAYER"]["buffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["PLAYER"]["castbar"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["PLAYER"]["debuffs"]["countFont"] = fontvalue
+	E.db["nameplates"]["units"]["PLAYER"]["debuffs"]["sourceText"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["PLAYER"]["health"]["text"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["PLAYER"]["level"]["font"] = fontvalue
 	E.db["nameplates"]["units"]["PLAYER"]["name"]["font"] = fontvalue
@@ -206,6 +250,8 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	E.db["unitframe"]["units"]["boss"]["debuffs"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["boss"]["castbar"]["customTimeFont"]["font"] = fontvalue
 	E.db["unitframe"]["units"]["boss"]["castbar"]["customTextFont"]["font"] = fontvalue
+	E.db["unitframe"]["units"]["boss"]["buffIndicator"]["countFont"] = fontvalue
+	E.db["unitframe"]["units"]["focus"]["aurabar"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["focus"]["auras"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["focus"]["auras"]["sourceText"]["font"] = fontvalue
 	E.db["unitframe"]["units"]["focus"]["buffs"]["sourceText"]["font"] = fontvalue
@@ -290,8 +336,13 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	E.db["unitframe"]["units"]["targettarget"]["debuffs"]["sourceText"]["font"] = fontvalue
 	E.db["unitframe"]["units"]["targettarget"]["buffs"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["targettarget"]["debuffs"]["countFont"] = fontvalue
+	E.db["unitframe"]["units"]["targettargettarget"]["auras"]["countFont"] = fontvalue
+	E.db["unitframe"]["units"]["targettargettarget"]["auras"]["sourceText"]["font"] = fontvalue
+	E.db["unitframe"]["units"]["targettargettarget"]["buffs"]["sourceText"]["font"] = fontvalue
+	E.db["unitframe"]["units"]["targettargettarget"]["debuffs"]["sourceText"]["font"] = fontvalue
 	E.db["unitframe"]["units"]["targettargettarget"]["buffs"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["targettargettarget"]["debuffs"]["countFont"] = fontvalue
+	E.db["unitframe"]["units"]["pet"]["aurabar"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["pet"]["auras"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["pet"]["auras"]["sourceText"]["font"] = fontvalue
 	E.db["unitframe"]["units"]["pet"]["buffs"]["sourceText"]["font"] = fontvalue
@@ -314,6 +365,7 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	E.db["unitframe"]["units"]["raidpet"]["buffIndicator"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["raidpet"]["buffs"]["countFont"] = fontvalue
 	E.db["unitframe"]["units"]["raidpet"]["debuffs"]["countFont"] = fontvalue
+	E.db["unitframe"]["units"]["raidpet"]["rdebuffs"]["font"] = fontvalue
 
 	-- Custom Texts
 	local currentprofile
@@ -471,6 +523,15 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 								end
 							end
 						end
+						if data.unitframe.units.assist then
+							if data.unitframe.units.assist.customTexts then
+								for _, customText in next, data.unitframe.units.assist.customTexts do
+									if customText then
+										customText["font"] = fontvalue
+									end
+								end
+							end
+						end
 					end
 				end
 			end
@@ -478,6 +539,7 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 	end
 
 	--Custom Datatext Panels
+	E.global["datatexts"]["newPanelInfo"]["fonts"]["font"] = fontvalue
 	for profile,data in pairs(ElvDB.global) do
 		if profile == "datatexts" and data then
 			if data.customPanels then
