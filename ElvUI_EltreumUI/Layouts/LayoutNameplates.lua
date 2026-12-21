@@ -35,7 +35,8 @@ function ElvUI_EltreumUI:SetupNamePlates()
 		--E.db["nameplates"]["fadeIn"] = false --disable fading animation
 
 		-- Cooldown Text (nameplates)
-		E.db["cooldown"]["nameplates"]["offsetY"] = 0
+		E.db["cooldown"]["nameplates"]["offsetX"] = 0
+		E.db["cooldown"]["nameplates"]["offsetY"] = 3
 		E.db["cooldown"]["nameplates"]["position"] = "TOP"
 
 		E.db["nameplates"]["colors"]["glowColor"]["b"] = 0.86666476726532

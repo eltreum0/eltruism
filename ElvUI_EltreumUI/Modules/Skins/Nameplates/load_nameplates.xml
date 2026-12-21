@@ -1,0 +1,7 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Script file='Nameplates.lua'/>
+	<Script file='Powerbar.lua'/>
+	<Script file='ClassificationIcons.lua'/>
+	<Script file='Height.lua'/>
+	<Script file='Models.lua'/>
+</Ui>

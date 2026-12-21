@@ -115,7 +115,6 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.targetmodel = true
 		E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.restedoverlap = true
 		E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow = true
-		E.db.ElvUI_EltreumUI.nameplates.auras.enable = true
 
 		--update nameplate direction to horizontal
 		--E.db.ElvUI_EltreumUI.unitframes.gradientmode.nporientation = "HORIZONTAL"

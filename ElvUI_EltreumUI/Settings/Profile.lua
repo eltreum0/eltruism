@@ -549,11 +549,6 @@ P.ElvUI_EltreumUI = {
 			friendlynames = false,
 			hidefriendly = false,
 		},
-		auras = {
-			enable = false,
-			xOffset = 0,
-			yOffset = 5,
-		},
 		classification = {
 			enable = false,
 			icontypeelite = "TYPE6",

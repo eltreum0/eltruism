@@ -41,7 +41,8 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 			E.db["nameplates"]["threat"]["goodScale"] = 1
 
 			--cooldown text on nameplates
-			E.db["cooldown"]["nameplates"]["offsetY"] = 0
+			E.db["cooldown"]["nameplates"]["offsetX"] = 0
+			E.db["cooldown"]["nameplates"]["offsetY"] = 3
 			E.db["cooldown"]["nameplates"]["position"] = "TOP"
 
 			--enemy npc castbar target

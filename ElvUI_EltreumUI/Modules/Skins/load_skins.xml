@@ -8,11 +8,7 @@
 	<Script file='Addons/WarpDeplete.lua'/>
 	<Include file='Borders/load_borders.xml'/>
 	<Include file='Character/load_character.xml'/>
-	<Script file='Nameplates/Nameplates.lua'/>
-	<Script file='Nameplates/Powerbar.lua'/>
-	<Script file='Nameplates/ClassificationIcons.lua'/>
-	<Script file='Nameplates/Height.lua'/>
-	<Script file='Nameplates/Models.lua'/>
+	<Include file='Nameplates/load_nameplates.xml'/>
 	<Script file='Other/Animations.lua'/>
 	<Script file='Other/Bags.lua'/>
 	<Script file='Other/DamageMeter.lua'/>

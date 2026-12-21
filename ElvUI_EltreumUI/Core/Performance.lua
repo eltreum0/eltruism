@@ -76,7 +76,6 @@ function ElvUI_EltreumUI:PerformanceOptimization()
 	E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.enableHealthHeight = false
 	E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.targetmodel = false
 	E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow = false
-	E.db.ElvUI_EltreumUI.nameplates.auras.enable = false
 	E.db.ElvUI_EltreumUI.unitframes.gradientmode.gradientXP = false
 	E.db.ElvUI_EltreumUI.unitframes.gradientmode.gradientReputation = false
 	E.db.ElvUI_EltreumUI.unitframes.gradientmode.gradientHonor = false
