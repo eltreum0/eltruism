@@ -500,6 +500,10 @@ function ElvUI_EltreumUI:PLAYER_TARGET_CHANGED()
 	end
 end
 
+function ElvUI_EltreumUI:UPDATE_SHAPESHIFT_FORM()
+	ElvUI_EltreumUI:NamePlateClassBarAutoHide()
+end
+
 local GetActiveTalentGroup = _G.GetActiveTalentGroup
 local currenttalentclassic = (E.ClassicSOD or E.TBC or E.Wrath) and GetActiveTalentGroup and GetActiveTalentGroup() or 0
 local function DelayedSpecBorderAdjust()
@@ -674,6 +678,7 @@ function ElvUI_EltreumUI:Initialize()
 	ElvUI_EltreumUI:RegisterEvent('ZONE_CHANGED') --for hiding healthbar in friendly np
 	ElvUI_EltreumUI:RegisterEvent('ZONE_CHANGED_NEW_AREA') --for hiding healthbar in friendly np
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_TARGET_CHANGED') --for power bar and light mode texture
+	ElvUI_EltreumUI:RegisterUnitEvent('UNIT_MODEL_CHANGED',"player") --for nameplate classbar autohide
 	ElvUI_EltreumUI:RegisterEvent('INSPECT_READY')
 	if E.Modern then
 		if E.Retail and E.myclass == 'ROGUE' then

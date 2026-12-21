@@ -17,12 +17,11 @@ local customGlowColor = {1, 1, 1, 1}
 -- Different Debuffs/Buffs on nameplates
 local ONUPDATE_INTERVAL = 0.1
 local activeDebuffButtons = {}
-local npAuraDriver = CreateFrame("Frame")
-npAuraDriver:Hide()
+local npAuraDriver
 local npAuraDriverElapsed = 0
 
 local function StopNpAuraDriver()
-	if not next(activeDebuffButtons) then
+	if npAuraDriver and not next(activeDebuffButtons) then
 		npAuraDriver:SetScript("OnUpdate", nil)
 		npAuraDriver:Hide()
 	end
@@ -71,6 +70,9 @@ local function OnNpAuraDriverUpdate(_, elapsed)
 end
 
 local function StartNpAuraDriver()
+	if not npAuraDriver then
+		npAuraDriver = CreateFrame("Frame")
+	end
 	if not npAuraDriver:GetScript("OnUpdate") then
 		npAuraDriverElapsed = 0
 		npAuraDriver:SetScript("OnUpdate", OnNpAuraDriverUpdate)
@@ -116,23 +118,7 @@ local function ApplyButtonVisibility(button, unit, isBuff, opt)
 	return shouldShow
 end
 
-local npAuraVisFrame = CreateFrame("Frame")
-local function SyncAuraVisEvents(opt)
-	if opt.hidedebuffsnontarget then
-		if not npAuraVisFrame:IsEventRegistered("PLAYER_TARGET_CHANGED") then
-			npAuraVisFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
-		end
-	elseif npAuraVisFrame:IsEventRegistered("PLAYER_TARGET_CHANGED") then
-		npAuraVisFrame:UnregisterEvent("PLAYER_TARGET_CHANGED")
-	end
-	if opt.hideaurasnoncombat then
-		if not npAuraVisFrame:IsEventRegistered("UNIT_FLAGS") then
-			npAuraVisFrame:RegisterEvent("UNIT_FLAGS")
-		end
-	elseif npAuraVisFrame:IsEventRegistered("UNIT_FLAGS") then
-		npAuraVisFrame:UnregisterEvent("UNIT_FLAGS")
-	end
-end
+local npAuraVisFrame
 
 local function SyncDebuffButtonGlow(button, opt)
 	if not opt.npglow then return end
@@ -175,7 +161,7 @@ local function UpdateContainerVisibility(container, unit, isBuff, opt)
 	end
 end
 
-npAuraVisFrame:SetScript("OnEvent", function(_, event, eventUnit)
+local function OnNpAuraVisEvent(_, event, eventUnit)
 	local opt = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
 	for plate in pairs(NP.Plates) do
 		local unit = plate.__unit or plate.unit
@@ -188,7 +174,34 @@ npAuraVisFrame:SetScript("OnEvent", function(_, event, eventUnit)
 			end
 		end
 	end
-end)
+end
+
+local function SyncAuraVisEvents(opt)
+	if not opt.hidedebuffsnontarget and not opt.hideaurasnoncombat then
+		if npAuraVisFrame then
+			npAuraVisFrame:UnregisterAllEvents()
+		end
+		return
+	end
+	if not npAuraVisFrame then
+		npAuraVisFrame = CreateFrame("Frame")
+		npAuraVisFrame:SetScript("OnEvent", OnNpAuraVisEvent)
+	end
+	if opt.hidedebuffsnontarget then
+		if not npAuraVisFrame:IsEventRegistered("PLAYER_TARGET_CHANGED") then
+			npAuraVisFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
+		end
+	elseif npAuraVisFrame:IsEventRegistered("PLAYER_TARGET_CHANGED") then
+		npAuraVisFrame:UnregisterEvent("PLAYER_TARGET_CHANGED")
+	end
+	if opt.hideaurasnoncombat then
+		if not npAuraVisFrame:IsEventRegistered("UNIT_FLAGS") then
+			npAuraVisFrame:RegisterEvent("UNIT_FLAGS")
+		end
+	elseif npAuraVisFrame:IsEventRegistered("UNIT_FLAGS") then
+		npAuraVisFrame:UnregisterEvent("UNIT_FLAGS")
+	end
+end
 
 function ElvUI_EltreumUI:PostUpdateIconDebuff(unit, button)
 	if button and button.spellID then

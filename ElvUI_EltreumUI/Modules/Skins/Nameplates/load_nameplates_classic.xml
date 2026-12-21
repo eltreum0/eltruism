@@ -1,6 +1,8 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file='Nameplates.lua'/>
 	<Script file='Auras.lua'/>
+	<Script file='Classbar.lua'/>
+	<Script file='CVars.lua'/>
 	<Script file='Powerbar.lua'/>
 	<Script file='ClassificationBossIDs.lua'/>
 	<Script file='ClassificationIcons.lua'/>
