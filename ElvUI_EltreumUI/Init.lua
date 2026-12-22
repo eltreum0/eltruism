@@ -19,6 +19,27 @@ local GetSpecializationInfo = _G.C_SpecializationInfo and _G.C_SpecializationInf
 local stringfind = _G.string.find
 local stringgsub = _G.string.gsub
 local CombatLogGetCurrentEventInfo = _G.CombatLogGetCurrentEventInfo
+local CreateFrame = _G.CreateFrame
+
+--unit event handler since AceEvent doesnt support RegisterUnitEvent
+local unitEventFrame
+local function OnUnitEvent(_, event, ...)
+	ElvUI_EltreumUI[event](ElvUI_EltreumUI, event, ...)
+end
+
+function ElvUI_EltreumUI:RegisterUnitEvent(event, unit1, unit2)
+	if not unitEventFrame then
+		unitEventFrame = CreateFrame("Frame")
+		unitEventFrame:SetScript("OnEvent", OnUnitEvent)
+	end
+	unitEventFrame:RegisterUnitEvent(event, unit1, unit2)
+end
+
+function ElvUI_EltreumUI:UnregisterUnitEvent(event)
+	if unitEventFrame then
+		unitEventFrame:UnregisterEvent(event)
+	end
+end
 
 --Binding
 _G.BINDING_HEADER_ELTRUISM = GetAddOnMetadata(..., 'Title')
@@ -362,15 +383,11 @@ function ElvUI_EltreumUI:GROUP_ROSTER_UPDATE()
 	end
 end
 
-function ElvUI_EltreumUI:PLAYER_FLAGS_CHANGED(_,unit)
-	if unit == "player" then
-		ElvUI_EltreumUI:NameplateRestedOverlaps()
-		ElvUI_EltreumUI:AFKmusic()
-		if E:UnitIsAFK("player") then
-			if E.db.general.afk then
-				ElvUI_EltreumUI:AFKLogo()
-			end
-		end
+function ElvUI_EltreumUI:PLAYER_FLAGS_CHANGED()
+	ElvUI_EltreumUI:NameplateRestedOverlaps()
+	ElvUI_EltreumUI:AFKmusic()
+	if E:UnitIsAFK("player") and E.db.general.afk then
+		ElvUI_EltreumUI:AFKLogo()
 	end
 end
 
@@ -500,7 +517,7 @@ function ElvUI_EltreumUI:PLAYER_TARGET_CHANGED()
 	end
 end
 
-function ElvUI_EltreumUI:UPDATE_SHAPESHIFT_FORM()
+function ElvUI_EltreumUI:UNIT_MODEL_CHANGED()
 	ElvUI_EltreumUI:NamePlateClassBarAutoHide()
 end
 
@@ -545,8 +562,7 @@ function ElvUI_EltreumUI:ACTIVE_TALENT_GROUP_CHANGED()
 	RefreshOnSpecChange()
 end
 
-function ElvUI_EltreumUI:PLAYER_SPECIALIZATION_CHANGED(_, unit)
-	if unit and unit ~= "player" then return end
+function ElvUI_EltreumUI:PLAYER_SPECIALIZATION_CHANGED()
 	RefreshOnSpecChange()
 end
 
@@ -670,7 +686,7 @@ function ElvUI_EltreumUI:Initialize()
 	end
 	ElvUI_EltreumUI:RegisterEvent('GROUP_ROSTER_UPDATE') --to store group roster in order to compare in party/raid death
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_ENTERING_WORLD') --for most of the addon
-	ElvUI_EltreumUI:RegisterEvent('PLAYER_FLAGS_CHANGED') -- for afk music
+	ElvUI_EltreumUI:RegisterUnitEvent('PLAYER_FLAGS_CHANGED', 'player') -- for afk music
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_LEVEL_UP') --for the level up skin
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_REGEN_ENABLED') --for combat music/chat hide/unitframe hide
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_REGEN_DISABLED') --for combat music/chat hide/unitframe hide
@@ -678,7 +694,9 @@ function ElvUI_EltreumUI:Initialize()
 	ElvUI_EltreumUI:RegisterEvent('ZONE_CHANGED') --for hiding healthbar in friendly np
 	ElvUI_EltreumUI:RegisterEvent('ZONE_CHANGED_NEW_AREA') --for hiding healthbar in friendly np
 	ElvUI_EltreumUI:RegisterEvent('PLAYER_TARGET_CHANGED') --for power bar and light mode texture
-	ElvUI_EltreumUI:RegisterUnitEvent('UNIT_MODEL_CHANGED',"player") --for nameplate classbar autohide
+	if E.private.nameplates.enable then
+		ElvUI_EltreumUI:RegisterUnitEvent('UNIT_MODEL_CHANGED', 'player') --for nameplate classbar autohide
+	end
 	ElvUI_EltreumUI:RegisterEvent('INSPECT_READY')
 	if E.Modern then
 		if E.Retail and E.myclass == 'ROGUE' then
@@ -687,7 +705,7 @@ function ElvUI_EltreumUI:Initialize()
 		ElvUI_EltreumUI:RegisterEvent('CHALLENGE_MODE_COMPLETED') --for auto screenshot
 		ElvUI_EltreumUI:RegisterEvent('ACHIEVEMENT_EARNED') --for auto screenshot
 		if E.Retail then
-			ElvUI_EltreumUI:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
+			ElvUI_EltreumUI:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player")
 		else
 			ElvUI_EltreumUI:RegisterEvent("TRAIT_CONFIG_UPDATED")
 		end
