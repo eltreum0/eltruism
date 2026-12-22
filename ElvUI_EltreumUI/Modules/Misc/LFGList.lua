@@ -401,7 +401,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 					end
 				end)
 
-				hooksecurefunc("LFGBrowseSearchEntry_Update", function(entry)
+				local function UpdateForeverEntry(entry)
 					local enumerate = entry.DataDisplay.Enumerate
 					if enumerate.EltruismClass then
 						for i = 1, 5 do
@@ -535,7 +535,12 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 							end
 						end
 					end
-				end)
+				end
+				if _G.LFGBrowseSearchEntry_Update then
+					hooksecurefunc("LFGBrowseSearchEntry_Update", UpdateForeverEntry)
+				elseif _G.LFGBrowseSearchEntryMixin then
+					hooksecurefunc(_G.LFGBrowseSearchEntryMixin, "Update", UpdateForeverEntry)
+				end
 			end
 
 			if IsAddOnLoaded("Blizzard_GroupFinder_VanillaStyle") then
