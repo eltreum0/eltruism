@@ -57,7 +57,7 @@ function ElvUI_EltreumUI:UpdateEltruismSettings(update)
 		E.db.ElvUI_EltreumUI.unitframes.gradientmode.classcolorcastbar = true
 
 		--nameplate power bar size and alpha
-		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.sizex = 150
+		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.sizex = 149
 		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.posy = 14
 		E.db.ElvUI_EltreumUI.nameplates.nameplatepower.a = 0.7
 
