@@ -2,6 +2,7 @@
 local E = unpack(ElvUI)
 local _G = _G
 local CreateFrame = _G.CreateFrame
+local CreateColor = _G.CreateColor
 local GetTime = _G.GetTime
 local math = _G.math
 local mathfloor = math.floor
@@ -58,7 +59,7 @@ local db = {
 local textsize = 15
 local cooldownsize = 28
 
---secret-safe curve so display alpha reacts to remaining duration without reading secret numbers or allocating tables
+--secret-safe color curve so display alpha carries Color capability in 12.2.0 without reading secret numbers or allocating tables
 local almostReadyCurve
 local EltruismCooldownFrame
 local EltruismCooldownDisplay
@@ -73,9 +74,9 @@ local EltruismCursorCooldownOnUpdate
 local function EnsureCooldownFrames()
 	if EltruismCooldownFrame then return end
 	if E.Modern then
-		almostReadyCurve = E:CreateCurve(Enum.LuaCurveType.Step)
-		almostReadyCurve:AddPoint(0, 1)
-		almostReadyCurve:AddPoint(db.readyTime, 0)
+		almostReadyCurve = E:CreateColorCurve(Enum.LuaCurveType.Step)
+		almostReadyCurve:AddPoint(0, CreateColor(1, 1, 1, 1))
+		almostReadyCurve:AddPoint(db.readyTime, CreateColor(1, 1, 1, 0))
 	end
 
 	EltruismCooldownFrame = CreateFrame("MessageFrame", "EltruismCooldown", E.UIParent)
@@ -180,7 +181,7 @@ local function enterSecretAlmostReadyWait()
 	isWaitingAlmostReady = true
 	isHidden = true
 	resetCooldownFrameFade(1)
-	EltruismCooldownDisplay:SetAlpha(currDurationObj:EvaluateRemainingDuration(almostReadyCurve))
+	EltruismCooldownDisplay:SetAlpha(almostReadyCurve:Evaluate(currDurationObj:GetRemainingDuration()).a)
 	ElvUI_EltreumUI:UpdateCursorPosition(EltruismCooldownFrame, 0, true)
 	return true
 end
@@ -375,7 +376,7 @@ EltruismCursorCooldownOnUpdate = function(_, elapsed)
 		end
 		if isWaitingAlmostReady then
 			if almostReadyCurve and currDurationObj then
-				EltruismCooldownDisplay:SetAlpha(currDurationObj:EvaluateRemainingDuration(almostReadyCurve))
+				EltruismCooldownDisplay:SetAlpha(almostReadyCurve:Evaluate(currDurationObj:GetRemainingDuration()).a)
 			end
 			return
 		end
