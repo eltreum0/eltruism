@@ -143,7 +143,7 @@ function B.UpdateActionBarAndPanelBorders(bordersDB)
 		local minimapPanelDB = E.db.datatexts.panels.MinimapPanel
 		local anchor = (not minimapPanelDB.backdrop or not minimapPanelDB.enable) and _G["MinimapBackdrop"] or _G["ElvUI_MinimapHolder"]
 
-		if IsAddOnLoaded("ElvUI_SLE") and E.private.sle.minimap.rectangle then --Shadow and Light Rectangle Minimap
+		if IsAddOnLoaded("ElvUI_ShadowLight") and E.private.snl.minimap.rectangle then --Shadow and Light Rectangle Minimap
 			rectangleminimapdetect:ClearAllPoints()
 			rectangleminimapdetect:SetPoint("TOPRIGHT", minimap.backdrop, "TOPRIGHT", 0, 0)
 			rectangleminimapdetect:SetPoint("BOTTOMLEFT", _G["MinimapPanel"], "BOTTOMLEFT", 0, 0)

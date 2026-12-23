@@ -269,7 +269,7 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	local mmtLoaded = IsAddOnLoaded("ElvUI_mMediaTag")
 	local txuiLoaded = IsAddOnLoaded("ElvUI_ToxiUI")
 	local buiLoaded = IsAddOnLoaded("ElvUI_BenikUI")
-	local sleLoaded = IsAddOnLoaded("ElvUI_SLE")
+	local snlLoaded = IsAddOnLoaded("ElvUI_ShadowLight")
 
 	--ElvUI plugins
 	local CheckMerathilisUI = GetCheckCompatibilityFunction("ElvUI_MerathilisUI", select(2,GetAddOnInfo("ElvUI_MerathilisUI")),false)
@@ -278,7 +278,7 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	local CheckWunderUI = GetCheckCompatibilityFunction("WunderUI", select(2,GetAddOnInfo("WunderUI")),false)
 	local CheckToxiUI = GetCheckCompatibilityFunction("ElvUI_ToxiUI", select(2,GetAddOnInfo("ElvUI_ToxiUI")),false)
 	local CheckBenikUI = GetCheckCompatibilityFunction("ElvUI_BenikUI", select(2,GetAddOnInfo("ElvUI_BenikUI")),false)
-	local CheckSLE = GetCheckCompatibilityFunction("ElvUI_SLE", select(2,GetAddOnInfo("ElvUI_SLE")),false)
+	local CheckSNL = GetCheckCompatibilityFunction("ElvUI_ShadowLight", select(2,GetAddOnInfo("ElvUI_ShadowLight")),false)
 
 	--other addons that are disable/enable
 	local CheckDeja = GetCheckCompatibilityFunction("DejaCharacterStats", select(2,GetAddOnInfo("DejaCharacterStats")),true)
@@ -315,16 +315,18 @@ function ElvUI_EltreumUI:CheckCompatibility()
 		CheckWindTools(L["Character Panel"], L["Armory"], "db.ElvUI_EltreumUI.skins.classicarmory", "db.WT.item.inspect.player")
 		CheckWindTools(L["Expand Character Art"], L["Armory"], "db.ElvUI_EltreumUI.skins.expandarmorybg", "db.WT.item.inspect.player")
 	end
-	CheckSLE(L["Character Panel"].."\n"..L["Armory"], L["Armory"], "db.ElvUI_EltreumUI.skins.classicarmory", "db.sle.armory.character.enable")
-	CheckSLE(L["Expand Character Art"], L["Armory"], "db.ElvUI_EltreumUI.skins.expandarmorybg", "db.sle.armory.character.enable")
-	CheckSLE(L["Character Panel"].."\n"..L["Class Icon"], L["Armory"], "db.ElvUI_EltreumUI.skins.classiconsoncharacterpanel", "db.sle.armory.character.enable")
-	CheckSLE(L["Character Panel"].."\n"..L["Class Gradient Colors"], L["Armory"], "db.ElvUI_EltreumUI.skins.characterskingradients", "db.sle.armory.character.enable")
-	CheckSLE(L["Character Panel"].."\nItem Levels", L["Armory"], "db.ElvUI_EltreumUI.skins.ilvls", "db.sle.armory.character.enable")
-	CheckSLE(L["Character Panel"].."\nSockets", L["Armory"], "db.ElvUI_EltreumUI.skins.sockets", "db.sle.armory.character.enable")
-	CheckSLE(L["Character Panel"].."\n"..L["Armory"], "Armory Stats", "db.ElvUI_EltreumUI.skins.classicarmory", "private.sle.armory.stats.enable")
-	CheckSLE(L["Character Panel"].."\n"..L["Class Color"], "Armory Stats", "db.ElvUI_EltreumUI.skins.statcolors", "private.sle.armory.stats.enable")
-	CheckSLE("Inspect\nItem Levels", "Inspect Armory", "db.ElvUI_EltreumUI.skins.ilvlsinspect", "db.sle.armory.inspect.enable")
-	CheckSLE("Inspect\nSockets", "Inspect Armory", "db.ElvUI_EltreumUI.skins.socketsinspect", "db.sle.armory.inspect.enable")
+	CheckSNL(L["Character Panel"].."\n"..L["Armory"], L["Armory"], "db.ElvUI_EltreumUI.skins.classicarmory", "db.snl.armory.character.enable")
+	CheckSNL(L["Expand Character Art"], L["Armory"], "db.ElvUI_EltreumUI.skins.expandarmorybg", "db.snl.armory.character.enable")
+	CheckSNL(L["Character Panel"].."\n"..L["Class Icon"], L["Armory"], "db.ElvUI_EltreumUI.skins.classiconsoncharacterpanel", "db.snl.armory.character.enable")
+	CheckSNL(L["Character Panel"].."\n"..L["Class Gradient Colors"], L["Armory"], "db.ElvUI_EltreumUI.skins.characterskingradients", "db.snl.armory.character.enable")
+	CheckSNL(L["Character Panel"].."\nItem Levels", L["Armory"], "db.ElvUI_EltreumUI.skins.ilvls", "db.snl.armory.character.enable")
+	CheckSNL(L["Character Panel"].."\nSockets", L["Armory"], "db.ElvUI_EltreumUI.skins.sockets", "db.snl.armory.character.enable")
+	if snlLoaded and E.db.snl.armory.character.enable then
+		CheckSNL(L["Character Panel"].."\n"..L["Armory"], "Armory Stats", "db.ElvUI_EltreumUI.skins.classicarmory", "db.snl.armory.character.stats.enable")
+		CheckSNL(L["Character Panel"].."\n"..L["Class Color"], "Armory Stats", "db.ElvUI_EltreumUI.skins.statcolors", "db.snl.armory.character.stats.enable")
+	end
+	CheckSNL("Inspect\nItem Levels", "Inspect Armory", "db.ElvUI_EltreumUI.skins.ilvlsinspect", "db.snl.armory.inspect.enable")
+	CheckSNL("Inspect\nSockets", "Inspect Armory", "db.ElvUI_EltreumUI.skins.socketsinspect", "db.snl.armory.inspect.enable")
 	CheckBenikUI(L["Character Panel"].."\nItem Levels", "Item Levels", "db.ElvUI_EltreumUI.skins.ilvls", "db.benikui.misc.ilevel.enable")
 	CheckBenikUI(L["Character Panel"], "Item Levels", "db.ElvUI_EltreumUI.skins.classicarmory", "db.benikui.misc.ilevel.enable")
 
@@ -353,8 +355,7 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	CheckWindTools(L["Quest Autoaccept"], L["Quest Autoaccept"], "db.ElvUI_EltreumUI.quests.autoaccept", "db.WT.quest.turnIn.enable")
 	CheckWindTools(L["Quests Skin"], L["Quests Skin"], "db.ElvUI_EltreumUI.skins.quests", "private.WT.quest.objectiveTracker.enable")
 	CheckWindTools(L["Quests"], "Auto Collapse", "db.ElvUI_EltreumUI.quests.enable", "db.WT.quest.autoCollapse.enable")
-	CheckSLE(L["Quests Skin"], "Objective Tracker", "db.ElvUI_EltreumUI.skins.quests", "private.sle.objectiveTracker.enable")
-	CheckSLE(L["Quest Autoaccept"], "Quest Auto Reward", "db.ElvUI_EltreumUI.quests.autoaccept", "db.sle.quests.autoReward")
+	CheckSNL(L["Quests Skin"], "Objective Tracker", "db.ElvUI_EltreumUI.skins.quests", "db.snl.objectiveTracker.accents.enable")
 	CheckmMediaTag(L["Quests Skin"], "Objective Tracker", "db.ElvUI_EltreumUI.skins.quests", "db.mMediaTag.objective_tracker.enable")
 	CheckmMediaTag(L["Quest Autoaccept"], "Auto Quest", "db.ElvUI_EltreumUI.quests.autoaccept", "db.mMediaTag.auto_quest.enable")
 	CheckMerathilisUI("Wowhead Links", "Wowhead Links", "db.ElvUI_EltreumUI.skins.questswowhead", "db.mui.misc.wowheadlinks")
@@ -373,9 +374,9 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	CheckWindTools(L["Rectangle Minimap"], L["Rectangle Minimap"], "db.ElvUI_EltreumUI.otherstuff.rectangleMinimap.enable", "db.WT.maps.rectangleMinimap.enable")
 	CheckWindTools(L["Instances"], "Instance Difficulty", "db.ElvUI_EltreumUI.skins.instances.enable", "private.WT.maps.instanceDifficulty.enable")
 	CheckMerathilisUI(L["Minimap Buttons"], L["Minimap Buttons"], "db.ElvUI_EltreumUI.otherstuff.minimapbuttons.enable", "db.mui.minimapButtons.enable")
-	CheckSLE(L["Rectangle Minimap"], L["Rectangle Minimap"], "db.ElvUI_EltreumUI.otherstuff.rectangleMinimap.enable", "private.sle.minimap.rectangle")
-	CheckSLE(L["Combat Hide"].."\nMinimap", L["Combat Hide"].."\nMinimap", "db.ElvUI_EltreumUI.otherstuff.mapcombathide", "db.sle.minimap.combat")
-	CheckSLE(L["Instances"], "Instance Difficulty", "db.ElvUI_EltreumUI.skins.instances.enable", "db.sle.minimap.instance.enable")
+	CheckSNL(L["Rectangle Minimap"], L["Rectangle Minimap"], "db.ElvUI_EltreumUI.otherstuff.rectangleMinimap.enable", "private.snl.minimap.rectangle")
+	CheckSNL(L["Combat Hide"].."\nMinimap", L["Combat Hide"].."\nMinimap", "db.ElvUI_EltreumUI.otherstuff.mapcombathide", "db.snl.minimap.combat")
+	CheckSNL(L["Instances"], "Instance Difficulty", "db.ElvUI_EltreumUI.skins.instances.enable", "db.snl.minimap.instance.enable")
 	CheckmMediaTag(L["Instances"], "Difficulty Info", "db.ElvUI_EltreumUI.skins.instances.enable", "db.mMediaTag.difficulty_info.enable")
 	CheckmMediaTag(L["Rectangle Minimap"], "Minimap Skin", "db.ElvUI_EltreumUI.otherstuff.rectangleMinimap.enable", "db.mMediaTag.minimap_skin.enable")
 	CheckmMediaTag(L["Circle Minimap"], "Minimap Skin", "db.ElvUI_EltreumUI.otherstuff.minimapcardinaldirections.circle", "db.mMediaTag.minimap_skin.enable")
@@ -387,7 +388,7 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	CheckWunderUI(L["Role Icon"], L["Role Icon"], "db.ElvUI_EltreumUI.otherstuff.eltruismroleicons", "db.WunderUI.skins.elvUIIcons.roleIcons.enabled")
 	CheckToxiUI(L["Role Icon"], "Role Icons", "db.ElvUI_EltreumUI.otherstuff.eltruismroleicons", "db.TXUI.elvUIIcons.roleIcons.enabled")
 	CheckBenikUI(L["Role Icon"], L["Role Icon"], "db.ElvUI_EltreumUI.otherstuff.eltruismroleicons", "db.benikui.unitframes.misc.svui")
-	CheckSLE(L["Role Icon"], L["Role Icon"], "db.ElvUI_EltreumUI.otherstuff.eltruismroleicons", "db.sle.unitframes.roleIcons.enable")
+	CheckSNL(L["Role Icon"], L["Role Icon"], "db.ElvUI_EltreumUI.otherstuff.eltruismroleicons", "db.snl.unitframes.roleIcons.enable")
 
 	CheckToxiUI("Leader Icons", "Leader Icons", "db.ElvUI_EltreumUI.otherstuff.eltruismleadericons", "db.TXUI.elvUIIcons.raidIcons.leader.enabled")
 	CheckToxiUI(L["Assist Icons"], L["Assist Icons"], "db.ElvUI_EltreumUI.otherstuff.eltruismassisticons", "db.TXUI.elvUIIcons.raidIcons.assist.enabled")
@@ -412,10 +413,10 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	CheckBenikUI("Gradient Cast Bar", "Castbar Backdrop", "db.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbar", "db.benikui.unitframes.castbarColor.enable")
 	CheckBenikUI(L["Gradient Mirror Timers"], "Half Bar Mirror", "db.ElvUI_EltreumUI.unitframes.gradientmode.mirrorTimers", "db.benikui.widgetbars.halfBar.mirrorbar")
 
-	CheckSLE("Gradient Aura Bars", "Aura Bar Texture", "db.ElvUI_EltreumUI.unitframes.gradientmode.enableaurabars", "db.sle.unitframe.statusbarTextures.aurabar.enable")
-	CheckSLE("Gradient Cast Bar", "Castbar Texture", "db.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbar", "db.sle.unitframe.statusbarTextures.castbar.enable")
-	CheckSLE("Gradient Class Bar", "Classbar Texture", "db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar", "db.sle.unitframe.statusbarTextures.classbar.enable")
-	CheckSLE("Gradient Power", "Powerbar Texture", "db.ElvUI_EltreumUI.unitframes.gradientmode.enablepower", "db.sle.unitframe.statusbarTextures.powerbar.enable")
+	CheckSNL("Gradient Aura Bars", "Aura Bar Texture", "db.ElvUI_EltreumUI.unitframes.gradientmode.enableaurabars", "db.snl.unitframe.statusbarTextures.aurabar.enable")
+	CheckSNL("Gradient Cast Bar", "Castbar Texture", "db.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbar", "db.snl.unitframe.statusbarTextures.castbar.enable")
+	CheckSNL("Gradient Class Bar", "Classbar Texture", "db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar", "db.snl.unitframe.statusbarTextures.classbar.enable")
+	CheckSNL("Gradient Power", "Powerbar Texture", "db.ElvUI_EltreumUI.unitframes.gradientmode.enablepower", "db.snl.unitframe.statusbarTextures.powerbar.enable")
 
 	--Chat
 	if wtLoaded and E.db.WT.social.chatLink.enable then
@@ -425,9 +426,9 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	if wtLoaded and E.db.WT.social.chatText.enable then
 		CheckWindTools(L["Enable Chat Icons"], "Chat Class Icons", "db.ElvUI_EltreumUI.chat.chaticonenable", "db.WT.social.chatText.classIcon")
 	end
-	CheckSLE(L["Chat Loot Icons"], L["Chat Loot Icons"], "db.ElvUI_EltreumUI.chat.looticons", "db.sle.loot.looticons.enable")
-	CheckSLE(L["Combat Hide"].." (Left)", L["Combat Hide"], "db.ElvUI_EltreumUI.chat.leftcombathide", "db.sle.chat.combathide", "NONE")
-	CheckSLE(L["Combat Hide"].." (Right)", L["Combat Hide"], "db.ElvUI_EltreumUI.chat.rightcombathide", "db.sle.chat.combathide", "NONE")
+	CheckSNL(L["Chat Loot Icons"], L["Chat Loot Icons"], "db.ElvUI_EltreumUI.chat.looticons", "db.snl.loot.looticons.enable")
+	CheckSNL(L["Combat Hide"].." (Left)", L["Combat Hide"], "db.ElvUI_EltreumUI.chat.leftcombathide", "db.snl.chat.combathide", "NONE")
+	CheckSNL(L["Combat Hide"].." (Right)", L["Combat Hide"], "db.ElvUI_EltreumUI.chat.rightcombathide", "db.snl.chat.combathide", "NONE")
 
 	--Gradient, Damage Meters & Boss Mods
 	CheckMerathilisUI(L["Gradient\nHealth/Power/Castbars"], L["Gradient"], "db.ElvUI_EltreumUI.unitframes.gradientmode.enable", "db.mui.themes.gradientMode.enable")
@@ -498,19 +499,17 @@ function ElvUI_EltreumUI:CheckCompatibility()
 	if buiLoaded and E.db.benikui.general.benikuiStyle then
 		CheckBenikUI(L["Shadows"], L["Shadows"], "db.ElvUI_EltreumUI.skins.shadow.enable", "db.benikui.general.shadows")
 	end
-	CheckSLE(L["Shadows"], L["Shadows"], "db.ElvUI_EltreumUI.skins.shadow.enable", "private.sle.module.shadows.enable")
-
 	CheckToxiUI(L["A.F.K"].."\n"..L["Skin"], "AFK Mode", "db.ElvUI_EltreumUI.otherstuff.afklogo", "db.TXUI.addons.afkMode.enabled")
 	CheckMerathilisUI(L["A.F.K"].."\n"..L["Skin"], "AFK Mode", "db.ElvUI_EltreumUI.otherstuff.afklogo", "db.mui.general.AFK")
 	CheckBenikUI(L["A.F.K"].."\n"..L["Skin"], "AFK Mode", "db.ElvUI_EltreumUI.otherstuff.afklogo", "db.benikui.misc.afkMode")
-	CheckSLE(L["A.F.K"].."\n"..L["Skin"], "AFK Screensaver", "db.ElvUI_EltreumUI.otherstuff.afklogo", "db.sle.afk.enable")
+	CheckSNL(L["A.F.K"].."\n"..L["Skin"], "AFK Screensaver", "db.ElvUI_EltreumUI.otherstuff.afklogo", "db.snl.afk.enable")
 
 	CheckWindTools(L["Vignette"], L["Vignette"], "db.ElvUI_EltreumUI.skins.screenvignette", "db.WT.skins.vignetting.enable")
 	if merLoaded and E.private.mui.skins.enable then
 		CheckMerathilisUI(L["Vignette"], "Shadow Overlay", "db.ElvUI_EltreumUI.skins.screenvignette", "private.mui.skins.shadowOverlay")
 	end
 	CheckWindTools("Talking Head", "Talking Head", "db.ElvUI_EltreumUI.skins.hidetalkinghead", "db.WT.misc.disableTalkingHead")
-	CheckSLE("Talking Head", "Talking Head", "db.ElvUI_EltreumUI.skins.hidetalkinghead", "db.sle.skins.talkinghead.hide")
+	CheckSNL("Talking Head", "Talking Head", "db.ElvUI_EltreumUI.skins.hidetalkinghead", "db.snl.skins.talkinghead.hide")
 
 	--Other (Combat, Loot, Misc, Group Finder)
 	CheckWindTools(L["Combat Alert"], L["Combat Alert"], "db.ElvUI_EltreumUI.loot.loottext.combatindicator", "db.WT.combat.combatAlert.enable")
@@ -547,9 +546,7 @@ function ElvUI_EltreumUI:CheckCompatibility()
 		CheckmMediaTag(L["Dungeon Score"].."\n"..L["Flags"], "Premade Filter Score", "db.ElvUI_EltreumUI.skins.groupfinderDungeonScore", "db.mMediaTag.premade_filter.leader_score")
 	end
 
-	if sleLoaded and E.db.sle.loot.enable then
-		CheckSLE("Confirm BoP", "Loot Auto Confirm", "db.ElvUI_EltreumUI.loot.confirmbop", "db.sle.loot.autoroll.autoconfirm")
-	end
+	CheckSNL("Bag Profession Icons", "Profession Actions", "db.ElvUI_EltreumUI.otherstuff.bagProfessionIcons", "db.snl.professions.processing.enable")
 
 	--non elvui addon dbs
 	--CheckRaiderIO(L["Dungeon Score"].."\n"..L["Flags"], L["RaiderIO Tooltip"], "db.ElvUI_EltreumUI.skins.groupfinderDungeonScore", "RaiderIO_Config","showDropDownCopyURL")

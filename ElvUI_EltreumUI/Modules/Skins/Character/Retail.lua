@@ -2,6 +2,7 @@ local E, L = unpack(ElvUI)
 if not E.Retail then return end
 
 local _G = _G
+local unpack = _G.unpack
 local classcolor = E.myClassColor
 local mathfloor = _G.math.floor
 local mathceil = _G.math.ceil
@@ -326,8 +327,9 @@ local function OnRetailCollapse()
 			else
 				CharacterFrameBackgroundTexture:SetTexCoord(0, 0.716, 0, 1)
 			end
-			if ElvUI_EltreumUI:SLCheck('char') and _G.PaperDollFrame.SLE_Armory_BG and _G.PaperDollFrame.SLE_Armory_BG:IsVisible() then
-				_G.PaperDollFrame.SLE_Armory_BG:Hide()
+			if ElvUI_EltreumUI:SLCheck('char') then
+				local SNL = unpack(_G.ElvUI_ShadowLight)
+				SNL.ArmoryModelStyleView:Hide('Character')
 			end
 			C.HideCharacterModelBackground()
 		end
@@ -355,8 +357,9 @@ local function OnRetailExpand()
 				CharacterFrameBackgroundTexture:SetTexCoord(0, 0.716, 0, 1)
 			end
 			C.HideCharacterModelBackground()
-			if ElvUI_EltreumUI:SLCheck('char') and _G.PaperDollFrame.SLE_Armory_BG and _G.PaperDollFrame.SLE_Armory_BG:IsVisible() then
-				_G.PaperDollFrame.SLE_Armory_BG:Hide()
+			if ElvUI_EltreumUI:SLCheck('char') then
+				local SNL = unpack(_G.ElvUI_ShadowLight)
+				SNL.ArmoryModelStyleView:Hide('Character')
 			end
 		end
 	elseif skinsDB.expandarmorybg then
@@ -654,8 +657,9 @@ function C.ApplyFlavorCharacterStats()
 
 	--add and expand art
 	if skinsDB.expandarmorybg then
-		if ElvUI_EltreumUI:SLCheck('char') and _G.PaperDollFrame.SLE_Armory_BG and _G.PaperDollFrame.SLE_Armory_BG:IsVisible() then
-			_G.PaperDollFrame.SLE_Armory_BG:Hide()
+		if ElvUI_EltreumUI:SLCheck('char') then
+			local SNL = unpack(_G.ElvUI_ShadowLight)
+			SNL.ArmoryModelStyleView:Hide('Character')
 		end
 
 		C.ApplyArmoryBackground(CharacterFrameBackgroundTexture, CharacterFrameBackgroundTextureFader, CharacterFrame, CharacterFrame, "ARTWORK", 6, retailBgCoords.class, retailBgCoords.race, retailBgCoords.default, nil, E.myclass, E.myrace, skinsDB)

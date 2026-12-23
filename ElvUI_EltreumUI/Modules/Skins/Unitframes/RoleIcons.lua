@@ -27,8 +27,8 @@ function ElvUI_EltreumUI:UnitframeRoleIcons()
 				DAMAGER = 'Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\DPS.tga',
 			}
 		end
-		if IsAddOnLoaded("ElvUI_SLE") then
-			local SLE = unpack(_G.ElvUI_SLE)
+		if IsAddOnLoaded("ElvUI_ShadowLight") then
+			local SNL = unpack(_G.ElvUI_ShadowLight)
 			local styles = {
 				["Eltruism"] = "ELTRUISM",
 				["Atwood ElvUI"] = "ATWOODELVUI",
@@ -45,14 +45,14 @@ function ElvUI_EltreumUI:UnitframeRoleIcons()
 				["Simple"] = "Simple",
 			}
 			for k,v in pairs(styles) do
-				SLE.rolePaths[k] = {
+				SNL.rolePaths[k] = {
 					TANK = "Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\"..v.."\\Tank.tga",
 					HEALER = "Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\"..v.."\\Healer.tga",
 					DAMAGER = "Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\"..v.."\\DPS.tga"
 				}
 			end
 			if E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == "CUSTOM" then
-				SLE.rolePaths["Eltruism Custom"] = {
+				SNL.rolePaths["Eltruism Custom"] = {
 					TANK = [[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank,
 					HEALER = [[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer,
 					DAMAGER = [[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps,

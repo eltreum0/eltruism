@@ -28,7 +28,7 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	ElvUI_EltreumUI:AuraFiltersUpdate()
 
 	--SetupShadowAndLight
-	if IsAddOnLoaded("ElvUI_SLE") then
+	if IsAddOnLoaded("ElvUI_ShadowLight") then
 		ElvUI_EltreumUI:GetSLEProfile()
 	end
 
@@ -1223,7 +1223,7 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 		E.db["datatexts"]["panels"]["RightChatDataPanel"]["border"] = false
 		E.db["datatexts"]["panels"]["RightChatDataPanel"]["left"] = "Orderhall"
 		E.db["datatexts"]["panels"]["RightChatDataPanel"]["middle"] = "BfA Missions"
-		if IsAddOnLoaded("ElvUI_SLE") then
+		if IsAddOnLoaded("ElvUI_ShadowLight") then
 			E.db["datatexts"]["panels"]["MinimapPanel"][2] = "S&L Friends"
 		else
 			E.db["datatexts"]["panels"]["MinimapPanel"][2] = "Friends"

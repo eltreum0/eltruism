@@ -790,17 +790,17 @@ end
 
 --shadow and light compatibility check
 function ElvUI_EltreumUI:SLCheck(setting)
-	if not IsAddOnLoaded("ElvUI_SLE") or not setting then return false end
-	if setting == 'char' and E.db.sle.armory.character.enable then
+	if not IsAddOnLoaded("ElvUI_ShadowLight") or not setting then return false end
+	if setting == 'char' and E.db.snl.armory.character.enable then
 		return true
 	end
-	if setting == 'stats' and E.private.sle.armory.stats.enable then
+	if setting == 'stats' and E.db.snl.armory.character.enable and E.db.snl.armory.character.stats.enable then
 		return true
 	end
-	if setting == 'inspect' and E.db.sle.armory.inspect.enable then
+	if setting == 'inspect' and E.db.snl.armory.inspect.enable then
 		return true
 	end
-	if setting == 'quest' and E.private.sle.objectiveTracker.enable then
+	if setting == 'quest' and E.db.snl.objectiveTracker.accents.enable then
 		return true
 	end
 

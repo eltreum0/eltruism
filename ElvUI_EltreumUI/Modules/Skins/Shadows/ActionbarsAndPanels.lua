@@ -126,7 +126,7 @@ function S.UpdateMinimapShadow(len, shadowDB, bordersDB, eltreumDB, forceUpdate)
 			HideShadow(_G["MinimapPanel"])
 			local shadow = AddShadow(MinimapShadow, len, shadowDB)
 			ResetShadowAnchor(MinimapShadow, shadow, len)
-			if eltreumDB.otherstuff.rectangleMinimap.enable or (IsAddOnLoaded("ElvUI_SLE") and E.private.sle.minimap.rectangle) then --Eltruism or Shadow and Light Rectangle Minimap
+			if eltreumDB.otherstuff.rectangleMinimap.enable or (IsAddOnLoaded("ElvUI_ShadowLight") and E.private.snl.minimap.rectangle) then --Eltruism or Shadow and Light Rectangle Minimap
 				MinimapShadow:SetPoint("TOPRIGHT", minimap.backdrop, "TOPRIGHT", 0, 0)
 				if E.db.datatexts.panels.MinimapPanel.backdrop and E.db.datatexts.panels.MinimapPanel.enable then
 					MinimapShadow:SetPoint("BOTTOMLEFT", _G["MinimapPanel"], "BOTTOMLEFT", 0, 0)
