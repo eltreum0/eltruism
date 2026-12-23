@@ -5,15 +5,25 @@ local pairs = _G.pairs
 local next = _G.next
 
 function ElvUI_EltreumUI:SetupFontsOutlineDefault()
-	if IsAddOnLoaded("ElvUI_SLE") then
-		E.db["sle"]["armory"]["stats"]["statLabels"]["fontOutline"] = "THICKOUTLINE"
-		E.db["sle"]["armory"]["stats"]["itemLevel"]["fontOutline"] = "THICKOUTLINE"
-		E.db["sle"]["armory"]["stats"]["statHeaders"]["fontOutline"] = "THICKOUTLINE"
-		E.db["sle"]["minimap"]["coords"]["fontOutline"] = "THICKOUTLINE"
-		E.db["sle"]["minimap"]["instance"]["fontOutline"] = "THICKOUTLINE"
-		E.db["sle"]["minimap"]["locPanel"]["fontOutline"] = "THICKOUTLINE"
-		E.db["sle"]["nameplates"]["targetcount"]["fontOutline"] = "THICKOUTLINE"
-		E.db["sle"]["skins"]["merchant"]["list"]["subOutline"] = "THICKOUTLINE"
+	if IsAddOnLoaded("ElvUI_ShadowLight") then
+		E.db["snl"]["armory"]["character"]["durability"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["character"]["enchant"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["character"]["ilvl"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["character"]["stats"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["character"]["stats"]["resistances"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["character"]["stats"]["headers"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["character"]["stats"]["labels"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["character"]["stats"]["values"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["character"]["stats"]["averageItemLevel"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["inspect"]["enchant"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["armory"]["inspect"]["ilvl"]["fontStyle"] = "THICKOUTLINE"
+		E.db["snl"]["minimap"]["coords"]["fontOutline"] = "THICKOUTLINE"
+		E.db["snl"]["minimap"]["instance"]["fontOutline"] = "THICKOUTLINE"
+		E.db["snl"]["locationPanel"]["fontOutline"] = "THICKOUTLINE"
+		E.db["snl"]["nameplates"]["targetcount"]["fontOutline"] = "THICKOUTLINE"
+		E.db["snl"]["nameplates"]["threat"]["fontOutline"] = "THICKOUTLINE"
+		E.db["snl"]["skins"]["merchant"]["list"]["nameOutline"] = "THICKOUTLINE"
+		E.db["snl"]["skins"]["merchant"]["list"]["subOutline"] = "THICKOUTLINE"
 	end
 	if IsAddOnLoaded("ElvUI_WindTools") then
 		E.private["WT"]["quest"]["objectiveTracker"]["header"]["style"] = "OUTLINE"
