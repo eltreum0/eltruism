@@ -169,7 +169,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 		ElvUI_EltreumUI:FixChatToggles() --attach left/right chat toggle to the new datatext
 		ElvUI_EltreumUI:SkinLevelUp() --skins level up toast
 		ElvUI_EltreumUI:ExpandedTalents() --makes talents fit in one window without scroll in classic, scale in retail
-		if _G.SuperTrackedFrameMixin then
+		if _G.SuperTrackedFrame then
 			ElvUI_EltreumUI:WaypointTimeToArrive() --adds an ETA below waypoints
 			ElvUI_EltreumUI:UpdateSuperTrackedColor() --colors the waypoint icon
 		end

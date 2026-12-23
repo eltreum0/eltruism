@@ -44,9 +44,16 @@ local QUEST_WATCH_QUEST_READY = _G.QUEST_WATCH_QUEST_READY
 local QUEST_WATCH_QUEST_COMPLETE = _G.QUEST_WATCH_QUEST_COMPLETE
 local FAILED = _G.FAILED
 
-local useCustomClamp = E.Forever or (GetCVar and GetCVar("showInGameNavigation") == nil)
 local SuperTrackedFrame
-if _G.SuperTrackedFrameMixin then
+if _G.SuperTrackedFrame then
+	local isPartitioned = _G.SuperTrackedFrame.AddDistanceUpdatedCallback ~= nil
+	local SuperTrackedIcon
+	local SuperTrackedArrow
+	local SuperTrackedDistanceText
+	local currentDistance
+	local isClamped = false
+	local isPartyMemberPortrait = false
+	local maxDistanceHidden = false
 	local EltruismAutopin
 	local EltruismTimeToArriveParent
 	local EltruismTimeToArrive
@@ -60,6 +67,12 @@ if _G.SuperTrackedFrameMixin then
 		[Enum.SuperTrackingType.MapPin] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\Waypoints\\MapPin.tga",
 		[Enum.SuperTrackingType.Vignette] = "Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\Waypoints\\Vignette.tga",
 	}
+	local blizzardIcons = {
+		[Enum.SuperTrackingType.Quest] = "Navigation-Tracked-Icon",
+		[Enum.SuperTrackingType.UserWaypoint] = "Waypoint-MapPin-Tracked",
+		[Enum.SuperTrackingType.Content] = "Waypoint-MapPin-Tracked",
+		[Enum.SuperTrackingType.Corpse] = "Navigation-Tombstone-Icon",
+	}
 	local eltruismGradBottom = CreateColor(0.219, 0.594, 0.991, 1)
 	local eltruismGradTop = CreateColor(0.784, 0.965, 1, 1)
 	local waypointSettings
@@ -70,33 +83,68 @@ if _G.SuperTrackedFrameMixin then
 	end
 
 	local function IsPartyMemberPortrait()
+		if isPartitioned then
+			return isPartyMemberPortrait
+		end
 		return C_SuperTrack.GetHighestPrioritySuperTrackingType() == Enum.SuperTrackingType.PartyMember and C_Navigation.GetNearestPartyMemberToken() ~= nil
 	end
 
-	local function ApplySuperTrackedIcon()
+	local function ApplySuperTrackedIcon(superTrackingType)
 		if not (E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable and E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.customicons) then
+			if isPartitioned then
+				ElvUI_EltreumUI:UpdateSuperTrackedColor()
+			end
 			return
 		end
 
-		SuperTrackedFrame.Arrow:SetTexture(waypointArrow)
-		SuperTrackedFrame.Arrow:SetTexCoord(0, 1, 0, 1)
-		SuperTrackedFrame.Arrow:SetSize(24, 24)
+		SuperTrackedArrow:SetTexture(waypointArrow)
+		SuperTrackedArrow:SetTexCoord(0, 1, 0, 1)
+		SuperTrackedArrow:SetSize(24, 24)
 
 		if not IsPartyMemberPortrait() then
-			local superTrackingType = C_SuperTrack.GetHighestPrioritySuperTrackingType() or Enum.SuperTrackingType.Quest
-			SuperTrackedFrame.Icon:SetTexture(waypointIcons[superTrackingType] or waypointIcons[Enum.SuperTrackingType.Quest])
-			SuperTrackedFrame.Icon:SetTexCoord(0, 1, 0, 1)
-			SuperTrackedFrame.Icon:SetSize(32, 32)
-			SuperTrackedFrame:UpdateIconSize()
+			superTrackingType = superTrackingType or C_SuperTrack.GetHighestPrioritySuperTrackingType() or Enum.SuperTrackingType.Quest
+			SuperTrackedIcon:SetTexture(waypointIcons[superTrackingType] or waypointIcons[Enum.SuperTrackingType.Quest])
+			SuperTrackedIcon:SetTexCoord(0, 1, 0, 1)
+			SuperTrackedIcon:SetSize(32, 32)
+			if not isPartitioned then
+				SuperTrackedFrame:UpdateIconSize()
+			end
 		end
 
 		ElvUI_EltreumUI:UpdateSuperTrackedColor()
 	end
 
+	local function ResetMaxDistanceAlpha()
+		if maxDistanceHidden then
+			maxDistanceHidden = false
+			SuperTrackedFrame:SetTargetAlphaForState(Enum.NavigationState.InRange, 1.0)
+			SuperTrackedFrame:SetTargetAlphaForState(Enum.NavigationState.Occluded, 0.6)
+		end
+	end
+
+	local function UpdateMaxDistanceAlpha()
+		local wp = waypointSettings or RefreshWaypointSettings()
+		if not (wp and wp.limitmaxdistance) then
+			ResetMaxDistanceAlpha()
+			return
+		end
+		if currentDistance then
+			local shouldHide = currentDistance > wp.distance
+			if shouldHide ~= maxDistanceHidden then
+				maxDistanceHidden = shouldHide
+				SuperTrackedFrame:SetTargetAlphaForState(Enum.NavigationState.InRange, shouldHide and 0.0 or 1.0)
+				SuperTrackedFrame:SetTargetAlphaForState(Enum.NavigationState.Occluded, shouldHide and 0.0 or 0.6)
+			end
+		end
+	end
+
 	local UpdateTimeToArriveState
 	local UpdateWaypointTextAnchors
+	local CreateSuperTrackedFrame
 
-	local EltruismNavMixin = {
+	if not isPartitioned then
+		local useCustomClamp = E.Forever or (GetCVar and GetCVar("showInGameNavigation") == nil)
+		local EltruismNavMixin = {
 		GetTargetAlphaBaseValue = function(self)
 			if not C_SuperTrack.IsSuperTrackingAnything() then return 0 end
 
@@ -283,34 +331,38 @@ if _G.SuperTrackedFrameMixin then
 		end
 	end
 
-	local function CreateSuperTrackedFrame()
-		local frame = CreateFrame("Frame", "EltruismSuperTrackedFrame", E.UIParent)
-		frame:SetFrameStrata("BACKGROUND")
-		frame:SetFrameLevel(0)
-		frame:SetSize(100, 100)
-		frame:Hide()
+		CreateSuperTrackedFrame = function()
+			local frame = CreateFrame("Frame", "EltruismSuperTrackedFrame", E.UIParent)
+			frame:SetFrameStrata("BACKGROUND")
+			frame:SetFrameLevel(0)
+			frame:SetSize(100, 100)
+			frame:Hide()
 
-		frame.Icon = frame:CreateTexture(nil, "BACKGROUND")
-		frame.Icon:SetAtlas("Navigation-Tracked-Icon", true)
-		frame.Icon:SetPoint("CENTER")
+			frame.Icon = frame:CreateTexture(nil, "BACKGROUND")
+			frame.Icon:SetAtlas("Navigation-Tracked-Icon", true)
+			frame.Icon:SetPoint("CENTER")
 
-		frame.Arrow = frame:CreateTexture(nil, "BACKGROUND")
-		frame.Arrow:SetAtlas("Navigation-Tracked-Arrow", true)
-		frame.Arrow:SetPoint("CENTER", 0, 60)
-		frame.Arrow:Hide()
+			frame.Arrow = frame:CreateTexture(nil, "BACKGROUND")
+			frame.Arrow:SetAtlas("Navigation-Tracked-Arrow", true)
+			frame.Arrow:SetPoint("CENTER", 0, 60)
+			frame.Arrow:Hide()
 
-		frame.DistanceText = frame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
-		frame.DistanceText:SetJustifyV("TOP")
-		frame.DistanceText:SetSize(0, 20)
-		frame.DistanceText:SetPoint("TOP", frame.Icon, "BOTTOM", 0, -8)
+			frame.DistanceText = frame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
+			frame.DistanceText:SetJustifyV("TOP")
+			frame.DistanceText:SetSize(0, 20)
+			frame.DistanceText:SetPoint("TOP", frame.Icon, "BOTTOM", 0, -8)
 
-		frame.IconBorder = frame:CreateTexture(nil, "OVERLAY")
-		frame.IconBorder:SetPoint("TOPLEFT", frame.Icon, "TOPLEFT", -12, 12)
-		frame.IconBorder:SetPoint("BOTTOMRIGHT", frame.Icon, "BOTTOMRIGHT", 12, -12)
-		frame.IconBorder:Hide()
+			frame.IconBorder = frame:CreateTexture(nil, "OVERLAY")
+			frame.IconBorder:SetPoint("TOPLEFT", frame.Icon, "TOPLEFT", -12, 12)
+			frame.IconBorder:SetPoint("BOTTOMRIGHT", frame.Icon, "BOTTOMRIGHT", 12, -12)
+			frame.IconBorder:Hide()
 
-		Mixin(frame, _G.SuperTrackedFrameMixin, EltruismNavMixin)
-		SuperTrackedFrame = frame
+			Mixin(frame, _G.SuperTrackedFrameMixin, EltruismNavMixin)
+			SuperTrackedFrame = frame
+			SuperTrackedIcon = frame.Icon
+			SuperTrackedArrow = frame.Arrow
+			SuperTrackedDistanceText = frame.DistanceText
+		end
 	end
 
 	local function CreateWaypointFrames()
@@ -433,10 +485,17 @@ if _G.SuperTrackedFrameMixin then
 		local lineOffset = -(E.db.general.fontSize + 4)
 		local anchorFrame, anchorPoint, yOffset
 
-		if db.distancetext or SuperTrackedFrame.isClamped then
+		local clamped
+		if isPartitioned then
+			clamped = isClamped
+		else
+			clamped = SuperTrackedFrame.isClamped
+		end
+
+		if db.distancetext or clamped then
 			anchorFrame, anchorPoint, yOffset = SuperTrackedFrame, "BOTTOM", 7
 		else
-			anchorFrame, anchorPoint, yOffset = SuperTrackedFrame.Icon, "BOTTOM", -8
+			anchorFrame, anchorPoint, yOffset = SuperTrackedIcon, "BOTTOM", -8
 		end
 
 		if db.eta then
@@ -523,7 +582,12 @@ if _G.SuperTrackedFrameMixin then
 			TimeSinceLastUpdate = 0
 
 			--calculate time to arrive
-			local distance = C_Navigation.GetDistance()
+			local distance
+			if isPartitioned then
+				distance = currentDistance
+			else
+				distance = C_Navigation.GetDistance()
+			end
 			local lastDistance = EltruismTimeToArrive.SavedDistance
 			EltruismTimeToArrive.SavedDistance = distance
 			if not distance then
@@ -603,16 +667,23 @@ if _G.SuperTrackedFrameMixin then
 	function ElvUI_EltreumUI:UpdateWaypointText()
 		if not SuperTrackedFrame or not EltruismTimeToArrive then return end
 		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.classcolortext then
-			SuperTrackedFrame.DistanceText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
+			SuperTrackedDistanceText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
 			EltruismTimeToArrive.TimeText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
 			EltruismTimeToArrive.WaypointText:SetTextColor(valuecolors.r,valuecolors.g,valuecolors.b)
 		else
-			SuperTrackedFrame.DistanceText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
+			SuperTrackedDistanceText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
 			EltruismTimeToArrive.TimeText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
 			EltruismTimeToArrive.WaypointText:SetTextColor(E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorR, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorG, E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.textcolorB)
 		end
 
-		if SuperTrackedFrame.navFrame or not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.distancetext then
+		if isPartitioned then
+			if not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.distancetext then
+				SuperTrackedDistanceText:Hide()
+			elseif currentDistance and not isClamped then
+				SuperTrackedDistanceText:Show()
+			end
+			UpdateMaxDistanceAlpha()
+		elseif SuperTrackedFrame.navFrame or not E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.distancetext then
 			SuperTrackedFrame:UpdateDistanceText()
 		end
 		UpdateTimeToArriveState()
@@ -621,7 +692,16 @@ if _G.SuperTrackedFrameMixin then
 
 	function ElvUI_EltreumUI:WaypointTimeToArrive()
 		if E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable then
-			if not SuperTrackedFrame then CreateSuperTrackedFrame() end
+			if not SuperTrackedFrame then
+				if isPartitioned then
+					SuperTrackedFrame = _G.SuperTrackedFrame
+					SuperTrackedIcon = SuperTrackedFrame:GetIcon()
+					SuperTrackedArrow = SuperTrackedFrame:GetArrow()
+					SuperTrackedDistanceText = SuperTrackedFrame:GetDistanceText()
+				else
+					CreateSuperTrackedFrame()
+				end
+			end
 			if not EltruismTimeToArrive then CreateWaypointFrames() end
 			ElvUI_EltreumUI:UpdateWaypointAutopin()
 
@@ -648,9 +728,40 @@ if _G.SuperTrackedFrameMixin then
 			_G.WaypointLocationPinMixin.CheckMouseButtonPassthrough = E.noop
 			_G.WaypointLocationPinMixin.ShouldMouseButtonBePassthrough = E.noop
 
-			SuperTrackedFrame:EnableNavFrame()
+			if isPartitioned then
+				if not self.SuperTrackedCallbacksHooked then
+					SuperTrackedFrame:AddDistanceUpdatedCallback(function(_, distance)
+						currentDistance = distance
+						if distance then
+							local wp = waypointSettings or RefreshWaypointSettings()
+							if wp and not wp.distancetext then
+								SuperTrackedDistanceText:Hide()
+							end
+						end
+						UpdateMaxDistanceAlpha()
+					end, self)
 
-			SuperTrackedFrame.DistanceText:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+					SuperTrackedFrame:AddClampedStateChangedCallback(function(_, clamped)
+						isClamped = clamped
+						if clamped then
+							currentDistance = nil
+						end
+						UpdateWaypointTextAnchors()
+					end, self)
+
+					SuperTrackedFrame:AddIconUpdatedCallback(function(_, superTrackingType)
+						isPartyMemberPortrait = (superTrackingType == Enum.SuperTrackingType.PartyMember and SuperTrackedIcon:GetAtlas() == nil)
+						ApplySuperTrackedIcon(superTrackingType)
+					end, self)
+
+					self.SuperTrackedCallbacksHooked = true
+				end
+				isPartyMemberPortrait = (C_SuperTrack.GetHighestPrioritySuperTrackingType() == Enum.SuperTrackingType.PartyMember and SuperTrackedIcon:GetAtlas() == nil)
+			else
+				SuperTrackedFrame:EnableNavFrame()
+			end
+
+			SuperTrackedDistanceText:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 			EltruismTimeToArrive.TimeText:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 			EltruismTimeToArrive.WaypointText:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 			EltruismTimeToArrive.QuestText:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.general.fontSize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
@@ -675,6 +786,10 @@ if _G.SuperTrackedFrameMixin then
 							end
 						end
 					else
+						if isPartitioned and (event == "SUPER_TRACKING_CHANGED" or event == "ZONE_CHANGED_NEW_AREA") then
+							currentDistance = nil
+							ResetMaxDistanceAlpha()
+						end
 						UpdateTimeToArriveState()
 					end
 				end)
@@ -871,8 +986,15 @@ if _G.SuperTrackedFrameMixin then
 		if wp and wp.enable and wp.customicons then
 			ApplySuperTrackedIcon()
 		else
-			SuperTrackedFrame:UpdateIcon()
-			SuperTrackedFrame.Arrow:SetAtlas("Navigation-Tracked-Arrow", true)
+			if isPartitioned then
+				if not isPartyMemberPortrait then
+					local superTrackingType = C_SuperTrack.GetHighestPrioritySuperTrackingType() or Enum.SuperTrackingType.Quest
+					SuperTrackedIcon:SetAtlas(blizzardIcons[superTrackingType] or "Navigation-Tracked-Icon", true)
+				end
+			else
+				SuperTrackedFrame:UpdateIcon()
+			end
+			SuperTrackedArrow:SetAtlas("Navigation-Tracked-Arrow", true)
 			ElvUI_EltreumUI:UpdateSuperTrackedColor()
 		end
 	end
@@ -884,33 +1006,33 @@ if _G.SuperTrackedFrameMixin then
 		local customIcons = wp and wp.enable and wp.customicons
 		local isPortrait = customIcons and IsPartyMemberPortrait()
 		if wp and wp.color.enable then
-			SuperTrackedFrame.Icon:SetDesaturated(not customIcons and not isPortrait)
-			SuperTrackedFrame.Arrow:SetDesaturated(not customIcons)
+			SuperTrackedIcon:SetDesaturated(not customIcons and not isPortrait)
+			SuperTrackedArrow:SetDesaturated(not customIcons)
 			local r, g, b
 			if not wp.color.classcolor then
 				r, g, b = wp.color.r, wp.color.g, wp.color.b
 			else
 				r, g, b = valuecolors.r, valuecolors.g, valuecolors.b
 			end
-			SuperTrackedFrame.Arrow:SetVertexColor(r, g, b)
+			SuperTrackedArrow:SetVertexColor(r, g, b)
 			if isPortrait then
-				SuperTrackedFrame.Icon:SetVertexColor(1, 1, 1)
+				SuperTrackedIcon:SetVertexColor(1, 1, 1)
 			else
-				SuperTrackedFrame.Icon:SetVertexColor(r, g, b)
+				SuperTrackedIcon:SetVertexColor(r, g, b)
 			end
 		else
-			SuperTrackedFrame.Icon:SetDesaturated(false)
-			SuperTrackedFrame.Arrow:SetDesaturated(false)
+			SuperTrackedIcon:SetDesaturated(false)
+			SuperTrackedArrow:SetDesaturated(false)
 			if customIcons then
-				SuperTrackedFrame.Arrow:SetGradient("VERTICAL", eltruismGradBottom, eltruismGradTop)
+				SuperTrackedArrow:SetGradient("VERTICAL", eltruismGradBottom, eltruismGradTop)
 				if isPortrait then
-					SuperTrackedFrame.Icon:SetVertexColor(1, 1, 1)
+					SuperTrackedIcon:SetVertexColor(1, 1, 1)
 				else
-					SuperTrackedFrame.Icon:SetGradient("VERTICAL", eltruismGradBottom, eltruismGradTop)
+					SuperTrackedIcon:SetGradient("VERTICAL", eltruismGradBottom, eltruismGradTop)
 				end
 			else
-				SuperTrackedFrame.Arrow:SetVertexColor(1, 1, 1)
-				SuperTrackedFrame.Icon:SetVertexColor(1, 1, 1)
+				SuperTrackedArrow:SetVertexColor(1, 1, 1)
+				SuperTrackedIcon:SetVertexColor(1, 1, 1)
 			end
 		end
 	end

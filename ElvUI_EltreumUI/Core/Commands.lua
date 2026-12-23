@@ -50,7 +50,7 @@ function ElvUI_EltreumUI:LoadCommands()
 		self.ConfigModeAddedEltruism = true
 	end
 	if E.Modern then
-		if _G.SuperTrackedFrameMixin and E.db.ElvUI_EltreumUI.waypoints.waytext.enable then
+		if _G.SuperTrackedFrame and E.db.ElvUI_EltreumUI.waypoints.waytext.enable then
 			if not IsAddOnLoaded("TomTom") then
 				self:RegisterChatCommand('way', 'WaypointTexttoCoordinate')
 				self:RegisterChatCommand('waypoint', 'WaypointTexttoCoordinate')
