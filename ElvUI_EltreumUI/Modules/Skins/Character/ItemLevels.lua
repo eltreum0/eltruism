@@ -53,6 +53,14 @@ local centereditem = {
 	["CharacterSecondaryHandSlot"] = true,
 	["InspectSecondaryHandSlot"] = true,
 }
+local bottomslots = {
+	["CharacterMainHandSlot"] = true,
+	["CharacterSecondaryHandSlot"] = true,
+	["CharacterRangedSlot"] = true,
+	["InspectMainHandSlot"] = true,
+	["InspectSecondaryHandSlot"] = true,
+	["InspectRangedSlot"] = true,
+}
 
 --Includes portions from Simple Item Levels by Kemayo (BSD 3-Clause License; see ElvUI_EltreumUI/Licenses/Simple Item Levels.txt). Eltruism modifications are All Rights Reserved.
 local function PrepareItemButton(button)
@@ -64,15 +72,28 @@ local function PrepareItemButton(button)
 	overlayFrame:SetAllPoints()
 	button.eltruismilvl = overlayFrame:CreateFontString('$parentItemLevel', 'OVERLAY')
 	local buttonname = button:GetName()
-	if leftside[buttonname] then
-		button.eltruismilvl:SetPoint(E.db.ElvUI_EltreumUI.skins.ilvlanchor, -E.db.ElvUI_EltreumUI.skins.ilvlanchorx, E.db.ElvUI_EltreumUI.skins.ilvlanchory)
-	elseif rightside[buttonname] then
-		button.eltruismilvl:SetPoint(E.db.ElvUI_EltreumUI.skins.ilvlanchor, E.db.ElvUI_EltreumUI.skins.ilvlanchorx, E.db.ElvUI_EltreumUI.skins.ilvlanchory)
-	elseif centereditem[buttonname] then
-		button.eltruismilvl:SetPoint(E.db.ElvUI_EltreumUI.skins.ilvlanchor, 0, 0) --E.db.ElvUI_EltreumUI.skins.ilvlanchory * 2.3) --ends up overlapping with sockets/enchants
+	if E.Forever then
+		if bottomslots[buttonname] then
+			button.eltruismilvl:SetPoint('BOTTOM', button, 'TOP', 0, 5)
+			button.eltruismilvl:SetJustifyH('CENTER')
+		elseif leftside[buttonname] then
+			button.eltruismilvl:SetPoint('BOTTOMLEFT', button, 'BOTTOMLEFT', 45, 3)
+			button.eltruismilvl:SetJustifyH('LEFT')
+		elseif rightside[buttonname] then
+			button.eltruismilvl:SetPoint('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -45, 3)
+			button.eltruismilvl:SetJustifyH('RIGHT')
+		end
+	else
+		if leftside[buttonname] then
+			button.eltruismilvl:SetPoint(E.db.ElvUI_EltreumUI.skins.ilvlanchor, -E.db.ElvUI_EltreumUI.skins.ilvlanchorx, E.db.ElvUI_EltreumUI.skins.ilvlanchory)
+		elseif rightside[buttonname] then
+			button.eltruismilvl:SetPoint(E.db.ElvUI_EltreumUI.skins.ilvlanchor, E.db.ElvUI_EltreumUI.skins.ilvlanchorx, E.db.ElvUI_EltreumUI.skins.ilvlanchory)
+		elseif centereditem[buttonname] then
+			button.eltruismilvl:SetPoint(E.db.ElvUI_EltreumUI.skins.ilvlanchor, 0, 0) --E.db.ElvUI_EltreumUI.skins.ilvlanchory * 2.3) --ends up overlapping with sockets/enchants
+		end
+		button.eltruismilvl:SetJustifyH('LEFT')
 	end
 	button.eltruismilvl:SetFont(E.LSM:Fetch("font", E.db.general.font), E.db.ElvUI_EltreumUI.skins.ilvlfontsize, E.db.ElvUI_EltreumUI.skins.ilvlfontweight)
-	button.eltruismilvl:SetJustifyH('LEFT')
 	button.eltruismilvl:Hide()
 end
 

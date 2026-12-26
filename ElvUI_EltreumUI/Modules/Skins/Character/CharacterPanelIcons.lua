@@ -50,6 +50,7 @@ local function ApplyRetailNameGradient()
 	CharacterFrameTitleText:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
 	CharacterFrameTitleText:SetShadowColor(0, 0, 0, 0.8)
 	CharacterFrameTitleText:SetShadowOffset(2, -1)
+	CharacterFrameTitleText:SetWidth(380)
 
 	if not E.Forever then
 		CharacterLevelText:ClearAllPoints()

@@ -601,7 +601,7 @@ local function DelayedInspectBg()
 	end
 end
 function ElvUI_EltreumUI:INSPECT_READY(_,unit)
-	if _G.InspectFrame and _G.InspectFrame:IsVisible() then
+	if _G.InspectFrame then
 		lastInspectUnit = unit
 		E:Delay(0, DelayedInspectBg)
 	end

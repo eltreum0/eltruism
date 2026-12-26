@@ -70,6 +70,7 @@ local inspectOnShowHideHooked = false
 local inspectWrathHooked = false
 local inspectClassicHooked = false
 local inspectModernHooked = false
+local inspectTitleHooked = false
 local inspectEventHooked = false
 local inspectQualityPending = false
 
@@ -193,10 +194,27 @@ local function ApplyNonModernInspectLayout()
 end
 
 local function ApplyInspectNameText()
+	if not _G.InspectFrame then return end
 	local skinsDB = E.db.ElvUI_EltreumUI.skins
+	if not skinsDB.classiconsoncharacterpanel then return end
+
+	local inspectClass = lastInspectClass
+	local inspectColor = lastInspectColor
+	local inspectSymbol = lastInspectSymbol
+	local unit = _G.InspectFrame.unit
+	if unit and _G.UnitExists(unit) then
+		local _, unitClass = _G.UnitClass(unit)
+		if unitClass and E:NotSecretValue(unitClass) then
+			inspectClass = unitClass
+			inspectColor = E:ClassColor(unitClass, true)
+			inspectSymbol = ElvUI_EltreumUI:GetClassIcons(skinsDB.classiconsstyle, unitClass, false, "32")
+		end
+	end
+	if not (inspectClass and inspectColor and inspectSymbol) then return end
+
 	local font = E.LSM:Fetch('font', E.db.general.font)
 	local flag = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
-	local label = not E.Modern and _G.InspectNameText or _G.InspectFrameTitleText
+	local label = (not E.Modern and _G.InspectNameText) or _G.InspectFrameTitleText or (_G.InspectFrame.GetTitleText and _G.InspectFrame:GetTitleText())
 	if not label then return end
 
 	label:ClearAllPoints()
@@ -210,14 +228,14 @@ local function ApplyInspectNameText()
 	if text and not text:match("|T") then
 		label:SetFont(font, skinsDB.armorynamefontsize, flag)
 		if stringlen(text) >= 6 and skinsDB.characterskingradients and not text:match("|r") then
-			label:SetText(lastInspectSymbol.." "..ElvUI_EltreumUI:GradientName(text, lastInspectClass, nil, nil, skinsDB.characterskingradientscustom))
+			label:SetText(inspectSymbol.." "..ElvUI_EltreumUI:GradientName(text, inspectClass, nil, nil, skinsDB.characterskingradientscustom))
 		else
-			label:SetText(lastInspectSymbol.." "..text)
-			label:SetTextColor(lastInspectColor.r, lastInspectColor.g, lastInspectColor.b)
+			label:SetText(inspectSymbol.." "..text)
+			label:SetTextColor(inspectColor.r, inspectColor.g, inspectColor.b)
 		end
 		label:SetShadowColor(0, 0, 0, 0.8)
 		label:SetShadowOffset(2, -1)
-		label:SetWidth(200)
+		label:SetWidth(E.Modern and 380 or 320)
 		label:SetDrawLayer("OVERLAY")
 	end
 end
@@ -393,9 +411,11 @@ function ElvUI_EltreumUI:InspectBg(unit)
 			if not E.Retail and skinsDB.ilvlsinspect and not inspectOnShowHideHooked then
 				_G.InspectFrame:HookScript("OnHide", function()
 					EltruismInspectBg:UnregisterEvent("UNIT_MODEL_CHANGED")
+					EltruismInspectBg:UnregisterEvent("INSPECT_READY")
 				end)
 				_G.InspectFrame:HookScript("OnShow", function()
 					EltruismInspectBg:RegisterUnitEvent("UNIT_MODEL_CHANGED", "target")
+					EltruismInspectBg:RegisterEvent("INSPECT_READY")
 				end)
 				inspectOnShowHideHooked = true
 			end
@@ -426,7 +446,10 @@ function ElvUI_EltreumUI:InspectBg(unit)
 				if not _G.InspectFrame.AvgIlvlHook and E.db.general.itemLevel.displayInspectInfo then
 					hooksecurefunc(M, "UpdateAverageString", function(_, _, which, iLevelDB)
 						if which == "Inspect" and _G.InspectFrame and _G.InspectFrame.ItemLevelText and iLevelDB and _G.InspectFrame.unit then
-							local ilvl = E:CalculateAverageItemLevel(iLevelDB, _G.InspectFrame.unit) or ((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel(_G.InspectFrame.unit) * 100)) * 0.01)
+							local ilvl = E:CalculateAverageItemLevel(iLevelDB, _G.InspectFrame.unit)
+							if not ilvl or ilvl == 0 then
+								ilvl = (mathfloor(ElvUI_EltreumUI:GetUnitItemLevel(_G.InspectFrame.unit) * 100)) * 0.01
+							end
 							_G.InspectFrame.ItemLevelText:SetText("|cffFFCE00"..L["Item Level"]..":|r "..ilvl)
 						end
 					end)
@@ -468,6 +491,10 @@ function ElvUI_EltreumUI:InspectBg(unit)
 
 			lastInspectSymbol = ElvUI_EltreumUI:GetClassIcons(skinsDB.classiconsstyle, englishClass, false, "32")
 			if skinsDB.classiconsoncharacterpanel then
+				if _G.InspectFrame.SetTitle and not inspectTitleHooked then
+					hooksecurefunc(_G.InspectFrame, "SetTitle", ApplyInspectNameText)
+					inspectTitleHooked = true
+				end
 				E:Delay(0, ApplyInspectNameText)
 			end
 
@@ -477,8 +504,16 @@ function ElvUI_EltreumUI:InspectBg(unit)
 					_G.InspectFrame.ItemLevelText:Hide()
 				end
 				EltruismInspectBg:RegisterUnitEvent("UNIT_MODEL_CHANGED", "target")
+				EltruismInspectBg:RegisterEvent("INSPECT_READY")
 				if not inspectEventHooked then
-					EltruismInspectBg:SetScript("OnEvent", InspectIlvl)
+					EltruismInspectBg:SetScript("OnEvent", function()
+						InspectIlvl()
+						ApplyInspectNameText()
+						if E.db.ElvUI_EltreumUI.skins.itemquality and not ElvUI_EltreumUI:SLCheck('inspect') and not inspectQualityPending then
+							inspectQualityPending = true
+							E:Delay(0, ApplyInspectItemQuality)
+						end
+					end)
 					inspectEventHooked = true
 				end
 			end

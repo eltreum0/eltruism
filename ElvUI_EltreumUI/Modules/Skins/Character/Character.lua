@@ -288,6 +288,10 @@ function C.UpdateAvgItemLevelDiff(targetText, prefixWithLabel, repositionForMist
 	if E.Retail and ElvUI_EltreumUI:SLCheck("stats") then return end
 
 	local bagilvl, equippedilvl = _G.GetAverageItemLevel()
+	if E.Forever and (not equippedilvl or equippedilvl == 0) then
+		equippedilvl = ElvUI_EltreumUI:GetUnitItemLevel("player")
+		bagilvl = equippedilvl
+	end
 	if bagilvl ~= equippedilvl then --as suggested by dlarge, inspired by SLE
 		local r, g, b
 		local diffDB = skinsDB.ilvltextcolordifferencecustom and skinsDB.ilvltextcolordifference or P.ElvUI_EltreumUI.skins.ilvltextcolordifference
