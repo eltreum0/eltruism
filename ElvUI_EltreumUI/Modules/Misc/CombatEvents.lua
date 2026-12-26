@@ -21,6 +21,7 @@ local IsInGroup = _G.IsInGroup
 local IsInRaid = _G.IsInRaid
 local LE_PARTY_CATEGORY_INSTANCE = _G.LE_PARTY_CATEGORY_INSTANCE
 local GetTime = _G.GetTime
+local InCombatLockdown = _G.InCombatLockdown
 local dontstop = 0
 local dontstopboss = 0
 local dontstopduel = 0
@@ -157,7 +158,7 @@ function ElvUI_EltreumUI:CombatMusic(event, ...)
 		if dontstopduel == 1 then
 			return
 		end
-		if E.private.ElvUI_EltreumUI.combatmusic.enable or E.private.ElvUI_EltreumUI.combatmusic.bossmusic then
+		if (E.private.ElvUI_EltreumUI.combatmusic.enable or E.private.ElvUI_EltreumUI.combatmusic.bossmusic) and (dontstop == 1 or dontstopboss == 1) then
 			StopMusic()
 			dontstopboss = 0
 			dontstop = 0
@@ -178,12 +179,12 @@ function ElvUI_EltreumUI:MinimapHide(event)
 				if _G.AddonCompartmentFrame then
 					_G.AddonCompartmentFrame:Hide()
 				end
-				if _G.QueueStatusButton:IsShown() then
+				if _G.QueueStatusButton and _G.QueueStatusButton:IsShown() then
 					eyecheck = true
 					_G.QueueStatusButton:Hide()
 				end
 			end
-			if E.db.ElvUI_EltreumUI.otherstuff.mapcombathideadjustaura then
+			if E.db.ElvUI_EltreumUI.otherstuff.mapcombathideadjustaura and not InCombatLockdown() then
 				BuffsMover = E.db["movers"]["BuffsMover"]
 				DebuffsMover = E.db["movers"]["DebuffsMover"]
 				E.db["movers"]["BuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-3,-4"
@@ -204,9 +205,11 @@ function ElvUI_EltreumUI:MinimapHide(event)
 					_G.QueueStatusButton:Show()
 				end
 			end
-			if E.db.ElvUI_EltreumUI.otherstuff.mapcombathideadjustaura then
-				E.db["movers"]["BuffsMover"] = BuffsMover or E.db["movers"]["BuffsMover"]
-				E.db["movers"]["DebuffsMover"] = DebuffsMover or E.db["movers"]["DebuffsMover"]
+			if E.db.ElvUI_EltreumUI.otherstuff.mapcombathideadjustaura and BuffsMover and DebuffsMover and not InCombatLockdown() then
+				E.db["movers"]["BuffsMover"] = BuffsMover
+				E.db["movers"]["DebuffsMover"] = DebuffsMover
+				BuffsMover = nil
+				DebuffsMover = nil
 				E:SetMoverPoints("BuffsMover")
 				E:SetMoverPoints("DebuffsMover")
 			end

@@ -119,7 +119,7 @@ function ElvUI_EltreumUI:TargetCombatIconClass(_, frame)
 								end
 							end
 							if(classification == 'rare') then
-								if E.db.ElvUI_EltreumUI.nameplates.classification.icontyperareelite == "CUSTOM" then
+								if E.db.ElvUI_EltreumUI.nameplates.classification.icontyperare == "CUSTOM" then
 									_G["ElvUF_Target"].CombatIndicator:SetTexture([[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.nameplates.classification.customrare)
 								else
 									_G["ElvUF_Target"].CombatIndicator:SetTexture(ElvUI_EltreumUI:GetBossIconTextureAndID(E.db.ElvUI_EltreumUI.nameplates.classification.icontyperare,false,nil,true))
@@ -133,14 +133,14 @@ function ElvUI_EltreumUI:TargetCombatIconClass(_, frame)
 								end
 								_G["ElvUF_Target"].CombatIndicator:SetVertexColor(E.db.ElvUI_EltreumUI.nameplates.classification.rareeliteR, E.db.ElvUI_EltreumUI.nameplates.classification.rareeliteG, E.db.ElvUI_EltreumUI.nameplates.classification.rareeliteB, 1)
 							elseif(classification == 'elite') then
-								if E.db.ElvUI_EltreumUI.nameplates.classification.icontyperareelite == "CUSTOM" then
+								if E.db.ElvUI_EltreumUI.nameplates.classification.icontypeelite == "CUSTOM" then
 									_G["ElvUF_Target"].CombatIndicator:SetTexture([[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.nameplates.classification.customelite)
 								else
 									_G["ElvUF_Target"].CombatIndicator:SetTexture(ElvUI_EltreumUI:GetBossIconTextureAndID(E.db.ElvUI_EltreumUI.nameplates.classification.icontypeelite,false,nil,true))
 								end
 								_G["ElvUF_Target"].CombatIndicator:SetVertexColor(E.db.ElvUI_EltreumUI.nameplates.classification.eliteR, E.db.ElvUI_EltreumUI.nameplates.classification.eliteG, E.db.ElvUI_EltreumUI.nameplates.classification.eliteB, 1)
 							elseif(classification == 'worldboss') then
-								if E.db.ElvUI_EltreumUI.nameplates.classification.icontyperareelite == "CUSTOM" then
+								if E.db.ElvUI_EltreumUI.nameplates.classification.icontypeboss == "CUSTOM" then
 									_G["ElvUF_Target"].CombatIndicator:SetTexture([[Interface\AddOns\]]..E.db.ElvUI_EltreumUI.nameplates.classification.customboss)
 								else
 									_G["ElvUF_Target"].CombatIndicator:SetTexture(ElvUI_EltreumUI:GetBossIconTextureAndID(E.db.ElvUI_EltreumUI.nameplates.classification.icontypeboss,false,nil,true))

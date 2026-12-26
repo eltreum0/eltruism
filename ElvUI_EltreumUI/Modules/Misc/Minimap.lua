@@ -9,7 +9,6 @@ local C_Minimap = _G.C_Minimap
 local Minimap = _G.Minimap
 local GetPlayerFacing = _G.GetPlayerFacing
 local GetMinimapZoneText = _G.GetMinimapZoneText
-local Enum = _G.Enum
 local InCombatLockdown = _G.InCombatLockdown
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local pairs = _G.pairs
@@ -124,15 +123,9 @@ end
 
 local function RotateMinimap()
 	if E.db.ElvUI_EltreumUI.otherstuff.minimapcardinaldirections.rotate then
-		if E.Modern then
-			Enum.EditModeMinimapSetting.RotateMinimap = 1
-		end
 		SetCVar("rotateMinimap",1)
 		E.db["general"]["minimap"]["rotate"] = true
 	else
-		if E.Modern then
-			Enum.EditModeMinimapSetting.RotateMinimap = 0
-		end
 		SetCVar("rotateMinimap",0)
 		E.db["general"]["minimap"]["rotate"] = false
 	end
@@ -263,10 +256,6 @@ function ElvUI_EltreumUI:MinimapCardinalDirections()
 			end
 		end
 	else
-
-		if E.Modern then
-			Enum.EditModeMinimapSetting.RotateMinimap = 0
-		end
 		SetCVar("rotateMinimap",0)
 		if E.db.ElvUI_EltreumUI.otherstuff.minimapcardinaldirections.enable then
 			if not Cardinals.N then

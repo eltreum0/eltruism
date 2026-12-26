@@ -772,7 +772,7 @@ function ElvUI_EltreumUI:MinimapButtonBar()
 			end
 		end)
 
-		E:CreateMover(buttonBar, "MoverEltruismMinimapButtonBar", L["Eltruism Minimap Button Bar"] or "Eltruism Minimap Button Bar", nil, nil, nil, "ALL,SOLO,ELTREUMUI", nil, "ElvUI_EltreumUI,otherstuff,minimapbuttons")
+		E:CreateMover(buttonBar, "MoverEltruismMinimapButtonBar", L["Eltruism Minimap Button Bar"] or "Eltruism Minimap Button Bar", nil, nil, nil, "ALL,SOLO,ELTREUMUI", nil, "ElvUI_EltreumUI,map,minimapbuttons")
 		buttonBar.EltruismMoverCreated = true
 	end
 

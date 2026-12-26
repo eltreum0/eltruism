@@ -132,7 +132,9 @@ local function CreateBattleResFrame()
 	if C_DurationUtil_CreateDurationTextBinding and C_StringUtil_CreateSecondsFormatter then
 		local formatter = C_StringUtil_CreateSecondsFormatter()
 		formatter:SetDefaultAbbreviation(Enum.SecondsFormatterAbbreviation.OneLetter)
-		formatter:SetRounding(Enum.SecondsFormatterRounding.Truncate)
+		if Enum.SecondsFormatterRounding and formatter.SetRounding then
+			formatter:SetRounding(Enum.SecondsFormatterRounding.Truncate)
+		end
 		formatter:SetMinInterval(Enum.SecondsFormatterInterval.Seconds)
 		formatter:SetMaxInterval(Enum.SecondsFormatterInterval.Minutes)
 		formatter:SetDesiredUnitCount(2)
@@ -463,6 +465,7 @@ local function UpdateRoleIndicator(frame, indicator)
 				indicator.EltruismUpdating = true
 				indicator:SetTexture('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Assist\\MainAssist1.tga')
 				indicator:SetTexCoord(0,1,0,1)
+				indicator:SetDesaturated(false)
 				indicator.EltruismUpdating = false
 			end
 		end

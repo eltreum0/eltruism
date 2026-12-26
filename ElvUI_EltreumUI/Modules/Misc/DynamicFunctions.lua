@@ -79,7 +79,7 @@ function ElvUI_EltreumUI:CooldownColors()
 		--E:UpdateMediaItems()
 	end
 
-	if E.db.unitframe.units.player.enable and E.db.unitframe.units.player.RestIcon.enable and E.db.ElvUI_EltreumUI.unitframes.blizzardresticonclasscolor and E.Modern then
+	if E.private.unitframe.enable and _G["ElvUF_Player"] and E.db.unitframe.units.player.enable and E.db.unitframe.units.player.RestIcon.enable and E.db.ElvUI_EltreumUI.unitframes.blizzardresticonclasscolor and E.Modern then
 		E.db.unitframe.units.player.RestIcon.color.r = valuecolors.r
 		E.db.unitframe.units.player.RestIcon.color.g = valuecolors.g
 		E.db.unitframe.units.player.RestIcon.color.b = valuecolors.b
@@ -157,10 +157,18 @@ function ElvUI_EltreumUI:DynamicBuffs()
 		if instanceType == "arena" or instanceType == "pvp" then
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["enable"] = true
 			E.db["unitframe"]["units"]["target"]["buffs"]["enable"] = true
+			E:UpdateUnitFrames()
+			if E.private.nameplates.enable then
+				E:UpdateNamePlates()
+			end
 			ElvUI_EltreumUI:Print(L["Buffs have been updated for Arenas"])
 		elseif instanceType == "none" then
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["enable"] = false
 			E.db["unitframe"]["units"]["target"]["buffs"]["enable"] = false
+			E:UpdateUnitFrames()
+			if E.private.nameplates.enable then
+				E:UpdateNamePlates()
+			end
 			ElvUI_EltreumUI:Print(L["Buffs have been updated for Open World"])
 		end
 	end
@@ -170,7 +178,7 @@ end
 function ElvUI_EltreumUI:DynamicClassicDatatext()
 	if E.db.ElvUI_EltreumUI.otherstuff.dynamicdatatext then
 		if not E.db.movers then E.db.movers = {} end
-		if E.myclass == 'HUNTER' or E.myclass == 'WARLOCK' or E.myclass == 'ROGUE' then
+		if E.myclass == 'HUNTER' or E.myclass == 'WARLOCK' or E.myclass == 'ROGUE' or E.myclass == 'WARRIOR' then
 			E.db["datatexts"]["panels"]["LeftChatDataPanel"][1] = "Eltruism Ammo"
 			if E.db["datatexts"]["panels"]["EltruismDataText"] then
 				E.db["datatexts"]["panels"]["EltruismDataText"][1] = "Eltruism Ammo"
@@ -310,7 +318,7 @@ function ElvUI_EltreumUI:SetActionBarPaging(bar)
 	--stance/form-based classes
 	paging.WARRIOR = pagingBase.." [stance:1] 7; [stance:2] 8; [stance:3] 9;"
 	paging.WARLOCK = E.Classic and pagingBase.." [form:1] 7;" or pagingBase
-	paging.PRIEST = E.Classic and "[vehicleui] 12; [overridebar] 14; [possessbar] 16; [stance:1] 7;" or (E.Forever and pagingBase.." [form:1] 7;" or pagingBase)
+	paging.PRIEST = E.Classic and "[vehicleui] 12; [overridebar] 14; [possessbar] 12; [stance:1] 7;" or (E.Forever and pagingBase.." [form:1] 7;" or pagingBase)
 	paging.EVOKER = pagingBase.." [bonusbar:1] 7;"
 
 	--rogue

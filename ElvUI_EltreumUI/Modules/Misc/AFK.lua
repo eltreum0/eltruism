@@ -2,11 +2,9 @@ local E = unpack(ElvUI)
 local _G = _G
 local GetCVar = _G.C_CVar and _G.C_CVar.GetCVar or _G.GetCVar
 local CreateFrame = _G.CreateFrame
-local UnitIsAFK = _G.UnitIsAFK
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
 local PlayMusic = _G.PlayMusic
 local StopMusic = _G.StopMusic
-local tonumber = _G.tonumber
 
 -- general alliance walk (legion) maybe human music idk
 --/script PlaySoundFile(1417250, "Dialog", true)
@@ -60,25 +58,29 @@ local classMusic = {
 }
 
 -- with the help of Repooc, Simpy and Acidweb (not in order :D)
-local musicSettingLoadingIn = GetCVar('Sound_EnableMusic')
-local musicSetting = musicSettingLoadingIn
+local musicSetting
+local isAFKMusicActive = false
 function ElvUI_EltreumUI:AFKmusic()
 	if E.db.ElvUI_EltreumUI.otherstuff.afkmusic.enable then
-		if ElvUI_EltreumUI:IsThisASafeSecret(UnitIsAFK("player"),true) and UnitIsAFK("player") then --huh
-			musicSetting = tonumber(GetCVar('Sound_EnableMusic'))
-			SetCVar("Sound_EnableMusic", 1)
-			if E.Retail then
-				if E.db.ElvUI_EltreumUI.otherstuff.afkmusic.racial then
+		if E:UnitIsAFK("player") then
+			if not isAFKMusicActive then
+				musicSetting = GetCVar('Sound_EnableMusic')
+				isAFKMusicActive = true
+				SetCVar("Sound_EnableMusic", 1)
+				if E.Retail then
+					if E.db.ElvUI_EltreumUI.otherstuff.afkmusic.racial then
+						PlayMusic(racialMusic[E.myrace])
+					elseif E.db.ElvUI_EltreumUI.otherstuff.afkmusic.playerclass then
+						PlayMusic(classMusic[E.myclass])
+					end
+				else
 					PlayMusic(racialMusic[E.myrace])
-				elseif E.db.ElvUI_EltreumUI.otherstuff.afkmusic.playerclass then
-					PlayMusic(classMusic[E.myclass])
 				end
-			else
-				PlayMusic(racialMusic[E.myrace])
 			end
-		else
+		elseif isAFKMusicActive then
+			isAFKMusicActive = false
 			StopMusic()
-			if musicSettingLoadingIn ~= musicSetting then
+			if musicSetting ~= nil and GetCVar('Sound_EnableMusic') ~= musicSetting then
 				SetCVar("Sound_EnableMusic", musicSetting)
 			end
 		end
@@ -156,7 +158,7 @@ function ElvUI_EltreumUI:AFKLogo()
 		EltruismAFKVignette:SetFrameStrata("BACKGROUND")
 		EltruismAFKVignetteTexture:SetTexture("Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\StealthOverlay.tga")
 		EltruismAFKVignetteTexture:SetAllPoints(EltruismAFKVignette)
-		if UnitIsAFK("player") then
+		if E:UnitIsAFK("player") then
 			EltruismAFKVignette:Show()
 		else
 			EltruismAFKVignette:Hide()
@@ -222,8 +224,7 @@ function ElvUI_EltreumUI:AFKLogo()
 
 		--name
 		if E.Forever then
-			local name,surname = _G.UnitName("player")
-			_G.ElvUIAFKFrame.bottom.name:SetText(ElvUI_EltreumUI:GradientName(name.." "..surname, E.myclass))
+			_G.ElvUIAFKFrame.bottom.name:SetText(ElvUI_EltreumUI:GradientName(E.mynameFull, E.myclass))
 		else
 			_G.ElvUIAFKFrame.bottom.name:SetText(ElvUI_EltreumUI:GradientName(E.myname, E.myclass))
 		end
