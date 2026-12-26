@@ -235,7 +235,8 @@ local function GetCheckCompatibilityFunction(targetAddonName, targetAddonLocales
 			end
 		end
 	else
-		return function(myModuleName, targetAddon, myDB)
+		return function(myModuleName, _, myDB, targetAddon)
+			targetAddon = targetAddon or targetAddonName
 			if not (myDB and targetAddon) then
 				return
 			end

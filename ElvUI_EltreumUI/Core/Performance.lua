@@ -1,6 +1,6 @@
 local E = unpack(ElvUI)
 local _G = _G
-local IsEncounterInProgress = _G.IsEncounterInProgress
+local IsEncounterInProgress = _G.C_InstanceEncounter and _G.C_InstanceEncounter.IsEncounterInProgress or _G.IsEncounterInProgress
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
 
 --apply recommended ElvUI perforamnce optimizations

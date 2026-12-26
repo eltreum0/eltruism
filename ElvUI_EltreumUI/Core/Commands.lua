@@ -60,10 +60,6 @@ function ElvUI_EltreumUI:LoadCommands()
 				ElvUI_EltreumUI:Print("TomTom detected, commands moved to /eway and /ewaypoint")
 			end
 		end
-		if E.db.ElvUI_EltreumUI.otherstuff.mpluskeys then
-			self:RegisterChatCommand('!key', 'Keys')
-			self:RegisterChatCommand('!keys', 'Keys')
-		end
 	end
 end
 
@@ -290,7 +286,7 @@ function ElvUI_EltreumUI:RunCommands(message)
 			whileDead = 1,
 			hideOnEscape = false,
 		}
-		if not E.db.ElvUI_EltreumUI.borders.universalshadows then
+		if not E.db.ElvUI_EltreumUI.skins.shadow.universalshadows then
 			E.PopupDialogs["ELTRUISMSHADOWTEST"].text = "Test mode to enable shadows everywhere."
 		else
 			E.PopupDialogs["ELTRUISMSHADOWTEST"].text = "Disabling test mode universal shadows."
@@ -322,7 +318,7 @@ function ElvUI_EltreumUI:RunCommands(message)
 		--E:UpdateMediaItems()
 	elseif message == 'modeldebug' then
 		if E.db.unitframe.units.target.portrait.enable and E.db.unitframe.units.target.portrait.style == "3D" and UnitExists("target") then
-			ElvUI_EltreumUI:Print(UnitName("target").." ".._G["ElvUF_Target"].Portrait3D:GetModelFileID())
+			ElvUI_EltreumUI:Print(UnitName("target").." "..tostring(_G["ElvUF_Target"].Portrait3D:GetModelFileID()))
 		else
 			ElvUI_EltreumUI:Print("Target either doesn't exist or doesn't have 3D model portrait enabled")
 		end
@@ -534,7 +530,9 @@ function ElvUI_EltreumUI:Keys(event,message)
 	local lowerMsg = strlower(message)
 	if lowerMsg == '!keys' or lowerMsg == '!key' then
 		local channel = (event == 'CHAT_MSG_GUILD' and 'GUILD') or (event == 'CHAT_MSG_PARTY_LEADER' and 'PARTY') or (event == 'CHAT_MSG_PARTY' and 'PARTY')
-		linkKeys(channel)
+		if channel then
+			linkKeys(channel)
+		end
 	end
 end
 

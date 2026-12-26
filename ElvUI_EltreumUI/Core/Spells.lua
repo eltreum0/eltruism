@@ -27,7 +27,7 @@ function ElvUI_EltreumUI:SpellInfoShapeshift(spellID,ShapeshiftFormID)
 			spellID = select(4,GetShapeshiftFormInfo(ShapeshiftFormID))
 			if spellID then
 				local spellData = GetSpellInfo(spellID)
-				if spellData.name then
+				if spellData and spellData.name then
 					return spellData.name
 				else
 					return ""
@@ -40,7 +40,7 @@ function ElvUI_EltreumUI:SpellInfoShapeshift(spellID,ShapeshiftFormID)
 		end
 	elseif spellID then
 		local spellData = GetSpellInfo(spellID)
-		return spellData.name
+		return spellData and spellData.name or ""
 	end
 end
 
