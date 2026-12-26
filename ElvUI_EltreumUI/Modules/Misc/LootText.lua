@@ -609,7 +609,7 @@ local function onLootEvent(_, event, arg1, arg2)
 			handleHonorMessage(arg1)
 		end
 	elseif event == "CHAT_MSG_SKILL" then
-		if db.skill and type(arg1) == "string" then
+		if db.skill and isSafeString(arg1) then
 			handleSkillMessage(arg1)
 		end
 	elseif event == "UI_ERROR_MESSAGE" then

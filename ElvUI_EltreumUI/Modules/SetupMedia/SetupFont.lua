@@ -604,12 +604,14 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 		_G.NameplateSCTDB["global"]["font"] = fontvalue
 	end
 
-	if IsAddOnLoaded("Questie") then
+	if IsAddOnLoaded("Questie") and _G.QuestieConfig and _G.QuestieConfig.profileKeys and _G.QuestieConfig.profiles then
 		local profile = _G.QuestieConfig["profileKeys"][E.mynameRealm]
-		_G.QuestieConfig["profiles"][profile]["trackerFontObjective"] = fontvalue
-		_G.QuestieConfig["profiles"][profile]["trackerFontZone"] = fontvalue
-		_G.QuestieConfig["profiles"][profile]["trackerFontHeader"] = fontvalue
-		_G.QuestieConfig["profiles"][profile]["trackerFontQuest"] = fontvalue
+		if profile and _G.QuestieConfig["profiles"][profile] then
+			_G.QuestieConfig["profiles"][profile]["trackerFontObjective"] = fontvalue
+			_G.QuestieConfig["profiles"][profile]["trackerFontZone"] = fontvalue
+			_G.QuestieConfig["profiles"][profile]["trackerFontHeader"] = fontvalue
+			_G.QuestieConfig["profiles"][profile]["trackerFontQuest"] = fontvalue
+		end
 	end
 
 	if IsAddOnLoaded("ElvUI_ShadowLight") then

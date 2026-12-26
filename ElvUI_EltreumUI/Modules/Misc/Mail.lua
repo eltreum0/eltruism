@@ -98,11 +98,18 @@ function ElvUI_EltreumUI:BlizzMail()
 					EltruismMailExists:SetAlpha(ExistsAlpha)
 				end)
 
+				local minimapAlphaHidden = false
 				hooksecurefunc(_G.Minimap,'SetAlpha', function(_,alpha)
 					if alpha == 0 then
+						if not minimapAlphaHidden then
+							ArriveAlpha = EltruismMailArrive:GetAlpha()
+							ExistsAlpha = EltruismMailExists:GetAlpha()
+							minimapAlphaHidden = true
+						end
 						EltruismMailArrive:SetAlpha(0)
 						EltruismMailExists:SetAlpha(0)
-					else
+					elseif minimapAlphaHidden then
+						minimapAlphaHidden = false
 						EltruismMailArrive:SetAlpha(ArriveAlpha)
 						EltruismMailExists:SetAlpha(ExistsAlpha)
 					end

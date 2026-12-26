@@ -59,7 +59,7 @@ function ElvUI_EltreumUI:ScrapFix()
 		local isJunk = id and Scrap:IsJunk(id, bagID, slotID)
 		local icon = button.ScrapAddonIcon or NewIcon(button)
 
-		button.ScrapAddonIcon:SetShown(isJunk and icon)
+		icon:SetShown(isJunk and Scrap.sets and Scrap.sets.icons)
 	end
 
 	-- Hooks

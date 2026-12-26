@@ -10,7 +10,6 @@ local GetItemQualityColor = _G.C_Item and _G.C_Item.GetItemQualityColor or _G.Ge
 local tonumber = _G.tonumber
 local UIFrameFadeIn = _G.UIFrameFadeIn
 local GetCVarBool = _G.C_CVar and _G.C_CVar.GetCVarBool or _G.GetCVarBool
-local GetCVar = _G.C_CVar and _G.C_CVar.GetCVar or _G.GetCVar
 local IsModifiedClick = _G.IsModifiedClick
 local LootSlot = _G.LootSlot
 local GetLootSlotInfo = _G.GetLootSlotInfo
@@ -83,43 +82,46 @@ local function InstantLoot(_, event)
 		if E.db.ElvUI_EltreumUI.loot.lootwishlistwarning then
 			for i = GetNumLootItems(), 1, -1 do
 				local itemLink = GetLootSlotLink(i)
-				if itemLink == nil then
-					itemLink = "|cffe6cc80|Hitem:158075::::::::53:257::11:4:4932:4933:6316:1554::::::|h[Heart of Azeroth]|h|r"
-				end
-				local itemName, _, quality = GetItemInfo(itemLink)
-				local itemtexture = GetItemIcon(itemLink)
-				local r,g,b
-				if quality then
-					r,g,b = GetItemQualityColor(quality)
-				end
-				local id = itemLink:match("item:(%d+)")
-				local itemID = tonumber(id)
-				for k = #E.private.ElvUI_EltreumUI.wishlistID, 1, -1 do
-					if itemID == tonumber(E.private.ElvUI_EltreumUI.wishlistID[k]) then
-						EnsureWishlistFrame()
-						WishlistItemFrame.Text2:SetText("")
-						if quality then
-							WishlistItemFrame.Text2:SetTextColor(r, g, b)
-						else
-							WishlistItemFrame.Text2:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
-						end
-						--WishlistItemFrame.Text2:SetText("|T"..itemtexture..":".. 12 .."|t"..itemName.."!")
-						WishlistItemFrame.Text2:SetText("|T"..itemtexture..":12:12:0:0:64:64:5:59:5:59|t "..itemName.."!")
-						UIFrameFadeIn(WishlistItemFrame, 1, 0, 1)
-						if E.db.ElvUI_EltreumUI.loot.lootwishlistscreenshot then
-							E:Delay(1, function() Screenshot() end)
-						end
-						if E.db.ElvUI_EltreumUI.loot.lootwishlistsoundenable and lootsoundthrottle == 0 then
-							PlaySoundFile(E.LSM:Fetch("sound", E.db.ElvUI_EltreumUI.loot.lootwishlistsound) , "Master")
-							lootsoundthrottle = 1
-							E:Delay(0.5, function()
-								lootsoundthrottle = 0
-							end)
-						end
-						E:Delay(5, function() UIFrameFadeOut(WishlistItemFrame, 1, 1, 0) end)
-						tremove(E.private.ElvUI_EltreumUI.wishlistID, k)
-						if E.private.ElvUI_EltreumUI.wishlistName and E.private.ElvUI_EltreumUI.wishlistName[k] then
-							tremove(E.private.ElvUI_EltreumUI.wishlistName, k)
+				if itemLink then
+					local itemName, _, quality = GetItemInfo(itemLink)
+					local itemtexture = GetItemIcon(itemLink)
+					local r,g,b
+					if quality then
+						r,g,b = GetItemQualityColor(quality)
+					end
+					local id = itemLink:match("item:(%d+)")
+					local itemID = tonumber(id)
+					for k = #E.private.ElvUI_EltreumUI.wishlistID, 1, -1 do
+						if itemID == tonumber(E.private.ElvUI_EltreumUI.wishlistID[k]) then
+							EnsureWishlistFrame()
+							WishlistItemFrame.Text2:SetText("")
+							if quality then
+								WishlistItemFrame.Text2:SetTextColor(r, g, b)
+							else
+								WishlistItemFrame.Text2:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
+							end
+							local displayName = itemName or (E.private.ElvUI_EltreumUI.wishlistName and E.private.ElvUI_EltreumUI.wishlistName[k]) or itemLink
+							if itemtexture then
+								WishlistItemFrame.Text2:SetText("|T"..itemtexture..":12:12:0:0:64:64:5:59:5:59|t "..displayName.."!")
+							else
+								WishlistItemFrame.Text2:SetText(displayName.."!")
+							end
+							UIFrameFadeIn(WishlistItemFrame, 1, 0, 1)
+							if E.db.ElvUI_EltreumUI.loot.lootwishlistscreenshot then
+								E:Delay(1, function() Screenshot() end)
+							end
+							if E.db.ElvUI_EltreumUI.loot.lootwishlistsoundenable and lootsoundthrottle == 0 then
+								PlaySoundFile(E.LSM:Fetch("sound", E.db.ElvUI_EltreumUI.loot.lootwishlistsound) , "Master")
+								lootsoundthrottle = 1
+								E:Delay(0.5, function()
+									lootsoundthrottle = 0
+								end)
+							end
+							E:Delay(5, function() UIFrameFadeOut(WishlistItemFrame, 1, 1, 0) end)
+							tremove(E.private.ElvUI_EltreumUI.wishlistID, k)
+							if E.private.ElvUI_EltreumUI.wishlistName and E.private.ElvUI_EltreumUI.wishlistName[k] then
+								tremove(E.private.ElvUI_EltreumUI.wishlistName, k)
+							end
 						end
 					end
 				end
@@ -136,57 +138,56 @@ local function InstantLoot(_, event)
 			end
 		end
 		if E.db.ElvUI_EltreumUI.loot.fastlootfilter then
-			if event == 'LOOT_BIND_CONFIRM' then
-				return
-			else
-				--print("fastlootfilter")
-				if GetCVar('autoLootDefault') == 1 then
-					ElvUI_EltreumUI:Print("Autoloot is enabled, please disable it to use Loot Filtering")
+			--print("fastlootfilter")
+			if GetCVarBool('autoLootDefault') then
+				ElvUI_EltreumUI:Print("Autoloot is enabled, please disable it to use Loot Filtering")
+			end
+			local skipped = false
+			for i = GetNumLootItems(), 1, -1 do
+				local _, _, _, _, lootQuality, _, isQuestItem = GetLootSlotInfo(i)
+				if isQuestItem then
+					LootSlot(i)
+				elseif lootQuality and lootQuality >= tonumber(E.db.ElvUI_EltreumUI.loot.fastlootquality) then
+					LootSlot(i)
+				elseif GetLootSlotType(i) == 2 then
+					LootSlot(i)
+				else
+					skipped = true
 				end
-				for i = GetNumLootItems(), 1, -1 do
-					local _, _, _, _, lootQuality, _, isQuestItem = GetLootSlotInfo(i)
-					if isQuestItem then
-						LootSlot(i)
-					elseif lootQuality and lootQuality >= tonumber(E.db.ElvUI_EltreumUI.loot.fastlootquality) then
-						LootSlot(i)
-					elseif GetLootSlotType(i) == 2 then
-						LootSlot(i)
-					else
-						if E.db.ElvUI_EltreumUI.loot.lootautoclose then
-							CloseLoot()
-						end
-					end
-				end
+			end
+			if skipped and E.db.ElvUI_EltreumUI.loot.lootautoclose then
+				CloseLoot()
 			end
 		end
 		if E.db.ElvUI_EltreumUI.loot.lootwishlistfilter then
-			if GetCVar('autoLootDefault') == 1 then
+			if GetCVarBool('autoLootDefault') then
 				ElvUI_EltreumUI:Print("Autoloot is enabled, please disable it to use Wishlist Loot Filtering")
 			end
-			if event == 'LOOT_BIND_CONFIRM' then
-				return
-			else
-				for i = GetNumLootItems(), 1, -1 do
+			local skipped = false
+			for i = GetNumLootItems(), 1, -1 do
+				if GetLootSlotType(i) == 2 then
+					LootSlot(i)
+				else
 					local itemLink = GetLootSlotLink(i)
-					if itemLink == nil then
-						itemLink = "|cffe6cc80|Hitem:158075::::::::53:257::11:4:4932:4933:6316:1554::::::|h[Heart of Azeroth]|h|r"
-					end
-					local id = itemLink:match("item:(%d+)")
-					local itemID = tonumber(id)
-					if GetLootSlotType(i) == 2 then
-						LootSlot(i)
-					end
-					--print(id, itemID, E.private.ElvUI_EltreumUI.wishlistID[i])
-					for k=1, #E.private.ElvUI_EltreumUI.wishlistID do
-						if itemID == tonumber(E.private.ElvUI_EltreumUI.wishlistID[k]) then
-							LootSlot(i)
-						else
-							if E.db.ElvUI_EltreumUI.loot.lootautoclose then
-								CloseLoot()
+					local matched = false
+					if itemLink then
+						local id = itemLink:match("item:(%d+)")
+						local itemID = tonumber(id)
+						for k = 1, #E.private.ElvUI_EltreumUI.wishlistID do
+							if itemID == tonumber(E.private.ElvUI_EltreumUI.wishlistID[k]) then
+								LootSlot(i)
+								matched = true
+								break
 							end
 						end
 					end
+					if not matched then
+						skipped = true
+					end
 				end
+			end
+			if skipped and E.db.ElvUI_EltreumUI.loot.lootautoclose then
+				CloseLoot()
 			end
 		end
 	end
