@@ -87,21 +87,24 @@ function ElvUI_EltreumUI:AuraBarGradient(_, unit, bar) --could use isStealable t
 		end
 	end
 
-	if db.thinmodeaurabars and not bar.EltruismThinApplied then --thin mode aurabars?
+	if db.thinmodeaurabars then --thin mode aurabars?
+		--oUF resets the bar and icon size every update, so these need to be set every time
 		bar:SetHeight(5)
 		bar.icon:SetSize(25, 15)
-		bar.icon:ClearAllPoints()
-		bar.icon:SetPoint("BOTTOMRIGHT", bar, "BOTTOMLEFT", -7, 0)
-		bar.nameText:ClearAllPoints()
-		bar.nameText:SetPoint('LEFT', bar, 'LEFT', 4, 4)
-		if bar.Cooldown and bar.Cooldown.Text then
-			bar.Cooldown.Text:ClearAllPoints()
-			bar.Cooldown.Text:SetPoint('RIGHT', bar, 'RIGHT', -2, 4)
-		end
 		if ElvUI_EltreumUI:IsThisASafeSecret(bar, true) then
 			bar.icon:SetTexCoord(0.08, 0.92, 0.2799995956419, 0.7200004043581)
 		end
-		bar.EltruismThinApplied = true
+		if not bar.EltruismThinApplied then
+			bar.icon:ClearAllPoints()
+			bar.icon:SetPoint("BOTTOMRIGHT", bar, "BOTTOMLEFT", -7, 0)
+			bar.nameText:ClearAllPoints()
+			bar.nameText:SetPoint('LEFT', bar, 'LEFT', 4, 4)
+			if bar.Cooldown and bar.Cooldown.Text then
+				bar.Cooldown.Text:ClearAllPoints()
+				bar.Cooldown.Text:SetPoint('RIGHT', bar, 'RIGHT', -2, 4)
+			end
+			bar.EltruismThinApplied = true
+		end
 	end
 end
 
@@ -369,16 +372,8 @@ function ElvUI_EltreumUI:ApplyThinModeRetail(container, button)
 	local shadowDB = eltruismDB.skins.shadow
 	local borderDB = eltruismDB.borders
 	local wantsShadow = shadowDB.enable and shadowDB.aura and not (borderDB.borders and borderDB.auraborder) and not isMasqueLoaded and not borderDB.universalborders and not shadowDB.universalshadows
-	local shadowLen = wantsShadow and shadowDB.length or false
 
-	if button.EltruismThinApplied and button.EltruismThinRev == reverseFill and button.EltruismThinBarTex == barTexture and button.EltruismThinShadowLen == shadowLen then
-		return
-	end
-	button.EltruismThinApplied = true
-	button.EltruismThinRev = reverseFill
-	button.EltruismThinBarTex = barTexture
-	button.EltruismThinShadowLen = shadowLen
-
+	--elvui resets the statusbar, border and backdrop points every Auras_UpdateButton, so this has to run every time
 	button.statusbar:ClearAllPoints()
 	button.statusbar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", 0, 0)
 	button.statusbar:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 0, 0)
