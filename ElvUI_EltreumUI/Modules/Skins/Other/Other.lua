@@ -290,9 +290,11 @@ function ElvUI_EltreumUI:SkinProfessions()
 						end
 
 						--increase the width of the rows so the title fits
-						for i = 1, 8 do
+						for i = 1, 22 do
 							local craftTitle = _G["Craft"..i]
-							craftTitle:Width(335)
+							if craftTitle then
+								craftTitle:Width(335)
+							end
 						end
 						CraftFrame.EltruismExpanded = true
 					end
@@ -328,11 +330,15 @@ function ElvUI_EltreumUI:SkinProfessions()
 
 						CraftDetailScrollFrame:Hide()
 						CraftDetailScrollFrameScrollBar:Hide()
-						if E.Mists or E.Wrath then
-							CraftFrameFilterDropDown:ClearAllPoints()
-							CraftFrameFilterDropDown:SetPoint("TOPRIGHT", CraftDetailScrollChildFrame, 0, 50)
-							CraftFrameAvailableFilterCheckButton:ClearAllPoints()
-							CraftFrameAvailableFilterCheckButton:SetPoint("TOPLEFT", CraftFrame, 64,-48)
+						if E.TBC then
+							if CraftFrameFilterDropDown then
+								CraftFrameFilterDropDown:ClearAllPoints()
+								CraftFrameFilterDropDown:SetPoint("TOPRIGHT", CraftDetailScrollChildFrame, 0, 50)
+							end
+							if CraftFrameAvailableFilterCheckButton then
+								CraftFrameAvailableFilterCheckButton:ClearAllPoints()
+								CraftFrameAvailableFilterCheckButton:SetPoint("TOPLEFT", CraftFrame, 64,-48)
+							end
 						end
 
 						_G.CraftFramePointsLabel:ClearAllPoints()
@@ -343,7 +349,9 @@ function ElvUI_EltreumUI:SkinProfessions()
 						_G.CraftCancelButton:ClearAllPoints()
 						_G.CraftCancelButton:SetPoint("RIGHT", CraftFrame, "BOTTOMRIGHT", -50, 95)
 
-						_G.CRAFTS_DISPLAYED = 22 --declare outside due to era pet training
+						if not E.TBC then
+							_G.CRAFTS_DISPLAYED = 22 --declare outside due to era pet training
+						end
 
 						CraftCreateButton:ClearAllPoints()
 						CraftCreateButton:SetPoint("LEFT", CraftFrame, "BOTTOMLEFT", 25, 95)
@@ -369,10 +377,12 @@ end
 local InCombatLockdown = _G.InCombatLockdown
 function ElvUI_EltreumUI:EnchantScroll()
 	if E.db.ElvUI_EltreumUI.skins.professions and E.private.skins.blizzard.enable then
+		local hookedframe = E.Modern and _G.ProfessionsFrame or _G.TradeSkillFrame
+		if not hookedframe then return end
 
 		--hijack here because retail is different
 		if E.Modern then
-			if _G.ProfessionsFrame then
+			if not hookedframe.isEltruismScripted then
 				--_G.ProfessionsFrame:SetScale(E.db.ElvUI_EltreumUI.skins.professionscale)
 				_G.ProfessionsFrame:HookScript("OnEvent", function()
 					if InCombatLockdown() then return end
@@ -382,7 +392,7 @@ function ElvUI_EltreumUI:EnchantScroll()
 					if InCombatLockdown() then return end
 					_G.ProfessionsFrame:SetScale(E.db.ElvUI_EltreumUI.skins.professionscale or 1)
 				end)
-				_G.ProfessionsFrame:SetScript('OnSizeChanged', function()
+				_G.ProfessionsFrame:HookScript('OnSizeChanged', function()
 					if InCombatLockdown() then return end
 					_G.ProfessionsFrame:SetScale(E.db.ElvUI_EltreumUI.skins.professionscale or 1)
 				end)
@@ -421,6 +431,9 @@ function ElvUI_EltreumUI:EnchantScroll()
 			if E.Retail then
 				disenchantbutton = CreateFrame("BUTTON", "EltruismDisenchantButton", _G["ProfessionsFrame"], "MagicButtonTemplate,InsecureActionButtonTemplate")
 				disenchantbutton:SetPoint("RIGHT", "EltruismVellumButton", "LEFT", -1, 0)
+			elseif E.Forever then
+				disenchantbutton = CreateFrame("BUTTON", "EltruismDisenchantButton", _G["ProfessionsFrame"], "MagicButtonTemplate,InsecureActionButtonTemplate")
+				disenchantbutton:SetPoint("RIGHT", _G.ProfessionsFrame.CraftingPage.CreateAllButton or _G.ProfessionsFrame.CraftingPage.CreateButton, "LEFT", -1, 0)
 			else
 				disenchantbutton = CreateFrame("BUTTON", "EltruismDisenchantButton", _G["TradeSkillFrame"], "MagicButtonTemplate,InsecureActionButtonTemplate")
 				disenchantbutton:SetPoint("LEFT", _G.TradeSkillCreateButton, "RIGHT", 1, 0)
@@ -441,16 +454,10 @@ function ElvUI_EltreumUI:EnchantScroll()
 		end
 
 		--script buttons
-		local hookedframe
-		if E.Modern then
-			hookedframe = _G.ProfessionsFrame
-		else
-			hookedframe = _G.TradeSkillFrame
-		end
 		if not hookedframe.isEltruismScripted then
 			local disenchant
 			local spellData = GetSpellInfo(13262)
-			disenchant = spellData.name
+			disenchant = spellData and spellData.name or "Disenchant"
 			disenchantbutton:SetText(disenchant)
 			disenchantbutton:SetAttribute("type1", "spell")
 			disenchantbutton:SetAttribute("spell", "13262")
@@ -481,54 +488,48 @@ function ElvUI_EltreumUI:EnchantScroll()
 				end
 			end
 
-			hookedframe.isEltruismScripted = true
-		end
-
-		--fix disenchant overlap with create all
-		if E.Retail then
-			if _G.ProfessionsFrame.CraftingPage.CreateAllButton then
-				_G.ProfessionsFrame.CraftingPage.CreateAllButton:SetScript("OnShow", function()
-					vellumbutton:ClearAllPoints()
-					vellumbutton:SetPoint("RIGHT", _G.ProfessionsFrame.CraftingPage.CreateAllButton, "LEFT", -1, 0)
+			--fix disenchant overlap with create all
+			if E.Modern and _G.ProfessionsFrame.CraftingPage.CreateAllButton then
+				local anchorTarget = E.Retail and vellumbutton or disenchantbutton
+				_G.ProfessionsFrame.CraftingPage.CreateAllButton:HookScript("OnShow", function()
+					anchorTarget:ClearAllPoints()
+					anchorTarget:SetPoint("RIGHT", _G.ProfessionsFrame.CraftingPage.CreateAllButton, "LEFT", -1, 0)
 				end)
-				_G.ProfessionsFrame.CraftingPage.CreateAllButton:SetScript("OnHide", function()
-					vellumbutton:ClearAllPoints()
-					vellumbutton:SetPoint("RIGHT", _G.ProfessionsFrame.CraftingPage.CreateButton, "LEFT", -1, 0)
+				_G.ProfessionsFrame.CraftingPage.CreateAllButton:HookScript("OnHide", function()
+					anchorTarget:ClearAllPoints()
+					anchorTarget:SetPoint("RIGHT", _G.ProfessionsFrame.CraftingPage.CreateButton, "LEFT", -1, 0)
 				end)
 			end
-		end
 
-		--hook tradeskill because it shoul show only with enchanting
-		local function UpdateButtons()
-			E:Delay(0.08, function()
-				local enchantingtext
-				local spellData = GetSpellInfo(7411)
-				enchantingtext = spellData.name
-				local tradeskilltext
-				if E.Modern then
-					tradeskilltext = _G.ProfessionsFrameTitleText:GetText()
-				else
-					tradeskilltext = _G.TradeSkillFrameTitleText:GetText()
-				end
-				if tradeskilltext and tradeskilltext:match(enchantingtext) then
-					if not (E.Classic or E.Forever) then
-						vellumbutton:Show()
+			--hook tradeskill because it shoul show only with enchanting
+			local function UpdateButtons()
+				E:Delay(0.08, function()
+					local spellData2 = GetSpellInfo(7411)
+					local enchantingtext = spellData2 and spellData2.name
+					local tradeskilltext
+					if E.Modern then
+						local titleText = _G.ProfessionsFrame.GetTitleText and _G.ProfessionsFrame:GetTitleText()
+						tradeskilltext = titleText and titleText:GetText()
+					else
+						tradeskilltext = _G.TradeSkillFrameTitleText:GetText()
 					end
-					disenchantbutton:Show()
-				else
-					if not (E.Classic or E.Forever) then
-						vellumbutton:Hide()
+					if tradeskilltext and enchantingtext and tradeskilltext:match(enchantingtext) then
+						if not (E.Classic or E.Forever) then
+							vellumbutton:Show()
+						end
+						disenchantbutton:Show()
+					else
+						if not (E.Classic or E.Forever) then
+							vellumbutton:Hide()
+						end
+						disenchantbutton:Hide()
 					end
-					disenchantbutton:Hide()
-				end
-			end)
-		end
-		if E.Modern then
-			_G.ProfessionsFrame:HookScript("OnShow",function() UpdateButtons() end)
-			_G.ProfessionsFrame:HookScript("OnEvent",function() UpdateButtons() end)
-		else
-			_G.TradeSkillFrame:HookScript("OnShow",function() UpdateButtons() end)
-			_G.TradeSkillFrame:HookScript("OnEvent",function() UpdateButtons() end)
+				end)
+			end
+			hookedframe:HookScript("OnShow", UpdateButtons)
+			hookedframe:HookScript("OnEvent", UpdateButtons)
+
+			hookedframe.isEltruismScripted = true
 		end
 	end
 end
@@ -554,7 +555,13 @@ tradeskilloadmonitor:SetScript("OnEvent", function(_,_,arg)
 			TSMCheck(arg)
 		else
 			tradeskilloadmonitor:UnregisterAllEvents()
-			S:AddCallbackForAddon('TradeSkillMaster', "EltruismTSMWorkaround", ElvUI_EltreumUI.EnchantScroll)
+			S:AddCallbackForAddon('TradeSkillMaster', "EltruismTSMWorkaround", function()
+				if _G.ProfessionsFrame then
+					ElvUI_EltreumUI:EnchantScroll()
+				else
+					S:AddCallbackForAddon('Blizzard_Professions', "EltruismTSMProfessionsWorkaround", ElvUI_EltreumUI.EnchantScroll)
+				end
+			end)
 		end
 	else
 		TSMCheck(arg)
@@ -606,25 +613,32 @@ end
 
 --hide talking head
 local EltruismHideTalkingHead = CreateFrame('Frame', "EltruismHideTalkingHeadFrame")
-function ElvUI_EltreumUI:EltruismHideTalkingHead()
-	if E.Modern then
-		if E.db.ElvUI_EltreumUI.skins.hidetalkinghead then
-			EltruismHideTalkingHead:RegisterEvent('ADDON_LOADED')
-			EltruismHideTalkingHead:SetScript('OnEvent', function(_, event)
-				if event == 'PLAYER_ENTERING_WORLD' or event == 'ADDON_LOADED' or IsAddOnLoaded("Blizzard_TalkingHeadUI") then
-					if _G["TalkingHeadFrame"] then
-						if not _G["TalkingHeadFrame"].EltruismHooked then
-							_G.hooksecurefunc(_G["TalkingHeadFrame"], "PlayCurrent", function()
-								_G["TalkingHeadFrame"]:Hide()
-							end)
-							_G.hooksecurefunc(_G["TalkingHeadFrame"], "Reset", function()
-								_G["TalkingHeadFrame"]:Hide()
-							end)
-							_G["TalkingHeadFrame"].EltruismHooked = true
-						end
-						EltruismHideTalkingHead:UnregisterAllEvents()
-					end
+local function HookTalkingHeadFrame()
+	if _G["TalkingHeadFrame"] then
+		if not _G["TalkingHeadFrame"].EltruismHooked then
+			_G.hooksecurefunc(_G["TalkingHeadFrame"], "PlayCurrent", function()
+				if E.db.ElvUI_EltreumUI.skins.hidetalkinghead then
+					_G["TalkingHeadFrame"]:Hide()
 				end
+			end)
+			_G.hooksecurefunc(_G["TalkingHeadFrame"], "Reset", function()
+				if E.db.ElvUI_EltreumUI.skins.hidetalkinghead then
+					_G["TalkingHeadFrame"]:Hide()
+				end
+			end)
+			_G["TalkingHeadFrame"].EltruismHooked = true
+		end
+		EltruismHideTalkingHead:UnregisterAllEvents()
+		return true
+	end
+	return false
+end
+function ElvUI_EltreumUI:EltruismHideTalkingHead()
+	if E.Modern and E.db.ElvUI_EltreumUI.skins.hidetalkinghead then
+		if not HookTalkingHeadFrame() then
+			EltruismHideTalkingHead:RegisterEvent('ADDON_LOADED')
+			EltruismHideTalkingHead:SetScript('OnEvent', function()
+				HookTalkingHeadFrame()
 			end)
 		end
 	else

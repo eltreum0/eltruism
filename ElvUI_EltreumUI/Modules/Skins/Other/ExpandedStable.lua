@@ -75,7 +75,7 @@ function ElvUI_EltreumUI:ExpandedStable()
 						expected = expected + 1
 						str = str:trim():lower()
 
-						if name:lower():find(str) or family:lower():find(str) or talent:lower():find(str) then
+						if (name and name:lower():find(str, 1, true)) or (family and family:lower():find(str, 1, true)) or (talent and talent:lower():find(str, 1, true)) then
 							matched = matched + 1
 						end
 					end

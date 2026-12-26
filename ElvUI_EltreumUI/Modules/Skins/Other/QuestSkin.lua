@@ -27,7 +27,6 @@ local C_SuperTrack = _G.C_SuperTrack
 local MAX_QUESTS = _G.MAX_QUESTS
 local QUESTS_LABEL = _G.QUESTS_LABEL
 local math = _G.math
-local Enum = _G.Enum
 local next = _G.next
 local InCombatLockdown = _G.InCombatLockdown
 local tonumber = _G.tonumber
@@ -329,17 +328,7 @@ function ElvUI_EltreumUI:SkinQuests()
 						E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, L["No quest selected"])
 					end
 				end)
-			elseif E.Classic then
-				local questID
-				--hook the function that sets the quest detail to get the questID from the quest title
-				hooksecurefunc("QuestLog_SetSelection", function(questTitle) --questlogframe.lua 311
-					questID = select(8, GetQuestLogTitle(questTitle))
-				end)
-				--set the link to show when the button is clicked
-				wowheadbutton:SetScript('OnClick', function()
-					E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, "https://"..wowheadregion.."/quest="..questID)
-				end)
-			elseif E.Mists or E.TBC or E.Wrath then
+			elseif E.Classic or E.Mists or E.TBC or E.Wrath then
 				local questID
 				--hook the function that sets the quest detail to get the questID from the quest title
 				hooksecurefunc("QuestLog_SetSelection", function(questTitle) --QuestLogFrame.lua 311
@@ -347,7 +336,11 @@ function ElvUI_EltreumUI:SkinQuests()
 				end)
 				--set the link to show when the button is clicked
 				wowheadbutton:SetScript('OnClick', function()
-					E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, "https://"..wowheadregion.."/quest="..questID)
+					if questID and questID ~= 0 then
+						E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, "https://"..wowheadregion.."/quest="..questID)
+					else
+						E:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, L["No quest selected"])
+					end
 				end)
 			end
 			wowheadbutton.EltruismHooked = true
@@ -704,7 +697,7 @@ function ElvUI_EltreumUI:SkinQuests()
 							end
 						end
 					end
-					if block.currentLine then --this is the text
+					if block.currentLine and block.lines then --this is the text
 						for objectiveKey, line in pairs(block.lines) do --Blizzard_ObjectiveTracker.lua#L458
 							if objectiveKey == 0 then --its the title
 								if qs.customcolor then
@@ -966,12 +959,14 @@ function ElvUI_EltreumUI:SkinQuests()
 						else
 							questside = ObjectiveTrackerFrame:GetPoint()
 						end
-						if questside:match("RIGHT") then
-							itemButton:ClearAllPoints()
-							itemButton:SetPoint("TOPLEFT", block, "TOPLEFT", -60, -3)
-						else
-							itemButton:ClearAllPoints()
-							itemButton:SetPoint("TOPRIGHT", block, "TOPRIGHT", 80, -3)
+						if not InCombatLockdown() then
+							if questside and questside:match("RIGHT") then
+								itemButton:ClearAllPoints()
+								itemButton:SetPoint("TOPLEFT", block, "TOPLEFT", -60, -3)
+							else
+								itemButton:ClearAllPoints()
+								itemButton:SetPoint("TOPRIGHT", block, "TOPRIGHT", 80, -3)
+							end
 						end
 						itemButton:UnregisterEvent("ADDON_ACTION_FORBIDDEN")
 						itemButton:UnregisterEvent("ADDON_ACTION_BLOCKED")
@@ -1255,7 +1250,9 @@ function ElvUI_EltreumUI:SkinQuests()
 									if v then
 										hooks(v)
 										blockskin(v)
-										positionScenarioObjectiveBlockBackground(v)
+										if k == _G.ScenarioObjectiveTracker then
+											positionScenarioObjectiveBlockBackground(v)
+										end
 										if v.NormalBG then
 											v.NormalBG:Hide()
 											v.NormalBG:SetTexture()
@@ -1830,30 +1827,27 @@ function ElvUI_EltreumUI:SkinQuests()
 						_G["WatchFrameItem"..i.."HotKey"]:SetText("")
 					end
 					if Anchor ~= nil then
-						Button:ClearAllPoints()
-						if questside:match("RIGHT") then
-							Button:SetPoint("LEFT", Anchor, "LEFT", -70, -10)
-						else
-							Button:SetPoint("RIGHT", Anchor, "RIGHT", 120, -10)
+						if not InCombatLockdown() then
+							Button:ClearAllPoints()
+							if questside and questside:match("RIGHT") then
+								Button:SetPoint("LEFT", Anchor, "LEFT", -70, -10)
+							else
+								Button:SetPoint("RIGHT", Anchor, "RIGHT", 120, -10)
+							end
+							Button:SetSize(qs.linebuttonsize, qs.linebuttonsize)
 						end
 						Button:UnregisterEvent("PLAYER_TARGET_CHANGED")
 
-						if not (Button.QuestTexture) then
-							if _G["EltruismQuestTexture"] then
-								Button.QuestTexture = _G["EltruismQuestTexture"]
-							else
-								Button.QuestTexture = Button:CreateTexture("EltruismQuestTexture")
-							end
+						if not Button.QuestTexture then
+							Button.QuestTexture = Button:CreateTexture(nil, "OVERLAY")
 							Button.QuestTexture:SetSize(24, 24)
-							if questside:match("RIGHT") then
+							if questside and questside:match("RIGHT") then
 								Button.QuestTexture:SetPoint("LEFT", Button, "LEFT", -12, 0)
 							else
 								Button.QuestTexture:SetPoint("RIGHT", Button, "RIGHT", 26, 0)
 							end
 							Button.QuestTexture:SetTexture(E.Media.Textures.BagQuestIcon)
-							Button.QuestTexture:SetParent(Button)
 						end
-						Button:SetSize(qs.linebuttonsize, qs.linebuttonsize)
 						if qs.lineshadow and not Button.shadow and E.private.general.pixelPerfect then
 							ElvUI_EltreumUI:CreateFastShadow(Button, E.db.ElvUI_EltreumUI.skins.shadow.length)
 						end
@@ -1862,10 +1856,10 @@ function ElvUI_EltreumUI:SkinQuests()
 						end
 						local texture = _G["WatchFrameItem"..i.."IconTexture"]
 						texture:SetTexCoord(0.08,0.92,0.08,0.92)
-					else
+					elseif not InCombatLockdown() then
 						Button:ClearAllPoints()
-						if _G["EltruismQuestTexture"] then
-							_G["EltruismQuestTexture"]:ClearAllPoints()
+						if Button.QuestTexture then
+							Button.QuestTexture:ClearAllPoints()
 						end
 					end
 				end
@@ -1876,6 +1870,7 @@ function ElvUI_EltreumUI:SkinQuests()
 
 				--fix? item moving to wrong side
 				hooksecurefunc("WatchFrameItem_OnEvent", function()
+					if InCombatLockdown() then return end
 					for i = 1, _G.WATCHFRAME_NUM_ITEMS do
 						local Button = _G["WatchFrameItem"..i]
 						if not (Button) then
@@ -1887,13 +1882,13 @@ function ElvUI_EltreumUI:SkinQuests()
 							_G["WatchFrameItem"..i.."HotKey"]:SetText("")
 						end
 						if Anchor ~= nil then
-							if questside:match("RIGHT") then
+							if questside and questside:match("RIGHT") then
 								Button:SetPoint("LEFT", Anchor, "LEFT", -70, -10)
 							else
 								Button:SetPoint("RIGHT", Anchor, "RIGHT", 120, -10)
 							end
-						elseif Anchor == nil then
-							if questside:match("RIGHT") then
+						elseif Anchor == nil and _G["WatchFrameLine"..i.."Text"] then
+							if questside and questside:match("RIGHT") then
 								Button:SetPoint("LEFT", _G["WatchFrameLine"..i.."Text"], "LEFT", -70, -10)
 							else
 								Button:SetPoint("RIGHT", _G["WatchFrameLine"..i.."Text"], "RIGHT", 120, -10)
@@ -1913,7 +1908,7 @@ function ElvUI_EltreumUI:SkinQuests()
 					_G["WatchFrameCollapseExpandButton"].shadow:SetPoint("TOPLEFT", _G["WatchFrameCollapseExpandButton"], "TOPLEFT", -1, 1)
 					_G["WatchFrameCollapseExpandButton"].shadow:SetPoint("TOPRIGHT", _G["WatchFrameCollapseExpandButton"], "TOPRIGHT", 1, 1)
 					_G["WatchFrameCollapseExpandButton"].shadow:SetPoint("BOTTOMLEFT", _G["WatchFrameCollapseExpandButton"], "BOTTOMLEFT", -1, -1)
-					_G["WatchFrameCollapseExpandButton"].shadow:SetPoint("BOTTOMLEFT", _G["WatchFrameCollapseExpandButton"], "BOTTOMLEFT", 1, -1)
+					_G["WatchFrameCollapseExpandButton"].shadow:SetPoint("BOTTOMRIGHT", _G["WatchFrameCollapseExpandButton"], "BOTTOMRIGHT", 1, -1)
 				end
 
 				hooksecurefunc("WatchFrame_Collapse", function()
@@ -1995,7 +1990,6 @@ function ElvUI_EltreumUI:UpdateObjectiveTrackerHeight()
 
 	_G["ObjectiveFrameHolder"]:SetSize(260,newHeight) --due to nil rect set the size on the holder itself
 	if not InCombatLockdown() then --just for sanity sake keep trying to set the size
-		Enum.EditModeObjectiveTrackerSetting.Height = newHeight
 		ObjectiveTrackerFrame.editModeHeight = newHeight
 		ObjectiveTrackerFrame:SetHeight(newHeight)
 		ObjectiveTrackerFrame:BreakFromFrameManager()
@@ -2017,7 +2011,6 @@ function ElvUI_EltreumUI:ObjectiveTrackerAnchor()
 
 		ObjectiveTrackerFrame:BreakFromFrameManager()
 		ObjectiveTrackerFrame.Selection:Kill()
-		Enum.EditModeObjectiveTrackerSetting.Opacity = 0 --fix nineslice
 		ObjectiveTrackerFrame.editModeOpacity = 0 --fix nineslice
 		if ObjectiveTrackerFrame.NineSlice then
 			ObjectiveTrackerFrame.NineSlice:SetAlpha(0)
@@ -2036,7 +2029,6 @@ function ElvUI_EltreumUI:ObjectiveTrackerAnchor()
 	else
 		ObjectiveTrackerFrame:BreakFromFrameManager()
 		ObjectiveTrackerFrame.Selection:Kill()
-		Enum.EditModeObjectiveTrackerSetting.Opacity = 0 --fix nineslice
 		ObjectiveTrackerFrame.editModeOpacity = 0 --fix nineslice
 		if ObjectiveTrackerFrame.NineSlice then
 			ObjectiveTrackerFrame.NineSlice:SetAlpha(0)

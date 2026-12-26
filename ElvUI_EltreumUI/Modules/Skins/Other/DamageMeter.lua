@@ -222,7 +222,7 @@ do
 		},
 		["Alliance"] = {
 			0.49609375 / 2, -- [1]
-			0.742187 / 25, -- [2]
+			0.7421875 / 2, -- [2]
 			0.75 / 2, -- [3]
 			1 / 2, -- [4]
 		},
@@ -784,8 +784,8 @@ do
 			UIFrameFadeOut(window.SettingsDropdown, 0, 1, 0)
 		end
 
-		window:SetScript("OnEnter", OnWindowEnter)
-		window:SetScript("OnLeave", OnWindowLeave)
+		window:HookScript("OnEnter", OnWindowEnter)
+		window:HookScript("OnLeave", OnWindowLeave)
 		hookedWidgets[window] = true
 		--window.DamageMeterTypeDropdown.TypeName:SetParent(window)
 		--window.DamageMeterTypeDropdown.TypeName:SetTextColor(1, 1, 1, 1)
@@ -860,8 +860,10 @@ do
 		end
 	end
 
-	local function HideEmbedDelayed()
-		if not embedpanel then return end
+	local hideEmbedGen = 0
+
+	local function HideEmbedDelayed(gen)
+		if not embedpanel or gen ~= hideEmbedGen or InCombatLockdown() then return end
 		embedpanel:Hide()
 		_G["RightChatPanel"]:Show()
 		E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embedhidden = true
@@ -907,6 +909,7 @@ do
 
 	local function OnEmbedEvent(_, event)
 		if event == "PLAYER_REGEN_DISABLED" then
+			hideEmbedGen = hideEmbedGen + 1
 			if E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embedhideooc then
 				embedpanel:Show()
 				_G["RightChatPanel"]:Hide()
@@ -917,7 +920,11 @@ do
 				SetupEmbedPanel()
 			end
 			if E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embedhideooc then
-				E:Delay(E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embedDelay, HideEmbedDelayed)
+				hideEmbedGen = hideEmbedGen + 1
+				local gen = hideEmbedGen
+				E:Delay(E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embedDelay, function()
+					HideEmbedDelayed(gen)
+				end)
 			end
 		elseif event == "PLAYER_ENTERING_WORLD" then
 			SyncEmbedVisibility()
@@ -930,6 +937,7 @@ do
 
 	local function OnRightChatClick(_, button)
 		if button == 'RightButton' then
+			hideEmbedGen = hideEmbedGen + 1
 			if embedpanel:IsShown() then
 				embedpanel:Hide()
 				_G["RightChatPanel"]:Show()
@@ -956,75 +964,72 @@ do
 	--skin blizzard's dps meter to be similar to my details skin
 	function ElvUI_EltreumUI:BlizzDamageMeter()
 		if E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.enable then
-			if not ElvUI_EltreumUI:IsInInstance(true) then
+			--prep for the meter
+			SetCVar("damageMeterEnabled", 1) --no point in skinnig it if the meter is not enabled
 
-				--prep for the meter
-				SetCVar("damageMeterEnabled", 1) --no point in skinnig it if the meter is not enabled
+			if _G.DamageMeter and not hookedWidgets[_G.DamageMeter] then
 
-				if _G.DamageMeter and not hookedWidgets[_G.DamageMeter] then
-
-					--acidweb's fix
-					_G.DamageMeter:SetClampedToScreen(false)
-					_G.DamageMeter:SetClampRectInsets(-2000, -2000, -2000, -2000)
-					if _G.DamageMeterSessionWindow1 then
-						_G.DamageMeterSessionWindow1:SetClampedToScreen(false)
-						_G.DamageMeterSessionWindow1:SetClampRectInsets(-2000, -2000, -2000, -2000)
-					end
-
-					--skins change requires checking the table, then using that to actually skin like before
-					local ElvUIDamageMeterData = S.addonStorage and S.addonStorage.Blizzard_DamageMeter and S.addonStorage.Blizzard_DamageMeter.data
-					if ElvUIDamageMeterData and ElvUIDamageMeterData.HandleStatusBar and not hookedWidgets[ElvUIDamageMeterData] then
-						hooksecurefunc(ElvUIDamageMeterData, "HandleStatusBar", SkinDamageMeter)
-						hookedWidgets[ElvUIDamageMeterData] = true
-					end
-
-					hooksecurefunc(_G.DamageMeter, 'SetupSessionWindow', OnSetupSessionWindow)
-
-					--use blizz function to skin
-					_G.DamageMeter:ForEachSessionWindow(SkinSessionWindow)
-					hookedWidgets[_G.DamageMeter] = true
-
-					--if no refresh then turns out the specicons are nil because it seems they are loaded later
-					--because of blizzard being blizzard we need to run the refresh more than once as it turns out
-					--[[E:Delay(1, function()
-						_G.DamageMeter:RefreshLayout()
-					end)
-					_G.DamageMeter:RefreshLayout()]]
-
-					--different refresh
-					--[[for i = 1, numberOfWindows do
-						if _G["DamageMeterSessionWindow"..i] then
-							_G["DamageMeterSessionWindow"..i]:Refresh()
-						end
-					end]]
+				--acidweb's fix
+				_G.DamageMeter:SetClampedToScreen(false)
+				_G.DamageMeter:SetClampRectInsets(-2000, -2000, -2000, -2000)
+				if _G.DamageMeterSessionWindow1 then
+					_G.DamageMeterSessionWindow1:SetClampedToScreen(false)
+					_G.DamageMeterSessionWindow1:SetClampRectInsets(-2000, -2000, -2000, -2000)
 				end
 
-				if E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embed and E.private.chat.enable and not IsAddOnLoaded("Details") then
-					if not _G["EltruismDamageMeterEmbedPanel"] then
-						embedpanel = CreateFrame("FRAME", "EltruismDamageMeterEmbedPanel")
-					else
-						embedpanel = _G["EltruismDamageMeterEmbedPanel"]
+				--skins change requires checking the table, then using that to actually skin like before
+				local ElvUIDamageMeterData = S.addonStorage and S.addonStorage.Blizzard_DamageMeter and S.addonStorage.Blizzard_DamageMeter.data
+				if ElvUIDamageMeterData and ElvUIDamageMeterData.HandleStatusBar and not hookedWidgets[ElvUIDamageMeterData] then
+					hooksecurefunc(ElvUIDamageMeterData, "HandleStatusBar", SkinDamageMeter)
+					hookedWidgets[ElvUIDamageMeterData] = true
+				end
+
+				hooksecurefunc(_G.DamageMeter, 'SetupSessionWindow', OnSetupSessionWindow)
+
+				--use blizz function to skin
+				_G.DamageMeter:ForEachSessionWindow(SkinSessionWindow)
+				hookedWidgets[_G.DamageMeter] = true
+
+				--if no refresh then turns out the specicons are nil because it seems they are loaded later
+				--because of blizzard being blizzard we need to run the refresh more than once as it turns out
+				--[[E:Delay(1, function()
+					_G.DamageMeter:RefreshLayout()
+				end)
+				_G.DamageMeter:RefreshLayout()]]
+
+				--different refresh
+				--[[for i = 1, numberOfWindows do
+					if _G["DamageMeterSessionWindow"..i] then
+						_G["DamageMeterSessionWindow"..i]:Refresh()
 					end
+				end]]
+			end
 
-					SetupEmbedPanel()
+			if E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embed and E.private.chat.enable and not IsAddOnLoaded("Details") then
+				if not _G["EltruismDamageMeterEmbedPanel"] then
+					embedpanel = CreateFrame("FRAME", "EltruismDamageMeterEmbedPanel")
+				else
+					embedpanel = _G["EltruismDamageMeterEmbedPanel"]
+				end
 
-					if E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embedhideooc then
-						embedpanel:RegisterEvent("PLAYER_REGEN_ENABLED")
-						embedpanel:RegisterEvent("PLAYER_REGEN_DISABLED")
-					end
-					embedpanel:RegisterEvent("PLAYER_ENTERING_WORLD")
+				SetupEmbedPanel()
 
-					--now cause a problem since its delayed
-					E:Delay(10, FixMissingChatToggle)
+				if E.db.ElvUI_EltreumUI.skins.blizzdamagemeter.embedhideooc then
+					embedpanel:RegisterEvent("PLAYER_REGEN_ENABLED")
+					embedpanel:RegisterEvent("PLAYER_REGEN_DISABLED")
+				end
+				embedpanel:RegisterEvent("PLAYER_ENTERING_WORLD")
 
-					embedpanel:SetScript("OnEvent", OnEmbedEvent)
+				--now cause a problem since its delayed
+				E:Delay(10, FixMissingChatToggle)
 
-					if not RightChatDamageMeterHook then
-						_G.RightChatToggleButton:HookScript("OnClick", OnRightChatClick)
-						_G.RightChatToggleButton:HookScript('OnEnter', OnRightChatEnter)
+				embedpanel:SetScript("OnEvent", OnEmbedEvent)
 
-						RightChatDamageMeterHook = true
-					end
+				if not RightChatDamageMeterHook then
+					_G.RightChatToggleButton:HookScript("OnClick", OnRightChatClick)
+					_G.RightChatToggleButton:HookScript('OnEnter', OnRightChatEnter)
+
+					RightChatDamageMeterHook = true
 				end
 			end
 		end

@@ -105,6 +105,7 @@ local function ApplyTooltipItemFormatting(tooltip, tooltipName, isShopping)
 
 	local itemName, _, itemQuality, itemLevel, _, _, _, _, _, _, _, classID = GetItemInfo(itemLink)
 	name = (name == "") and itemName or name --so apparently name can return empty, get name from item info in that case
+	if not name or name == "" then return end
 
 	local db = E.db.ElvUI_EltreumUI.skins
 	local isClassicIlvl = (E.Classic or E.Wrath or E.TBC or E.Forever) and db.ilvltooltip
@@ -269,8 +270,15 @@ function ElvUI_EltreumUI:TooltipItemHook()
 	if E.Modern then
 		if not ElvUI_EltreumUI.EltruismTooltipItemHooked then
 			_G.TooltipDataProcessor.AddTooltipPostCall(_G.Enum.TooltipDataType.Item, function(tt)
-				if tt == GameTooltip and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins and E.db.ElvUI_EltreumUI.skins.gradienttooltip then
-					ApplyTooltipItemFormatting(GameTooltip, "GameTooltip", false)
+				local skinsDB = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.skins
+				if skinsDB and (skinsDB.gradienttooltip or (E.Forever and skinsDB.ilvltooltip)) then
+					if tt == GameTooltip then
+						ApplyTooltipItemFormatting(GameTooltip, "GameTooltip", false)
+					elseif tt == _G.ShoppingTooltip1 then
+						ApplyTooltipItemFormatting(_G.ShoppingTooltip1, "ShoppingTooltip1", true)
+					elseif tt == _G.ShoppingTooltip2 then
+						ApplyTooltipItemFormatting(_G.ShoppingTooltip2, "ShoppingTooltip2", true)
+					end
 				end
 			end)
 			ElvUI_EltreumUI.EltruismTooltipItemHooked = true

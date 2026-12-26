@@ -34,12 +34,10 @@ function ElvUI_EltreumUI:GradientDatabarRep()
 			if not watchedFactionData then return end
 			reaction, factionID = watchedFactionData.reaction, watchedFactionData.factionID
 			if factionID then
-				local info = factionID and _G.C_GossipInfo.GetFriendshipReputation(factionID)
-				if info and info.friendshipFactionID then
-					local isMajorFaction = factionID and _G.C_Reputation.IsMajorFaction(factionID)
-					if isMajorFaction then
-						reaction = 10
-					end
+				if _G.C_Reputation.IsFactionParagonForCurrentPlayer and _G.C_Reputation.IsFactionParagonForCurrentPlayer(factionID) then
+					reaction = 9
+				elseif _G.C_Reputation.IsMajorFaction and _G.C_Reputation.IsMajorFaction(factionID) then
+					reaction = 10
 				end
 			end
 		else
@@ -121,7 +119,7 @@ function ElvUI_EltreumUI:BlizzardAltPower(_, event, _, powerType)
 			local altGrad = E.db.ElvUI_EltreumUI.unitframes.gradientmode.gradientAltPowercolors
 			if E.db.general.altPowerBar.statusBarColorGradient then
 				local power, maxPower = B.AltPowerBar.powerValue or 0, B.AltPowerBar.powerMaxValue or 0
-				if not ElvUI_EltreumUI:IsThisASafeSecret(power,true) then return end
+				if not ElvUI_EltreumUI:IsThisASafeSecret(power,true) or not ElvUI_EltreumUI:IsThisASafeSecret(maxPower,true) then return end
 				local value = (maxPower > 0 and power / maxPower) or 0
 				local r, g, b = E:ColorGradient(value,0.8,0,0, 0.8,0.8,0, 0,0.8,0)
 				databarMin:SetRGBA(r, g, b, altAlpha)

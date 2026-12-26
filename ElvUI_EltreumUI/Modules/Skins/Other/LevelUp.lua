@@ -142,81 +142,85 @@ function ElvUI_EltreumUI:SkinLevelUp()
 		end
 	end
 
+	if _G.BossBanner and not E.db.ElvUI_EltreumUI.skins.blizzframes.hideboss then
+		_G.BossBanner:SetScale(E.db.ElvUI_EltreumUI.skins.blizzframes.bossScale)
+	end
+
 	--remove blizzard boss emote during raids/dungeons
 	if E.db.ElvUI_EltreumUI.skins.bossemote and _G.RaidBossEmoteFrame then
-		_G.RaidBossEmoteFrame:SetScale(E.db.ElvUI_EltreumUI.skins.blizzframes.bossScale)
 		local RaidBossEmoteFrame = _G.RaidBossEmoteFrame
 		local instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
 		if instanceType == "raid" or instanceType == "party" or instanceType == "scenario" then --fix for WQs that use the boss emote frame
 			RaidBossEmoteFrame:UnregisterEvent("RAID_BOSS_EMOTE")
 			RaidBossEmoteFrame:UnregisterEvent("RAID_BOSS_WHISPER")
 			RaidBossEmoteFrame:UnregisterEvent("CLEAR_BOSS_EMOTES")
+		else
+			RaidBossEmoteFrame:RegisterEvent("RAID_BOSS_EMOTE")
+			RaidBossEmoteFrame:RegisterEvent("RAID_BOSS_WHISPER")
+			RaidBossEmoteFrame:RegisterEvent("CLEAR_BOSS_EMOTES")
 		end
 	end
 
 end
 
---add one for classic/tbc as well, but for some reason doesnt really work inside a function, maybe because of the timer?
-if E.Classic or E.TBC then
+--add one for classic/tbc/wrath as well, but for some reason doesnt really work inside a function, maybe because of the timer?
+if E.Classic or E.TBC or E.Wrath then
 	local LevelUpFrame = CreateFrame("Frame", "EltruismLevelUp", E.UIParent)
 	LevelUpFrame:SetPoint("TOP", E.UIParent, 0, -100)
 	LevelUpFrame:SetSize(418, 72)
 
 	LevelUpFrame.Text = LevelUpFrame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
 	LevelUpFrame.Text:SetSize(418, 72)
-	LevelUpFrame.Text:SetPoint("CENTER", "EltruismLevelUp", "CENTER", 0, 16)
+	LevelUpFrame.Text:SetPoint("CENTER", LevelUpFrame, "CENTER", 0, 16)
 	LevelUpFrame.Text:SetTextColor(1, 1, 1)
 	LevelUpFrame.Text:SetFont(E.LSM:Fetch("font", E.db.general.font), 18, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 	LevelUpFrame.Text:SetText(_G.LEVEL_UP_YOU_REACHED)
 
 	LevelUpFrame.Text2 = LevelUpFrame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
 	LevelUpFrame.Text2:SetSize(418, 72)
-	LevelUpFrame.Text2:SetPoint("CENTER", "EltruismLevelUp", "CENTER", 0, -14)
+	LevelUpFrame.Text2:SetPoint("CENTER", LevelUpFrame, "CENTER", 0, -14)
 	if E.myclass == "SHAMAN" and E.Classic then
-		LevelUpFrame.Text2:SetTextColor(0, 0.44, 87)
+		LevelUpFrame.Text2:SetTextColor(0, 0.44, 0.87)
 	else
 		LevelUpFrame.Text2:SetTextColor(classcolor.r, classcolor.g, classcolor.b)
 	end
 	LevelUpFrame.Text2:SetFont(E.LSM:Fetch("font", E.db.general.font), 42, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 
-	LevelUpFrame.StatusLine = CreateFrame("StatusBar", "EltruismLevelUp", LevelUpFrame)
+	LevelUpFrame.StatusLine = CreateFrame("StatusBar", "EltruismLevelUpLine1", LevelUpFrame)
 	LevelUpFrame.StatusLine:SetMinMaxValues(0,100)
 	LevelUpFrame.StatusLine:SetValue(100)
 	LevelUpFrame.StatusLine:SetSize(418, 3)
 	LevelUpFrame.StatusLine:SetPoint("TOP", LevelUpFrame, 0, -5)
 	LevelUpFrame.StatusLine:SetStatusBarTexture(E.Media.Textures.Highlight)
 	if E.myclass == "SHAMAN" and E.Classic then
-		LevelUpFrame.StatusLine:SetStatusBarColor(0, 0.44, 87, 1)
+		LevelUpFrame.StatusLine:SetStatusBarColor(0, 0.44, 0.87, 1)
 	else
 		LevelUpFrame.StatusLine:SetStatusBarColor(classcolor.r, classcolor.g, classcolor.b, 1)
 	end
-	LevelUpFrame.StatusLine2 = CreateFrame("StatusBar", "EltruismLevelUp", LevelUpFrame)
+	LevelUpFrame.StatusLine2 = CreateFrame("StatusBar", "EltruismLevelUpLine2", LevelUpFrame)
 	LevelUpFrame.StatusLine2:SetMinMaxValues(0,100)
 	LevelUpFrame.StatusLine2:SetValue(100)
 	LevelUpFrame.StatusLine2:SetSize(418, 3)
 	LevelUpFrame.StatusLine2:SetPoint("BOTTOM", LevelUpFrame, 0, 0)
 	LevelUpFrame.StatusLine2:SetStatusBarTexture(E.Media.Textures.Highlight)
 	if E.myclass == "SHAMAN" and E.Classic then
-		LevelUpFrame.StatusLine2:SetStatusBarColor(0, 0.44, 87, 1)
+		LevelUpFrame.StatusLine2:SetStatusBarColor(0, 0.44, 0.87, 1)
 	else
 		LevelUpFrame.StatusLine2:SetStatusBarColor(classcolor.r, classcolor.g, classcolor.b, 1)
 	end
 
 	LevelUpFrame:Hide()
 
-	local playerlevel = E.mylevel
-	if E.Mists or E.TBC or E.Wrath or E.Classic then
-		LevelUpFrame:RegisterEvent("PLAYER_LEVEL_UP")
-		--LevelUpFrame:RegisterEvent("PLAYER_STARTED_MOVING")
-		--LevelUpFrame:SetScript("OnEvent", function(self, event, ...)
-		LevelUpFrame:SetScript("OnEvent", function()
-			if E.db.ElvUI_EltreumUI.skins.levelbossinstance then
-				playerlevel = playerlevel + 1
-				--print(playerlevel)
-				LevelUpFrame.Text2:SetText(_G.LEVEL.." "..playerlevel.."!")
-				UIFrameFadeIn(LevelUpFrame, 1, 0, 1)
-				E:Delay(5, function() UIFrameFadeOut(LevelUpFrame, 1, 1, 0) end)
-			end
-		end)
-	end
+	LevelUpFrame:RegisterEvent("PLAYER_LEVEL_UP")
+	--LevelUpFrame:RegisterEvent("PLAYER_STARTED_MOVING")
+	--LevelUpFrame:SetScript("OnEvent", function(self, event, ...)
+	LevelUpFrame:SetScript("OnEvent", function(_, _, newLevel)
+		if E.db.ElvUI_EltreumUI.skins.levelbossinstance then
+			local level = newLevel or E.mylevel
+			--print(level)
+			LevelUpFrame.Text2:SetText(_G.LEVEL.." "..level.."!")
+			UIFrameFadeIn(LevelUpFrame, 1, 0, 1)
+			E:Delay(5, function() UIFrameFadeOut(LevelUpFrame, 1, 1, 0) end)
+		end
+	end)
 end

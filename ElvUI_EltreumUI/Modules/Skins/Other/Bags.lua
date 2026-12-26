@@ -8,6 +8,8 @@ local select = _G.select
 local GetProfessions = _G.GetProfessions
 local GetProfessionInfo = _G.GetProfessionInfo
 local IsSpellKnown = _G.C_SpellBook and _G.C_SpellBook.IsSpellKnown or _G.IsSpellKnown
+local C_SpellBook = _G.C_SpellBook
+local Enum = _G.Enum
 local IsPlayerMoving = _G.IsPlayerMoving
 local CastSpell = _G.CastSpell
 local LCG = _G.LibStub("LibEltreumGlow")
@@ -250,9 +252,16 @@ function ElvUI_EltreumUI:BagProfessions()
 										_G["EltruismProfession"..v.."BagButton"].spell = v
 										bagButtons[#bagButtons + 1] = _G["EltruismProfession"..v.."BagButton"]
 										--using id has issues since some characters dont actually know the key spells to cast the profession, use OnClick instead
-										_G["EltruismProfession"..v.."BagButton"]:SetScript("OnClick", function()
-											local spelloffset = select(6, GetProfessionInfo(_G["EltruismProfession"..v.."BagButton"].spell))
-											CastSpell(spelloffset + 1, "Spell")
+										_G["EltruismProfession"..v.."BagButton"]:SetScript("OnClick", function(btn)
+											if InCombatLockdown() then return end
+											local spelloffset = select(6, GetProfessionInfo(btn.spell))
+											if spelloffset then
+												if C_SpellBook and C_SpellBook.CastSpellBookItem then
+													C_SpellBook.CastSpellBookItem(spelloffset + 1, Enum.SpellBookSpellBank.Player)
+												else
+													CastSpell(spelloffset + 1, "Spell")
+												end
+											end
 										end)
 									end
 								end

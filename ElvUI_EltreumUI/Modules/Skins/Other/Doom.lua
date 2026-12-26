@@ -317,7 +317,11 @@ local function OnUpdate(_,update)
 				if alpha < 0 then alpha = 0 end
 				if alpha > 1 then alpha = 1 end
 			elseif (runtimer >= fadeInTime + holdTime) then
-				alpha = alphaHolder - ( alphaHolder * ((runtimer - holdTime - fadeInTime) / fadeOutTime))
+				if fadeOutTime > 0 then
+					alpha = alphaHolder - ( alphaHolder * ((runtimer - holdTime - fadeInTime) / fadeOutTime))
+				else
+					alpha = 0
+				end
 				if alpha < 0 then alpha = 0 end
 				if alpha > 1 then alpha = 1 end
 			end
