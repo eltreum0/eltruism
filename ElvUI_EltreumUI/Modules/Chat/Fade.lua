@@ -60,7 +60,7 @@ function ElvUI_EltreumUI:DynamicChatFade()
 		--hook the chat to fade it, similar to elvui
 		for _, chattab in ipairs(_G.CHAT_FRAMES) do
 			local parent = _G[chattab]:GetParent()
-			local parentname = parent and _G[chattab]:GetParent():GetName() or false
+			local parentname = parent and parent:GetName() or false
 			if parentname and not _G[chattab].EltruismHook then
 				if chattab ~= _G.COMBATLOG:GetName() then
 					if parentname == "LeftChatPanel" then
@@ -69,6 +69,7 @@ function ElvUI_EltreumUI:DynamicChatFade()
 								lalpha = _G["LeftChatPanel"]:GetAlpha()
 								FadeChat(_G["LeftChatPanel"],lalpha,"left")
 							end)
+							_G[chattab].EltruismHook = true
 						end
 					elseif parentname == "RightChatPanel" then
 						if _G[chattab].AddMessage and E.db.ElvUI_EltreumUI.chat.rightfader then
@@ -76,9 +77,9 @@ function ElvUI_EltreumUI:DynamicChatFade()
 								ralpha = _G["RightChatPanel"]:GetAlpha()
 								FadeChat(_G["RightChatPanel"],ralpha, "right")
 							end)
+							_G[chattab].EltruismHook = true
 						end
 					end
-					_G[chattab].EltruismHook = true
 				end
 			end
 		end
@@ -89,7 +90,7 @@ function ElvUI_EltreumUI:DynamicChatFade()
 			--left chat toggle the fade on and off
 			if not _G["ChatFrame1"].EltruismMouseHook then
 				_G["ChatFrame1"]:HookScript('OnMouseDown', function(_, button)
-					if button=='LeftButton' then
+					if E.db.ElvUI_EltreumUI.chat.leftmouseover and button == 'LeftButton' then
 						if leftfaderbutton == 1 then
 							leftfaderbutton = 0
 						elseif leftfaderbutton == 0 then
@@ -97,23 +98,22 @@ function ElvUI_EltreumUI:DynamicChatFade()
 						end
 					end
 				end)
+				_G["ChatFrame1"]:HookScript('OnEnter', function()
+					if E.db.ElvUI_EltreumUI.chat.leftmouseover and not InCombatLockdown() then
+						if leftfaderbutton == 1 then
+							UIFrameFadeIn(_G["LeftChatPanel"], 0.5, 0, 1)
+						end
+					end
+				end)
+				_G["ChatFrame1"]:HookScript('OnLeave', function()
+					if E.db.ElvUI_EltreumUI.chat.leftmouseover and not InCombatLockdown() then
+						if leftfaderbutton == 1 then
+							UIFrameFadeOut(_G["LeftChatPanel"], 0.5, 1, 0)
+						end
+					end
+				end)
 				_G["ChatFrame1"].EltruismMouseHook = true
 			end
-
-			_G["ChatFrame1"]:SetScript('OnEnter', function()
-				if not InCombatLockdown() then
-					if leftfaderbutton == 1 then
-						UIFrameFadeIn(_G["LeftChatPanel"], 0.5, 0, 1)
-					end
-				end
-			end)
-			_G["ChatFrame1"]:SetScript('OnLeave', function()
-				if not InCombatLockdown() then
-					if leftfaderbutton == 1 then
-						UIFrameFadeOut(_G["LeftChatPanel"], 0.5, 1, 0)
-					end
-				end
-			end)
 		end
 
 		--Right Chat Panel Mouse Over
@@ -122,7 +122,7 @@ function ElvUI_EltreumUI:DynamicChatFade()
 			--right chat toggle the fade on and off
 			if not _G["ChatFrame4"].EltruismMouseHook then
 				_G["ChatFrame4"]:HookScript('OnMouseDown', function(_, button)
-					if button=='LeftButton' then
+					if E.db.ElvUI_EltreumUI.chat.rightmouseover and button == 'LeftButton' then
 						if rightfaderbutton == 1 then
 							rightfaderbutton = 0
 						elseif rightfaderbutton == 0 then
@@ -130,23 +130,22 @@ function ElvUI_EltreumUI:DynamicChatFade()
 						end
 					end
 				end)
+				_G["ChatFrame4"]:HookScript('OnEnter', function()
+					if E.db.ElvUI_EltreumUI.chat.rightmouseover and not InCombatLockdown() then
+						if rightfaderbutton == 1 then
+							UIFrameFadeIn(_G["RightChatPanel"], 0.5, 0, 1)
+						end
+					end
+				end)
+				_G["ChatFrame4"]:HookScript('OnLeave', function()
+					if E.db.ElvUI_EltreumUI.chat.rightmouseover and not InCombatLockdown() then
+						if rightfaderbutton == 1 then
+							UIFrameFadeOut(_G["RightChatPanel"], 0.5, 1, 0)
+						end
+					end
+				end)
 				_G["ChatFrame4"].EltruismMouseHook = true
 			end
-
-			_G["ChatFrame4"]:SetScript('OnEnter', function()
-				if not InCombatLockdown() then
-					if rightfaderbutton == 1 then
-						UIFrameFadeIn(_G["RightChatPanel"], 0.5, 0, 1)
-					end
-				end
-			end)
-			_G["ChatFrame4"]:SetScript('OnLeave', function()
-				if not InCombatLockdown() then
-					if rightfaderbutton == 1 then
-						UIFrameFadeOut(_G["RightChatPanel"], 0.5, 1, 0)
-					end
-				end
-			end)
 		end
 
 		--Left chat combat/boss hide
@@ -162,30 +161,22 @@ function ElvUI_EltreumUI:DynamicChatFade()
 				lalpha = _G["LeftChatPanel"]:GetAlpha()
 				if E.db.ElvUI_EltreumUI.chat.leftcombathide then
 					if event == "PLAYER_REGEN_DISABLED" then
-						if E.db.ElvUI_EltreumUI.chat.leftcombathide then
-							if lalpha == 1 then
-								UIFrameFadeOut(_G["LeftChatPanel"], 0.5, 1, 0)
-							end
+						if lalpha == 1 then
+							UIFrameFadeOut(_G["LeftChatPanel"], 0.5, 1, 0)
 						end
 					elseif event == "PLAYER_REGEN_ENABLED" then
-						if E.db.ElvUI_EltreumUI.chat.leftcombathide then
-							if lalpha == 0 then
-								UIFrameFadeIn(_G["LeftChatPanel"], 0.5, 0, 1)
-							end
+						if lalpha == 0 then
+							UIFrameFadeIn(_G["LeftChatPanel"], 0.5, 0, 1)
 						end
 					end
 				elseif E.db.ElvUI_EltreumUI.chat.leftbosshide then
 					if event == "ENCOUNTER_START" then
-						if E.db.ElvUI_EltreumUI.chat.leftcombathide then
-							if lalpha == 1 then
-								UIFrameFadeOut(_G["LeftChatPanel"], 0.5, 1, 0)
-							end
+						if lalpha == 1 then
+							UIFrameFadeOut(_G["LeftChatPanel"], 0.5, 1, 0)
 						end
 					elseif event == "ENCOUNTER_END" then
-						if E.db.ElvUI_EltreumUI.chat.leftcombathide then
-							if lalpha == 0 then
-								UIFrameFadeIn(_G["LeftChatPanel"], 0.5, 0, 1)
-							end
+						if lalpha == 0 then
+							UIFrameFadeIn(_G["LeftChatPanel"], 0.5, 0, 1)
 						end
 					end
 				end
@@ -205,30 +196,22 @@ function ElvUI_EltreumUI:DynamicChatFade()
 				ralpha = _G["RightChatPanel"]:GetAlpha()
 				if E.db.ElvUI_EltreumUI.chat.rightcombathide then
 					if event == "PLAYER_REGEN_DISABLED" then
-						if E.db.ElvUI_EltreumUI.chat.rightcombathide then
-							if ralpha == 1 then
-								UIFrameFadeOut(_G["RightChatPanel"], 0.5, 1, 0)
-							end
+						if ralpha == 1 then
+							UIFrameFadeOut(_G["RightChatPanel"], 0.5, 1, 0)
 						end
 					elseif event == "PLAYER_REGEN_ENABLED" then
-						if E.db.ElvUI_EltreumUI.chat.rightcombathide then
-							if ralpha == 0 then
-								UIFrameFadeIn(_G["RightChatPanel"], 0.5, 0, 1)
-							end
+						if ralpha == 0 then
+							UIFrameFadeIn(_G["RightChatPanel"], 0.5, 0, 1)
 						end
 					end
 				elseif E.db.ElvUI_EltreumUI.chat.rightbosshide then
 					if event == "ENCOUNTER_START" then
-						if E.db.ElvUI_EltreumUI.chat.rightcombathide then
-							if ralpha == 1 then
-								UIFrameFadeOut(_G["RightChatPanel"], 0.5, 1, 0)
-							end
+						if ralpha == 1 then
+							UIFrameFadeOut(_G["RightChatPanel"], 0.5, 1, 0)
 						end
 					elseif event == "ENCOUNTER_END" then
-						if E.db.ElvUI_EltreumUI.chat.rightcombathide then
-							if ralpha == 0 then
-								UIFrameFadeIn(_G["RightChatPanel"], 0.5, 0, 1)
-							end
+						if ralpha == 0 then
+							UIFrameFadeIn(_G["RightChatPanel"], 0.5, 0, 1)
 						end
 					end
 				end

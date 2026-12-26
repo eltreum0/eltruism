@@ -269,7 +269,7 @@ function ElvUI_EltreumUI:ChatClassIcons(event, _, arg2, _, _, _, _, _, arg8, _, 
 	local subType = strsub(chatType, 1, 7)
 	if subType == 'WHISPER' then
 		chatType = 'WHISPER'
-	elseif subType == 'CHANNEL' then
+	elseif subType == 'CHANNEL' and arg8 and E:NotSecretValue(arg8) then
 		chatType = 'CHANNEL'..arg8
 	end
 
@@ -287,8 +287,8 @@ function ElvUI_EltreumUI:ChatClassIcons(event, _, arg2, _, _, _, _, _, arg8, _, 
 		arg12 = discordInfo.lastOnlineGUID
 	end
 
-	local info = name and arg12 and _G.ChatTypeInfo[chatType]
-	if info and ShouldColorChatByClass(info) and not E:IsSecretValue(chatType) then
+	local info = name and arg12 and E:NotSecretValue(chatType) and _G.ChatTypeInfo[chatType]
+	if info and ShouldColorChatByClass(info) then
 		local data = CH:GetPlayerInfoByGUID(arg12)
 		local classColor = data and data.classColor
 		if classColor and data.englishClass then

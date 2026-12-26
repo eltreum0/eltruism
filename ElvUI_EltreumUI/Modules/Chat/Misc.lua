@@ -203,71 +203,21 @@ function ElvUI_EltreumUI:SetupSysMsgFilter()
 	end
 end
 
-local function RoleIconMsg()
-	if not IsAddOnLoaded("ElvUI_EltreumUI") then
-		return
-	elseif not E.db.ElvUI_EltreumUI then
-		return
-	elseif not E.db.ElvUI_EltreumUI.otherstuff then
+local wtRoleIconsHooked
+
+local function ApplyChatRoleIcons()
+	if not E.db.ElvUI_EltreumUI or not E.db.ElvUI_EltreumUI.otherstuff or not E.db.ElvUI_EltreumUI.otherstuff.eltruismroleicons then
 		return
 	end
-	if E.db.ElvUI_EltreumUI.otherstuff.eltruismroleicons then
-		local sizeString = "\":"..E.db["chat"]["fontSize"]..":"..E.db["chat"]["fontSize"].."\""
-		if E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == nil then
-			CH.RoleIcons = {
-				TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\Tank.tga', sizeString),
-				HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\Healer.tga', sizeString),
-				DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\DPS.tga', sizeString),
-			}
-		elseif E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == "CUSTOM" then
-			if E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps then
-				CH.RoleIcons = {
-					TANK = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank, sizeString),
-					HEALER = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer, sizeString),
-					DAMAGER = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps, sizeString),
-				}
-			end
-		else
-			CH.RoleIcons = {
-				TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\Tank.tga', sizeString),
-				HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\Healer.tga', sizeString),
-				DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\DPS.tga', sizeString),
-			}
-		end
-		_G.INLINE_TANK_ICON = CH.RoleIcons.TANK
-		_G.INLINE_HEALER_ICON = CH.RoleIcons.HEALER
-		_G.INLINE_DAMAGER_ICON = CH.RoleIcons.DAMAGER
-		ChatFrame_RemoveMessageEventFilter("ROLE_CHANGED_INFORM", RoleIconMsg)
-		ChatFrame_RemoveMessageEventFilter("PLAYER_ROLES_ASSIGNED", RoleIconMsg)
-	else
-		ChatFrame_RemoveMessageEventFilter("ROLE_CHANGED_INFORM", RoleIconMsg)
-		ChatFrame_RemoveMessageEventFilter("PLAYER_ROLES_ASSIGNED", RoleIconMsg)
-	end
-end
-ChatFrame_AddMessageEventFilter("ROLE_CHANGED_INFORM", RoleIconMsg)
-ChatFrame_AddMessageEventFilter("PLAYER_ROLES_ASSIGNED", RoleIconMsg)
---ChatFrame_AddMessageEventFilter("CHAT_MSG_SAY", ColorSysMsgs) --this is for testing purposes
-
--- Replace Chat Icons (by abusing line reading order)
-if not IsAddOnLoaded("ElvUI_EltreumUI") then return end
-if not E.private then return end
-if not E.private.ElvUI_EltreumUI then return end
-if not E.private.ElvUI_EltreumUI.install_version then return end
-if not E.db then return end
-if not E.db.ElvUI_EltreumUI then return end
-if not E.db.ElvUI_EltreumUI.otherstuff then return end
-if not E.private.chat.enable then return end
-
-local sizeString = ":"..E.db["chat"]["fontSize"]..":"..E.db["chat"]["fontSize"]
-if E.db.ElvUI_EltreumUI.otherstuff.eltruismroleicons then
-
-	if E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == nil then
+	local sizeString = ":"..E.db["chat"]["fontSize"]..":"..E.db["chat"]["fontSize"]
+	local roleType = E.db.ElvUI_EltreumUI.otherstuff.roleiconstype
+	if roleType == nil then
 		CH.RoleIcons = {
 			TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\Tank.tga', sizeString),
 			HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\Healer.tga', sizeString),
 			DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\DPS.tga', sizeString),
 		}
-	elseif E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == "CUSTOM" then
+	elseif roleType == "CUSTOM" then
 		if E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps then
 			CH.RoleIcons = {
 				TANK = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank, sizeString),
@@ -277,69 +227,36 @@ if E.db.ElvUI_EltreumUI.otherstuff.eltruismroleicons then
 		end
 	else
 		CH.RoleIcons = {
-			TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\Tank.tga', sizeString),
-			HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\Healer.tga', sizeString),
-			DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\DPS.tga', sizeString),
+			TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..roleType..'\\Tank.tga', sizeString),
+			HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..roleType..'\\Healer.tga', sizeString),
+			DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..roleType..'\\DPS.tga', sizeString),
 		}
 	end
 	_G.INLINE_TANK_ICON = CH.RoleIcons.TANK
 	_G.INLINE_HEALER_ICON = CH.RoleIcons.HEALER
 	_G.INLINE_DAMAGER_ICON = CH.RoleIcons.DAMAGER
 
-	if IsAddOnLoaded("ElvUI_WindTools") then
-		local CT = WT:GetModule("ChatText")
-		if E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == nil then
-			CH.RoleIcons = {
-				TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\Tank.tga', sizeString),
-				HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\Healer.tga', sizeString),
-				DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\DPS.tga', sizeString),
-			}
-		elseif E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == "CUSTOM" then
-			if E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps then
-				CH.RoleIcons = {
-					TANK = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank, sizeString),
-					HEALER = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer, sizeString),
-					DAMAGER = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps, sizeString),
-				}
-			end
-		else
-			CH.RoleIcons = {
-				TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\Tank.tga', sizeString),
-				HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\Healer.tga', sizeString),
-				DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\DPS.tga', sizeString),
-			}
-		end
-		CT.cache.blizzardRoleIcons.Tank = CH.RoleIcons.TANK
-		CT.cache.blizzardRoleIcons.Healer = CH.RoleIcons.HEALER
-		CT.cache.blizzardRoleIcons.DPS = CH.RoleIcons.DAMAGER
-
-		local function RoleIcons()
-			if E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == nil then
-				CH.RoleIcons = {
-					TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\Tank.tga', sizeString),
-					HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\Healer.tga', sizeString),
-					DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\ELTRUISM\\DPS.tga', sizeString),
-				}
-			elseif E.db.ElvUI_EltreumUI.otherstuff.roleiconstype == "CUSTOM" then
-				if E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer and E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps then
-					CH.RoleIcons = {
-						TANK = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomtank, sizeString),
-						HEALER = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomhealer, sizeString),
-						DAMAGER = E:TextureString('Interface\\addons\\'..E.db.ElvUI_EltreumUI.otherstuff.eltruismroleiconscustomdps, sizeString),
-					}
-				end
-			else
-				CH.RoleIcons = {
-					TANK = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\Tank.tga', sizeString),
-					HEALER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\Healer.tga', sizeString),
-					DAMAGER = E:TextureString('Interface\\addons\\ElvUI_EltreumUI\\Media\\Textures\\Unitframes\\'..E.db.ElvUI_EltreumUI.otherstuff.roleiconstype..'\\DPS.tga', sizeString),
-				}
-			end
+	if WT and IsAddOnLoaded("ElvUI_WindTools") then
+		local CT = WT:GetModule("ChatText", true)
+		if CT and CT.cache and CT.cache.blizzardRoleIcons then
 			CT.cache.blizzardRoleIcons.Tank = CH.RoleIcons.TANK
 			CT.cache.blizzardRoleIcons.Healer = CH.RoleIcons.HEALER
 			CT.cache.blizzardRoleIcons.DPS = CH.RoleIcons.DAMAGER
 		end
-		hooksecurefunc(CT, "UpdateRoleIcons", RoleIcons)
 	end
 end
---print(CH.RoleIcons.TANK, CH.RoleIcons.HEALER, CH.RoleIcons.DAMAGER,sizeString,E.db.ElvUI_EltreumUI.otherstuff.roleiconstype)
+
+function ElvUI_EltreumUI:SetupChatRoleIcons()
+	if not E.private.chat.enable then return end
+	if not E.db.ElvUI_EltreumUI or not E.db.ElvUI_EltreumUI.otherstuff or not E.db.ElvUI_EltreumUI.otherstuff.eltruismroleicons then
+		return
+	end
+	ApplyChatRoleIcons()
+	if WT and IsAddOnLoaded("ElvUI_WindTools") and not wtRoleIconsHooked then
+		local CT = WT:GetModule("ChatText", true)
+		if CT and CT.UpdateRoleIcons then
+			hooksecurefunc(CT, "UpdateRoleIcons", ApplyChatRoleIcons)
+			wtRoleIconsHooked = true
+		end
+	end
+end

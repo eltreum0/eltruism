@@ -16,8 +16,10 @@ function ElvUI_EltreumUI:TransparentChat()
 	if E.db["datatexts"]["panels"]["EltruismDataText"] and E.db["datatexts"]["panels"]["EltruismDataText"]["enable"] then
 		E.db["datatexts"]["panels"]["EltruismDataText"]["backdrop"] = false
 		E.db["datatexts"]["panels"]["EltruismDataText"]["panelTransparency"] = false
-		E.global["datatexts"]["customPanels"]["EltruismDataText"]["backdrop"] = false
-		E.global["datatexts"]["customPanels"]["EltruismDataText"]["panelTransparency"] = false
+		if E.global["datatexts"]["customPanels"]["EltruismDataText"] then
+			E.global["datatexts"]["customPanels"]["EltruismDataText"]["backdrop"] = false
+			E.global["datatexts"]["customPanels"]["EltruismDataText"]["panelTransparency"] = false
+		end
 	end
 
 	E:UpdateChat()
@@ -69,8 +71,10 @@ function ElvUI_EltreumUI:DarkChat()
 	if E.db["datatexts"]["panels"]["EltruismDataText"] and E.db["datatexts"]["panels"]["EltruismDataText"]["enable"] then
 		E.db["datatexts"]["panels"]["EltruismDataText"]["backdrop"] = true
 		E.db["datatexts"]["panels"]["EltruismDataText"]["panelTransparency"] = true
-		E.global["datatexts"]["customPanels"]["EltruismDataText"]["backdrop"] = true
-		E.global["datatexts"]["customPanels"]["EltruismDataText"]["panelTransparency"] = true
+		if E.global["datatexts"]["customPanels"]["EltruismDataText"] then
+			E.global["datatexts"]["customPanels"]["EltruismDataText"]["backdrop"] = true
+			E.global["datatexts"]["customPanels"]["EltruismDataText"]["panelTransparency"] = true
+		end
 	end
 
 	E:UpdateChat()
