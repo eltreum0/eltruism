@@ -175,11 +175,12 @@ end
 local function Update_ClassificationIndicator(nameplate)
 	if not nameplate or type(nameplate) ~= "table" then return end
 
+	local enabled = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.nameplates and E.db.ElvUI_EltreumUI.nameplates.classification and E.db.ElvUI_EltreumUI.nameplates.classification.enable
 	local plateDB = NP:PlateDB(nameplate)
 
 	 -- add your settings here
 	local db = plateDB and plateDB.eliteIcon
-	if db and db.enable and (nameplate.frameType == 'FRIENDLY_NPC' or nameplate.frameType == 'ENEMY_NPC') then
+	if enabled and db and db.enable and (nameplate.frameType == 'FRIENDLY_NPC' or nameplate.frameType == 'ENEMY_NPC') then
 		--if db and (nameplate.frameType == 'ENEMY_NPC') then
 		if not nameplate.EltruismClassificationIndicator and nameplate.RaisedElement then
 			nameplate.EltruismClassificationIndicator = Construct_ClassificationIndicator(nameplate.RaisedElement)
@@ -189,7 +190,6 @@ local function Update_ClassificationIndicator(nameplate)
 		end
 		local icon = nameplate.EltruismClassificationIndicator
 		if icon and nameplate.IsElementEnabled and nameplate:IsElementEnabled('ClassificationIndicator') then
-			icon:Show()
 			if icon.EltruismSize ~= db.size or icon.EltruismPos ~= db.position or icon.EltruismX ~= db.xOffset or icon.EltruismY ~= db.yOffset then
 				icon:ClearAllPoints()
 				icon:Size(db.size, db.size)
@@ -199,6 +199,7 @@ local function Update_ClassificationIndicator(nameplate)
 				icon.EltruismX = db.xOffset
 				icon.EltruismY = db.yOffset
 			end
+			Path(nameplate)
 		end
 
 		if nameplate.IsElementEnabled and nameplate:IsElementEnabled('ClassificationIndicator') then --hide elvui's icon if eltruism's is enabled
@@ -207,10 +208,15 @@ local function Update_ClassificationIndicator(nameplate)
 			end
 		end
 
-	elseif nameplate.IsElementEnabled and nameplate:IsElementEnabled('EltruismClassificationIndicator') then
-		nameplate:DisableElement('EltruismClassificationIndicator')
+	else
+		if nameplate.IsElementEnabled and nameplate:IsElementEnabled('EltruismClassificationIndicator') then
+			nameplate:DisableElement('EltruismClassificationIndicator')
+		end
 		if nameplate.EltruismClassificationIndicator then
 			nameplate.EltruismClassificationIndicator:Hide()
+		end
+		if not enabled and nameplate.ClassificationIndicator and nameplate.ClassificationIndicator:GetAlpha() == 0 then
+			nameplate.ClassificationIndicator:SetAlpha(1)
 		end
 	end
 end
@@ -268,7 +274,8 @@ E:AddTag('eltruism:classification', 'UNIT_NAME_UPDATE', function(unit)
 	-- if not ElvUI_EltreumUI:IsThisASafeSecret() then return end
 	local classification = UnitClassification(unit) -- "worldboss", "rareelite", "elite", "rare", "normal", "trivial", or "minus"
 	if E.Modern then
-		return returnIcon(classification, UnitLevel(unit) == -1)
+		local isBoss = not UnitIsPlayer(unit) and UnitCanAttack("player", unit) and UnitLevel(unit) == -1
+		return returnIcon(classification, isBoss)
 	end
 	local guid = UnitGUID(unit)
 	if guid and not UnitIsPlayer(unit) and UnitCanAttack("player", unit) then

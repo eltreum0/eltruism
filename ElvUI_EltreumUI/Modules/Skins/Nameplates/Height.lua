@@ -113,7 +113,16 @@ local function CheckCombatPlates()
 			activeCombatPlates[frame] = nil
 		else
 			local inCombat = UnitAffectingCombat(unit)
-			if not (inCombat and E:NotSecretValue(inCombat)) then
+			local active = inCombat and E:NotSecretValue(inCombat)
+			if not active then
+				local threat = UnitThreatSituation("player", unit)
+				if threat and canaccessvalue(threat) and E:NotSecretValue(threat) and threat > 0 then
+					active = true
+				elseif UnitCastingInfo(unit) or UnitChannelInfo(unit) then
+					active = true
+				end
+			end
+			if not active then
 				frame.EltruismHealthHeight = nil
 				ElvUI_EltreumUI:UpdateNameplateHealthHeight(frame)
 			end
@@ -232,7 +241,7 @@ function ElvUI_EltreumUI:NameplateCustomBackdrop(unit)
 			cachedBackdropTexName = backdropOpt.backdroptexture
 			cachedBackdropTex = E.LSM:Fetch("statusbar", cachedBackdropTexName)
 		end
-		if unit.EltruismBackdropTexture ~= cachedBackdropTex then
+		if unit.EltruismBackdropTexture ~= cachedBackdropTex and backdrop.Center then
 			backdrop.Center:SetTexture(cachedBackdropTex)
 			unit.EltruismBackdropTexture = cachedBackdropTex
 		end
@@ -241,7 +250,7 @@ function ElvUI_EltreumUI:NameplateCustomBackdrop(unit)
 		backdrop.Center:SetAllPoints(health)
 	end
 	if backdropOpt.backdrophidden or backdropOpt.backdroptexturestaticsize then
-		if backdrop.LeftEdge:IsShown() then
+		if backdrop.LeftEdge and backdrop.LeftEdge:IsShown() then
 			backdrop.LeftEdge:Hide()
 			backdrop.BottomLeftCorner:Hide()
 			backdrop.TopLeftCorner:Hide()
@@ -351,7 +360,7 @@ ElvUI_EltreumUI:SecureHook(NP, "UpdatePlateBase", "OnUpdatePlateBase") --fires w
 
 function ElvUI_EltreumUI.OnUpdateHealth(nameplate) --if they are changing health they are likely in combat
 	local opts = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
-	if not opts.enableHealthHeight then
+	if not opts.enableHealthHeight or opts.disableCombatConditions then
 		return
 	end
 
@@ -369,7 +378,7 @@ end)
 
 function ElvUI_EltreumUI.OnThreatOrColorUpdate(nameplate) --handle threat changes
 	local opts = E.db.ElvUI_EltreumUI.nameplates.nameplateOptions
-	if not opts.enableHealthHeight then
+	if not opts.enableHealthHeight or opts.disableCombatConditions then
 		return
 	end
 

@@ -57,12 +57,10 @@ local function EnsurePowerBarFrames()
 	EltreumPowerBar.ClipFrame = EltreumPowerBarClipFrame
 
 	EltreumPowerPrediction = CreateFrame('StatusBar', "EltruismPowerBarPrediction", EltreumPowerBarClipFrame)
-	EltreumPowerPrediction:SetParent(EltreumPowerBar)
 	EltreumPowerPrediction:Hide()
 	EltreumPowerPrediction.isShownStatus = false
 	EltreumPowerPredictionIncoming = CreateFrame('StatusBar', "EltruismPowerBarPredictionIncoming", EltreumPowerBarClipFrame)
 	EltreumPowerPrediction:SetValue(0)
-	EltreumPowerPredictionIncoming:SetParent(EltreumPowerBar)
 	EltreumPowerPredictionIncoming:Hide()
 	EltreumPowerPredictionIncoming.isShownStatus = false
 	EltreumPowerPredictionIncoming:SetValue(0)
@@ -380,7 +378,7 @@ function ElvUI_EltreumUI:NameplatePower()
 			end
 
 			local targetClassPower = _G.ElvNP_TargetClassPowerClassPower
-			local targetStagger = _G.ElvNP_TargetClassPowerStagger
+			local targetStagger = _G.ElvNP_TargetClassPower_Stagger
 			local targetRunes = _G.ElvNP_TargetClassPowerRunes
 			local targetClassPowerShown = targetClassPower and targetClassPower:IsShown()
 			local targetStaggerShown = targetStagger and targetStagger:IsShown()

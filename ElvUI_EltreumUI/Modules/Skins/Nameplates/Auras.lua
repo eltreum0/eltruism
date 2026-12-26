@@ -1,4 +1,5 @@
 local E = unpack(ElvUI)
+if E.Modern then return end
 local _G = _G
 local NP = E:GetModule('NamePlates')
 local UF = E:GetModule('UnitFrames')
