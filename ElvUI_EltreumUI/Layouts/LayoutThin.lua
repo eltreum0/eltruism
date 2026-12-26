@@ -19,12 +19,20 @@ function ElvUI_EltreumUI:SetupLayoutThin(fromInstaller)
 	E.db["actionbar"]["bar1"]["buttonHeight"] = 20
 	E.db["actionbar"]["bar1"]["countTextPosition"] = "BOTTOMLEFT"
 	E.db["actionbar"]["bar2"]["buttonHeight"] = 17
+	E.db["actionbar"]["bar2"]["buttonSpacing"] = 3
 	E.db["actionbar"]["bar2"]["countTextPosition"] = "BOTTOMLEFT"
 	E.db["actionbar"]["bar3"]["buttonHeight"] = 17
+	E.db["actionbar"]["bar3"]["buttonSpacing"] = 3
 	E.db["actionbar"]["bar3"]["countTextPosition"] = "BOTTOMLEFT"
 	E.db["actionbar"]["bar4"]["buttonHeight"] = 17
+	E.db["actionbar"]["bar4"]["buttonSpacing"] = 3
 	E.db["actionbar"]["bar4"]["countTextPosition"] = "BOTTOMLEFT"
 	E.db["actionbar"]["stanceBar"]["buttonHeight"] = 17
+	if E.Retail then
+		E.db["actionbar"]["stanceBar"]["mouseover"] = true
+	else
+		E.db["actionbar"]["stanceBar"]["mouseover"] = false
+	end
 
 	E.db["actionbar"]["barPet"]["backdrop"] = false
 	E.db["actionbar"]["barPet"]["backdropSpacing"] = 0
@@ -48,8 +56,10 @@ function ElvUI_EltreumUI:SetupLayoutThin(fromInstaller)
 	E.db["movers"]["ElvUF_PetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-318,223"
 	E.db["movers"]["ElvUF_PlayerCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-270,265"
 	E.db["movers"]["ElvUF_TargetCastbarMover"] = "BOTTOM,ElvUIParent,BOTTOM,269,265"
+	E.db["movers"]["ClassBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,255"
 	E.db["movers"]["ShiftAB"] = "BOTTOM,ElvUIParent,BOTTOM,0,157"
-	E.db["movers"]["TotemTrackerMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,301"
+	E.db["movers"]["TotemBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,266"
+	E.db["movers"]["TotemTrackerMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,303"
 	E.db["movers"]["AdditionalPowerMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,260" --due to new monk/druid in mop
 	E.db["movers"]["BossHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-372"
 	E.db["movers"]["ReputationBarMover"] = "TOP,ElvUIParent,TOP,0,-5"
@@ -58,11 +68,11 @@ function ElvUI_EltreumUI:SetupLayoutThin(fromInstaller)
 	E.db["movers"]["TargetPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,222,292"
 	E.db["movers"]["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-203"
 	E.db["movers"]["BuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-213,-43"
-	E.db["movers"]["DebuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-213,-133"
+	E.db["movers"]["DebuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-213,-135"
 	E.db["movers"]["ElvUIBagMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-1,23"
-	E.db["movers"]["MinimapMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-42"
+	E.db["movers"]["MinimapMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-43"
 	E.db["movers"]["MoverEltruismInstanceDifficulty"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-116,-10"
-	E.db["movers"]["MoverEltruismLootText"] = "BOTTOM,ElvUIParent,BOTTOM,0,281"
+	E.db["movers"]["MoverEltruismLootText"] = "BOTTOM,ElvUIParent,BOTTOM,0,310"
 	E.db["movers"]["MoverEltruismMinimapLocation"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-7,-32"
 	E.db["movers"]["QueueStatusMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-126"
 	E.db["movers"]["VehicleLeaveButton"] = "TOPRIGHT,UIParent,TOPRIGHT,-182,-134"
@@ -95,13 +105,16 @@ function ElvUI_EltreumUI:SetupLayoutThin(fromInstaller)
 	E.db["unitframe"]["units"]["focus"]["power"]["xOffset"] = 0
 	E.db["unitframe"]["units"]["focus"]["power"]["yOffset"] = -10
 	E.db["unitframe"]["units"]["focus"]["name"]["text_format"] = "[name:eltruism:gradientshort] [eltruism:Releafgradient:player] [eltruism:raidmarker]"
+	E.db["unitframe"]["units"]["focus"]["raidicon"]["enable"] = false
 
 	-- Party
 	E.db["unitframe"]["units"]["party"]["height"] = 35
+	E.db["unitframe"]["units"]["party"]["raidRoleIcons"]["yOffset"] = 6
 	E.db["unitframe"]["units"]["party"]["rdebuffs"]["yOffset"] = 20
 	E.db["unitframe"]["units"]["party"]["rdebuffs"]["xOffset"] = 0
 	E.db["unitframe"]["units"]["party"]["roleIcon"]["position"] = "TOPLEFT"
 	E.db["unitframe"]["units"]["party"]["roleIcon"]["xOffset"] = 1
+	E.db["unitframe"]["units"]["party"]["roleIcon"]["yOffset"] = -4
 	E.db["unitframe"]["units"]["party"]["debuffs"]["yOffset"] = 0
 
 	-- Player
@@ -121,7 +134,12 @@ function ElvUI_EltreumUI:SetupLayoutThin(fromInstaller)
 	E.db["unitframe"]["units"]["player"]["castbar"]["yOffsetText"] = 4
 	E.db["unitframe"]["units"]["player"]["castbar"]["yOffsetTime"] = 4
 	E.db["unitframe"]["units"]["player"]["castbar"]["width"] = 250
-	E.db["unitframe"]["units"]["player"]["classbar"]["enable"] = false
+	E.db["unitframe"]["units"]["player"]["classbar"]["enable"] = true
+	E.db["unitframe"]["units"]["player"]["classbar"]["detachFromFrame"] = true
+	E.db["unitframe"]["units"]["player"]["classbar"]["detachedWidth"] = 200
+	E.db["unitframe"]["units"]["player"]["classbar"]["fill"] = "spaced"
+	E.db["unitframe"]["units"]["player"]["classbar"]["height"] = 7
+	E.db["unitframe"]["units"]["player"]["classbar"]["spacing"] = 7
 	if E.db["unitframe"]["units"]["player"]["customTexts"] then
 		if E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumHealth"] then
 			E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumHealth"]["attachTextTo"] = "Frame"
@@ -237,6 +255,7 @@ function ElvUI_EltreumUI:SetupLayoutThin(fromInstaller)
 	E.db["unitframe"]["units"]["pet"]["debuffs"]["countFont"] = "Kimberley"
 	E.db["unitframe"]["units"]["pet"]["fader"]["smooth"] = 0
 	E.db["unitframe"]["units"]["pet"]["height"] = 10
+	E.db["unitframe"]["units"]["pet"]["power"]["enable"] = not E.Retail
 	E.db["unitframe"]["units"]["pet"]["power"]["height"] = 7
 	E.db["unitframe"]["units"]["pet"]["power"]["width"] = "spaced"
 	E.db["unitframe"]["units"]["pet"]["smartAuraPosition"] = "FLUID_DEBUFFS_ON_BUFFS"

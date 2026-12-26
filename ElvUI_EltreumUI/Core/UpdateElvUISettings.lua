@@ -39,6 +39,7 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 			--reset threat scale to 1, otherwise can cause issues
 			E.db["nameplates"]["threat"]["badScale"] = 1
 			E.db["nameplates"]["threat"]["goodScale"] = 1
+			E.db["nameplates"]["threat"]["useSoloColor"] = true
 
 			--cooldown text on nameplates
 			E.db["cooldown"]["nameplates"]["offsetX"] = 0
@@ -59,8 +60,10 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 			--nameplate aura offsets
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["auras"]["yOffset"] = 25
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["buffs"]["yOffset"] = 15
+			E.db["nameplates"]["units"]["ENEMY_NPC"]["debuffs"]["yOffset"] = 26
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["auras"]["yOffset"] = 25
 			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["buffs"]["yOffset"] = 15
+			E.db["nameplates"]["units"]["ENEMY_PLAYER"]["debuffs"]["yOffset"] = 26
 
 			--nameplate health tag and width
 			E.db["nameplates"]["units"]["ENEMY_NPC"]["health"]["text"]["format"] = "[eltruism:perhpstatus]"
@@ -98,17 +101,24 @@ function ElvUI_EltreumUI:UpdateElvUISettings(update)
 			elseif profile:find("Eltreum Healer") then
 				E.db["unitframe"]["units"]["party"]["buffs"]["enable"] = false
 				E.db["unitframe"]["units"]["player"]["debuffs"]["yOffset"] = -32
+				E.db["unitframe"]["units"]["target"]["buffs"]["attachTo"] = "DEBUFFS"
+				E.db["unitframe"]["units"]["target"]["buffs"]["perrow"] = 7
 				E.db["unitframe"]["units"]["target"]["debuffs"]["yOffset"] = -32
 				E.db["unitframe"]["units"]["player"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
 				E.db["unitframe"]["units"]["target"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
 				E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["enable"] = true
 				E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["filter"] = "HELPFUL"
 				E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["candidates"]["nameplateShowPersonal"] = 1
+				E.db["unitframe"]["units"]["pet"]["buffs"]["attachTo"] = "DEBUFFS"
+				E.db["unitframe"]["units"]["pet"]["debuffs"]["attachTo"] = "FRAME"
 				E.db["unitframe"]["units"]["pet"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
 				E.db["unitframe"]["units"]["focus"]["healPrediction"]["enable"] = true
 				E.db["unitframe"]["units"]["targettarget"]["healPrediction"]["enable"] = true
 				if E.Forever then
-					E.db["movers"]["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-233"
+					E.db["movers"]["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-239"
+				end
+				if E.Modern then
+					E.db["movers"]["ObjectiveFrameMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-6,235"
 				end
 			elseif profile:find("Eltreum Thin") then
 				E.db["movers"]["PlayerPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,-222,292"

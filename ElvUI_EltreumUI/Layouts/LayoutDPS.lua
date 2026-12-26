@@ -172,7 +172,7 @@ function ElvUI_EltreumUI:SetupLayoutDPS(silent)
 	E.db["actionbar"]["stanceBar"]["buttonsPerRow"] = 8
 	if E.Retail then
 		E.db["actionbar"]["stanceBar"]["mouseover"] = true
-	elseif E.Mists or E.TBC or E.Wrath or E.Classic then
+	else
 		E.db["actionbar"]["stanceBar"]["mouseover"] = false
 	end
 
@@ -247,6 +247,7 @@ function ElvUI_EltreumUI:SetupLayoutDPS(silent)
 	E.db["movers"]["MoverEltruismWA"] = "BOTTOM,ElvUIParent,BOTTOM,0,271"
 	E.db["movers"]["MoverEltruismWA2"] = "BOTTOM,ElvUIParent,BOTTOM,0,345"
 	E.db["movers"]["MoverEltruismWAConsumables"] = "BOTTOM,ElvUIParent,BOTTOM,-279,353"
+	E.db["movers"]["MoverEltruismMinimapLocation"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-2,-5"
 	E.db["movers"]["GhostFrameMover"] = "TOP,ElvUIParent,TOP,0,-280"
 	E.db["movers"]["LocationMover"] = "TOP,ElvUIParent,TOP,0,-2"
 	E.db["movers"]["LootFrameMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,329,-156"
@@ -258,8 +259,8 @@ function ElvUI_EltreumUI:SetupLayoutDPS(silent)
 	E.db["movers"]["TalkingHeadFrameMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,329,-154"
 	E.db["movers"]["TooltipMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,329,-154"
 	E.db["movers"]["TorghastBuffsMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-4,-346"
-	E.db["movers"]["TotemBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,100" --shaman
-	E.db["movers"]["TotemTrackerMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,258" --class totem like consecration
+	E.db["movers"]["TotemBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,260" --shaman
+	E.db["movers"]["TotemTrackerMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,288" --class totem like consecration
 	E.db["movers"]["AdditionalPowerMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,260"
 	--[[if E.Cata then
 		--Shaman things

@@ -8,6 +8,7 @@ local type = _G.type
 function ElvUI_EltreumUI:SetupGeneralLayout()
 	if not E.db.movers then E.db.movers = {} end
 	E.db.ElvUI_EltreumUI.unitframes.thinmode = false
+	E.db.ElvUI_EltreumUI.loot.loottext.direction = "UP"
 	local width = GetPhysicalScreenSize()
 	-- Setup UI Scale
 	E.global["general"]["UIScale"] = 0.71111111111111

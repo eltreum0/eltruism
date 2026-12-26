@@ -29,6 +29,7 @@ function ElvUI_EltreumUI:SetupLayoutHealer(silent)
 
 	--only healers should really have these
 	E.db.ElvUI_EltreumUI.glow.enableUFs = true
+	E.db.ElvUI_EltreumUI.loot.loottext.direction = "DOWN"
 
 	--healprediction
 	E.db["unitframe"]["units"]["raid1"]["healPrediction"]["enable"] = true
@@ -121,10 +122,11 @@ function ElvUI_EltreumUI:SetupLayoutHealer(silent)
 	E.db["unitframe"]["units"]["party"]["growthDirection"] = "RIGHT_UP"
 
 	-- Movers Healing
+	E.db["movers"]["AddonCompartmentMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-28"
 	E.db["movers"]["ArenaHeaderMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-65,-292"
 	E.db["movers"]["AzeriteBarMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-421,0"
 	if E.Forever then
-		E.db["movers"]["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-233"
+		E.db["movers"]["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-239"
 	else
 		E.db["movers"]["BNETMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-259"
 	end
@@ -180,11 +182,17 @@ function ElvUI_EltreumUI:SetupLayoutHealer(silent)
 	E.db["movers"]["LootFrameMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,274,-132"
 	E.db["movers"]["MasterExperienceMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,4,-349"
 	--E.db["movers"]["MicrobarMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,140,1"
+	E.db["movers"]["QueueStatusMover"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-6,-175"
 	E.db["movers"]["ShiftAB"] = "BOTTOM,ElvUIParent,BOTTOM,-308,308"
 	E.db["movers"]["SocialMenuMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,4,-456"
 	E.db["movers"]["SquareMinimapBar"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,0,-197"
 	E.db["movers"]["TalkingHeadFrameMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,274,-77"
+	E.db["movers"]["ThreatBarMover"] = "TOP,ElvUIParent,TOP,0,-38"
 	E.db["movers"]["TooltipMover"] = "TOPLEFT,ElvUIParent,TOPLEFT,274,-134"
+	if E.Modern then
+		E.db["movers"]["ObjectiveFrameMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-6,235"
+		E.db["movers"]["VehicleLeaveButton"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-176,-173"
+	end
 	E.db["movers"]["TorghastBuffsMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,4,206"
 	E.db["movers"]["TotemBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,308,306" --shaman totem
 	E.db["movers"]["TotemTrackerMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-399,260" --class totems thing like consecration
@@ -211,6 +219,8 @@ function ElvUI_EltreumUI:SetupLayoutHealer(silent)
 		E.db["movers"]["WTParagonReputationToastFrameMover"] = "TOP,ElvUIParent,TOP,0,-222"
 	end
 	E.db["movers"]["ZoneAbility"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-458,73"
+	E.db["movers"]["MoverEltruismLootText"] = "TOP,ElvUIParent,TOP,0,-352"
+	E.db["movers"]["MoverEltruismMinimapLocation"] = "TOPRIGHT,ElvUIParent,TOPRIGHT,-2,-5"
 	E.db["movers"]["MoverEltruismWA"] = "BOTTOM,ElvUIParent,BOTTOM,0,264"
 	E.db["movers"]["MoverEltruismWA2"] = "BOTTOM,ElvUIParent,BOTTOM,0,387"
 	E.db["movers"]["MoverEltruismWAConsumables"] = "BOTTOM,ElvUIParent,BOTTOM,-280,357"
@@ -303,6 +313,8 @@ function ElvUI_EltreumUI:SetupLayoutHealer(silent)
 	E.db["unitframe"]["units"]["party"]["petsGroup"]["yOffset"] = -3
 
 	-- Pet
+	E.db["unitframe"]["units"]["pet"]["buffs"]["attachTo"] = "DEBUFFS"
+	E.db["unitframe"]["units"]["pet"]["debuffs"]["attachTo"] = "FRAME"
 	E.db["unitframe"]["units"]["pet"]["power"]["enable"] = true
 	E.db["unitframe"]["units"]["pet"]["smartAuraPosition"] = "FLUID_BUFFS_ON_DEBUFFS"
 	E.db["unitframe"]["units"]["pet"]["width"] = 98
@@ -489,9 +501,9 @@ function ElvUI_EltreumUI:SetupLayoutHealer(silent)
 	E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["maxDuration"] = 300
 	E.db["unitframe"]["units"]["target"]["aurabar"]["enemyFilter"]["filterLists"]["group3"]["candidates"]["nameplateShowPersonal"] = 1
 	E.db["unitframe"]["units"]["target"]["buffs"]["anchorPoint"] = "TOP"
-	E.db["unitframe"]["units"]["target"]["buffs"]["attachTo"] = "FRAME"
+	E.db["unitframe"]["units"]["target"]["buffs"]["attachTo"] = "DEBUFFS"
 	E.db["unitframe"]["units"]["target"]["buffs"]["numrows"] = 2
-	E.db["unitframe"]["units"]["target"]["buffs"]["perrow"] = 6
+	E.db["unitframe"]["units"]["target"]["buffs"]["perrow"] = 7
 	E.db["unitframe"]["units"]["target"]["buffs"]["enable"] = false
 	E.db["unitframe"]["units"]["target"]["buffs"]["xOffset"] = 0
 	E.db["unitframe"]["units"]["target"]["buffs"]["yOffset"] = -2
