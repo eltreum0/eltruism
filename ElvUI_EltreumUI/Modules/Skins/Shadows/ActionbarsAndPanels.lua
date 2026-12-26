@@ -23,13 +23,6 @@ local LeftChatShadow
 local extraButtonsShadowHooked = false
 local zoneAbilityShadowHooked = false
 
-local microbarButtonNames = {
-	"CharacterMicroButton", "SpellbookMicroButton", "TalentMicroButton", "QuestLogMicroButton",
-	"SocialsMicroButton", "MainMenuMicroButton", "HelpMicroButton", "LFGMicroButton",
-	"WorldMapMicroButton", "AchievementMicroButton", "GuildMicroButton", "LFDMicroButton",
-	"EJMicroButton", "CollectionsMicroButton", "StoreMicroButton",
-}
-
 local function UpdateExtraButtonShadow(button, len, shadowDB)
 	if not button then return end
 	local eltreumDB = E.db.ElvUI_EltreumUI
@@ -95,8 +88,10 @@ local function HideDisabledActionBarShadows()
 	if _G.ElvUI_MicroBar then
 		HideShadow(_G.ElvUI_MicroBar.backdrop)
 	end
-	for i = 1, #microbarButtonNames do
-		HideShadow(_G[microbarButtonNames[i]])
+	if AB.MICRO_BUTTONS then
+		for i = 1, #AB.MICRO_BUTTONS do
+			HideShadow(_G[AB.MICRO_BUTTONS[i]])
+		end
 	end
 end
 
@@ -348,25 +343,29 @@ function S.UpdateActionBarShadows(len, shadowDB, bordersDB, forceUpdate)
 				if _G.ElvUI_MicroBar then
 					AddShadow(_G.ElvUI_MicroBar.backdrop, len, shadowDB)
 				end
-				if forceUpdate then
-					for i = 1, #microbarButtonNames do
-						HideShadow(_G[microbarButtonNames[i]])
+				if forceUpdate and AB.MICRO_BUTTONS then
+					for i = 1, #AB.MICRO_BUTTONS do
+						HideShadow(_G[AB.MICRO_BUTTONS[i]])
 					end
 				end
 			else
 				if forceUpdate and _G.ElvUI_MicroBar then
 					HideShadow(_G.ElvUI_MicroBar.backdrop)
 				end
-				for i = 1, #microbarButtonNames do
-					AddShadow(_G[microbarButtonNames[i]], len, shadowDB)
+				if AB.MICRO_BUTTONS then
+					for i = 1, #AB.MICRO_BUTTONS do
+						AddShadow(_G[AB.MICRO_BUTTONS[i]], len, shadowDB)
+					end
 				end
 			end
 		elseif forceUpdate then
 			if _G.ElvUI_MicroBar then
 				HideShadow(_G.ElvUI_MicroBar.backdrop)
 			end
-			for i = 1, #microbarButtonNames do
-				HideShadow(_G[microbarButtonNames[i]])
+			if AB.MICRO_BUTTONS then
+				for i = 1, #AB.MICRO_BUTTONS do
+					HideShadow(_G[AB.MICRO_BUTTONS[i]])
+				end
 			end
 		end
 	elseif forceUpdate then

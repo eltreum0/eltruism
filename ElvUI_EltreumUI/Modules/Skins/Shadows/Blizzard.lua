@@ -58,7 +58,10 @@ local blizzShadowData = {
 		frames = { "HousingModelPreviewFrame" },
 	},
 	["Blizzard_HousingDashboard"] = {
-		frames = { "HousingDashboardFrame" },
+		frames = { "HousingDashboardFrame", "HousingVisitCodeFrame", "HousingSubmitShowcaseFrame", "HousingViewShowcaseSubmissionFrame" },
+	},
+	["Blizzard_HousingGuestbook"] = {
+		frames = { "HousingGuestbookFrame" },
 	},
 	["Blizzard_DelvesDifficultyPicker"] = {
 		frames = { "DelvesDifficultyPickerFrame" },
@@ -214,13 +217,10 @@ local blizzShadowHandlers = {
 	end,
 	["Blizzard_HouseEditor"] = function(len, shadowDB)
 		local frame = _G.HouseEditorFrame
-		if frame then
-			AddShadow(frame, len, shadowDB)
-			if frame.StoragePanel then
-				AddShadow(frame.StoragePanel, len, shadowDB)
-				if frame.StoragePanel.TabSystem then
-					ShadowChildren(len, shadowDB, false, frame.StoragePanel.TabSystem:GetChildren())
-				end
+		if frame and frame.StoragePanel then
+			AddShadow(frame.StoragePanel, len, shadowDB)
+			if frame.StoragePanel.TabSystem then
+				ShadowChildren(len, shadowDB, false, frame.StoragePanel.TabSystem:GetChildren())
 			end
 		end
 	end,
@@ -484,7 +484,7 @@ local blizzShadowHandlers = {
 				if overview then
 					AddShadow(overview.backdrop or overview, len, shadowDB)
 				end
-				for i = 1, 6 do
+				for i = 1, 7 do
 					local tab = frame["Professions"..i.."Tab"]
 					if tab then
 						AddShadow(tab.backdrop or tab, len, shadowDB)
@@ -879,7 +879,10 @@ function S.UpdateBlizzardShadows(len, shadowDB, forceUpdate)
 			EltruismBlizzShadows = CreateFrame("Frame")
 			EltruismBlizzShadows:RegisterEvent("ADDON_LOADED")
 			EltruismBlizzShadows:SetScript("OnEvent", function(_, _, arg)
-				BlizzShadows(arg)
+				local db = E.db.ElvUI_EltreumUI.skins.shadow
+				if db.enable and db.blizzard and not db.universalshadows and not E.db.ElvUI_EltreumUI.borders.universalborders then
+					BlizzShadows(arg, db.length, db)
+				end
 			end)
 			blizzShadowsRegistered = true
 		end
@@ -900,8 +903,8 @@ function S.UpdateBlizzardShadows(len, shadowDB, forceUpdate)
 			timermonitor = CreateFrame("FRAME")
 			timermonitor:RegisterEvent("START_TIMER")
 			timermonitor:SetScript("OnEvent", function()
-				if _G.TimerTracker and _G.TimerTracker.timerList then
-					local db = E.db.ElvUI_EltreumUI.skins.shadow
+				local db = E.db.ElvUI_EltreumUI.skins.shadow
+				if db.enable and db.blizzard and not db.universalshadows and not E.db.ElvUI_EltreumUI.borders.universalborders and _G.TimerTracker and _G.TimerTracker.timerList then
 					local shadowLength = db.length
 					for _, timer in pairs(_G.TimerTracker.timerList) do
 						AddShadow(timer.bar, shadowLength, db)
@@ -913,8 +916,8 @@ function S.UpdateBlizzardShadows(len, shadowDB, forceUpdate)
 
 		if _G.AlertFrame and not _G.AlertFrame.AlertFrameShadowHooked then
 			hooksecurefunc(_G.AlertFrame, "AddAlertFrame", function(_, frame)
-				if frame then
-					local db = E.db.ElvUI_EltreumUI.skins.shadow
+				local db = E.db.ElvUI_EltreumUI.skins.shadow
+				if frame and db.enable and db.blizzard and not db.universalshadows and not E.db.ElvUI_EltreumUI.borders.universalborders then
 					AddShadow(frame.backdrop, db.length, db)
 				end
 			end)
@@ -925,10 +928,12 @@ function S.UpdateBlizzardShadows(len, shadowDB, forceUpdate)
 		if (E.Mists or E.TBC or E.Wrath) and _G.TimerTracker and not _G.TimerTracker.TimerTrackerShadowHooked then
 			hooksecurefunc('TimerTracker_StartTimerOfType', function() --from elvui
 				local db = E.db.ElvUI_EltreumUI.skins.shadow
-				local shadowLength = db.length
-				for _, frame in pairs(_G.TimerTracker.timerList) do
-					if frame then
-						AddShadow(frame.bar, shadowLength, db)
+				if db.enable and db.blizzard and not db.universalshadows and not E.db.ElvUI_EltreumUI.borders.universalborders and _G.TimerTracker.timerList then
+					local shadowLength = db.length
+					for _, frame in pairs(_G.TimerTracker.timerList) do
+						if frame then
+							AddShadow(frame.bar, shadowLength, db)
+						end
 					end
 				end
 			end)
@@ -949,11 +954,11 @@ function S.UpdateBlizzardShadows(len, shadowDB, forceUpdate)
 end
 
 function S.UpdateVersionSpecificShadows(len, shadowDB, eltreumDB)
-	if E.Retail and shadowDB.blizzard then --reputation detail got moved
+	if E.Modern and shadowDB.blizzard then --reputation detail got moved
 		if _G.ReputationFrame then
 			AddShadow(_G.ReputationFrame.ReputationDetailFrame, len, shadowDB)
 		end
-		if _G.DelvesCompanionConfigurationFrame and _G.DelvesCompanionConfigurationFrame.CompanionPortraitFrame then --fix shadow overlap
+		if E.Retail and _G.DelvesCompanionConfigurationFrame and _G.DelvesCompanionConfigurationFrame.CompanionPortraitFrame then --fix shadow overlap
 			_G.DelvesCompanionConfigurationFrame.CompanionPortraitFrame:SetFrameLevel(20)
 		end
 	end
@@ -1029,10 +1034,12 @@ function S.UpdateElvUIShadows(len, shadowDB, forceUpdate)
 		--elvui config shadows
 		if E.private.skins.blizzard.enable and not elvuiConfigShadowHooked then
 			hooksecurefunc(E, "ToggleOptions", function()
-				local frame = E:Config_GetWindow()
-				if frame then
-					local db = E.db.ElvUI_EltreumUI.skins.shadow
-					AddShadow(frame, db.length, db)
+				local db = E.db.ElvUI_EltreumUI.skins.shadow
+				if db.enable and db.blizzard and not db.universalshadows and not E.db.ElvUI_EltreumUI.borders.universalborders then
+					local frame = E:Config_GetWindow()
+					if frame then
+						AddShadow(frame, db.length, db)
+					end
 				end
 			end)
 			elvuiConfigShadowHooked = true
@@ -1042,9 +1049,11 @@ function S.UpdateElvUIShadows(len, shadowDB, forceUpdate)
 		if not statusReportShadowHooked then
 			hooksecurefunc(E, "ShowStatusReport", function()
 				local db = E.db.ElvUI_EltreumUI.skins.shadow
-				local shadowLength = db.length
-				AddShadow(_G["ElvUIStatusReport"], shadowLength, db)
-				AddShadow(_G["ElvUIStatusPlugins"], shadowLength, db)
+				if db.enable and db.blizzard and not db.universalshadows and not E.db.ElvUI_EltreumUI.borders.universalborders then
+					local shadowLength = db.length
+					AddShadow(_G["ElvUIStatusReport"], shadowLength, db)
+					AddShadow(_G["ElvUIStatusPlugins"], shadowLength, db)
+				end
 			end)
 			statusReportShadowHooked = true
 		end

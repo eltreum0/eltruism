@@ -768,7 +768,7 @@ function S.UpdateUnitFrameShadows(len, shadowDB, bordersDB, eltreumDB, benikDeta
 		--info panel on top vs bottom
 		if eltreumDB.unitframes.infopanelontop then
 			local player = _G["ElvUF_Player"]
-			if (E.db.unitframe.units.player.infoPanel.enable and player.USE_INFO_PANEL) and not (bordersDB.playerborder and bordersDB.borders) then
+			if player and (E.db.unitframe.units.player.infoPanel.enable and player.USE_INFO_PANEL) and not (bordersDB.playerborder and bordersDB.borders) then
 				if _G["ElvUF_Player_HealthBar"].shadow then
 					_G["ElvUF_Player_HealthBar"].shadow:Hide()
 				end
@@ -794,7 +794,7 @@ function S.UpdateUnitFrameShadows(len, shadowDB, bordersDB, eltreumDB, benikDeta
 			end
 
 			local target = _G["ElvUF_Target"]
-			if (E.db.unitframe.units.target.infoPanel.enable and target.USE_INFO_PANEL) and not (bordersDB.targetborder and bordersDB.borders) then
+			if target and (E.db.unitframe.units.target.infoPanel.enable and target.USE_INFO_PANEL) and not (bordersDB.targetborder and bordersDB.borders) then
 				if _G["ElvUF_Target_HealthBar"].shadow then
 					_G["ElvUF_Target_HealthBar"].shadow:Hide()
 				end
@@ -822,7 +822,7 @@ function S.UpdateUnitFrameShadows(len, shadowDB, bordersDB, eltreumDB, benikDeta
 			end
 
 			local targettarget = _G["ElvUF_TargetTarget"]
-			if (E.db.unitframe.units.targettarget.infoPanel.enable and targettarget.USE_INFO_PANEL) and not (bordersDB.targettargetborder and bordersDB.borders) then
+			if targettarget and (E.db.unitframe.units.targettarget.infoPanel.enable and targettarget.USE_INFO_PANEL) and not (bordersDB.targettargetborder and bordersDB.borders) then
 				if _G["ElvUF_TargetTarget_HealthBar"].shadow then
 					_G["ElvUF_TargetTarget_HealthBar"].shadow:Hide()
 				end
@@ -835,7 +835,7 @@ function S.UpdateUnitFrameShadows(len, shadowDB, bordersDB, eltreumDB, benikDeta
 			end
 
 			local pet = _G["ElvUF_Pet"]
-			if (E.db.unitframe.units.pet.infoPanel.enable and pet.USE_INFO_PANEL) and not (bordersDB.petborder and bordersDB.borders) then
+			if pet and (E.db.unitframe.units.pet.infoPanel.enable and pet.USE_INFO_PANEL) and not (bordersDB.petborder and bordersDB.borders) then
 				if _G["ElvUF_Pet_HealthBar"].shadow then
 					_G["ElvUF_Pet_HealthBar"].shadow:Hide()
 				end
@@ -857,10 +857,10 @@ function S.UpdateUnitFrameShadows(len, shadowDB, bordersDB, eltreumDB, benikDeta
 				end
 			end
 
-			if bordersDB.playerborder and bordersDB.borders and player.shadow then
+			if bordersDB.playerborder and bordersDB.borders and player and player.shadow then
 				player.shadow:Hide()
 			end
-			if bordersDB.targetborder and bordersDB.borders and target.shadow then
+			if bordersDB.targetborder and bordersDB.borders and target and target.shadow then
 				target.shadow:Hide()
 			end
 		else

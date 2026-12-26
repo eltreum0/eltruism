@@ -147,6 +147,7 @@ local function ApplyAuraShadowInternal(button, button2)
 						target.iconShadow.EltruismVersion = S.shadowVersion
 					end
 					if target.iconShadow then
+						target.iconShadow.EltruismAuraKind = auraKind
 						local level = target:GetFrameLevel()
 						local iconLevel = level > 1 and (level - 1) or 1
 						if target.EltruismIconShadowLevel ~= iconLevel then
@@ -175,33 +176,33 @@ local function ApplyAuraShadowInternal(button, button2)
 	end
 end
 
-if not isMasqueLoaded then
-	if E.Modern then
-		function ElvUI_EltreumUI:Auras_UpdateButton(_, container, button)
-			if not button and container and type(container) == "table" and container.GetParent then
-				button = container
-				container = button:GetParent()
-			end
-			if not button or type(button) ~= "table" then return end
+if E.Modern then
+	function ElvUI_EltreumUI:Auras_UpdateButton(_, container, button)
+		if not button and container and type(container) == "table" and container.GetParent then
+			button = container
+			container = button:GetParent()
+		end
+		if not button or type(button) ~= "table" then return end
 
-			local isAuraBar = type(container) == "table" and container.isAuraBar
-			if isAuraBar or button.EltruismShadowVersion ~= auraShadowVersion then
-				if container then
-					ApplyAuraShadowInternal(container, button)
-				end
-			end
-
-			local bordersDB = E.db.ElvUI_EltreumUI.borders
-			if bordersDB.borders or button.EltruismAuraBorder then
-				ElvUI_EltreumUI:UpdateAuraBorder(container, button)
-			end
-
-			if isAuraBar and button.statusbar then
-				ElvUI_EltreumUI:AuraBarRetail(container, button)
+		local isAuraBar = type(container) == "table" and container.isAuraBar
+		if not isMasqueLoaded and (isAuraBar or button.EltruismShadowVersion ~= auraShadowVersion) then
+			if container then
+				ApplyAuraShadowInternal(container, button)
 			end
 		end
-		ElvUI_EltreumUI:SecureHook(E, 'Auras_UpdateButton', 'Auras_UpdateButton')
 
+		local bordersDB = E.db.ElvUI_EltreumUI.borders
+		if bordersDB.borders or button.EltruismAuraBorder then
+			ElvUI_EltreumUI:UpdateAuraBorder(container, button)
+		end
+
+		if isAuraBar and button.statusbar then
+			ElvUI_EltreumUI:AuraBarRetail(container, button)
+		end
+	end
+	ElvUI_EltreumUI:SecureHook(E, 'Auras_UpdateButton', 'Auras_UpdateButton')
+
+	if not isMasqueLoaded then
 		function ElvUI_EltreumUI:Auras_CreateButton(_, button)
 			if not button or type(button) ~= "table" then return end
 			if button.EltruismShadowVersion == auraShadowVersion then return end
@@ -211,16 +212,24 @@ if not isMasqueLoaded then
 			ApplyAuraShadowInternal(container, button)
 		end
 		ElvUI_EltreumUI:SecureHook(E, 'Auras_CreateButton', 'Auras_CreateButton')
-	else
-		function ElvUI_EltreumUI:CreateIcon(_, button)
-			if not button or type(button) ~= "table" or not button.GetParent then return end
-			local parent = button:GetParent()
-			ElvUI_EltreumUI:UpdateAuraBorder(parent, button)
-			ApplyAuraShadowInternal(button)
-		end
-		ElvUI_EltreumUI:SecureHook(A, 'CreateIcon', 'CreateIcon') --aura (minimap)
 	end
+elseif not isMasqueLoaded then
+	function ElvUI_EltreumUI:CreateIcon(_, button)
+		if not button or type(button) ~= "table" or not button.GetParent then return end
+		local parent = button:GetParent()
+		ElvUI_EltreumUI:UpdateAuraBorder(parent, button)
+		ApplyAuraShadowInternal(button)
+	end
+	ElvUI_EltreumUI:SecureHook(A, 'CreateIcon', 'CreateIcon') --aura (minimap)
+else
+	function ElvUI_EltreumUI:CreateIcon(_, button)
+		if not button or type(button) ~= "table" or not button.GetParent then return end
+		ElvUI_EltreumUI:UpdateAuraBorder(button:GetParent(), button)
+	end
+	ElvUI_EltreumUI:SecureHook(A, 'CreateIcon', 'CreateIcon') --aura (minimap)
+end
 
+if not isMasqueLoaded then
 	function ElvUI_EltreumUI:UFAuraShadows(_, button)
 		if not button or type(button) ~= "table" then return end
 		if button.EltruismShadowVersion == auraShadowVersion then return end
@@ -250,12 +259,6 @@ if not isMasqueLoaded then
 		button.EltruismShadowVersion = auraShadowVersion
 	end
 	ElvUI_EltreumUI:SecureHook(UF, 'Construct_AuraIcon', 'UFAuraShadows') --uf aura shadows
-elseif not E.Modern then
-	function ElvUI_EltreumUI:CreateIcon(_, button)
-		if not button or type(button) ~= "table" or not button.GetParent then return end
-		ElvUI_EltreumUI:UpdateAuraBorder(button:GetParent(), button)
-	end
-	ElvUI_EltreumUI:SecureHook(A, 'CreateIcon', 'CreateIcon') --aura (minimap)
 end
 
 function ElvUI_EltreumUI:InvalidateAuraShadows()
