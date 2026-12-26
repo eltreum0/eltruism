@@ -255,9 +255,12 @@ local function OnGCDFrameEvent(_, event, unit, _, spellID)
 	if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_SUCCEEDED" then
 		queryAndShowGCD(spellID)
 	elseif gcdVisible then
-		local info = GetSpellCooldown(GCD_SPELL_ID)
-		if info and info.duration and E:NotSecretValue(info.duration) and info.duration == 0 then
-			setGCDVisible(false)
+		local queryID = (E.Modern or E.Mists or E.Wrath or E.TBC) and GCD_SPELL_ID or ((spellID and E:NotSecretValue(spellID)) and spellID or nil)
+		if queryID then
+			local info = GetSpellCooldown(queryID)
+			if info and info.duration and E:NotSecretValue(info.duration) and info.duration == 0 then
+				setGCDVisible(false)
+			end
 		end
 	end
 end

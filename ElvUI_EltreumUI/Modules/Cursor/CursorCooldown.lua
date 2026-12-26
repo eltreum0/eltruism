@@ -71,12 +71,20 @@ local EltruismNativeCooldown
 local CooldownEventFrame
 local EltruismCursorCooldownOnUpdate
 
+local useColorCurve = E.wowtoc >= 120200
+
 local function EnsureCooldownFrames()
 	if EltruismCooldownFrame then return end
 	if E.Modern then
-		almostReadyCurve = E:CreateColorCurve(Enum.LuaCurveType.Step)
-		almostReadyCurve:AddPoint(0, CreateColor(1, 1, 1, 1))
-		almostReadyCurve:AddPoint(db.readyTime, CreateColor(1, 1, 1, 0))
+		if useColorCurve then
+			almostReadyCurve = E:CreateColorCurve(Enum.LuaCurveType.Step)
+			almostReadyCurve:AddPoint(0, CreateColor(1, 1, 1, 1))
+			almostReadyCurve:AddPoint(db.readyTime, CreateColor(1, 1, 1, 0))
+		else
+			almostReadyCurve = E:CreateCurve(Enum.LuaCurveType.Step)
+			almostReadyCurve:AddPoint(0, 1)
+			almostReadyCurve:AddPoint(db.readyTime, 0)
+		end
 	end
 
 	EltruismCooldownFrame = CreateFrame("MessageFrame", "EltruismCooldown", E.UIParent)
@@ -174,6 +182,13 @@ local function applySecretDuration(durationObj, restyleFont)
 	end
 end
 
+local function getAlmostReadyAlpha()
+	if useColorCurve then
+		return almostReadyCurve:Evaluate(currDurationObj:GetRemainingDuration()).a
+	end
+	return currDurationObj:EvaluateRemainingDuration(almostReadyCurve)
+end
+
 local function enterSecretAlmostReadyWait()
 	if not almostReadyCurve or not currDurationObj then
 		return false
@@ -181,7 +196,7 @@ local function enterSecretAlmostReadyWait()
 	isWaitingAlmostReady = true
 	isHidden = true
 	resetCooldownFrameFade(1)
-	EltruismCooldownDisplay:SetAlpha(almostReadyCurve:Evaluate(currDurationObj:GetRemainingDuration()).a)
+	EltruismCooldownDisplay:SetAlpha(getAlmostReadyAlpha())
 	ElvUI_EltreumUI:UpdateCursorPosition(EltruismCooldownFrame, 0, true)
 	return true
 end
@@ -376,7 +391,7 @@ EltruismCursorCooldownOnUpdate = function(_, elapsed)
 		end
 		if isWaitingAlmostReady then
 			if almostReadyCurve and currDurationObj then
-				EltruismCooldownDisplay:SetAlpha(almostReadyCurve:Evaluate(currDurationObj:GetRemainingDuration()).a)
+				EltruismCooldownDisplay:SetAlpha(getAlmostReadyAlpha())
 			end
 			return
 		end
