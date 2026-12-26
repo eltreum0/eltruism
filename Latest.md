@@ -1,41 +1,24 @@
-### 5.2.4.2 [Complete Changelog](https://github.com/eltreum0/eltruism/blob/main/Changelog.md)
+### 5.2.5 [Complete Changelog](https://github.com/eltreum0/eltruism/blob/main/Changelog.md)
 ___
-Added Shadows to Forever Shard Transfer frames, Group Finder tooltips, and Shaman Totem buttons  
-Added options to hide the Blizzard Main Hand and Off Hand Swing Timers in Forever  
-Added an option to click the Loss of Control icon to announce it in chat  
-Added an option to change the LootText scroll direction (Up or Down)  
-Updated performance and memory usage across unitframes, nameplates, skins, borders, shadows, tags, datatexts, and glows  
-Updated skins for BagSync, BigWigs, BugSack, Clique, FollowTheArrow, OmniCD, SimpleAddonManager, and WarpDeplete  
-Updated Aura Filters, buff duration settings, and Aura Bar colors for Retail and Forever  
-Updated Minimap Button Bar toggle to respect frame level and avoid overlapping windows  
-Updated Thin layout with Releaf icons, centered mail icon, and improved tag settings  
-Updated for Retail Patch 12.2 PTR, including Cooldown Manager borders and shadows  
-Updated Shaman Totem Glow detection and enabled its options in Wrath and Forever  
-Updated Nameplate Height to better handle units entering and leaving combat  
-Updated Group Finder class icons and region flags to also work in Forever  
-Updated PallyPower and SimulationCraft skins and enabled them in Forever  
-Updated Tooltip gradient checks to avoid issues on restricted tooltips  
-Updated Addon Skins to remove Hekili since it is no longer maintained  
-Updated Nameplate Power Bar to hide more reliably when inactive  
-Updated Stats Datatext to better display stats while in combat  
-Updated performance and memory usage by delaying frame creation, reducing event and glow overhead, and splitting flavor-specific data  
-Updated textures with a compression pass to reduce addon size and memory usage  
-Updated Battle Res tracking and disabled it outside of Retail  
-Updated for Retail Patch 12.2 and Forever PTR  
+Added mMT (mMediaTag) class and spec icon sets to Details and Damage Meter, plus new SharedMedia textures  
+Added a note about /startattack macros in the Hold to Cast options for Forever  
+Added missing fonts to the Eltruism Font and Outline setup  
+Added a Shadow option to Cursor Cooldown  
+Updated performance and memory usage by delaying frame creation, reducing event and glow overhead, and splitting modules  
+Updated ElvUI layouts and profiles across DPS, Healer, Nameplates, and Thin mode, adding a detached Class Bar in Thin mode  
+Updated Shadow & Light compatibility, fonts, and profile to support ElvUI_ShadowLight across all WoW versions  
+Updated textures with a compression pass and removed unused media to reduce addon size and memory usage  
+Updated for Retail Patch 12.2 and Forever PTR, including Waypoints, Group Finder, and Cursor Cooldown  
 Updated Minimap Button Bar with additional button icon support  
-Updated Waypoints option checks  
+Updated Battle Res tracking and disabled it outside of Retail  
 Updated Localizations  
-Fixed an issue where dead, offline, or tapped unitframe gradient colors could be missing on login  
-Fixed Waypoints not hiding properly, overlapping frames, or erroring when distance is unavailable  
-Fixed missing clipping and improved icon cropping for icons and arrows on the Rectangle Minimap  
-Fixed Hold to Cast when action bars are already paged and reduced blocked action errors  
-Fixed an error in Nameplate Classification Icons when boss data was not yet loaded  
-Fixed hiding Party, Raid, and Arena unitframes in Battlegrounds and Arenas  
-Fixed missing gradient colors on the Target Nameplate Class Power bar  
-Fixed Edit Mode installer setup creating duplicate profiles  
-Fixed possible issues due to database not being loaded  
-Fixed Teleports Datatext missing text and combat usage issues  
-Fixed a possible error in Glows when using the annoy flash option  
-Fixed event registration issues in Portraits and Dispel Glow  
-Fixed Classic Sockets options appearing on Retail, Forever, and Mists  
-Fixed a shadow check typo in the Objective Tracker skin  
+Fixed issues in Chat, Loot, Mail, Scrap, Minimap, Instances, Group Finder, Quests, Waypoints, AFK, and Combat modules  
+Fixed Character Panel, Inspect names, item levels, and sockets in Forever, and hid Classic Sockets options elsewhere  
+Fixed Unitframe and Nameplate gradients, portraits, Dispel Glow, classbars, and nameplate height  
+Fixed issues in Datatexts (Teleports, Stats, Ammo, Loot), Cursor Cooldown, Cursor GCD, and Tags  
+Fixed CVars, profile defaults, commands, version checks, event registration, and options menus  
+Fixed addon profile imports for BigWigs, Capping, DynamicCam, Gladdy, Questie, and WarpDeplete  
+Fixed issues across Blizzard, Objective Tracker, Quest, Damage Meter, Tooltip, and addon skins  
+Fixed Shadows, Borders, Dispel Borders, Ace3, and ActionBar glow and keypress skins  
+Fixed Glow defaults, repeat animations, and errors with the annoy flash option  
+Fixed missing Thin Mode aura bars on the Player unitframe  
