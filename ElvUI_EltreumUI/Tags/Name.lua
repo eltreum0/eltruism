@@ -48,7 +48,7 @@ local reactionToClassColor = {
 do
 	local function EltruismGetTitleNPC(unit, custom)
 		if not ElvUI_EltreumUI:IsThisASafeSecret(unit,true) then return end
-		if UnitIsPlayer(unit) or ((E.Mists or E.TBC or E.Wrath) and UnitAffectingCombat('player') and ElvUI_EltreumUI:IsInInstance(nil,true)) then return end
+		if UnitIsPlayer(unit) or ((E.Mists or E.TBC or E.Wrath) and UnitAffectingCombat('player') and ElvUI_EltreumUI:IsInInstance(nil, true)) then return end
 
 		-- similar to TT.GetLevelLine
 		local info = E.ScanTooltip:GetUnitInfo(unit)
@@ -363,7 +363,9 @@ function ElvUI_EltreumUI:LoadNameTags()
 			if not E:NotSecretValue(unitClass) then --secret class so do something else
 				local classColor = GetClassColor(unitClass)
 				local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
-				return hex..UnitPVPName(unit).."|r"
+				local pvpName = UnitPVPName(unit) or name
+				if not pvpName then return end
+				return format("%s%s|r", hex, pvpName)
 			end
 			return ElvUI_EltreumUI:GradientName(UnitPVPName(unit), unitClass,nil,true)
 		else
@@ -523,6 +525,8 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if ElvUI_EltreumUI:IsThisASafeSecret(namecheck,true) then
 			local name = stringupper(namecheck)
 			return name
+		else
+			return namecheck
 		end
 	end)
 	E:AddTagInfo("name:eltruism:capital", ElvUI_EltreumUI.Name.." "..L["Names"], L["Displays unit name in capital"])
@@ -541,7 +545,7 @@ function ElvUI_EltreumUI:LoadNameTags()
 		if E.Forever and surname then
 			name = format("%s %s", rawName, surname)
 		end
-		local displayText = (nicktag and nicktag:GetNickname(rawName, false, true)) or name
+		local displayText = (nicktag and E:NotSecretValue(rawName) and nicktag:GetNickname(rawName, false, true)) or name
 		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
@@ -569,7 +573,7 @@ function ElvUI_EltreumUI:LoadNameTags()
 			name = format("%s %s", rawName, surname)
 		end
 		local isTarget = (not E.Modern and unit == "target") or false
-		local displayText = (nicktag and nicktag:GetNickname(rawName, false, true)) or name
+		local displayText = (nicktag and E:NotSecretValue(rawName) and nicktag:GetNickname(rawName, false, true)) or name
 		if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
 			local _, unitClass = UnitClass(unit)
 			if not unitClass then return end
@@ -641,10 +645,9 @@ function ElvUI_EltreumUI:LoadNameTags()
 			if stringlen(name) > length then --first for npcs with multiple names/titles
 				name = ElvUI_EltreumUI:Abbrev(name)
 			end
-		end
-		if name then
 			return E:ShortenString(name, length)
 		end
+		return name
 	end)
 	E:AddTagInfo("name:eltruism:abbrev", ElvUI_EltreumUI.Name.." "..L["Names"], L["Displays the name of the unit with abbreviation, accepts length args"])
 
@@ -660,10 +663,9 @@ function ElvUI_EltreumUI:LoadNameTags()
 			if stringlen(targetName) > length then --first for npcs with multiple names/titles
 				targetName = ElvUI_EltreumUI:Abbrev(targetName)
 			end
-		end
-		if targetName then
 			return E:ShortenString(targetName, length)
 		end
+		return targetName
 	end)
 	E:AddTagInfo("target:eltruism:abbrev", ElvUI_EltreumUI.Name.." "..L["Names"], L["Displays the current target of the unit, accepts length args"])
 

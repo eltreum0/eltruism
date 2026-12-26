@@ -1,6 +1,5 @@
 local E, L = unpack(ElvUI)
 local _G = _G
-local GetSpecialization = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetSpecialization or _G.GetSpecialization
 local UnitGroupRolesAssigned = _G.UnitGroupRolesAssigned
 local stanceBackup = 0 --store previous stance to force refresh it
 local UnitInPartyIsAI = _G.UnitInPartyIsAI
@@ -15,7 +14,6 @@ local UnitPowerMax = _G.UnitPowerMax
 local math = _G.math
 local mathfloor = math.floor
 local DoEmote = _G.DoEmote
-local GetSpecializationRole = _G.GetSpecializationRole
 local strsplit = _G.strsplit
 local UnitClass = _G.UnitClass
 local UnitIsPlayer = _G.UnitIsPlayer
@@ -329,17 +327,14 @@ function ElvUI_EltreumUI:LoadOtherTags()
 		E:AddTag("eltruism:lowmana", 'UNIT_POWER_FREQUENT', function(unit,_,args)
 			if not E:UnitIsUnit("player", unit) then return end
 			local role
-			if E.Modern then
-				local currentSpec = GetSpecialization()
-				if currentSpec ~= nil then
-					role = GetSpecializationRole(currentSpec)
-				end
-			elseif E.Mists or E.TBC or E.Wrath then
+			if E.Mists or E.TBC or E.Wrath then
 				role = UnitGroupRolesAssigned("player")
 			end
 			if role == 'HEALER' or E.Classic then
+				local maxPower = UnitPowerMax("player")
+				if not maxPower or maxPower <= 0 then return "" end
 				local percentage = strsplit(':', args or '')
-				local currentFraction = UnitPower("player") / UnitPowerMax("player")
+				local currentFraction = UnitPower("player") / maxPower
 				local threshold = (tonumber(percentage) or 1) * 0.01
 
 				if currentFraction < threshold then
@@ -361,12 +356,14 @@ function ElvUI_EltreumUI:LoadOtherTags()
 		E:AddTag("eltruism:lowhealth", "UNIT_HEALTH UNIT_MAXHEALTH", function(unit,_,args)
 			if not E:UnitIsUnit("player", unit) then return end --player
 			if not UnitIsDead("player") then
+				local maxHealth = UnitHealthMax("player")
+				if not maxHealth or maxHealth <= 0 then return "" end
 				local percentage = strsplit(':', args or '')
-				local currentFraction = UnitHealth("player") / UnitHealthMax("player")
+				local currentFraction = UnitHealth("player") / maxHealth
 				local threshold = (tonumber(percentage) or 1) * 0.01
 				if currentFraction < threshold then
 					if not hpspam then
-						DoEmote("OOM")
+						DoEmote("HEALME")
 						hpspam = true
 					end
 					return ""
@@ -382,8 +379,9 @@ function ElvUI_EltreumUI:LoadOtherTags()
 			local role = UnitGroupRolesAssigned(unit)
 			if role and role == 'HEALER' then
 				local mana = UnitPower(unit, Enum.PowerType.Mana)
-				if mana ~= 0 then
-					return mathfloor((mana / UnitPowerMax(unit, Enum.PowerType.Mana)) * 100).."%"
+				local maxMana = UnitPowerMax(unit, Enum.PowerType.Mana)
+				if mana ~= 0 and maxMana and maxMana > 0 then
+					return mathfloor((mana / maxMana) * 100).."%"
 				else
 					return "0%"
 				end
@@ -392,23 +390,30 @@ function ElvUI_EltreumUI:LoadOtherTags()
 		E:AddTagInfo("eltruism:healermana", ElvUI_EltreumUI.Name.." "..L["Miscellaneous"], L["Shows mana if the unit is a healer"])
 
 		--experimental dps on unit tag
-		local lastHp = 0
-		local lastTime = GetTime()
+		local unitDpsState = {}
 		E:AddTag("eltruism:unitdps", "UNIT_HEALTH", function(unit)
 			local cur, maxhp = UnitHealth(unit), UnitHealthMax(unit)
 			local now = GetTime()
-			if lastHp == 0 or lastHp > maxhp then
-				lastHp = cur
-				lastTime = now
+			local state = unitDpsState[unit]
+			if not state then
+				state = { lastHp = cur, lastTime = now }
+				unitDpsState[unit] = state
+				return ""
+			end
+			if state.lastHp == 0 or state.lastHp > maxhp then
+				state.lastHp = cur
+				state.lastTime = now
 				return ""
 			end
 			if UnitIsDead(unit) then
+				state.lastHp = 0
+				state.lastTime = now
 				return ""
 			end
-			local timediff = now - lastTime
-			local hpdiff = lastHp - cur
-			lastHp = cur
-			lastTime = now
+			local timediff = now - state.lastTime
+			local hpdiff = state.lastHp - cur
+			state.lastHp = cur
+			state.lastTime = now
 			if timediff > 0 then
 				local dps = mathfloor(hpdiff / timediff)
 				if hpdiff > 0 then

@@ -133,6 +133,7 @@ function ElvUI_EltreumUI:LoadHealthTags()
 			end
 		else
 			local maxhp = UnitHealthMax(unit)
+			if not maxhp or maxhp == 0 then maxhp = 1 end
 			local perc = cur / maxhp * 100
 			return format('%s | %.1f%%', E:ShortValue(cur, 0), perc)
 		end
@@ -156,7 +157,7 @@ function ElvUI_EltreumUI:LoadHealthTags()
 			if cur == maxhp then
 				return E:ShortValue(cur, nil)
 			else
-				return E:GetFormattedText('CURRENT_PERCENT', maxhp, cur, nil, true)
+				return format('%.1f%% - %s', cur / maxhp * 100, E:ShortValue(cur, nil))
 			end
 		end
 	end)
@@ -394,7 +395,7 @@ function ElvUI_EltreumUI:LoadHealthTags()
 					else
 						local classColor = GetClassColor(unitClass)
 						local hex = classColor and ElvUI_EltreumUI:Hex(classColor) or '|cFFcccccc'
-						perctext = format("|c%s || |r", hex)
+						perctext = format("%s || |r", hex)
 					end
 					perc = format("%.1f%%", min / max * 100)
 				end
@@ -443,18 +444,26 @@ function ElvUI_EltreumUI:LoadHealthTags()
 		E:AddTagInfo("eltruism:hpdeficitpc", ElvUI_EltreumUI.Name.." "..L["Health"], L["Displays health lost in shortvalue and current health percentage"])
 
 		E:AddTag("eltruism:effectivehp", "UNIT_MAXHEALTH UNIT_STATS UNIT_TARGET", function()
-			local armor = UnitArmor("player")
-			local dr
-			if UnitExists("target") then
-				dr = (armor / ((UnitLevel("target") * 467.5) + armor - 22167.5))
-				--dr = (UnitArmor("player")/((UnitLevel('target')*467.5)+UnitHealthMax("player")-22167.5))
+			local _, armor = UnitArmor("player")
+			armor = armor or 0
+			local targetLevel = UnitExists("target") and UnitLevel("target") or UnitLevel("player")
+			if targetLevel == -1 then
+				targetLevel = UnitLevel("player") + 3
+			end
+			local denom
+			if targetLevel < 60 then
+				denom = armor + 400 + (85 * targetLevel)
 			else
-				dr = (armor / ((UnitLevel("player") * 467.5) + armor - 22167.5))
-				--dr = (UnitArmor("player")/((UnitLevel('player')*467.5)+UnitHealthMax("player")-22167.5))
+				denom = armor + (467.5 * targetLevel) - 22167.5
+			end
+			local dr = denom > 0 and (armor / denom) or 0
+			if dr > 0.75 then
+				dr = 0.75
+			elseif dr < 0 then
+				dr = 0
 			end
 			local ehp = UnitHealthMax("player") / (1 - dr)
-			local effective = mathfloor(ehp)
-			return effective
+			return mathfloor(ehp)
 		end)
 		E:AddTagInfo("eltruism:effectivehp", ElvUI_EltreumUI.Name.." "..L["Health"], L["Shows Effective Health"])
 

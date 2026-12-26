@@ -571,8 +571,16 @@ function ElvUI_EltreumUI:LoadIconTags()
 	--combat icon idea for other units
 	E:AddTag("eltruism:combatindicator", 'UNIT_FLAGS PLAYER_FLAGS_CHANGED', function(unit)
 		if UnitAffectingCombat(unit) then
-			local texture = E.db.unitframe.units.player.CombatIcon.texture
-			if not combatTextureCache[texture] then
+			local combatIconDB = E.db.unitframe.units.player.CombatIcon
+			local texture = combatIconDB.texture
+			if texture == "CUSTOM" then
+				local customTex = combatIconDB.customTexture
+				if customTex and customTex ~= "" then
+					return E:TextureString(customTex, ':20:20')
+				end
+				return
+			end
+			if not combatTextureCache[texture] and E.Media.CombatIcons[texture] then
 				combatTextureCache[texture] = E:TextureString(E.Media.CombatIcons[texture], ':20:20')
 			end
 			return combatTextureCache[texture]
