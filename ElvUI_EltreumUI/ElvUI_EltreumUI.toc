@@ -41,6 +41,7 @@ Localization\load_localization.xml
 Core\load_core.xml
 Tags\load_tags.xml
 Libs\load_libs.xml
+Libs\load_libs_retail.xml [AllowLoadGameType standard]
 Media\load_media.xml
 Modules\load_modules.xml [AllowLoadGameType standard]
 Modules\load_modules_Forever.xml [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
