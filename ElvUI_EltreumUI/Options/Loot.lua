@@ -78,7 +78,7 @@ function ElvUI_EltreumUI:LootOptions()
 	}, false, "full", function() return E.db.ElvUI_EltreumUI.loot.fastlootquality end, function(_, value) E.db.ElvUI_EltreumUI.loot.fastlootquality = value E:StaticPopup_Show('CONFIG_RL') end, function() return E.db.ElvUI_EltreumUI.loot.fastloot or not E.db.ElvUI_EltreumUI.loot.fastlootfilter or E.db.ElvUI_EltreumUI.loot.lootwishlistfilter end)
 	ElvUI_EltreumUI.Options.args.loot.args.fastloot.args.sound = E.Libs.ACH:Toggle(L["Enable Playing a Sound if an item from the wishlist is looted"], nil, 4, nil, false, "full", function() return E.db.ElvUI_EltreumUI.loot.lootwishlistsoundenable end, function(_, value) E.db.ElvUI_EltreumUI.loot.lootwishlistsoundenable = value E:StaticPopup_Show('CONFIG_RL') end, function() return #E.private.ElvUI_EltreumUI.wishlistID == 0 end)
 	ElvUI_EltreumUI.Options.args.loot.args.fastloot.args.soundLSM = E.Libs.ACH:SharedMediaSound(L["Select a Sound"], L["Choose a Sound from SharedMedia files"], 5, "full", function() return E.db.ElvUI_EltreumUI.loot.lootwishlistsound end, function(_,key) E.db.ElvUI_EltreumUI.loot.lootwishlistsound = key E:StaticPopup_Show('CONFIG_RL') end, function() return not E.db.ElvUI_EltreumUI.loot.lootwishlistsoundenable or (#E.private.ElvUI_EltreumUI.wishlistID == 0) end)
-	ElvUI_EltreumUI.Options.args.loot.args.fastloot.args.lootwishlistenter = E.Libs.ACH:Input(L["Item Wishlist (type the Item ID)"], L["Items in your wishlist will display a warning when looted"], 6, nil, "full", function() return E.private.ElvUI_EltreumUI.wishlistID end,
+	ElvUI_EltreumUI.Options.args.loot.args.fastloot.args.lootwishlistenter = E.Libs.ACH:Input(L["Item Wishlist (type the Item ID)"], L["Items in your wishlist will display a warning when looted"], 6, nil, "full", function() return "" end,
 		function(_, value)
 			value = _G.tonumber(value)
 			local item = _G.Item:CreateFromItemID(value)
@@ -113,7 +113,7 @@ function ElvUI_EltreumUI:LootOptions()
 				return E:StaticPopup_Show('ELTRUISMINVALID') and false
 			end
 		end)
-	ElvUI_EltreumUI.Options.args.loot.args.fastloot.args.lootwishlistremove = E.Libs.ACH:Select(L["Remove item from Wishlist"], _G.REMOVE, 7, E.private.ElvUI_EltreumUI.wishlistName, true, "full", function() return E.private.ElvUI_EltreumUI.wishlistName end, function(_,value)
+	ElvUI_EltreumUI.Options.args.loot.args.fastloot.args.lootwishlistremove = E.Libs.ACH:Select(L["Remove item from Wishlist"], _G.REMOVE, 7, function() return E.private.ElvUI_EltreumUI.wishlistName end, true, "full", function() return nil end, function(_,value)
 		local item = _G.tonumber(value)
 		_G.tremove(E.private.ElvUI_EltreumUI.wishlistID, item)
 		_G.tremove(E.private.ElvUI_EltreumUI.wishlistName, item)

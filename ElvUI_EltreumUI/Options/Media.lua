@@ -72,7 +72,7 @@ function ElvUI_EltreumUI:MediaOptions()
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.hpstatus.args.dciconpick.style = "radio"
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.dead = E.Libs.ACH:Group("[eltruism:dead]", nil, 2)
 	ElvUI_EltreumUI.Options.args.media.args.tags.args.dead.args.description1 = E.Libs.ACH:Description(L["Customize the Dead Icons"], 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
-	ElvUI_EltreumUI.Options.args.media.args.tags.args.dead.args.deadiconpick = E.Libs.ACH:Select(L["Disconnected"], nil, 2, {
+	ElvUI_EltreumUI.Options.args.media.args.tags.args.dead.args.deadiconpick = E.Libs.ACH:Select(L["Dead"], nil, 2, {
 		["1"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Dead\\dead1',':20:20'),
 		["2"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Dead\\dead2',':20:20'),
 		["3"] = E:TextureString('Interface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\Dead\\dead3',':20:20'),

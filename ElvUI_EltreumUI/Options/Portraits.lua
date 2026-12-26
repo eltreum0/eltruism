@@ -609,7 +609,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Texture"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.main.args.texture = E.Libs.ACH:Input(nameFuncTexture, L["This is the main texture for the portraits."], 1, nil, "smal",
+	CustomArgs.main.args.texture = E.Libs.ACH:Input(nameFuncTexture, L["This is the main texture for the portraits."], 1, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.texture end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.texture = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -622,7 +622,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Mask"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.main.args.mask = E.Libs.ACH:Input(nameFuncMask, L["This is the Mask texture for the portraits. This texture is used to cut out the portrait of the Unit."], 2, nil, "smal",
+	CustomArgs.main.args.mask = E.Libs.ACH:Input(nameFuncMask, L["This is the Mask texture for the portraits. This texture is used to cut out the portrait of the Unit."], 2, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.mask end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.mask = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -642,7 +642,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Border"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.optional.args.border = E.Libs.ACH:Input(nameFuncBorder, L["This is the Border texture for the portraits."], 1, nil, "smal",
+	CustomArgs.optional.args.border = E.Libs.ACH:Input(nameFuncBorder, L["This is the Border texture for the portraits."], 1, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.border end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.border = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -655,7 +655,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Shadow"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.optional.args.shadow = E.Libs.ACH:Input(nameFuncShadow, L["This is the shadow texture for the portraits."], 2, nil, "smal",
+	CustomArgs.optional.args.shadow = E.Libs.ACH:Input(nameFuncShadow, L["This is the shadow texture for the portraits."], 2, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.shadow end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.shadow = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -668,7 +668,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Inner Shadow"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.optional.args.inner = E.Libs.ACH:Input(nameFuncInner, L["This is the inner shadow texture for the portraits."], 3, nil, "smal",
+	CustomArgs.optional.args.inner = E.Libs.ACH:Input(nameFuncInner, L["This is the inner shadow texture for the portraits."], 3, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.inner end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.inner = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -685,7 +685,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Rare"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.rare.args.rare = E.Libs.ACH:Input(nameFuncRare, L["This is the Rare texture for the portraits."], 1, nil, "smal",
+	CustomArgs.rare.args.rare = E.Libs.ACH:Input(nameFuncRare, L["This is the Rare texture for the portraits."], 1, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.extra end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.extra = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -698,7 +698,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Rare - Border"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.rare.args.rare_border = E.Libs.ACH:Input(nameFuncRareBorder, L["This is the Border texture for the Rare texture."], 2, nil, "smal",
+	CustomArgs.rare.args.rare_border = E.Libs.ACH:Input(nameFuncRareBorder, L["This is the Border texture for the Rare texture."], 2, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.extraborder end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.extraborder = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -711,7 +711,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Rare - Shadow"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.rare.args.rare_shadow = E.Libs.ACH:Input(nameFuncRareShadow, L["This is the shadow texture for the Rare texture."], 3, nil, "smal",
+	CustomArgs.rare.args.rare_shadow = E.Libs.ACH:Input(nameFuncRareShadow, L["This is the shadow texture for the Rare texture."], 3, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.extrashadow end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.extrashadow = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -728,7 +728,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Elite"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.elite.args.elite = E.Libs.ACH:Input(nameFuncElite, L["This is the Elite texture for the portraits."], 1, nil, "smal",
+	CustomArgs.elite.args.elite = E.Libs.ACH:Input(nameFuncElite, L["This is the Elite texture for the portraits."], 1, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.elite end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.elite = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -741,7 +741,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Elite - Border"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.elite.args.elite_border = E.Libs.ACH:Input(nameFuncEliteBorder, L["This is the Border texture for the Elite texture."], 2, nil, "smal",
+	CustomArgs.elite.args.elite_border = E.Libs.ACH:Input(nameFuncEliteBorder, L["This is the Border texture for the Elite texture."], 2, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.eliteborder end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.eliteborder = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -754,7 +754,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Elite - Shadow"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.elite.args.elite_shadow = E.Libs.ACH:Input(nameFuncEliteShadow, L["This is the shadow texture for the Elite texture."], 3, nil, "smal",
+	CustomArgs.elite.args.elite_shadow = E.Libs.ACH:Input(nameFuncEliteShadow, L["This is the shadow texture for the Elite texture."], 3, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.eliteshadow end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.eliteshadow = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -771,7 +771,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Boss"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.boss.args.rare = E.Libs.ACH:Input(nameFuncBoss, L["This is the Boss texture for the portraits."], 1, nil, "smal",
+	CustomArgs.boss.args.boss = E.Libs.ACH:Input(nameFuncBoss, L["This is the Boss texture for the portraits."], 1, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.boss end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.boss = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -784,7 +784,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Boss - Border"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.boss.args.boss_border = E.Libs.ACH:Input(nameFuncBossBorder, L["This is the Border texture for the Boss texture."], 2, nil, "smal",
+	CustomArgs.boss.args.boss_border = E.Libs.ACH:Input(nameFuncBossBorder, L["This is the Border texture for the Boss texture."], 2, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.bossborder end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.bossborder = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -797,7 +797,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Boss - Shadow"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.boss.args.boss_shadow = E.Libs.ACH:Input(nameFuncBossShadow, L["This is the shadow texture for the Boss texture."], 3, nil, "smal",
+	CustomArgs.boss.args.boss_shadow = E.Libs.ACH:Input(nameFuncBossShadow, L["This is the shadow texture for the Boss texture."], 3, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.bossshadow end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.bossshadow = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -816,7 +816,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 			return L["Mirrored Mask"] .. "  > " .. L["No Texture found"]
 		end
 	end
-	CustomArgs.mask_b.args.maskb = E.Libs.ACH:Input(nameFuncMaskB, L["This is the mirrored Mask texture for the portraits. This texture is used to cut out the portrait of the Unit."], 1, nil, "smal",
+	CustomArgs.mask_b.args.maskb = E.Libs.ACH:Input(nameFuncMaskB, L["This is the mirrored Mask texture for the portraits. This texture is used to cut out the portrait of the Unit."], 1, nil, "small",
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.custom.maskb end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.custom.maskb = value E:StaticPopup_Show("CONFIG_RL") end,
 		function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.custom.enable end
@@ -1077,7 +1077,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.pet.level = value ElvUI_EltreumUI:InitializePortraits() end
 	)
 
-	Args.header_focus = E.Libs.ACH:Group(L["Focus"], nil, 7, nil, nil, nil, function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.general.enable end)
+	Args.header_focus = E.Libs.ACH:Group(L["Focus"], nil, 7, nil, nil, nil, function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.general.enable end, E.Classic)
 	local FocusArgs = Args.header_focus.args
 
 	FocusArgs.toggle_enable = E.Libs.ACH:Toggle(L["Enable"], L["Enable Focus Portraits"], 1, nil, nil, nil,
@@ -1205,7 +1205,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.party.level = value ElvUI_EltreumUI:InitializePortraits() end
 	)
 
-	Args.header_boss = E.Libs.ACH:Group(L["Boss"], nil, 9, nil, nil, nil, function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.general.enable end)
+	Args.header_boss = E.Libs.ACH:Group(L["Boss"], nil, 9, nil, nil, nil, function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.general.enable end, E.Classic)
 	local BossArgs = Args.header_boss.args
 
 	BossArgs.toggle_enable = E.Libs.ACH:Toggle(L["Enable"], L["Enable Boss Portraits"], 1, nil, nil, nil,
@@ -1267,7 +1267,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.boss.level = value ElvUI_EltreumUI:InitializePortraits() end
 	)
 
-	Args.header_arena = E.Libs.ACH:Group(L["Arena"], nil, 10, nil, nil, nil, function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.general.enable end)
+	Args.header_arena = E.Libs.ACH:Group(L["Arena"], nil, 10, nil, nil, nil, function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.general.enable end, E.Classic)
 	local ArenaArgs = Args.header_arena.args
 
 	ArenaArgs.toggle_enable = E.Libs.ACH:Toggle(L["Enable"], L["Enable Arena Portraits"], 1, nil, nil, nil,
@@ -1378,56 +1378,56 @@ function ElvUI_EltreumUI:PortraitOptions()
 	local GeneralColors = ColorsArgs.general_colors.args
 
 	-- Helper function to generate color pairs (A and B)
-	local function CreateColorPair(groupName, order, dbTable)
+	local function CreateColorPair(groupName, order, colorKey)
 		local group = E.Libs.ACH:Group(L[groupName] or groupName, nil, order)
 		group.inline = true
 		group.args.color_a = E.Libs.ACH:Color("A", nil, 1, true, nil,
-			function() local t = dbTable.a return t.r, t.g, t.b, t.a end,
-			function(_, r, g, b, a) local t = dbTable.a t.r, t.g, t.b, t.a = r, g, b, a end
+			function() local t = E.db.ElvUI_EltreumUI.unitframes.portraits.colors[colorKey].a return t.r, t.g, t.b, t.a end,
+			function(_, r, g, b, a) local t = E.db.ElvUI_EltreumUI.unitframes.portraits.colors[colorKey].a t.r, t.g, t.b, t.a = r, g, b, a end
 		)
 		group.args.color_b = E.Libs.ACH:Color("B", nil, 2, true, nil,
-			function() local t = dbTable.b return t.r, t.g, t.b, t.a end,
-			function(_, r, g, b, a) local t = dbTable.b t.r, t.g, t.b, t.a = r, g, b, a end
+			function() local t = E.db.ElvUI_EltreumUI.unitframes.portraits.colors[colorKey].b return t.r, t.g, t.b, t.a end,
+			function(_, r, g, b, a) local t = E.db.ElvUI_EltreumUI.unitframes.portraits.colors[colorKey].b t.r, t.g, t.b, t.a = r, g, b, a end
 		)
 		return group
 	end
 
-	GeneralColors.default = CreateColorPair(L["DEFAULT"], 1, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.default)
+	GeneralColors.default = CreateColorPair(L["DEFAULT"], 1, "default")
 
 	-- Class Colors
 	ColorsArgs.class_colors = E.Libs.ACH:Group(L["Class"], nil, 3)
 	local ClassColors = ColorsArgs.class_colors.args
 
-	ClassColors.DEATHKNIGHT = CreateColorPair("DEATHKNIGHT", 3, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.DEATHKNIGHT)
-	ClassColors.DEMONHUNTER = CreateColorPair("DEMONHUNTER", 4, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.DEMONHUNTER)
-	ClassColors.DRUID = CreateColorPair("DRUID", 5, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.DRUID)
-	ClassColors.EVOKER = CreateColorPair("EVOKER", 6, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.EVOKER)
-	ClassColors.HUNTER = CreateColorPair("HUNTER", 7, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.HUNTER)
-	ClassColors.MAGE = CreateColorPair("MAGE", 8, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.MAGE)
-	ClassColors.MONK = CreateColorPair("MONK", 9, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.MONK)
-	ClassColors.PALADIN = CreateColorPair("PALADIN", 10, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.PALADIN)
-	ClassColors.PRIEST = CreateColorPair("PRIEST", 11, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.PRIEST)
-	ClassColors.ROGUE = CreateColorPair("ROGUE", 12, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.ROGUE)
-	ClassColors.SHAMAN = CreateColorPair("SHAMAN", 13, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.SHAMAN)
-	ClassColors.WARLOCK = CreateColorPair("WARLOCK", 14, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.WARLOCK)
-	ClassColors.WARRIOR = CreateColorPair("WARRIOR", 15, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.WARRIOR)
+	ClassColors.DEATHKNIGHT = CreateColorPair("DEATHKNIGHT", 3, "DEATHKNIGHT")
+	ClassColors.DEMONHUNTER = CreateColorPair("DEMONHUNTER", 4, "DEMONHUNTER")
+	ClassColors.DRUID = CreateColorPair("DRUID", 5, "DRUID")
+	ClassColors.EVOKER = CreateColorPair("EVOKER", 6, "EVOKER")
+	ClassColors.HUNTER = CreateColorPair("HUNTER", 7, "HUNTER")
+	ClassColors.MAGE = CreateColorPair("MAGE", 8, "MAGE")
+	ClassColors.MONK = CreateColorPair("MONK", 9, "MONK")
+	ClassColors.PALADIN = CreateColorPair("PALADIN", 10, "PALADIN")
+	ClassColors.PRIEST = CreateColorPair("PRIEST", 11, "PRIEST")
+	ClassColors.ROGUE = CreateColorPair("ROGUE", 12, "ROGUE")
+	ClassColors.SHAMAN = CreateColorPair("SHAMAN", 13, "SHAMAN")
+	ClassColors.WARLOCK = CreateColorPair("WARLOCK", 14, "WARLOCK")
+	ClassColors.WARRIOR = CreateColorPair("WARRIOR", 15, "WARRIOR")
 
 	-- Classification Colors
 	ColorsArgs.clasification_colors = E.Libs.ACH:Group(L["Classification"], nil, 4)
 	local ClassifColors = ColorsArgs.clasification_colors.args
 
-	ClassifColors.rare = CreateColorPair("RARE", 17, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.rare)
-	ClassifColors.rareelite = CreateColorPair("RARE ELITE", 18, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.rareelite)
-	ClassifColors.elite = CreateColorPair("ELITE", 19, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.elite)
-	ClassifColors.boss = CreateColorPair("Boss", 20, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.boss)
+	ClassifColors.rare = CreateColorPair("RARE", 17, "rare")
+	ClassifColors.rareelite = CreateColorPair("RARE ELITE", 18, "rareelite")
+	ClassifColors.elite = CreateColorPair("ELITE", 19, "elite")
+	ClassifColors.boss = CreateColorPair("Boss", 20, "boss")
 
 	-- Reaction Colors
 	ColorsArgs.reaction_colors = E.Libs.ACH:Group(L["Reaction"], nil, 5)
 	local ReactionColors = ColorsArgs.reaction_colors.args
 
-	ReactionColors.enemy = CreateColorPair("ENEMY", 21, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.enemy)
-	ReactionColors.neutral = CreateColorPair("NEUTRAL", 22, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.neutral)
-	ReactionColors.friendly = CreateColorPair("FRIENDLY", 23, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.friendly)
+	ReactionColors.enemy = CreateColorPair("ENEMY", 21, "enemy")
+	ReactionColors.neutral = CreateColorPair("NEUTRAL", 22, "neutral")
+	ReactionColors.friendly = CreateColorPair("FRIENDLY", 23, "friendly")
 
 	-- Death Colors
 	ColorsArgs.death_colors = E.Libs.ACH:Group(L["Death"], nil, 6)
@@ -1437,7 +1437,7 @@ function ElvUI_EltreumUI:PortraitOptions()
 		function() return E.db.ElvUI_EltreumUI.unitframes.portraits.general.deathcolor end,
 		function(_, value) E.db.ElvUI_EltreumUI.unitframes.portraits.general.deathcolor = value ElvUI_EltreumUI:InitializePortraits() end
 	)
-	DeathColors.dead_color = CreateColorPair("Death", 2, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.death)
+	DeathColors.dead_color = CreateColorPair("Death", 2, "death")
 	DeathColors.dead_color.disabled = function() return not E.db.ElvUI_EltreumUI.unitframes.portraits.general.deathcolor end
 
 	-- Border Colors
@@ -1460,17 +1460,17 @@ function ElvUI_EltreumUI:PortraitOptions()
 	BorderColors.classification_color.inline = true
 	local ClassifBorderColors = BorderColors.classification_color.args
 
-	local function CreateBorderColor(name, order, dbTable)
+	local function CreateBorderColor(name, order, borderKey)
 		return E.Libs.ACH:Color(name, nil, order, true, nil,
-			function() local t = dbTable return t.r, t.g, t.b, t.a end,
-			function(_, r, g, b, a) local t = dbTable t.r, t.g, t.b, t.a = r, g, b, a end
+			function() local t = E.db.ElvUI_EltreumUI.unitframes.portraits.colors.border[borderKey] return t.r, t.g, t.b, t.a end,
+			function(_, r, g, b, a) local t = E.db.ElvUI_EltreumUI.unitframes.portraits.colors.border[borderKey] t.r, t.g, t.b, t.a = r, g, b, a end
 		)
 	end
 
-	ClassifBorderColors.color_rare = CreateBorderColor(L["Rare"], 1, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.border.rare)
-	ClassifBorderColors.color_elite = CreateBorderColor(L["Elite"], 2, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.border.elite)
-	ClassifBorderColors.color_rareelite = CreateBorderColor(L["Rare Elite"], 3, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.border.rareelite)
-	ClassifBorderColors.color_boss = CreateBorderColor(L["Boss"], 4, E.db.ElvUI_EltreumUI.unitframes.portraits.colors.border.boss)
+	ClassifBorderColors.color_rare = CreateBorderColor(L["Rare"], 1, "rare")
+	ClassifBorderColors.color_elite = CreateBorderColor(L["Elite"], 2, "elite")
+	ClassifBorderColors.color_rareelite = CreateBorderColor(L["Rare Elite"], 3, "rareelite")
+	ClassifBorderColors.color_boss = CreateBorderColor(L["Boss"], 4, "boss")
 
 	-- Background Colors
 	ColorsArgs.background_colors = E.Libs.ACH:Group(L["BACKGROUND"], nil, 8)

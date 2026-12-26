@@ -80,7 +80,7 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.customcolorab = E.Libs.ACH:Color(L["Custom Color"], nil, 3, false, nil, function()
 		local glowcustomcolor = E.db.ElvUI_EltreumUI.glow.glowcustomcolor
 		local d = P.ElvUI_EltreumUI.glow.glowcustomcolor
-		return glowcustomcolor.r, glowcustomcolor.g, glowcustomcolor.b, glowcustomcolor.a, d.r, d.g, d.b, d.a
+		return glowcustomcolor.r, glowcustomcolor.g, glowcustomcolor.b, 1, d.r, d.g, d.b, 1
 	end,
 	function(_, r, g, b)
 		local glowcustomcolor = E.db.ElvUI_EltreumUI.glow.glowcustomcolor
@@ -91,7 +91,7 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.customcolorpet = E.Libs.ACH:Color(L["Custom Color"], nil, 6, false, nil, function()
 		local glowcustomcolorpet = E.db.ElvUI_EltreumUI.glow.glowcustomcolorpet
 		local d = P.ElvUI_EltreumUI.glow.glowcustomcolorpet
-		return glowcustomcolorpet.r, glowcustomcolorpet.g, glowcustomcolorpet.b, glowcustomcolorpet.a, d.r, d.g, d.b, d.a
+		return glowcustomcolorpet.r, glowcustomcolorpet.g, glowcustomcolorpet.b, 1, d.r, d.g, d.b, 1
 	end,
 		function(_, r, g, b)
 			local glowcustomcolorpet = E.db.ElvUI_EltreumUI.glow.glowcustomcolorpet
@@ -102,7 +102,7 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.customcolornp = E.Libs.ACH:Color(L["Custom Color"], nil, 9, false, nil, function()
 		local glowcustomcolornp = E.db.ElvUI_EltreumUI.glow.glowcustomcolornp
 		local d = P.ElvUI_EltreumUI.glow.glowcustomcolornp
-		return glowcustomcolornp.r, glowcustomcolornp.g, glowcustomcolornp.b, glowcustomcolornp.a, d.r, d.g, d.b, d.a
+		return glowcustomcolornp.r, glowcustomcolornp.g, glowcustomcolornp.b, 1, d.r, d.g, d.b, 1
 	end,
 		function(_, r, g, b)
 			local glowcustomcolornp = E.db.ElvUI_EltreumUI.glow.glowcustomcolornp
@@ -114,7 +114,7 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem1customcolor = E.Libs.ACH:Color(L["Custom Color"], nil, 13, false, nil, function()
 		local glowtotem1customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem1customcolor
 		local d = P.ElvUI_EltreumUI.glow.glowtotem1customcolor
-		return glowtotem1customcolor.r, glowtotem1customcolor.g, glowtotem1customcolor.b, glowtotem1customcolor.a, d.r, d.g, d.b, d.a
+		return glowtotem1customcolor.r, glowtotem1customcolor.g, glowtotem1customcolor.b, 1, d.r, d.g, d.b, 1
 	end,
 		function(_, r, g, b)
 			local glowtotem1customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem1customcolor
@@ -124,7 +124,7 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem2customcolor = E.Libs.ACH:Color(L["Custom Color"], nil, 15, false, nil, function()
 		local glowtotem2customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem2customcolor
 		local d = P.ElvUI_EltreumUI.glow.glowtotem2customcolor
-		return glowtotem2customcolor.r, glowtotem2customcolor.g, glowtotem2customcolor.b, glowtotem2customcolor.a, d.r, d.g, d.b, d.a
+		return glowtotem2customcolor.r, glowtotem2customcolor.g, glowtotem2customcolor.b, 1, d.r, d.g, d.b, 1
 	end,
 		function(_, r, g, b)
 			local glowtotem2customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem2customcolor
@@ -134,7 +134,7 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem3customcolor = E.Libs.ACH:Color(L["Custom Color"], nil, 18, false, nil, function()
 		local glowtotem3customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem3customcolor
 		local d = P.ElvUI_EltreumUI.glow.glowtotem3customcolor
-		return glowtotem3customcolor.r, glowtotem3customcolor.g, glowtotem3customcolor.b, glowtotem3customcolor.a, d.r, d.g, d.b, d.a
+		return glowtotem3customcolor.r, glowtotem3customcolor.g, glowtotem3customcolor.b, 1, d.r, d.g, d.b, 1
 	end,
 		function(_, r, g, b)
 			local glowtotem3customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem3customcolor
@@ -144,7 +144,7 @@ function ElvUI_EltreumUI:CustomGlowOptions()
 	ElvUI_EltreumUI.Options.args.customglow.args.colors.args.totem4customcolor = E.Libs.ACH:Color(L["Custom Color"], nil, 21, false, nil, function()
 		local glowtotem4customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem4customcolor
 		local d = P.ElvUI_EltreumUI.glow.glowtotem4customcolor
-		return glowtotem4customcolor.r, glowtotem4customcolor.g, glowtotem4customcolor.b, glowtotem4customcolor.a, d.r, d.g, d.b, d.a
+		return glowtotem4customcolor.r, glowtotem4customcolor.g, glowtotem4customcolor.b, 1, d.r, d.g, d.b, 1
 	end,
 		function(_, r, g, b)
 			local glowtotem4customcolor = E.db.ElvUI_EltreumUI.glow.glowtotem4customcolor
