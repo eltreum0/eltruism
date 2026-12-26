@@ -83,6 +83,14 @@ end
 
 function B.ApplyBorderColor(border, r, g, b, a)
 	a = a or 1
+	if not (E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b) and E:NotSecretValue(a)) then
+		border:SetBackdropBorderColor(r, g, b, a)
+		border.eltruismR = nil
+		border.eltruismG = nil
+		border.eltruismB = nil
+		border.eltruismA = nil
+		return
+	end
 	if border.eltruismR ~= r or border.eltruismG ~= g or border.eltruismB ~= b or border.eltruismA ~= a then
 		border:SetBackdropBorderColor(r, g, b, a)
 		border.eltruismR = r
@@ -166,7 +174,7 @@ function ElvUI_EltreumUI:GetClassColorsRGB(unitclass, tableType)
 	end
 
 	--normal
-	local c = (unitclass and B.classcolorreaction[unitclass]) or B.classcolorreaction["DEBUG"]
+	local c = unitclass and B.classcolorreaction[unitclass]
 	if not c and unitclass then
 		local blizzColor = GetClassColor(unitclass)
 		if blizzColor and E:NotSecretTable(blizzColor) then
@@ -269,6 +277,10 @@ function ElvUI_EltreumUI:Borders()
 		B.classcolorreaction["SHAMAN"].r = 0.95686066150665
 		B.classcolorreaction["SHAMAN"].g = 0.54901838302612
 		B.classcolorreaction["SHAMAN"].b = 0.72941017150879
+	else
+		B.classcolorreaction["SHAMAN"].r = 0
+		B.classcolorreaction["SHAMAN"].g = 0.4392147064209
+		B.classcolorreaction["SHAMAN"].b = 0.86666476726532
 	end
 	ElvUI_EltreumUI:GetBorderClassColors()
 

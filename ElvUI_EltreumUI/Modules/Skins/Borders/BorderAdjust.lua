@@ -197,6 +197,10 @@ function ElvUI_EltreumUI:BorderAdjust()
 						E.db["actionbar"]["bar3"]["buttonSpacing"] = 5
 						E.db["actionbar"]["bar4"]["buttonSpacing"] = 5
 						E.db["actionbar"]["bar5"]["buttonSpacing"] = 5
+						E.db["ElvUI_EltreumUI"]["borders"]["bar1xborder"] = 61
+						E.db["ElvUI_EltreumUI"]["borders"]["bar1yborder"] = 51
+						E.db["ElvUI_EltreumUI"]["borders"]["bar2xborder"] = 51
+						E.db["ElvUI_EltreumUI"]["borders"]["bar2yborder"] = 46
 						E.db["movers"]["ElvAB_1"] = "BOTTOM,ElvUIParent,BOTTOM,0,307"
 						E.db["movers"]["ElvAB_2"] = "BOTTOM,ElvUIParent,BOTTOM,0,278"
 						E.db["movers"]["ElvAB_3"] = "BOTTOM,ElvUIParent,BOTTOM,311,249"
@@ -220,10 +224,6 @@ function ElvUI_EltreumUI:BorderAdjust()
 					end
 					E.db["ElvUI_EltreumUI"]["borders"]["xplayercast"] = 294
 					E.db["ElvUI_EltreumUI"]["borders"]["xtargettarget"] = 162
-					E.db["ElvUI_EltreumUI"]["borders"]["bar1xborder"] = 61
-					E.db["ElvUI_EltreumUI"]["borders"]["bar1yborder"] = 51
-					E.db["ElvUI_EltreumUI"]["borders"]["bar2xborder"] = 51
-					E.db["ElvUI_EltreumUI"]["borders"]["bar2yborder"] = 46
 					E.db["ElvUI_EltreumUI"]["borders"]["bar3xborder"] = 51
 					E.db["ElvUI_EltreumUI"]["borders"]["bar3yborder"] = 46
 					E.db["ElvUI_EltreumUI"]["borders"]["bar4xborder"] = 51

@@ -17,13 +17,13 @@ local barBorderKeys = { "bar1borders", "bar2borders", "bar3borders", "bar4border
 local barNamePrefixes = { "ElvUI_Bar1", "ElvUI_Bar2", "ElvUI_Bar3", "ElvUI_Bar4", "ElvUI_Bar5", "ElvUI_Bar6" }
 
 local widgetAtlas = {
-	["widgetstatusbar-fill-blue"] = { r = 0, g = 0, b = 255, a = 1},
-	["widgetstatusbar-fill-green"] = { r = 0, g = 255, b = 0, a = 1},
-	["widgetstatusbar-fill-red"] = { r = 255, g = 0, b = 0, a = 1},
-	["widgetstatusbar-fill-white"] = { r = 255, g = 255, b = 255, a = 1},
-	["widgetstatusbar-fill-yellow"] = { r = 255, g = 255, b = 0, a = 1},
-	["cosmic-bar-fill-white"] = { r = 255, g = 255, b = 255, a = 1},
-	["mixingpool-frame-fill-white"] = { r = 255, g = 255, b = 255, a = 1},
+	["widgetstatusbar-fill-blue"] = { r = 0, g = 0, b = 1, a = 1},
+	["widgetstatusbar-fill-green"] = { r = 0, g = 1, b = 0, a = 1},
+	["widgetstatusbar-fill-red"] = { r = 1, g = 0, b = 0, a = 1},
+	["widgetstatusbar-fill-white"] = { r = 1, g = 1, b = 1, a = 1},
+	["widgetstatusbar-fill-yellow"] = { r = 1, g = 1, b = 0, a = 1},
+	["cosmic-bar-fill-white"] = { r = 1, g = 1, b = 1, a = 1},
+	["mixingpool-frame-fill-white"] = { r = 1, g = 1, b = 1, a = 1},
 }
 
 local function GetDefaultUniversalBorderColor()
@@ -40,6 +40,7 @@ end
 
 local function IsDefaultBorderColor(r, g, b)
 	if not r or not g or not b then return true end
+	if not (E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b)) then return false end
 	if E.media then
 		if E.media.bordercolor then
 			local br = E.media.bordercolor[1] or E.media.bordercolor.r
@@ -87,7 +88,7 @@ local function FrameHasRegularBorder(frame)
 		if bordersDB.minimapborder and (strfind(name, "Minimap", 1, true) or strfind(name, "MMHolder", 1, true)) then
 			return true
 		end
-		if (bordersDB.leftchatborder and strfind(name, "LeftChatPanel", 1, true)) or (bordersDB.rightchatborder and strfind(name, "RightChatPanel", 1, true)) then
+		if bordersDB.chatborder and (strfind(name, "LeftChatPanel", 1, true) or strfind(name, "RightChatPanel", 1, true)) then
 			return true
 		end
 		for i = 1, 6 do
@@ -181,7 +182,12 @@ local universalBackdrop = {
 
 local function OnUniversalFrameBorderColor(frametable, r, g, b, a)
 	if frametable.eltruismSettingBorder then return end
-	if a == 0 and r == 0 and g == 0 and b == 0 then return end
+	if type(r) == "table" then
+		r, g, b, a = r.r, r.g, r.b, r.a
+	end
+	if E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b) and E:NotSecretValue(a) then
+		if a == 0 and r == 0 and g == 0 and b == 0 then return end
+	end
 
 	local ub = frametable.eltruismuniversalborders
 	if not ub and frametable.backdrop then
@@ -191,10 +197,6 @@ local function OnUniversalFrameBorderColor(frametable, r, g, b, a)
 		ub = frametable:GetParent().eltruismuniversalborders
 	end
 	if not ub then return end
-
-	if type(r) == "table" then
-		r, g, b, a = r.r, r.g, r.b, r.a
-	end
 
 	if IsDefaultBorderColor(r, g, b) then
 		local dr, dg, db, da = GetDefaultUniversalBorderColor()
@@ -213,7 +215,7 @@ local function OnIconBorderSetShown(ib, shown)
 	if not ub then return end
 	if shown then
 		local ir, ig, ib_b = ib:GetVertexColor()
-		if ir and ig and ib_b and not (ir == 1 and ig == 1 and ib_b == 1) then
+		if ir and ig and ib_b and (not (E:NotSecretValue(ir) and E:NotSecretValue(ig) and E:NotSecretValue(ib_b)) or not (ir == 1 and ig == 1 and ib_b == 1)) then
 			ub:SetBackdropBorderColor(ir, ig, ib_b, 1)
 		else
 			local dr, dg, db, da = GetDefaultUniversalBorderColor()
@@ -231,7 +233,7 @@ local function OnIconBorderSetVertexColor(ib, ir, ig, ib_b)
 	local parent = ib:GetParent()
 	local ub = parent and parent.eltruismuniversalborders
 	if not ub then return end
-	if ib:IsShown() and ir and ig and ib_b and not (ir == 1 and ig == 1 and ib_b == 1) then
+	if ib:IsShown() and ir and ig and ib_b and (not (E:NotSecretValue(ir) and E:NotSecretValue(ig) and E:NotSecretValue(ib_b)) or not (ir == 1 and ig == 1 and ib_b == 1)) then
 		ub:SetBackdropBorderColor(ir, ig, ib_b, 1)
 		ub:Show()
 	end
@@ -242,7 +244,7 @@ local function ApplyIconBorderColor(ib)
 	local ub = parent and parent.eltruismuniversalborders
 	if not ub then return end
 	local ir, ig, ib_b = ib:GetVertexColor()
-	if ir and ig and ib_b and not (ir == 1 and ig == 1 and ib_b == 1) then
+	if ir and ig and ib_b and (not (E:NotSecretValue(ir) and E:NotSecretValue(ig) and E:NotSecretValue(ib_b)) or not (ir == 1 and ig == 1 and ib_b == 1)) then
 		ub:SetBackdropBorderColor(ir, ig, ib_b, 1)
 	else
 		local dr, dg, db, da = GetDefaultUniversalBorderColor()
@@ -316,8 +318,12 @@ local function EltruismBorders(frame,isUnitFrameElement)
 	local initR, initG, initB, initA = defR, defG, defB, defA
 	if frame.GetBackdropBorderColor then
 		local curR, curG, curB, curA = frame:GetBackdropBorderColor()
-		if curR and curG and curB and not (curR == 0 and curG == 0 and curB == 0 and (not curA or curA == 0)) then
-			if not IsDefaultBorderColor(curR, curG, curB) then
+		if curR and curG and curB then
+			if E:NotSecretValue(curR) and E:NotSecretValue(curG) and E:NotSecretValue(curB) and E:NotSecretValue(curA) then
+				if not (curR == 0 and curG == 0 and curB == 0 and (not curA or curA == 0)) and not IsDefaultBorderColor(curR, curG, curB) then
+					initR, initG, initB, initA = curR, curG, curB, curA or 1
+				end
+			else
 				initR, initG, initB, initA = curR, curG, curB, curA or 1
 			end
 		end
@@ -347,7 +353,7 @@ local function EltruismBorders(frame,isUnitFrameElement)
 
 		if frame.IconBorder:IsShown() then
 			local ir, ig, ib_b = frame.IconBorder:GetVertexColor()
-			if ir and ig and ib_b and not (ir == 1 and ig == 1 and ib_b == 1) then
+			if ir and ig and ib_b and (not (E:NotSecretValue(ir) and E:NotSecretValue(ig) and E:NotSecretValue(ib_b)) or not (ir == 1 and ig == 1 and ib_b == 1)) then
 				ub:SetBackdropBorderColor(ir, ig, ib_b, 1)
 			end
 		end
@@ -385,8 +391,8 @@ local function EltruismBorders(frame,isUnitFrameElement)
 			parent.artBackdrop:SetOutside(frame.Icon)
 		end
 	end
-	if _G.ElvNP_TargetClassPowerClassPower and _G.ElvNP_TargetClassPowerClassPower.backdrop and _G.ElvNP_TargetClassPowerClassPower.backdrop.eltruismuniversalborders then
-		_G.ElvNP_TargetClassPowerClassPower.backdrop.eltruismuniversalborders:SetFrameLevel(frame:GetFrameLevel())
+	if (frame == _G.ElvNP_TargetClassPowerClassPower or parent == _G.ElvNP_TargetClassPowerClassPower) and _G.ElvNP_TargetClassPowerClassPower and _G.ElvNP_TargetClassPowerClassPower.backdrop and _G.ElvNP_TargetClassPowerClassPower.backdrop.eltruismuniversalborders then
+		_G.ElvNP_TargetClassPowerClassPower.backdrop.eltruismuniversalborders:SetFrameLevel(_G.ElvNP_TargetClassPowerClassPower:GetFrameLevel())
 	end
 	if not debugName and frame.GetDebugName then
 		debugName = frame:GetDebugName()
@@ -674,9 +680,14 @@ end
 
 local function OnWidgetDisplayBarValue(widget)
 	local _, maxValue = widget:GetMinMaxValues()
-	S:StatusBarColorGradient(widget, widget:GetValue(), maxValue)
-	widget.backdrop:SetAlpha(E.db.general.backdropfadecolor.a)
-	widget.backdrop:SetBackdropColor(0,0,0)
+	local val = widget:GetValue()
+	if maxValue and val and E:NotSecretValue(maxValue) and E:NotSecretValue(val) then
+		S:StatusBarColorGradient(widget, val, maxValue)
+	end
+	if widget.backdrop then
+		widget.backdrop:SetAlpha(E.db.general.backdropfadecolor.a)
+		widget.backdrop:SetBackdropColor(0,0,0)
+	end
 	widget:SetStatusBarTexture(E.LSM:Fetch("statusbar", E.db.ElvUI_EltreumUI.skins.elvui.widgettexture))
 end
 
@@ -685,11 +696,12 @@ local function OnWidgetShow(widget)
 		local _, size = widget.Label:GetFont()
 		widget.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 	end
-	if widget.Bar then
-		local atlas = widget.Bar:GetStatusBarTexture():GetAtlas()
+	if widget.Bar and widget.Bar.GetStatusBarTexture then
+		local statusTex = widget.Bar:GetStatusBarTexture()
+		local atlas = statusTex and statusTex:GetAtlas()
 		if atlas and widgetAtlas[atlas] then
-			widget.Bar:GetStatusBarTexture():SetColorTexture(widgetAtlas[atlas].r, widgetAtlas[atlas].g, widgetAtlas[atlas].b, widgetAtlas[atlas].a)
 			widget.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
+			widget.Bar:SetStatusBarColor(widgetAtlas[atlas].r, widgetAtlas[atlas].g, widgetAtlas[atlas].b, widgetAtlas[atlas].a)
 		end
 	end
 end
@@ -734,13 +746,14 @@ local function OnSetTemplate(frame, template, _, _, _, isUnitFrameElement, isNam
 				grandParent.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 			end
 			if grandParent.Bar and grandParent.Bar.SetStatusBarColor and grandParent.Bar.SetStatusBarTexture then
-				local atlas = grandParent.Bar:GetStatusBarTexture():GetAtlas()
+				local statusTex = grandParent.Bar:GetStatusBarTexture()
+				local atlas = statusTex and statusTex:GetAtlas()
 				--grandParent.Bar.EltruismAtlas = atlas
 				grandParent.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
 				if eltruismDB.dev then
 					ElvUI_EltreumUI:Print("atlas:",atlas)
 				end
-				if widgetAtlas[atlas] then
+				if atlas and widgetAtlas[atlas] then
 					grandParent.Bar:SetStatusBarColor(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
 				end
 				if not grandParent.Bar.EltruismColorHook and grandParent.Bar.DisplayBarValue then
@@ -760,11 +773,12 @@ local function OnSetTemplate(frame, template, _, _, _, isUnitFrameElement, isNam
 				local _,size = parent.Label:GetFont()
 				parent.Label:SetFont(E.LSM:Fetch("font", E.db.general.font), size, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
 			end
-			if parent.Bar then
-				local atlas = parent.Bar:GetStatusBarTexture():GetAtlas()
+			if parent.Bar and parent.Bar.GetStatusBarTexture then
+				local statusTex = parent.Bar:GetStatusBarTexture()
+				local atlas = statusTex and statusTex:GetAtlas()
 				if atlas and widgetAtlas[atlas] then
-					parent.Bar:GetStatusBarTexture():SetColorTexture(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
 					parent.Bar:SetStatusBarTexture(E.LSM:Fetch("statusbar", "ElvUI Norm1"))
+					parent.Bar:SetStatusBarColor(widgetAtlas[atlas].r,widgetAtlas[atlas].g,widgetAtlas[atlas].b,widgetAtlas[atlas].a)
 				end
 			end
 

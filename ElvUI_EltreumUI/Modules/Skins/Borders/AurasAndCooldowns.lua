@@ -34,6 +34,7 @@ local cooldownViewerNames = {
 	"BuffIconCooldownViewer",
 	"BuffBarCooldownViewer",
 }
+local BORDER_PIECES = { 'TopEdge', 'BottomEdge', 'LeftEdge', 'RightEdge', 'TopLeftCorner', 'TopRightCorner', 'BottomLeftCorner', 'BottomRightCorner' }
 local hookedCooldownBorderViewers = {}
 local cooldownManagerBorders = setmetatable({}, { __mode = "k" })
 local cooldownManagerBordersPending = false
@@ -380,19 +381,29 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 
 	local c = B.classcolor
 	local r, g, b, a = 0.8, 0, 0, 1
+	local useDispelTex = E.Modern and auraType == "debuffs" and button.AddDispelTypeTexture and E.AuraDispel and container.colorByType
 	if auraType == "debuffs" then
 		local debuffColors = E.db.general.debuffColors
 		local debuffType = (button.aura and button.aura.dispelName) or button.debuffType or button.dispelType or 'None'
-		if debuffType == "" or not debuffColors[debuffType] then
-			debuffType = 'None'
-		end
-		local debuffColor = debuffColors[debuffType]
-		if debuffColor and debuffColor.r then
-			r, g, b = debuffColor.r * 0.6, debuffColor.g * 0.6, debuffColor.b * 0.6
-		elseif not E.Modern and button.GetBackdropBorderColor then
-			local br, bg, bb = button:GetBackdropBorderColor()
-			if br then
-				r, g, b = br, bg, bb
+		if not E:NotSecretValue(debuffType) then
+			if not useDispelTex and button.GetBackdropBorderColor then
+				local br, bg, bb = button:GetBackdropBorderColor()
+				if br then
+					r, g, b = br, bg, bb
+				end
+			end
+		else
+			if debuffType == "" or not debuffColors[debuffType] then
+				debuffType = 'None'
+			end
+			local debuffColor = debuffColors[debuffType]
+			if debuffColor and debuffColor.r then
+				r, g, b = debuffColor.r * 0.6, debuffColor.g * 0.6, debuffColor.b * 0.6
+			elseif not E.Modern and button.GetBackdropBorderColor then
+				local br, bg, bb = button:GetBackdropBorderColor()
+				if br then
+					r, g, b = br, bg, bb
+				end
 			end
 		end
 	else
@@ -402,19 +413,18 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 			local classcolor2check = false
 			if bordersDB.classcolor then
 				local unit = button.aura and button.aura.sourceUnit
-				if not unit then
+				if not unit or not E:NotSecretValue(unit) then
 					unit = container.unit or (container.parent and (container.parent.unit or container.parent.__unit)) or button.unit
 				end
-				if unit and UnitExists(unit) then
+				if unit and E:NotSecretValue(unit) and UnitExists(unit) then
 					classcolor2check = true
 					if UnitIsPlayer(unit) or (E.Retail and UnitInPartyIsAI(unit)) then
 						local _, classUnit = UnitClass(unit)
-						local colorTable = classUnit and classcolorreaction[classUnit]
-						if not colorTable and classUnit then
-							local blizzColor = GetClassColor(classUnit)
-							if blizzColor then
-								colorTable = blizzColor
-							end
+						local colorTable
+						if classUnit and E:NotSecretValue(classUnit) then
+							colorTable = classcolorreaction[classUnit] or GetClassColor(classUnit)
+						elseif classUnit then
+							colorTable = GetClassColor(classUnit)
 						end
 						if colorTable then
 							r, g, b = colorTable.r, colorTable.g, colorTable.b
@@ -423,7 +433,7 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 						end
 					else
 						local reaction = UnitReaction(unit, "player")
-						if reaction then
+						if reaction and E:NotSecretValue(reaction) then
 							if reaction >= 5 then
 								r, g, b = classcolorreaction["NPCFRIENDLY"].r, classcolorreaction["NPCFRIENDLY"].g, classcolorreaction["NPCFRIENDLY"].b
 							elseif reaction == 4 then
@@ -445,6 +455,18 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 	end
 
 	ApplyBorderColor(auraborder, r, g, b, a)
+	if useDispelTex then
+		for i = 1, #BORDER_PIECES do
+			local piece = auraborder[BORDER_PIECES[i]]
+			if piece then
+				button:AddDispelTypeTexture(piece, E.AuraDispel)
+			end
+		end
+		auraborder.eltruismR = nil
+		auraborder.eltruismG = nil
+		auraborder.eltruismB = nil
+		auraborder.eltruismA = nil
+	end
 end
 
 function B.HideAllAuraBorders()

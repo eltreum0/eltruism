@@ -410,7 +410,7 @@ function B.UpdateUnitFrameBorders(bordersDB)
 
 		--focustarget
 		if bordersDB.focustargetborder and unitsDB.focustarget.enable then
-			ApplyUnitBorder("EltruismFocusTargetBorder", _G.ElvUF_FocusTarget, _G.ElvUF_FocusTarget_HealthBar, unitsDB.focustarget, bordersDB.xfocustarget, bordersDB.yfocustarget, bordersDB.focussize, "LOW", nil, c.r, c.g, c.b, bordersDB)
+			ApplyUnitBorder("EltruismFocusTargetBorder", _G.ElvUF_FocusTarget, _G.ElvUF_FocusTarget_HealthBar, unitsDB.focustarget, bordersDB.xfocustarget, bordersDB.yfocustarget, bordersDB.focussize, bordersDB.focustargetstrata, bordersDB.focustargetlevel, c.r, c.g, c.b, bordersDB)
 		else
 			HideBorderByName("EltruismFocusTargetBorder")
 		end
@@ -436,7 +436,7 @@ function B.UpdateUnitFrameBorders(bordersDB)
 
 		--arenaborder
 		if bordersDB.arenaborder and unitsDB.arena.enable then
-			for i = 1, 8 do
+			for i = 1, 5 do
 				local frame = _G["ElvUF_Arena"..i]
 				if frame then
 					local r, g, b = c.r, c.g, c.b
@@ -448,34 +448,42 @@ function B.UpdateUnitFrameBorders(bordersDB)
 				end
 			end
 		else
-			for i = 1, 8 do
+			for i = 1, 5 do
 				HideBorderByName("EltruismArenaBorder"..i)
 			end
 		end
 	end
 
 	--tanks and assists
-	if bordersDB.tankassistborders and unitsDB.tank.enable then
+	if bordersDB.tankassistborders and (unitsDB.tank.enable or unitsDB.assist.enable) then
 		local r, g, b = c.r, c.g, c.b
 		if bordersDB.classcolor then
 			r, g, b = 1, 1, 1
 		end
 		for k = 1, 8 do
-			local tankFrame = _G["ElvUF_TankUnitButton"..k]
-			if tankFrame then
-				local border = GetOrCreateBorder("ElvUF_TankUnitButton"..k.."Border", tankFrame)
-				ApplyBorderLayout(border, tankFrame, tankFrame, 0, 0, bordersDB.tankassistsizex, bordersDB.tankassistsizey, bordersDB.tankassiststrata, bordersDB.tankassistlevel)
-				ApplyBorderBackdrop(border, B.bordertexture, bordersDB.tankassistsize)
-				ApplyBorderColor(border, r, g, b, 1)
-				KillUniversalBorder(tankFrame)
+			if unitsDB.tank.enable then
+				local tankFrame = _G["ElvUF_TankUnitButton"..k]
+				if tankFrame then
+					local border = GetOrCreateBorder("ElvUF_TankUnitButton"..k.."Border", tankFrame)
+					ApplyBorderLayout(border, tankFrame, tankFrame, 0, 0, bordersDB.tankassistsizex, bordersDB.tankassistsizey, bordersDB.tankassiststrata, bordersDB.tankassistlevel)
+					ApplyBorderBackdrop(border, B.bordertexture, bordersDB.tankassistsize)
+					ApplyBorderColor(border, r, g, b, 1)
+					KillUniversalBorder(tankFrame)
+				end
+			else
+				HideBorderByName("ElvUF_TankUnitButton"..k.."Border")
 			end
-			local assistFrame = _G["ElvUF_AssistUnitButton"..k]
-			if assistFrame then
-				local border = GetOrCreateBorder("ElvUF_AssistUnitButton"..k.."Border", assistFrame)
-				ApplyBorderLayout(border, assistFrame, assistFrame, 0, 0, bordersDB.tankassistsizex, bordersDB.tankassistsizey, bordersDB.tankassiststrata, bordersDB.tankassistlevel)
-				ApplyBorderBackdrop(border, B.bordertexture, bordersDB.tankassistsize)
-				ApplyBorderColor(border, r, g, b, 1)
-				KillUniversalBorder(assistFrame)
+			if unitsDB.assist.enable then
+				local assistFrame = _G["ElvUF_AssistUnitButton"..k]
+				if assistFrame then
+					local border = GetOrCreateBorder("ElvUF_AssistUnitButton"..k.."Border", assistFrame)
+					ApplyBorderLayout(border, assistFrame, assistFrame, 0, 0, bordersDB.tankassistsizex, bordersDB.tankassistsizey, bordersDB.tankassiststrata, bordersDB.tankassistlevel)
+					ApplyBorderBackdrop(border, B.bordertexture, bordersDB.tankassistsize)
+					ApplyBorderColor(border, r, g, b, 1)
+					KillUniversalBorder(assistFrame)
+				end
+			else
+				HideBorderByName("ElvUF_AssistUnitButton"..k.."Border")
 			end
 		end
 	else
@@ -500,10 +508,14 @@ function ElvUI_EltreumUI:PartyBorders()
 			if frame then
 				local r, g, b = c.r, c.g, c.b
 				if bordersDB.classcolor then
-					local _, buttonclass = UnitClass(frame.__unit)
+					local buttonclass = frame.__unit and select(2, UnitClass(frame.__unit))
 					if buttonclass and E:NotSecretValue(buttonclass) then
 						local classColor = GetClassColor(buttonclass)
-						r, g, b = classColor.r, classColor.g, classColor.b
+						if classColor then
+							r, g, b = classColor.r, classColor.g, classColor.b
+						else
+							r, g, b = 1, 1, 1
+						end
 					else
 						r, g, b = 1, 1, 1
 					end
@@ -656,21 +668,23 @@ end
 
 local function UpdateTargetBorders(bordersDB, unitsDB)
 	if unitsDB.target.enable and UnitExists("target") then
-		if unitsDB.target.buffs.enable then
-			local number = (unitsDB.target.buffs.numrows * unitsDB.target.buffs.perrow) or 2
-			for i = 1, number do
-				local btn = _G["ElvUF_TargetBuffsButton"..i]
-				if btn then
-					ElvUI_EltreumUI:UpdateAuraBorder(btn:GetParent(), btn)
+		if not E.Modern then
+			if unitsDB.target.buffs.enable then
+				local number = (unitsDB.target.buffs.numrows * unitsDB.target.buffs.perrow) or 2
+				for i = 1, number do
+					local btn = _G["ElvUF_TargetBuffsButton"..i]
+					if btn then
+						ElvUI_EltreumUI:UpdateAuraBorder(btn:GetParent(), btn)
+					end
 				end
 			end
-		end
-		if unitsDB.target.debuffs.enable then
-			local number = (unitsDB.target.debuffs.numrows * unitsDB.target.debuffs.perrow) or 2
-			for i = 1, number do
-				local btn = _G["ElvUF_TargetDebuffsButton"..i]
-				if btn then
-					ElvUI_EltreumUI:UpdateAuraBorder(btn:GetParent(), btn)
+			if unitsDB.target.debuffs.enable then
+				local number = (unitsDB.target.debuffs.numrows * unitsDB.target.debuffs.perrow) or 2
+				for i = 1, number do
+					local btn = _G["ElvUF_TargetDebuffsButton"..i]
+					if btn then
+						ElvUI_EltreumUI:UpdateAuraBorder(btn:GetParent(), btn)
+					end
 				end
 			end
 		end
@@ -794,7 +808,12 @@ function ElvUI_EltreumUI:GroupBorderColorUpdate()
 			if border and button and button.__unit then
 				local _, unitclass = UnitClass(button.__unit)
 				if unitclass then
-					local color = (E:IsSecretValue(unitclass) and GetClassColor(unitclass)) or classcolorreaction[unitclass]
+					local color
+					if E:IsSecretValue(unitclass) then
+						color = GetClassColor(unitclass)
+					else
+						color = classcolorreaction[unitclass]
+					end
 					if color then
 						ApplyBorderColor(border, color.r, color.g, color.b, 1)
 					end
@@ -873,17 +892,21 @@ function ElvUI_EltreumUI:GroupBorderColorUpdate()
 		end
 	end
 
-	if bordersDB.tankassistborders and unitsDB.tank.enable then
+	if bordersDB.tankassistborders and (unitsDB.tank.enable or unitsDB.assist.enable) then
 		for k = 1, 8 do
-			local tankBorder = _G["ElvUF_TankUnitButton"..k.."Border"]
-			local tankButton = _G["ElvUF_TankUnitButton"..k]
-			if tankBorder and tankButton then
-				ApplyUnitClassColor(tankBorder, tankButton.__unit, bordersDB)
+			if unitsDB.tank.enable then
+				local tankBorder = _G["ElvUF_TankUnitButton"..k.."Border"]
+				local tankButton = _G["ElvUF_TankUnitButton"..k]
+				if tankBorder and tankButton then
+					ApplyUnitClassColor(tankBorder, tankButton.__unit, bordersDB)
+				end
 			end
-			local assistBorder = _G["ElvUF_AssistUnitButton"..k.."Border"]
-			local assistButton = _G["ElvUF_AssistUnitButton"..k]
-			if assistBorder and assistButton then
-				ApplyUnitClassColor(assistBorder, assistButton.__unit, bordersDB)
+			if unitsDB.assist.enable then
+				local assistBorder = _G["ElvUF_AssistUnitButton"..k.."Border"]
+				local assistButton = _G["ElvUF_AssistUnitButton"..k]
+				if assistBorder and assistButton then
+					ApplyUnitClassColor(assistBorder, assistButton.__unit, bordersDB)
+				end
 			end
 		end
 	end

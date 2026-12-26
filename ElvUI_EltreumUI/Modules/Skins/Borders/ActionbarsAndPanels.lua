@@ -6,7 +6,6 @@ local pairs = _G.pairs
 local select = _G.select
 local CreateFrame = _G.CreateFrame
 local BackdropTemplateMixin = _G.BackdropTemplateMixin
-local UnitExists = _G.UnitExists
 local UnitReaction = _G.UnitReaction
 local UnitIsPlayer = _G.UnitIsPlayer
 local UnitClass = _G.UnitClass
@@ -272,28 +271,27 @@ local function FixTooltipBorderColor(tooltipborder, bordersDB)
 	local c = B.classcolor
 	local unittp = TT:GetDisplayedUnit(gameTooltip)
 	if unittp and bordersDB.classcolor and bordersDB.tooltipclasscolor then --has unit
-		if not unittp and E:NotSecretValue(unittp) then
-			unittp = UnitExists("targettarget") and "targettarget" or "target"
-		end
 		if not ElvUI_EltreumUI:IsThisASafeSecret(unittp, true) then --its a secret so consider it always an enemy
 			local reactionColor = ElvUF.colors.reaction[2]
 			ApplyBorderColor(tooltipborder, reactionColor.r, reactionColor.g, reactionColor.b, 1)
 		else
 			if UnitIsPlayer(unittp) or (E.Retail and UnitInPartyIsAI(unittp)) then
 				local _, classunit = UnitClass(unittp)
-				local valuecolors = E:ClassColor(classunit, true)
-				ApplyBorderColor(tooltipborder, valuecolors.r, valuecolors.g, valuecolors.b, 1)
+				local valuecolors = classunit and E:NotSecretValue(classunit) and E:ClassColor(classunit, true)
+				if valuecolors then
+					ApplyBorderColor(tooltipborder, valuecolors.r, valuecolors.g, valuecolors.b, 1)
+				end
 			else
 				local reaction = UnitReaction(unittp, "player")
-				local reactionColor = ElvUF.colors.reaction[reaction]
+				local reactionColor = reaction and E:NotSecretValue(reaction) and ElvUF.colors.reaction[reaction]
 				if reactionColor then
 					ApplyBorderColor(tooltipborder, reactionColor.r, reactionColor.g, reactionColor.b, 1)
 				end
 			end
 		end
-	elseif gameTooltip:GetItem() and bordersDB.tooltipitemquality then --has item
+	elseif gameTooltip.GetItem and gameTooltip:GetItem() and bordersDB.tooltipitemquality then --has item
 		local name, itemLink = gameTooltip:GetItem()
-		if not name or not itemLink then return end
+		if not name or not itemLink or not E:NotSecretValue(itemLink) then return end
 		local _, _, itemQuality = GetItemInfo(itemLink)
 		if not itemQuality then return end
 		local itemR, itemG, itemB = GetItemQualityColor(itemQuality)
@@ -382,7 +380,10 @@ function ElvUI_EltreumUI:DataTextBorders(panel)
 			HideBorder(panel.EltruismBorder)
 			return
 		end
-		if not panel.template then return end
+		if not panel.template or panel.template == 'NoBackdrop' then
+			HideBorder(panel.EltruismBorder)
+			return
+		end
 		ApplyDataTextPanelBorder(panel, bordersDB)
 	end)
 end
