@@ -3760,6 +3760,13 @@ local blingTemplates = {
 
 local DEFAULT_TEXCOORD = { 0, 1, 0, 1 }
 
+local function optVal(val, fallback)
+	if val ~= nil then
+		return val
+	end
+	return fallback
+end
+
 function lib.Bling(r, options)
 	if not r then return end
 	if glowDefaultsUnset then
@@ -3767,11 +3774,11 @@ function lib.Bling(r, options)
 	end
 	local template = options and options.template and blingTemplates[options.template] or blingTemplates.default
 	local opt = options or template
-	local noTails = opt.noTails ~= nil and opt.noTails or template.noTails
-	local reverse = opt.reverse ~= nil and opt.reverse or template.reverse
-	local sine = opt.sine ~= nil and opt.sine or template.sine
-	local repeatAnim = opt.repeatAnim ~= nil and opt.repeatAnim or (opt["repeat"] ~= nil and opt["repeat"] or (template.repeatAnim ~= nil and template.repeatAnim or (template["repeat"] ~= nil and template["repeat"] or true)))
-	local annoy = opt.annoy ~= nil and opt.annoy or template.annoy
+	local noTails = optVal(opt.noTails, template.noTails)
+	local reverse = optVal(opt.reverse, template.reverse)
+	local sine = optVal(opt.sine, template.sine)
+	local repeatAnim = optVal(opt.repeatAnim, optVal(opt["repeat"], optVal(template.repeatAnim, optVal(template["repeat"], true))))
+	local annoy = optVal(opt.annoy, template.annoy)
 	local annoyFrequency = opt.annoyFrequency or template.annoyFrequency
 	local annoyColor = opt.annoyColor or template.annoyColor or syncAnnoyColor or { 1, 1, 1, 1 }
 	local flashType = opt.flash or template.flash
@@ -3791,9 +3798,9 @@ function lib.Bling(r, options)
 		tailStartPoint = optTails.startPoint or defTails.startPoint
 		tailCount = optTails.N or defTails.N
 		tailTh = optTails.th or defTails.th
-		tailColor = optTails.color ~= nil and optTails.color or defTails.color
-		tailClockwise = optTails.clockwise ~= nil and optTails.clockwise or defTails.clockwise
-		tailMirror = optTails.mirror ~= nil and optTails.mirror or defTails.mirror
+		tailColor = optVal(optTails.color, defTails.color)
+		tailClockwise = optVal(optTails.clockwise, defTails.clockwise)
+		tailMirror = optVal(optTails.mirror, defTails.mirror)
 
 		local borderEntry = borderF[tailStartPoint][tailCount]
 		BorderSet = borderEntry.Set
@@ -3801,7 +3808,7 @@ function lib.Bling(r, options)
 		BorderGradient = borderEntry.Gradient
 		tailN = borderEntry.tailN
 
-		gradient = opt.gradient ~= nil and opt.gradient or (not options and template.gradient or nil)
+		gradient = optVal(opt.gradient, not options and template.gradient or nil)
 		if gradient then
 			PrepareGradient(gradient)
 		end
@@ -4247,7 +4254,7 @@ CopyBlingOptionsInto = function(dest, src, def)
 	dest["repeat"] = false
 	dest.annoy = false
 	dest.tails = s.tails or def.tails
-	dest.reverse = s.reverse ~= nil and s.reverse or def.reverse
+	dest.reverse = optVal(s.reverse, def.reverse)
 	dest.duration = s.duration or def.duration
 	dest.xOffset = s.xOffset or def.xOffset
 	dest.yOffset = s.yOffset or def.yOffset
@@ -4297,7 +4304,7 @@ function lib.BorderPulse_Start(r, options)
 	local xOffset = opt.xOffset or template.xOffset
 	local yOffset = opt.yOffset or template.yOffset
 	local frameLevel = opt.frameLevel or template.frameLevel
-	local gradient = opt.gradient ~= nil and opt.gradient or (not options and template.gradient or nil)
+	local gradient = optVal(opt.gradient, not options and template.gradient or nil)
 	if gradient then
 		PrepareGradient(gradient)
 	end
@@ -4314,16 +4321,16 @@ function lib.BorderPulse_Start(r, options)
 		f.inf = inf
 	end
 
-	local repeatBling = opt.repeatBling ~= nil and opt.repeatBling or template.repeatBling
-	local annoy = opt.annoy ~= nil and opt.annoy or template.annoy
+	local repeatBling = optVal(opt.repeatBling, template.repeatBling)
+	local annoy = optVal(opt.annoy, template.annoy)
 	local annoyColor = opt.annoyColor or template.annoyColor or syncAnnoyColor or { 1, 1, 1, 1 }
-	local startBling = opt.startBling ~= nil and opt.startBling or template.startBling
+	local startBling = optVal(opt.startBling, template.startBling)
 
 	inf.N = N
 	inf.th = opt.th or template.th
 	inf.frequency = opt.frequency or template.frequency
-	inf.sine = opt.sine ~= nil and opt.sine or template.sine
-	inf.forceStop = opt.forceStop ~= nil and opt.forceStop or template.forceStop
+	inf.sine = optVal(opt.sine, template.sine)
+	inf.forceStop = optVal(opt.forceStop, template.forceStop)
 	inf.finish = nil
 	inf.gradient = gradient
 	inf.gradientFrequency = opt.gradientFrequency or template.gradientFrequency
@@ -4344,10 +4351,10 @@ function lib.BorderPulse_Start(r, options)
 		tail = {}
 		inf.tail = tail
 	end
-	tail.clockwise = opt.clockwise ~= nil and opt.clockwise or template.clockwise
+	tail.clockwise = optVal(opt.clockwise, template.clockwise)
 	tail.list = f.textures
 	tail.startPoint = startPoint
-	tail.mirror = opt.mirror ~= nil and opt.mirror or template.mirror
+	tail.mirror = optVal(opt.mirror, template.mirror)
 	tail.old = 0
 
 	if inf.sign == -1 then
@@ -4991,18 +4998,18 @@ function lib.PixelGlow_Start(r, colorOrOptions, N, frequency, length, th, xOffse
 	local optTh = (isOpts and opt.th) or th or template.th
 	local optXOff = (isOpts and opt.xOffset) or xOffset or template.xOffset
 	local optYOff = (isOpts and opt.yOffset) or yOffset or template.yOffset
-	local optBorder = isOpts and (opt.border ~= nil and opt.border or template.border) or (border ~= nil and border or template.border)
+	local optBorder = isOpts and optVal(opt.border, template.border) or optVal(border, template.border)
 	local optKey = (isOpts and opt.key) or key or template.key
 	local optFrameLevel = (isOpts and opt.frameLevel) or frameLevel or template.frameLevel
 	local optFadeDur = opt.fadeDuration or template.fadeDuration
-	local optForceStop = opt.forceStop ~= nil and opt.forceStop or template.forceStop or false
-	local optGrad = opt.gradient ~= nil and opt.gradient or template.gradient
+	local optForceStop = optVal(opt.forceStop, optVal(template.forceStop, false))
+	local optGrad = optVal(opt.gradient, template.gradient)
 	local optGradFreq = opt.gradientFrequency or template.gradientFrequency
-	local optAnnoy = opt.annoy ~= nil and opt.annoy or template.annoy
+	local optAnnoy = optVal(opt.annoy, template.annoy)
 	local optAnnoyFreq = opt.annoyFrequency or template.annoyFrequency
 	local optAnnoyColor = opt.annoyColor or template.annoyColor or syncAnnoyColor or { 1, 1, 1, 1 }
-	local optStartBling = opt.startBling ~= nil and opt.startBling or template.startBling
-	local optRepeatBling = opt.repeatBling ~= nil and opt.repeatBling or template.repeatBling
+	local optStartBling = optVal(opt.startBling, template.startBling)
+	local optRepeatBling = optVal(opt.repeatBling, template.repeatBling)
 	local optBlingOpts = opt.blingOptions or template.blingOptions
 
 	if optGrad then
@@ -6188,7 +6195,7 @@ SyncGlowDefaults = function(force)
 		blDef.sine = bl.sine
 		blDef.reverse = bl.reverse
 		blDef.noTails = bl.noTails
-		local blRepeat = bl.repeatAnim ~= nil and bl.repeatAnim or (bl["repeat"] ~= nil and bl["repeat"] or true)
+		local blRepeat = optVal(bl.repeatAnim, optVal(bl["repeat"], true))
 		blDef.repeatAnim = blRepeat
 		blDef["repeat"] = blRepeat
 		blDef.annoy = bl.annoy
@@ -6251,7 +6258,7 @@ function lib.ProcGlow_Start(r, options, duration, startAnim, xOffset, yOffset, f
 	local optColor, optDur, optStartAnim, optXOff, optYOff, optFrameLevel, optKey
 	local isOpts = type(options) == "table" and options[1] == nil and not options.GetRGBA
 	if isOpts then
-		optColor = options.color ~= nil and options.color or d.color
+		optColor = optVal(options.color, d.color)
 		optDur = options.duration or d.duration
 		optStartAnim = options.startAnim == nil and d.startAnim or options.startAnim
 		optXOff = options.xOffset or d.xOffset
