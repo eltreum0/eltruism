@@ -1,11 +1,13 @@
 local E = unpack(ElvUI)
 
 -- Experimental Thin Layout
-function ElvUI_EltreumUI:SetupLayoutThin()
+function ElvUI_EltreumUI:SetupLayoutThin(fromInstaller)
 	ElvUI_EltreumUI:SetupLayoutDPS(true)
-	ElvUI_EltreumUI:SetupNamePlates()
-	ElvUI_EltreumUI:ResolutionOutline()
-	ElvUI_EltreumUI:UpdateEltruismSettings()
+	if not fromInstaller then
+		ElvUI_EltreumUI:SetupNamePlates()
+		ElvUI_EltreumUI:ResolutionOutline()
+		ElvUI_EltreumUI:UpdateEltruismSettings()
+	end
 
 	E.db.ElvUI_EltreumUI.unitframes.thinmode = true
 	E.db.ElvUI_EltreumUI.unitframes.thinmodeaurabars = true
@@ -322,6 +324,7 @@ function ElvUI_EltreumUI:SetupLayoutThin()
 	--E:UpdateUnitFrames()
 	--E:UpdateActionBars()
 	--E:UpdateMoverPositions()
+	E:UpdateAll()
 
 	ElvUI_EltreumUI:Print("Thin Layout applied")
 end

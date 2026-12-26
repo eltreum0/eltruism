@@ -7,29 +7,23 @@ function ElvUI_EltreumUI:SetupLayoutHealer(silent)
 	if not E.db.movers then E.db.movers = {} end
 	if E.Modern then
 		E.db["unitframe"]["units"]["player"]["customTexts"] = E.db["unitframe"]["units"]["player"]["customTexts"] or {}
-		E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPlayerAbsorb"] = {
-		["enable"] = true
-		}
+		E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPlayerAbsorb"] = E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPlayerAbsorb"] or {}
+		E.db["unitframe"]["units"]["player"]["customTexts"]["EltreumPlayerAbsorb"]["enable"] = true
 		E.db["unitframe"]["units"]["party"]["customTexts"] = E.db["unitframe"]["units"]["party"]["customTexts"] or {}
-		E.db["unitframe"]["units"]["party"]["customTexts"]["EltreumPartyAbsorb"] = {
-		["enable"] = true
-		}
+		E.db["unitframe"]["units"]["party"]["customTexts"]["EltreumPartyAbsorb"] = E.db["unitframe"]["units"]["party"]["customTexts"]["EltreumPartyAbsorb"] or {}
+		E.db["unitframe"]["units"]["party"]["customTexts"]["EltreumPartyAbsorb"]["enable"] = true
 		E.db["unitframe"]["units"]["raid1"]["customTexts"] = E.db["unitframe"]["units"]["raid1"]["customTexts"] or {}
-		E.db["unitframe"]["units"]["raid1"]["customTexts"]["EltreumRaid1Absorb"] = {
-		["enable"] = true
-		}
+		E.db["unitframe"]["units"]["raid1"]["customTexts"]["EltreumRaid1Absorb"] = E.db["unitframe"]["units"]["raid1"]["customTexts"]["EltreumRaid1Absorb"] or {}
+		E.db["unitframe"]["units"]["raid1"]["customTexts"]["EltreumRaid1Absorb"]["enable"] = true
 		E.db["unitframe"]["units"]["raid2"]["customTexts"] = E.db["unitframe"]["units"]["raid2"]["customTexts"] or {}
-		E.db["unitframe"]["units"]["raid2"]["customTexts"]["EltreumRaid2Absorb"] = {
-		["enable"] = true
-		}
+		E.db["unitframe"]["units"]["raid2"]["customTexts"]["EltreumRaid2Absorb"] = E.db["unitframe"]["units"]["raid2"]["customTexts"]["EltreumRaid2Absorb"] or {}
+		E.db["unitframe"]["units"]["raid2"]["customTexts"]["EltreumRaid2Absorb"]["enable"] = true
 		E.db["unitframe"]["units"]["raid3"]["customTexts"] = E.db["unitframe"]["units"]["raid3"]["customTexts"] or {}
-		E.db["unitframe"]["units"]["raid3"]["customTexts"]["EltreumRaid3Absorb"] = {
-		["enable"] = true
-		}
+		E.db["unitframe"]["units"]["raid3"]["customTexts"]["EltreumRaid3Absorb"] = E.db["unitframe"]["units"]["raid3"]["customTexts"]["EltreumRaid3Absorb"] or {}
+		E.db["unitframe"]["units"]["raid3"]["customTexts"]["EltreumRaid3Absorb"]["enable"] = true
 		E.db["unitframe"]["units"]["target"]["customTexts"] = E.db["unitframe"]["units"]["target"]["customTexts"] or {}
-		E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetAbsorb"] = {
-		["enable"] = true
-		}
+		E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetAbsorb"] = E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetAbsorb"] or {}
+		E.db["unitframe"]["units"]["target"]["customTexts"]["EltreumTargetAbsorb"]["enable"] = true
 	end
 	local width = GetPhysicalScreenSize()
 

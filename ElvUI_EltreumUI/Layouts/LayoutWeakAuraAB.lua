@@ -4,16 +4,16 @@ local GetPhysicalScreenSize = _G.GetPhysicalScreenSize
 
 --sets action bars/powers to be similar to weakaura's layouts
 function ElvUI_EltreumUI:WeakAurasLikeActionBars(value)
+	if not (E.private.actionbar.enable and E.private.unitframe.enable) then return end
 	if not E.db.movers then E.db.movers = {} end
 
-	if (E.db.ElvUI_EltreumUI.otherstuff.ABlikeWA or value) and E.private.actionbar.enable and E.private.unitframe.enable then
+	if (E.db.ElvUI_EltreumUI.otherstuff.ABlikeWA or value) then
 		local width = GetPhysicalScreenSize()
 
 		--hide keypresses
 		E.db["ElvUI_EltreumUI"]["skins"]["hideABkeypress"] = true
 
 		--general actionbars settings
-		E.db["actionbar"]["chargeCooldown"] = true
 		--E.db["actionbar"]["colorSwipeNormal"]["a"] = 1
 		--[[E.db["actionbar"]["cooldown"]["mmssThreshold"] = 60
 		E.db["actionbar"]["cooldown"]["threshold"] = 5]]
@@ -62,10 +62,10 @@ function ElvUI_EltreumUI:WeakAurasLikeActionBars(value)
 		E.db["actionbar"]["bar5"]["mouseover"] = true
 
 		--adjust based on class having a classbar or not
-		_G.ElvUF_PlayerMover:ClearAllPoints()
-		_G.ElvUF_PlayerCastbarMover:ClearAllPoints()
-		_G.ElvUF_TargetCastbarMover:ClearAllPoints()
-		_G.ElvUF_TargetMover:ClearAllPoints()
+		if _G.ElvUF_PlayerMover then _G.ElvUF_PlayerMover:ClearAllPoints() end
+		if _G.ElvUF_PlayerCastbarMover then _G.ElvUF_PlayerCastbarMover:ClearAllPoints() end
+		if _G.ElvUF_TargetCastbarMover then _G.ElvUF_TargetCastbarMover:ClearAllPoints() end
+		if _G.ElvUF_TargetMover then _G.ElvUF_TargetMover:ClearAllPoints() end
 
 		E.db["movers"]["ClassBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,346"
 		E.db["movers"]["PlayerPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,0,338"
@@ -247,13 +247,13 @@ function ElvUI_EltreumUI:WeakAurasLikeActionBars(value)
 		E.db["actionbar"]["bar5"]["mouseover"] = false
 
 		--to fix the anchor
-		_G.ElvUF_PlayerMover:ClearAllPoints()
+		if _G.ElvUF_PlayerMover then _G.ElvUF_PlayerMover:ClearAllPoints() end
 		E.db["movers"]["ElvUF_PlayerMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,510,339"
-		_G.ElvUF_PlayerCastbarMover:ClearAllPoints()
+		if _G.ElvUF_PlayerCastbarMover then _G.ElvUF_PlayerCastbarMover:ClearAllPoints() end
 		E.db["movers"]["ElvUF_PlayerCastbarMover"] = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,510,309"
-		_G.ElvUF_TargetCastbarMover:ClearAllPoints()
+		if _G.ElvUF_TargetCastbarMover then _G.ElvUF_TargetCastbarMover:ClearAllPoints() end
 		E.db["movers"]["ElvUF_TargetCastbarMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-510,308"
-		_G.ElvUF_TargetMover:ClearAllPoints()
+		if _G.ElvUF_TargetMover then _G.ElvUF_TargetMover:ClearAllPoints() end
 		E.db["movers"]["ElvUF_TargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-510,339"
 		E.db["movers"]["ElvUF_TargetTargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-371,339"
 		--local point, relativeTo, relativePoint, xOfs, yOfs = strsplit("," ,E.db["movers"]["ElvAB_1"])

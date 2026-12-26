@@ -449,7 +449,7 @@ function ElvUI_EltreumUI:HandleLFG(edit)
 	if E.Retail then
 		ChatFrame_RemoveChannel(_G.ChatFrame1, "services") --get rid of the gold seller chat
 	else --for classic chat lfg
-		local lfg = lfgChannels[E.global.general.locale] or "LookingForGroup"
+		local lfg = lfgChannels[ElvUI_EltreumUI.activeLocale] or "LookingForGroup"
 		ChatFrame_RemoveChannel(_G.ChatFrame1, lfg)
 		FCF_OpenNewWindow()
 		ChatFrame_RemoveAllMessageGroups(_G.ChatFrame5)
@@ -481,7 +481,7 @@ local function ApplyRoleLayout(role)
 		profileName = shortName
 	end
 
-	if (E.Mists or E.Wrath or E.Modern or E.ClassicSOD) and E.data:IsDualSpecEnabled() then
+	if (E.Mists or E.Wrath or E.TBC or E.Modern or E.ClassicSOD or E.ClassicAnniv or E.ClassicAnnivHC) and E.data.IsDualSpecEnabled and E.data:IsDualSpecEnabled() then
 		E.data:SetDualSpecProfile(profileName, E.Libs.DualSpec.currentSpec)
 	else
 		E.data:SetProfile(profileName)
@@ -493,7 +493,7 @@ local function ApplyRoleLayout(role)
 	elseif role == "healer" then
 		ElvUI_EltreumUI:SetupLayoutHealer()
 	elseif role == "thin" then
-		ElvUI_EltreumUI:SetupLayoutThin()
+		ElvUI_EltreumUI:SetupLayoutThin(true)
 	end
 	ElvUI_EltreumUI:SetupNamePlates()
 	ElvUI_EltreumUI:ResolutionOutline()

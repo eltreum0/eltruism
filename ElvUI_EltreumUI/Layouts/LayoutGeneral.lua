@@ -32,7 +32,7 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 		ElvUI_EltreumUI:GetSLEProfile()
 	end
 
-	if IsAddOnLoaded("ElvUI_WindTools") then
+	if E.Modern and IsAddOnLoaded("ElvUI_WindTools") then
 		ElvUI_EltreumUI:GetWindToolsProfile()
 		E.db["movers"]["WTRaidMarkersBarAnchor"] = "TOPLEFT,ElvUIParent,TOPLEFT,398,1"
 	end
@@ -80,7 +80,6 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	E.db["unitframe"]["statusbar"] = "ElvUI Norm1"
 	E.db["unitframe"]["font"] = "Kimberley"
 	E.db["unitframe"]["fontOutline"] = "OUTLINE"
-	E.db["unitframe"]["smartRaidFilter"] = false
 	E.db["unitframe"]["targetSound"] = true
 	E.db["unitframe"]["debuffHighlighting"] = "FILL"
 
@@ -403,9 +402,6 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	E.db["unitframe"]["units"]["player"]["aurabar"]["tooltipAnchorX"] = 0
 	E.db["unitframe"]["units"]["player"]["aurabar"]["tooltipAnchorY"] = 0
 
-	--hide permanent auras
-	E.db["unitframe"]["units"]["player"]["aurabar"]["isAuraPermanentPlayer"] = true
-
 	E.db["unitframe"]["units"]["player"]["auras"]["tooltipAnchorType"] = "ANCHOR_CURSOR"
 	E.db["unitframe"]["units"]["player"]["auras"]["tooltipAnchorX"] = 0
 	E.db["unitframe"]["units"]["player"]["auras"]["tooltipAnchorY"] = 0
@@ -463,9 +459,6 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	E.db["unitframe"]["units"]["target"]["aurabar"]["tooltipAnchorType"] = "ANCHOR_CURSOR"
 	E.db["unitframe"]["units"]["target"]["aurabar"]["tooltipAnchorX"] = 0
 	E.db["unitframe"]["units"]["target"]["aurabar"]["tooltipAnchorY"] = 0
-
-	--hide permanent auras
-	E.db["unitframe"]["units"]["target"]["aurabar"]["isAuraPermanentPlayer"] = true
 
 	E.db["unitframe"]["units"]["target"]["auras"]["tooltipAnchorType"] = "ANCHOR_CURSOR"
 	E.db["unitframe"]["units"]["target"]["auras"]["tooltipAnchorX"] = 0
@@ -820,7 +813,6 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	E.db["general"]["valuecolor"]["b"] = valuecolors.b
 	E.db["general"]["valuecolor"]["g"] = valuecolors.g
 	E.db["general"]["valuecolor"]["r"] = valuecolors.r
-	E.db["general"]["taintLog"] = false
 
 	E.db["unitframe"]["units"]["player"]["forcehealthreaction"] = false
 
@@ -1218,35 +1210,28 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	E.db["datatexts"]["panels"]["RightChatDataPanel"]["backdrop"] = false
 	if E.Retail then
 		E.db["datatexts"]["panels"]["LeftChatDataPanel"][3] = "Missions"
-		E.db["datatexts"]["panels"]["LeftChatDataPanel"]["right"] = "System"
 		E.db["datatexts"]["panels"]["RightChatDataPanel"][2] = "Combat"
-		E.db["datatexts"]["panels"]["RightChatDataPanel"]["border"] = false
-		E.db["datatexts"]["panels"]["RightChatDataPanel"]["left"] = "Orderhall"
-		E.db["datatexts"]["panels"]["RightChatDataPanel"]["middle"] = "BfA Missions"
 		if IsAddOnLoaded("ElvUI_ShadowLight") then
 			E.db["datatexts"]["panels"]["MinimapPanel"][2] = "S&L Friends"
 		else
 			E.db["datatexts"]["panels"]["MinimapPanel"][2] = "Friends"
 		end
 	else
-		if not E.Classic then
+		if E.Mists then
+			E.db["datatexts"]["panels"]["LeftChatDataPanel"][1] = "Talent/Loot Specialization"
+		elseif E.TBC or E.Wrath or E.ClassicSOD or E.ClassicAnniv or E.ClassicAnnivHC then
 			E.db["datatexts"]["panels"]["LeftChatDataPanel"][1] = "DualSpecialization"
 		else
 			E.db["datatexts"]["panels"]["LeftChatDataPanel"][1] = "Eltruism"
 		end
-		E.db["datatexts"]["panels"]["LeftChatDataPanel"]["left"] = "Eltruism"
 		E.db["datatexts"]["panels"]["LeftChatDataPanel"][2] = "Durability"
-		E.db["datatexts"]["panels"]["LeftChatDataPanel"]["middle"] = "Durability"
 		if E.myclass == 'HUNTER' or E.myclass == 'WARLOCK' then
 			E.db["datatexts"]["panels"]["LeftChatDataPanel"][3] = "Ammo"
 		else
 			E.db["datatexts"]["panels"]["LeftChatDataPanel"][3] = "Friends"
 		end
-		E.db["datatexts"]["panels"]["LeftChatDataPanel"]["right"] = "Guild"
 		E.db["datatexts"]["panels"]["MinimapPanel"][2] = "Coords"
 		E.db["datatexts"]["panels"]["RightChatDataPanel"][2] = "Combat"
-		E.db["datatexts"]["panels"]["RightChatDataPanel"]["left"] = "System"
-		E.db["datatexts"]["panels"]["RightChatDataPanel"]["middle"] = "Combat Time"
 	end
 
 	-- Tooltip
@@ -1282,8 +1267,6 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 
 	-- ActionBars general
 	ElvUI_EltreumUI:ClearActionBarPaging(1)
-	E.db["actionbar"]["addNewSpells"] = true
-	E.db["actionbar"]["chargeCooldown"] = true
 	E.db["actionbar"]["desaturateOnCooldown"] = true
 	E.db["actionbar"]["equippedItem"] = false
 	E.db["actionbar"]["font"] = "Kimberley"
@@ -1294,7 +1277,6 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 	E.db["actionbar"]["noRangeColor"]["r"] = 1
 	E.db["actionbar"]["rightClickSelfCast"] = true
 	E.db["actionbar"]["transparent"] = true
-	E.db["actionbar"]["useDrawSwipeOnCharges"] = true
 
 	-- Bar 1
 	E.db["actionbar"]["bar1"]["backdrop"] = false

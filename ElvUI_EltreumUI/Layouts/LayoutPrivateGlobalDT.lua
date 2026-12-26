@@ -21,7 +21,7 @@ function ElvUI_EltreumUI:SetupPrivate()
 	E.private["skins"]["blizzard"]["objectiveTracker"] = true
 	E.private["skins"]["ace3Enable"] = true
 	E.private["skins"]["checkBoxSkin"] = true
-	E.private["general"]["totemBar"] = true
+	E.private["general"]["totemTracker"] = true
 	E.private["install_complete"] = tostring(E.version)
 	E.private["general"]["nameplateFont"] = "Kimberley"
 	E.private["general"]["nameplateFontSize"] = 10
@@ -36,9 +36,6 @@ end
 -- Global DB
 function ElvUI_EltreumUI:SetupGlobal()
 	-- ElvUI Global DB
-	if E.Modern then
-		E.global["general"]["commandBarSetting"] = "ENABLED_RESIZEPARENT"
-	end
 	E.global["general"]["smallerWorldMap"] = false
 	E.global["general"]["smallerWorldMapScale"] = 1
 	E.global["general"]["mapAlphaWhenMoving"] = 0.35
@@ -129,17 +126,15 @@ function ElvUI_EltreumUI:SetupDataText()
 	E.db["datatexts"]["panels"]["EltruismDataText"][7] = "System"
 	E.db["datatexts"]["panels"]["EltruismDataText"][8] = "Combat"
 	E.db["datatexts"]["panels"]["EltruismDataText"][9] = "Gold"
-	if E.Retail then
+	if E.Retail or E.Mists then
 		E.db["datatexts"]["panels"]["EltruismDataText"][1] = "Talent/Loot Specialization"
 	else
-		if E.Classic and (E.myclass == 'HUNTER' or E.myclass == 'WARLOCK') then
+		if (E.Classic or E.Forever) and (E.myclass == 'HUNTER' or E.myclass == 'WARLOCK') then
 			E.db["datatexts"]["panels"]["EltruismDataText"][1] = "Ammo"
+		elseif E.TBC or E.Wrath or E.ClassicSOD or E.ClassicAnniv or E.ClassicAnnivHC then
+			E.db["datatexts"]["panels"]["EltruismDataText"][1] = "DualSpecialization"
 		else
-			if E.Forever or (E.Classic and not E.ClassicSOD) then --todo replace with dual once the lib is updated for it
-				E.db["datatexts"]["panels"]["EltruismDataText"][1] = "Eltruism"
-			else
-				E.db["datatexts"]["panels"]["EltruismDataText"][1] = "DualSpecialization"
-			end
+			E.db["datatexts"]["panels"]["EltruismDataText"][1] = "Eltruism"
 		end
 	end
 	E.db["datatexts"]["panels"]["EltruismDataText"]["enable"] = true

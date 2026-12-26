@@ -50,9 +50,6 @@ function ElvUI_EltreumUI:SetupNamePlates()
 		E.db["nameplates"]["colors"]["power"]["MANA"]["r"] = 0.49019607843137
 		E.db["nameplates"]["colors"]["selection"][2]["g"] = 0.85098039215686
 		E.db["nameplates"]["colors"]["selection"][8]["b"] = 0.41960784313725
-		E.db["nameplates"]["colors"]["selection"][13]["b"] = 0.27843137254902
-		E.db["nameplates"]["colors"]["selection"][13]["g"] = 0.58039215686275
-		E.db["nameplates"]["colors"]["selection"][13]["r"] = 0.10196078431373
 		E.db["nameplates"]["colors"]["threat"]["badColor"]["b"] = 0.17647058823529
 		E.db["nameplates"]["colors"]["threat"]["badColor"]["g"] = 0.17647058823529
 		E.db["nameplates"]["colors"]["threat"]["goodColor"]["g"] = 1
@@ -630,10 +627,6 @@ function ElvUI_EltreumUI:SetupNamePlates()
 		E.db["nameplates"]["units"]["TARGET"]["glowStyle"] = "style4" --arrow
 		--E.db["nameplates"]["units"]["TARGET"]["glowStyle"] = "none" --no target glow
 
-		if E.Classic then
-			E.db["v11NamePlateReset"] = true
-			E.db["nameplates"]["motionType"] = "OVERLAP"
-		end
 		E.db["nameplates"]["visibility"]["enemy"]["totems"] = true
 		E.db["nameplates"]["visibility"]["enemy"]["minus"] = true
 		E.db["nameplates"]["visibility"]["friendly"]["npcs"] = true
