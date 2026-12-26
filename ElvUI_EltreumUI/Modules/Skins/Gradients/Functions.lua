@@ -2,7 +2,6 @@ local E = unpack(ElvUI)
 local _G = _G
 local tostring = _G.tostring
 local CreateFrame = _G.CreateFrame
-local GetClassColor = _G.C_ClassColor and _G.C_ClassColor.GetClassColor or _G.GetClassColor
 local CreateColor = _G.CreateColor
 local wipe = _G.wipe
 local pairs = _G.pairs
@@ -651,13 +650,7 @@ end
 
 --resolve gradient colors
 local function ResolveGradientColors(unitclass, invert, alpha, isBG, customalpha, isHealth, powerTable, cache, colorTable)
-	if not unitclass then
-		unitclass = "ELTRUISM"
-	elseif not E:NotSecretValue(unitclass) then
-		local classColor = GetClassColor(unitclass)
-		if classColor then
-			return classColor, classColor
-		end
+	if not unitclass or not E:NotSecretValue(unitclass) then
 		unitclass = "ELTRUISM"
 	end
 
@@ -702,11 +695,11 @@ function ElvUI_EltreumUI:GradientColorsCustom(unitclass, invert, alpha, isBG, cu
 end
 
 --sets name with gradient colors using elvui
-function ElvUI_EltreumUI:GradientName(name, unitclass, isTarget, isUnit, isCustom)
+function ElvUI_EltreumUI:GradientName(name, unitclass, isTarget, _, isCustom)
 	if not name then return end
-	if not ElvUI_EltreumUI:IsThisASafeSecret(name, true) and isUnit then
+	if not ElvUI_EltreumUI:IsThisASafeSecret(name, true) or (unitclass and not E:NotSecretValue(unitclass)) then
 		local cs = ElvUI_EltreumUI:GetClassColorsRGB(unitclass, 3)
-		return E:RGBToHex(cs.r, cs.g, cs.b) .. name
+		return ElvUI_EltreumUI:Hex(cs) .. name
 	end
 
 	local useCustom = cached_use_custom_names or isCustom
@@ -743,11 +736,11 @@ function ElvUI_EltreumUI:GradientName(name, unitclass, isTarget, isUnit, isCusto
 end
 
 --sets name with default gradient colors using elvui
-function ElvUI_EltreumUI:GradientNameDefaultColors(name, unitclass, isTarget, isUnit)
+function ElvUI_EltreumUI:GradientNameDefaultColors(name, unitclass, isTarget)
 	if not name then return end
-	if not ElvUI_EltreumUI:IsThisASafeSecret(name, true) and isUnit then
+	if not ElvUI_EltreumUI:IsThisASafeSecret(name, true) or (unitclass and not E:NotSecretValue(unitclass)) then
 		local cs = ElvUI_EltreumUI:GetClassColorsRGB(unitclass, 3)
-		return E:RGBToHex(cs.r, cs.g, cs.b) .. name
+		return ElvUI_EltreumUI:Hex(cs) .. name
 	end
 
 	local mode = isTarget and 2 or 1
@@ -793,45 +786,41 @@ end
 
 --get the custom colors
 function ElvUI_EltreumUI:GetGradientCustomColor(unitclass)
-	if E:NotSecretValue(unitclass) then
-		local entry = customTableGradients[unitclass] or customTableGradients["ELTRUISM"]
-		if entry then
-			return entry.min, entry.max
-		end
+	local key = (unitclass and E:NotSecretValue(unitclass)) and unitclass or "ELTRUISM"
+	local entry = customTableGradients[key] or customTableGradients["ELTRUISM"]
+	if entry then
+		return entry.min, entry.max
 	end
-	return ElvUI_EltreumUI:GetClassColorsRGB(unitclass, 4)
+	return fallbackWhite, fallbackWhite
 end
 
 --get the default colors
 function ElvUI_EltreumUI:GetGradientDefaultColor(unitclass)
-	if E:NotSecretValue(unitclass) then
-		local entry = defaultTableGradients[unitclass] or defaultTableGradients["ELTRUISM"]
-		if entry then
-			return entry.min, entry.max
-		end
+	local key = (unitclass and E:NotSecretValue(unitclass)) and unitclass or "ELTRUISM"
+	local entry = defaultTableGradients[key] or defaultTableGradients["ELTRUISM"]
+	if entry then
+		return entry.min, entry.max
 	end
-	return ElvUI_EltreumUI:GetClassColorsRGB(unitclass, 4)
+	return fallbackWhite, fallbackWhite
 end
 
 --different for details because bars smaller and different
 function ElvUI_EltreumUI:GradientColorsDetails(unitclass)
-	if E:NotSecretValue(unitclass) then
-		local entry = defaultDetailsGradients[unitclass] or defaultDetailsGradients["NPCNEUTRAL"]
-		if entry then
-			return entry.min, entry.max
-		end
+	local key = (unitclass and E:NotSecretValue(unitclass)) and unitclass or "NPCNEUTRAL"
+	local entry = defaultDetailsGradients[key] or defaultDetailsGradients["NPCNEUTRAL"]
+	if entry then
+		return entry.min, entry.max
 	end
-	return ElvUI_EltreumUI:GetClassColorsRGB(unitclass, 4)
+	return fallbackWhite, fallbackWhite
 end
 
 function ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass)
-	if E:NotSecretValue(unitclass) then
-		local entry = customDetailsGradients[unitclass] or customDetailsGradients["NPCNEUTRAL"]
-		if entry then
-			return entry.min, entry.max
-		end
+	local key = (unitclass and E:NotSecretValue(unitclass)) and unitclass or "NPCNEUTRAL"
+	local entry = customDetailsGradients[key] or customDetailsGradients["NPCNEUTRAL"]
+	if entry then
+		return entry.min, entry.max
 	end
-	return ElvUI_EltreumUI:GetClassColorsRGB(unitclass, 4)
+	return fallbackWhite, fallbackWhite
 end
 
 --set gradient using vertex color of regions of a frame

@@ -179,6 +179,10 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status, preIsRare
 		tex = frame.Health:GetStatusBarTexture()
 
 		local threatType
+		if not E:NotSecretValue(status) then
+			frame.EltruismInThreatUpdate = nil
+			return
+		end
 		if status == 3 then -- securely tanking
 			threatType = (indicator.useSolo or isTank) and "GOODTHREAT" or "BADTHREAT"
 		elseif status == 2 then -- insecurely tanking
@@ -200,8 +204,9 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status, preIsRare
 				frame.EltruismLastColorKey = nil
 				frame.EltruismForceGradient = nil
 
-				if frame.Health.EltruismNameplateBorder then
+				if frame.Health.EltruismNameplateBorder and EltruismDB.borders and EltruismDB.borders.classcolor then
 					frame.Health.EltruismNameplateBorder:SetBackdropBorderColor(maxC.r, maxC.g, maxC.b, 1)
+					frame.Health.EltruismNameplateBorder.EltruismBorderKey = threatType
 				end
 			end
 		end
@@ -310,8 +315,9 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 							frame.EltruismLastColorCustom = custom
 							frame.EltruismForceGradient = nil
 
-							if borderFrame then
+							if borderFrame and db.borders and db.borders.classcolor then
 								borderFrame:SetBackdropBorderColor(maxC.r, maxC.g, maxC.b, 1)
+								borderFrame.EltruismBorderKey = colorKey
 							end
 						end
 					end
@@ -392,28 +398,43 @@ function ElvUI_EltreumUI:NP_StylePlate(_, nameplate)
 end
 
 function ElvUI_EltreumUI:GradientNameplatesHooks()
-	local ufDB = E.db.ElvUI_EltreumUI.unitframes
+	local db = E.db.ElvUI_EltreumUI
+	local ufDB = db.unitframes
 	local gm = ufDB and ufDB.gradientmode
-	if gm and gm.npenable then
-		if not self:IsHooked(NP, "StylePlate") then
-			self:SecureHook(NP, "StylePlate", "NP_StylePlate")
-		end
+	local npOpts = db.nameplates and db.nameplates.nameplateOptions
+	local needPlateColorHooks = (gm and gm.npenable)
+		or (npOpts and (npOpts.raretexture or npOpts.enableHealthHeight))
+		or (db.borders and db.borders.borders)
+
+	if not self:IsHooked(NP, "StylePlate") then
+		self:SecureHook(NP, "StylePlate", "NP_StylePlate")
+	end
+
+	if needPlateColorHooks then
+		local hookedHealthColor = false
+		local hookedThreat = false
 		if not self:IsHooked(NP, "Update_Health") then
 			self:SecureHook(NP, "Update_Health", "NP_Update_Health")
 		end
 		if not self:IsHooked(NP, "Health_UpdateColor") then
 			self:SecureHook(NP, "Health_UpdateColor", "Health_UpdateColor")
+			hookedHealthColor = true
 		end
 		if not self:IsHooked(NP, "ThreatIndicator_PostUpdate") then
 			self:SecureHook(NP, "ThreatIndicator_PostUpdate", "NP_ThreatIndicator_PostUpdate")
+			hookedThreat = true
 		end
-		if not self:IsHooked(NP, "Update_Castbar") then
-			self:SecureHook(NP, "Update_Castbar", "NP_Update_Castbar")
+		if (hookedHealthColor or hookedThreat) and NP.Plates then
+			for nameplate in pairs(NP.Plates) do
+				if hookedHealthColor and nameplate.Health then
+					nameplate.Health.UpdateColor = NP.Health_UpdateColor
+				end
+				if hookedThreat and nameplate.ThreatIndicator then
+					nameplate.ThreatIndicator.PostUpdate = NP.ThreatIndicator_PostUpdate
+				end
+			end
 		end
 	else
-		if self:IsHooked(NP, "StylePlate") then
-			self:Unhook(NP, "StylePlate")
-		end
 		if self:IsHooked(NP, "Update_Health") then
 			self:Unhook(NP, "Update_Health")
 		end
@@ -423,6 +444,13 @@ function ElvUI_EltreumUI:GradientNameplatesHooks()
 		if self:IsHooked(NP, "ThreatIndicator_PostUpdate") then
 			self:Unhook(NP, "ThreatIndicator_PostUpdate")
 		end
+	end
+
+	if gm and gm.npenable then
+		if not self:IsHooked(NP, "Update_Castbar") then
+			self:SecureHook(NP, "Update_Castbar", "NP_Update_Castbar")
+		end
+	else
 		if self:IsHooked(NP, "Update_Castbar") then
 			self:Unhook(NP, "Update_Castbar")
 		end

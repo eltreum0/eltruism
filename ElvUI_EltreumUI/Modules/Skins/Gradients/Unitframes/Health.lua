@@ -923,11 +923,20 @@ if E.CoroutineCallback then
 			end
 		end
 	end
-	E:CoroutineCallback(UF.Update_GroupFrame, function(group)
-		local header = UF[group]
-		if not header then return end
-		UpdateGroupTransparencyChildren(header:GetChildren())
+	E:CoroutineCallback(UF.Update_GroupFrame, function(unit)
+		local frame = UF[unit]
+		if frame then
+			Update_UnitFrameTransparencyFix(frame)
+		end
 	end)
+	if UF.UpdateGroupHeader then
+		E:CoroutineCallback(UF.UpdateGroupHeader, function(group)
+			local header = (UF.headers and UF.headers[group]) or UF[group]
+			if header and header.GetChildren then
+				UpdateGroupTransparencyChildren(header:GetChildren())
+			end
+		end)
+	end
 end
 
 function ElvUI_EltreumUI:UF_UpdateTestUnitFrames()

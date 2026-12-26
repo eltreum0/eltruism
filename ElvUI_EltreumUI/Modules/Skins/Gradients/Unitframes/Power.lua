@@ -424,7 +424,7 @@ function ElvUI_EltreumUI:GradientPower(unit)
 			ElvUI_EltreumUI:ApplyUnitGradientPower("targettarget", "TargetTarget")
 			ElvUI_EltreumUI:ApplyUnitGradientPower("targettargettarget", "TargetTargetTarget")
 		end
-		if E.Retail or E.Mists or E.TBC or E.Wrath then
+		if not E.Classic then
 			ElvUI_EltreumUI:ApplyUnitGradientPower("boss1", "Boss1")
 			ElvUI_EltreumUI:ApplyUnitGradientPower("boss2", "Boss2")
 			ElvUI_EltreumUI:ApplyUnitGradientPower("boss3", "Boss3")
@@ -449,7 +449,7 @@ function ElvUI_EltreumUI:GradientPower(unit)
 		end
 
 		if forced then
-			if E.Retail or E.Mists or E.TBC or E.Wrath then
+			if not E.Classic then
 				ElvUI_EltreumUI:ApplyUnitGradientPower("player", "Boss1")
 				ElvUI_EltreumUI:ApplyUnitGradientPower("player", "Boss2")
 				ElvUI_EltreumUI:ApplyUnitGradientPower("player", "Boss3")
@@ -537,6 +537,8 @@ function ElvUI_EltreumUI:GradientPower(unit)
 			end
 			if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar and not _G["ElvUF_Player_AdditionalPowerBar"].isHooked then
 					hooksecurefunc(_G["ElvUF_Player_AdditionalPowerBar"], "SetStatusBarColor", function(_,r,g,b) --i knew the vertex thing from details could be useful
+						if not (E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar and E.db.ElvUI_EltreumUI.unitframes.UFmodifications) then return end
+						if not (r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b)) then return end
 						fallbackMin:SetRGBA(E:Clamp(r - 0.4, 0, 1), E:Clamp(g - 0.4, 0, 1), E:Clamp(b - 0.4, 0, 1), 1)
 						fallbackMax:SetRGBA(E:Clamp(r, 0, 1), E:Clamp(g, 0, 1), E:Clamp(b, 0, 1), 1)
 						_G["ElvUF_Player_AdditionalPowerBar"]:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientationpower, fallbackMin, fallbackMax)
@@ -572,6 +574,8 @@ function ElvUI_EltreumUI:GradientStagger()
 	if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar and E.db.ElvUI_EltreumUI.unitframes.UFmodifications then
 		if _G["ElvUF_Player_Stagger"] and not _G["ElvUF_Player_Stagger"].EltruismHook then
 			hooksecurefunc(_G["ElvUF_Player_Stagger"], "SetStatusBarColor", function(stagger,r,g,b)
+				if not (E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar and E.db.ElvUI_EltreumUI.unitframes.UFmodifications) then return end
+				if not (r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b)) then return end
 				fallbackMin:SetRGBA(E:Clamp(r - 0.5, 0, 1), E:Clamp(g - 0.5, 0, 1), E:Clamp(b - 0.5, 0, 1), 1)
 				fallbackMax:SetRGBA(E:Clamp(r + 0.2, 0, 1), E:Clamp(g + 0.2, 0, 1), E:Clamp(b + 0.2, 0, 1), 1)
 				stagger:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientationpower, fallbackMin, fallbackMax)
@@ -600,11 +604,15 @@ function ElvUI_EltreumUI:GradientEclipse()
 			end
 			if E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar and not _G["ElvUF_Player_EclipsePowerBar"].isHooked then
 				hooksecurefunc(_G["ElvUF_Player_EclipsePowerBar"].LunarBar, "SetStatusBarColor", function(_,r,g,b) --i knew the vertex thing from details could be useful
+					if not (E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar and E.db.ElvUI_EltreumUI.unitframes.UFmodifications) then return end
+					if not (r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b)) then return end
 					fallbackMin:SetRGBA(E:Clamp(r - 0.4, 0, 1), E:Clamp(g - 0.4, 0, 1), E:Clamp(b - 0.4, 0, 1), 1)
 					fallbackMax:SetRGBA(E:Clamp(r, 0, 1), E:Clamp(g, 0, 1), E:Clamp(b, 0, 1), 1)
 					_G["ElvUF_Player_EclipsePowerBar"].LunarBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientationpower, fallbackMin, fallbackMax)
 				end)
 				hooksecurefunc(_G["ElvUF_Player_EclipsePowerBar"].SolarBar, "SetStatusBarColor", function(_,r,g,b) --i knew the vertex thing from details could be useful
+					if not (E.db.ElvUI_EltreumUI.unitframes.gradientmode.enableclassbar and E.db.ElvUI_EltreumUI.unitframes.UFmodifications) then return end
+					if not (r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b)) then return end
 					fallbackMin:SetRGBA(E:Clamp(r, 0, 1), E:Clamp(g, 0, 1), E:Clamp(b, 0, 1), 1)
 					fallbackMax:SetRGBA(E:Clamp(r - 0.4, 0, 1), E:Clamp(g - 0.4, 0, 1), E:Clamp(b - 0.4, 0, 1), 1)
 					_G["ElvUF_Player_EclipsePowerBar"].SolarBar:GetStatusBarTexture():SetGradient(E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientationpower, fallbackMin, fallbackMax)

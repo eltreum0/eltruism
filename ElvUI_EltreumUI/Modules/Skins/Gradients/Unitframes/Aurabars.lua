@@ -44,6 +44,8 @@ function ElvUI_EltreumUI:AuraBarGradient(_, unit, bar) --could use isStealable t
 
 	if gm.enableaurabars and not bar.EltruismHook then
 		hooksecurefunc(bar, "SetStatusBarColor", function(_, r, g, b)
+			local curUF = E.db.ElvUI_EltreumUI.unitframes
+			if not (curUF.UFmodifications and curUF.gradientmode.enableaurabars) then return end
 			local barUnit = bar.__unit or bar.unit or unit
 			if barUnit and (barUnit == "player" or barUnit == "target") then
 				local isTarget = barUnit == "target"
@@ -57,7 +59,7 @@ function ElvUI_EltreumUI:AuraBarGradient(_, unit, bar) --could use isStealable t
 				end
 				local tex = bar:GetStatusBarTexture()
 				if tex then
-					tex:SetGradient(gm.orientation or "HORIZONTAL", aurabarMin, aurabarMax)
+					tex:SetGradient(curUF.gradientmode.orientation or "HORIZONTAL", aurabarMin, aurabarMax)
 				end
 			end
 		end)
@@ -212,13 +214,13 @@ function ElvUI_EltreumUI:GetAuraBarColorRetail(unit, auraData, filter)
 		elseif unit == "target" or unit == "focus" then
 			if UnitIsPlayer(unit) then
 				local _, unitClass = UnitClass(unit)
-				local classColor = unitClass and E:ClassColor(unitClass, true)
+				local classColor = unitClass and E:NotSecretValue(unitClass) and E:ClassColor(unitClass, true)
 				if classColor then
 					return classColor.r, classColor.g, classColor.b
 				end
 			else
 				local reaction = UnitReaction(unit, "player")
-				local rc = reaction and ElvUI[1].oUF and ElvUI[1].oUF.colors and ElvUI[1].oUF.colors.reaction and ElvUI[1].oUF.colors.reaction[reaction]
+				local rc = reaction and E:NotSecretValue(reaction) and ElvUI[1].oUF and ElvUI[1].oUF.colors and ElvUI[1].oUF.colors.reaction and ElvUI[1].oUF.colors.reaction[reaction]
 				if rc then
 					return rc[1], rc[2], rc[3]
 				end
@@ -564,6 +566,8 @@ end
 
 function ElvUI_EltreumUI:UpdateRetailAuraBarColors()
 	if not E.Modern or not E.data then return end
+	local ufDB = E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.unitframes
+	if not (ufDB and ufDB.UFmodifications and ufDB.gradientmode and ufDB.gradientmode.enableaurabars) then return end
 	local colors = E.db.unitframe.colors
 	local classColor = E.myClassColor
 	colors.auraBarBuff.r = classColor.r

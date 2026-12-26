@@ -166,8 +166,8 @@ function ElvUI_EltreumUI:CastBarTextureGradient(castbar, unit)
 end
 
 function ElvUI_EltreumUI:UF_Construct_Castbar(_, frame)
-	if ElvUI_EltreumUI.CastBarTextureGradient then
-		ElvUI_EltreumUI:CastBarTextureGradient(frame and frame.Castbar, frame and frame.unit)
+	if frame and frame.Castbar and ElvUI_EltreumUI.CastBarTextureGradient then
+		ElvUI_EltreumUI:CastBarTextureGradient(frame.Castbar, frame.unit)
 	end
 	if ElvUI_EltreumUI.CastbarEffects then
 		ElvUI_EltreumUI:CastbarEffects()
@@ -231,11 +231,20 @@ function ElvUI_EltreumUI:UF_Configure_Castbar(arg1, arg2)
 	local targetFrame = (arg1 and arg1.Castbar and arg1) or (arg2 and arg2.Castbar and arg2)
 	if not targetFrame or not targetFrame.Castbar then return end
 	local castbar = targetFrame.Castbar
+	if ElvUI_EltreumUI.CastBarTextureGradient then
+		ElvUI_EltreumUI:CastBarTextureGradient(castbar, targetFrame.unit)
+	end
 	if not (E.Modern and castbar.Shield) then return end
-	local gm = E.db.ElvUI_EltreumUI.unitframes.gradientmode
-	if not (gm and gm.enable and gm.enablecastbarnoninterruptible) then return end
+	local ufDB = E.db.ElvUI_EltreumUI.unitframes
+	local gm = ufDB and ufDB.gradientmode
+	if not (ufDB and ufDB.UFmodifications and gm and gm.enable and gm.enablecastbarnoninterruptible) then
+		if castbar.ShieldGradientOverlay then
+			castbar.ShieldGradientOverlay:Hide()
+		end
+		return
+	end
 
-	local ufCustom = E.db.ElvUI_EltreumUI.unitframes.ufcustomtexture
+	local ufCustom = ufDB.ufcustomtexture
 	local texKey
 	if ufCustom and ufCustom.enable then
 		texKey = ufCustom.castbartexture
@@ -268,6 +277,7 @@ function ElvUI_EltreumUI:UF_Configure_Castbar(arg1, arg2)
 	if not castbar.ShieldGradientOverlay then
 		castbar.ShieldGradientOverlay = castbar:CreateTexture(nil, 'OVERLAY', nil, 3)
 	end
+	castbar.ShieldGradientOverlay:Show()
 	castbar.ShieldGradientOverlay:ClearAllPoints()
 	castbar.ShieldGradientOverlay:SetAllPoints(castbar.Shield)
 
