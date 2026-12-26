@@ -262,11 +262,9 @@ local function UpdateExtraTexture(portraitFrame, classification)
 end
 
 local function GetNPCID(unit)
-	if not ElvUI_EltreumUI:IsThisASafeSecret() then
-		return
-	else
-		local guid = UnitGUID(unit)
-		return guid and select(6, strsplit("-", guid))
+	local guid = UnitGUID(unit)
+	if guid and E:NotSecretValue(guid) then
+		return select(6, strsplit("-", guid))
 	end
 end
 
@@ -632,10 +630,17 @@ local function UpdateAllPortraits(force)
 end
 
 local function CastIcon(self)
-	-- local texture = select(3, UnitCastingInfo(self.__unit))
-
-	-- if not texture then texture = select(3, UnitChannelInfo(self.__unit)) end
-	return select(3, UnitCastingInfo(self.__unit)) or select(3, UnitChannelInfo(self.__unit))
+	local texture = select(3, UnitCastingInfo(self.__unit))
+	if not E:NotSecretValue(texture) then
+		return nil
+	end
+	if not texture then
+		texture = select(3, UnitChannelInfo(self.__unit))
+		if not E:NotSecretValue(texture) then
+			return nil
+		end
+	end
+	return texture
 end
 
 local function AddCastIcon(self)

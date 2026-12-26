@@ -2,6 +2,7 @@ local E = unpack(ElvUI)
 local _G = _G
 local UnitClass = _G.UnitClass
 local UnitGroupRolesAssigned = _G.UnitGroupRolesAssigned
+local UnitInVehicle = _G.UnitInVehicle
 local strfind = _G.string.find
 
 function ElvUI_EltreumUI:BlizzardTexturesGradientFrame(frame, onlyHealthColor, onlyRoleIcon)
@@ -23,9 +24,12 @@ function ElvUI_EltreumUI:BlizzardTexturesGradientFrame(frame, onlyHealthColor, o
 	if onlyRoleIcon then
 		if frame.roleIcon then
 			local role = UnitGroupRolesAssigned(frame.displayedUnit)
-			if role and E:NotSecretValue(role) then
-				frame.roleIcon:SetTexCoord(0, 1, 0, 1)
-				frame.roleIcon:SetTexture(ElvUI_EltreumUI:GetRoleIcon(role))
+			if role and E:NotSecretValue(role) and role ~= "NONE" and not (UnitInVehicle and UnitInVehicle(frame.displayedUnit)) then
+				local tex = ElvUI_EltreumUI:GetRoleIcon(role)
+				if tex then
+					frame.roleIcon:SetTexCoord(0, 1, 0, 1)
+					frame.roleIcon:SetTexture(tex)
+				end
 			end
 		end
 		return
@@ -86,9 +90,12 @@ function ElvUI_EltreumUI:BlizzardTexturesGradientFrame(frame, onlyHealthColor, o
 		--role icons
 		if frame.roleIcon then
 			local role = UnitGroupRolesAssigned(frame.displayedUnit)
-			if role and E:NotSecretValue(role) then
-				frame.roleIcon:SetTexCoord(0, 1, 0, 1)
-				frame.roleIcon:SetTexture(ElvUI_EltreumUI:GetRoleIcon(role))
+			if role and E:NotSecretValue(role) and role ~= "NONE" and not (UnitInVehicle and UnitInVehicle(frame.displayedUnit)) then
+				local tex = ElvUI_EltreumUI:GetRoleIcon(role)
+				if tex then
+					frame.roleIcon:SetTexCoord(0, 1, 0, 1)
+					frame.roleIcon:SetTexture(tex)
+				end
 			end
 		end
 

@@ -425,8 +425,10 @@ function ElvUI_EltreumUI:FocusUFEffects()
 
 		if modelsDB.powerbar then
 			local focuspowerbar = _G["ElvUF_Focus_PowerBar"]
-			powerbareffectfocus = powerbareffectfocus or CreateFrame("PlayerModel", "EltruismFocusPowerBarEffect")
-			ApplyPowerBarEffectSettings(powerbareffectfocus, focuspowerbar, modelsDB, E.Modern and 0.4 or 0.8, focusAlpha, 0.585)
+			if focuspowerbar then
+				powerbareffectfocus = powerbareffectfocus or CreateFrame("PlayerModel", "EltruismFocusPowerBarEffect")
+				ApplyPowerBarEffectSettings(powerbareffectfocus, focuspowerbar, modelsDB, E.Modern and 0.4 or 0.8, focusAlpha, 0.585)
+			end
 		end
 	end
 end
@@ -482,8 +484,10 @@ function ElvUI_EltreumUI:PetUFEffects()
 		end
 		if modelsDB.powerbar then
 			local petpowerbar = _G["ElvUF_Pet_PowerBar"]
-			powerbareffectpet = powerbareffectpet or CreateFrame("PlayerModel", "EltruismPetPowerBarEffect")
-			ApplyPowerBarEffectSettings(powerbareffectpet, petpowerbar, modelsDB, E.Modern and 0.8 or 0.6, petAlpha, 0.585)
+			if petpowerbar then
+				powerbareffectpet = powerbareffectpet or CreateFrame("PlayerModel", "EltruismPetPowerBarEffect")
+				ApplyPowerBarEffectSettings(powerbareffectpet, petpowerbar, modelsDB, E.Modern and 0.8 or 0.6, petAlpha, 0.585)
+			end
 		end
 	end
 end

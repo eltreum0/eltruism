@@ -1,6 +1,5 @@
 local E = unpack(ElvUI)
 local _G = _G
-local select = _G.select
 local valuecolors = E.myClassColor
 
 local function IsThinMode()
@@ -229,10 +228,14 @@ function ElvUI_EltreumUI:DarkMode()
 		--E:UpdateUnitFrames()
 
 		--show the chat buttons because they are attached to the chat datatext not panel
-		_G.LeftChatToggleButton:SetAlpha(1)
-		_G.LeftChatToggleButton:Show()
-		_G.RightChatToggleButton:SetAlpha(1)
-		_G.RightChatToggleButton:Show()
+		if _G.LeftChatToggleButton then
+			_G.LeftChatToggleButton:SetAlpha(1)
+			_G.LeftChatToggleButton:Show()
+		end
+		if _G.RightChatToggleButton then
+			_G.RightChatToggleButton:SetAlpha(1)
+			_G.RightChatToggleButton:Show()
+		end
 
 		ElvUI_EltreumUI:Print("Unitframes set to Dark Mode".." |TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\DarkMode.tga:14:128:0:0:256:32:0:256:0:32:"..(valuecolors.r* 255)..":"..(valuecolors.g* 255)..":"..(valuecolors.b* 255).."|t")
 	end
@@ -393,10 +396,14 @@ function ElvUI_EltreumUI:LightMode()
 		--E:UpdateUnitFrames()
 
 		--show the chat buttons because they are attached to the chat datatext not panel
-		_G.LeftChatToggleButton:SetAlpha(1)
-		_G.LeftChatToggleButton:Show()
-		_G.RightChatToggleButton:SetAlpha(1)
-		_G.RightChatToggleButton:Show()
+		if _G.LeftChatToggleButton then
+			_G.LeftChatToggleButton:SetAlpha(1)
+			_G.LeftChatToggleButton:Show()
+		end
+		if _G.RightChatToggleButton then
+			_G.RightChatToggleButton:SetAlpha(1)
+			_G.RightChatToggleButton:Show()
+		end
 
 		ElvUI_EltreumUI:Print("Unitframes set to Light Mode".." |TInterface\\Addons\\ElvUI_EltreumUI\\Media\\Textures\\LightMode.tga:14:128:0:0:256:32:0:256:0:32:"..(valuecolors.r* 255)..":"..(valuecolors.g* 255)..":"..(valuecolors.b* 255).."|t")
 	end
@@ -625,7 +632,7 @@ function ElvUI_EltreumUI:GradientMode()
 			E.db["unitframe"]["colors"]["healPrediction"]["others"]["a"] = 0.5
 			E.db["unitframe"]["colors"]["colorhealthbyvalue"] = false
 			E.db["unitframe"]["colors"]["classbackdrop"] = false
-			E.db["unitframe"]["colors"]["healthclass"] = false
+			E.db["unitframe"]["colors"]["healthclass"] = not E.db.ElvUI_EltreumUI.unitframes.gradientmode.enable
 			E.db["unitframe"]["colors"]["customhealthbackdrop"] = true
 			E.db["unitframe"]["colors"]["health_backdrop"]["b"] = 0
 			E.db["unitframe"]["colors"]["health_backdrop"]["g"] = 0
@@ -737,34 +744,27 @@ function ElvUI_EltreumUI:GradientMode()
 
 		--show the chat buttons because they are attached to the chat datatext not panel
 		if E.db["datatexts"]["panels"]["EltruismDataText"] and E.db["datatexts"]["panels"]["EltruismDataText"]["enable"] then
-			_G.LeftChatToggleButton:SetAlpha(1)
-			_G.LeftChatToggleButton:Show()
-			_G.RightChatToggleButton:SetAlpha(1)
-			_G.RightChatToggleButton:Show()
+			if _G.LeftChatToggleButton then
+				_G.LeftChatToggleButton:SetAlpha(1)
+				_G.LeftChatToggleButton:Show()
+			end
+			if _G.RightChatToggleButton then
+				_G.RightChatToggleButton:SetAlpha(1)
+				_G.RightChatToggleButton:Show()
+			end
 		end
-	end
-end
-
-local function SetTotemGroupBackground(...)
-	for j = 1, select("#", ...) do
-		local unitbutton = select(j, ...)
-		if unitbutton.bg then
-			unitbutton.bg:SetVertexColor(0, 0, 0)
-		end
-	end
-end
-
-local function IterateTotemGroups(...)
-	for i = 1, select("#", ...) do
-		local group = select(i, ...)
-		SetTotemGroupBackground(group:GetChildren())
 	end
 end
 
 function ElvUI_EltreumUI:TotemBackground()
 	local header = _G["ElvUF_Player"]
-	if not header then return end
-	IterateTotemGroups(header:GetChildren())
+	if not header or not header.Totems then return end
+	for i = 1, 4 do
+		local totem = header.Totems[i]
+		if totem and totem.bg then
+			totem.bg:SetVertexColor(0, 0, 0)
+		end
+	end
 end
 
 function ElvUI_EltreumUI:ShamanTextureMode()

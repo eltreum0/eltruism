@@ -52,13 +52,12 @@ if not E.Modern then
 	end
 	ElvUI_EltreumUI:SecureHook(UF, "PostUpdate_AuraHighlight", "UFGlow") --hook aura highlight updates to apply or remove custom dispel glow
 else
-	--return early
-	if not (E.private.unitframe.enable and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.glow and E.db.ElvUI_EltreumUI.glow.enableUFs) then return end
-
 	--in modern aura payloads are secret in combat, so use elvui's custom aura container with blizzard's marching ants instead
 	--https://www.townlong-yak.com/framexml/ptr/Blizzard_SharedXML/MarchingAnts.lua
 	local dispelContainers = {}
 	local combatQueue = {}
+	local dispelGlowHooksInstalled = false
+	local dispelGlowEvents
 	local dispelTextureOptions = {
 		style = (Enum and Enum.CustomAuraButtonDispelTypeTextureStyle and Enum.CustomAuraButtonDispelTypeTextureStyle.PreserveAsset) or 1,
 		showWhenHarmful = true,
@@ -536,6 +535,72 @@ else
 		end
 	end
 
+	local function EnsureDispelGlowHooks()
+		if dispelGlowHooksInstalled then return end
+		dispelGlowHooksInstalled = true
+
+		--hooks into elvui unitframe and aura container lifecycle
+		ElvUI_EltreumUI:SecureHook(UF, "ConfigureFrame", "UFGlow_Configure") --hook unitframe configuration to setup or update the dispel glow container and border
+		ElvUI_EltreumUI:SecureHook(UF, "Auras_ToggleContainer", "UFGlow_Toggle")--hook aura container toggling to sync the dispel glow active state
+		ElvUI_EltreumUI:SecureHook(UF, "Configure_UnitAuras", "UFGlow_UpdateUnit")--hook unit aura configuration to refresh the dispel glow for the frame unit
+		ElvUI_EltreumUI:SecureHook(E, "Auras_DispelUpdated", "UFGlow_DispelUpdated")--hook dispel list updates to refresh candidate filters when dispellable types change
+
+		--event frame to handle combat lockdown queue and target/focus unit changes in forever
+		dispelGlowEvents = CreateFrame("FRAME")
+		dispelGlowEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
+		dispelGlowEvents:RegisterEvent("PLAYER_REGEN_ENABLED")
+		if E.Forever then
+			dispelGlowEvents:RegisterEvent("PLAYER_TARGET_CHANGED")
+			dispelGlowEvents:RegisterUnitEvent("UNIT_TARGET", "target", "focus")
+			dispelGlowEvents:RegisterEvent("PLAYER_FOCUS_CHANGED")
+		end
+		dispelGlowEvents:SetScript("OnEvent", function(_, event, arg1)
+			if event == "PLAYER_REGEN_ENABLED" then
+				--process any frames that were queued during combat
+				if next(combatQueue) then
+					for frame, container in next, combatQueue do
+						combatQueue[frame] = nil
+						UpdateDispelGlowSlot(container, frame)
+						RefreshFrameGlow(frame)
+					end
+				end
+			elseif event == "PLAYER_ENTERING_WORLD" then
+				ElvUI_EltreumUI:UFGlowModern()
+			--forever only events
+			elseif event == "PLAYER_TARGET_CHANGED" then --refresh target and target of target frames when player target changes
+				if _G.ElvUF_Target then
+					RefreshFrameGlow(_G.ElvUF_Target, "target")
+				end
+				if _G.ElvUF_TargetTarget then
+					RefreshFrameGlow(_G.ElvUF_TargetTarget, "targettarget")
+				end
+				if _G.ElvUF_TargetTargetTarget then
+					RefreshFrameGlow(_G.ElvUF_TargetTargetTarget, "targettargettarget")
+				end
+			elseif event == "UNIT_TARGET" then --refresh target of target or focus target frames when their unit target changes
+				if arg1 == "target" then
+					if _G.ElvUF_TargetTarget then
+						RefreshFrameGlow(_G.ElvUF_TargetTarget, "targettarget")
+					end
+					if _G.ElvUF_TargetTargetTarget then
+						RefreshFrameGlow(_G.ElvUF_TargetTargetTarget, "targettargettarget")
+					end
+				elseif arg1 == "focus" then
+					if _G.ElvUF_FocusTarget then
+						RefreshFrameGlow(_G.ElvUF_FocusTarget, "focustarget")
+					end
+				end
+			elseif event == "PLAYER_FOCUS_CHANGED" then --refresh focus and focus target frames when player focus changes
+				if _G.ElvUF_Focus then
+					RefreshFrameGlow(_G.ElvUF_Focus, "focus")
+				end
+				if _G.ElvUF_FocusTarget then
+					RefreshFrameGlow(_G.ElvUF_FocusTarget, "focustarget")
+				end
+			end
+		end)
+	end
+
 	--initialize or hide modern dispel glow across all individual and group unitframes
 	function ElvUI_EltreumUI:UFGlowModern()
 		if not (E.private.unitframe.enable and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.glow and E.db.ElvUI_EltreumUI.glow.enableUFs) then
@@ -546,6 +611,8 @@ else
 			end
 			return
 		end
+
+		EnsureDispelGlowHooks()
 
 		--configure individual unitframes registered in elvui
 		if UF.units then
@@ -566,69 +633,8 @@ else
 		end
 	end
 
-	--hooks into elvui unitframe and aura container lifecycle
-	ElvUI_EltreumUI:SecureHook(UF, "ConfigureFrame", "UFGlow_Configure") --hook unitframe configuration to setup or update the dispel glow container and border
-	ElvUI_EltreumUI:SecureHook(UF, "Auras_ToggleContainer", "UFGlow_Toggle")--hook aura container toggling to sync the dispel glow active state
-	ElvUI_EltreumUI:SecureHook(UF, "Configure_UnitAuras", "UFGlow_UpdateUnit")--hook unit aura configuration to refresh the dispel glow for the frame unit
-	ElvUI_EltreumUI:SecureHook(E, "Auras_DispelUpdated", "UFGlow_DispelUpdated")--hook dispel list updates to refresh candidate filters when dispellable types change
-
-	--event frame to handle combat lockdown queue and target/focus unit changes in forever
-	local dispelGlowEvents = CreateFrame("FRAME")
-	dispelGlowEvents:RegisterEvent("PLAYER_ENTERING_WORLD")
-	dispelGlowEvents:RegisterEvent("PLAYER_REGEN_ENABLED")
-	if E.Forever then
-		dispelGlowEvents:RegisterEvent("PLAYER_TARGET_CHANGED")
-		dispelGlowEvents:RegisterUnitEvent("UNIT_TARGET", "target", "focus")
-		dispelGlowEvents:RegisterEvent("PLAYER_FOCUS_CHANGED")
-	end
-	dispelGlowEvents:SetScript("OnEvent", function(_, event, arg1)
-		if event == "PLAYER_REGEN_ENABLED" then
-			--process any frames that were queued during combat
-			if next(combatQueue) then
-				for frame, container in next, combatQueue do
-					combatQueue[frame] = nil
-					UpdateDispelGlowSlot(container, frame)
-					RefreshFrameGlow(frame)
-				end
-			end
-		elseif event == "PLAYER_ENTERING_WORLD" then
-			ElvUI_EltreumUI:UFGlowModern()
-		--forever only events
-		elseif event == "PLAYER_TARGET_CHANGED" then --refresh target and target of target frames when player target changes
-			if _G.ElvUF_Target then
-				RefreshFrameGlow(_G.ElvUF_Target, "target")
-			end
-			if _G.ElvUF_TargetTarget then
-				RefreshFrameGlow(_G.ElvUF_TargetTarget, "targettarget")
-			end
-			if _G.ElvUF_TargetTargetTarget then
-				RefreshFrameGlow(_G.ElvUF_TargetTargetTarget, "targettargettarget")
-			end
-		elseif event == "UNIT_TARGET" then --refresh target of target or focus target frames when their unit target changes
-			if arg1 == "target" then
-				if _G.ElvUF_TargetTarget then
-					RefreshFrameGlow(_G.ElvUF_TargetTarget, "targettarget")
-				end
-				if _G.ElvUF_TargetTargetTarget then
-					RefreshFrameGlow(_G.ElvUF_TargetTargetTarget, "targettargettarget")
-				end
-			elseif arg1 == "focus" then
-				if _G.ElvUF_FocusTarget then
-					RefreshFrameGlow(_G.ElvUF_FocusTarget, "focustarget")
-				end
-			end
-		elseif event == "PLAYER_FOCUS_CHANGED" then --refresh focus and focus target frames when player focus changes
-			if _G.ElvUF_Focus then
-				RefreshFrameGlow(_G.ElvUF_Focus, "focus")
-			end
-			if _G.ElvUF_FocusTarget then
-				RefreshFrameGlow(_G.ElvUF_FocusTarget, "focustarget")
-			end
-		end
-	end)
-
-	--initialize immediately if elvui unitframes are already loaded
-	if UF.Initialized then
+	--initialize immediately if elvui unitframes are already loaded and dispel glow is enabled
+	if UF.Initialized and E.private.unitframe.enable and E.db.ElvUI_EltreumUI and E.db.ElvUI_EltreumUI.glow and E.db.ElvUI_EltreumUI.glow.enableUFs then
 		ElvUI_EltreumUI:UFGlowModern()
 	end
 end

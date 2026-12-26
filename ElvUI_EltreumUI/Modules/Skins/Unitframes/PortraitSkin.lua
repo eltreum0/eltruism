@@ -540,7 +540,7 @@ function ElvUI_EltreumUI:BlizzPortraitsGroup(frameOrUF, maybeFrame)
 		elseif frameName:find("FocusTarget", 1, true) then
 			portraitInvert, portraitDB = false, "focustarget"
 		elseif frameName:find("Focus", 1, true) then
-			portraitInvert, portraitDB = false, tostring(frame.__unit)
+			portraitInvert, portraitDB = false, "focus"
 		elseif frameName:find("TargetTarget", 1, true) then
 			portraitInvert, portraitDB = true, "targettarget"
 		elseif frameName:find("Boss", 1, true) then

@@ -828,6 +828,7 @@ end
 local function PEWDelayCheck()
 	if not _G["ElvUF_Player"].EltruismAlphaCheck and E.db.unitframe.units.player.fader.smooth == 0 then --another hook to fix when not using elvui fader smoothing
 		hooksecurefunc(_G["ElvUF_Player"], "SetAlpha", function(_,alpha)
+			if not ElvUI_EltreumUI:IsThisASafeSecret(alpha, true) then return end
 			if alpha == 0 then
 				if _G["EltruismPlayerEffect"] then
 					_G["EltruismPlayerEffect"]:SetAlpha(0)
@@ -854,7 +855,8 @@ local function PEWDelayCheck()
 		end)
 		if _G["ElvUF_Pet"] then
 			hooksecurefunc(_G["ElvUF_Pet"], "SetAlpha", function(_,alpha)
-			if alpha == 0 then
+				if not ElvUI_EltreumUI:IsThisASafeSecret(alpha, true) then return end
+				if alpha == 0 then
 				if _G["EltruismPetPowerBarEffect"] then
 					_G["EltruismPetPowerBarEffect"]:SetAlpha(0)
 				end
@@ -1002,10 +1004,18 @@ local function InstallPortraitFadeHooks()
 				end
 			elseif endAlpha == 1 then
 				if _G["EltruismPlayerEffect"] then
-					_G["EltruismPlayerEffect"]:SetAlpha(E.db.ElvUI_EltreumUI.unitframes.models.ufalpha or 0.5)
+					if E.db.ElvUI_EltreumUI.unitframes.lightmode then
+						_G["EltruismPlayerEffect"]:SetAlpha(E.db.ElvUI_EltreumUI.unitframes.models.ufalpha)
+					else
+						_G["EltruismPlayerEffect"]:SetAlpha(E.db.ElvUI_EltreumUI.unitframes.models.ufalphadark)
+					end
 				end
 				if _G["EltruismPlayerPowerBarEffect"] then
-					_G["EltruismPlayerPowerBarEffect"]:SetAlpha(0.4)
+					if E.Modern then
+						_G["EltruismPlayerPowerBarEffect"]:SetAlpha(0.4)
+					else
+						_G["EltruismPlayerPowerBarEffect"]:SetAlpha(0.8)
+					end
 				end
 			end
 		elseif frame == _G["ElvUF_Pet"] then
@@ -1018,10 +1028,18 @@ local function InstallPortraitFadeHooks()
 				end
 			elseif endAlpha == 1 then
 				if _G["EltruismPetEffect"] then
-					_G["EltruismPetEffect"]:SetAlpha(E.db.ElvUI_EltreumUI.unitframes.models.ufalpha or 0.5)
+					if E.db.ElvUI_EltreumUI.unitframes.lightmode then
+						_G["EltruismPetEffect"]:SetAlpha(E.db.ElvUI_EltreumUI.unitframes.models.ufalpha)
+					else
+						_G["EltruismPetEffect"]:SetAlpha(E.db.ElvUI_EltreumUI.unitframes.models.ufalphadark)
+					end
 				end
 				if _G["EltruismPetPowerBarEffect"] then
-					_G["EltruismPetPowerBarEffect"]:SetAlpha(0.8)
+					if E.Modern then
+						_G["EltruismPetPowerBarEffect"]:SetAlpha(0.8)
+					else
+						_G["EltruismPetPowerBarEffect"]:SetAlpha(0.6)
+					end
 				end
 			end
 		end
