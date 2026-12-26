@@ -136,13 +136,16 @@ function ElvUI_EltreumUI:BlizzCombatText()
 	if not InCombatLockdown() then
 		if E.db.ElvUI_EltreumUI.otherstuff.blizzcombattext and not E.db.ElvUI_EltreumUI.otherstuff.blizzcombatmana then
 			SetCVarIfChanged("enableFloatingCombatText", 0)
-			SetCVarIfChanged("floatingCombatTextCombatHealing", 0)
-			SetCVarIfChanged("floatingCombatTextCombatHealingAbsorbSelf", 0)
-			SetCVarIfChanged("floatingCombatTextCombatHealingAbsorbTarget", 0)
-			SetCVarIfChanged("floatingCombatTextCombatDamage", 0)
+			SetCVarIfChanged("floatingCombatTextCombatHealing_v2", 0)
+			if E.Mists then
+				SetCVarIfChanged("floatingCombatTextCombatHealing", 0)
+			end
+			SetCVarIfChanged("floatingCombatTextCombatHealingAbsorbSelf_v2", 0)
+			SetCVarIfChanged("floatingCombatTextCombatHealingAbsorbTarget_v2", 0)
 			SetCVarIfChanged("floatingCombatTextCombatDamage_v2", 0)
 		elseif E.db.ElvUI_EltreumUI.otherstuff.blizzcombatmana then
-			SetCVarIfChanged("floatingCombatTextEnergyGains", 1)
+			SetCVarIfChanged("floatingCombatTextEnergyGains_v2", 1)
+			SetCVarIfChanged("floatingCombatTextPeriodicEnergyGains_v2", 1)
 			SetCVarIfChanged("enableFloatingCombatText", 1) ----this is damage taken without this the floating resource will not work
 		end
 	end
@@ -152,12 +155,15 @@ end
 function ElvUI_EltreumUI:RestoreBlizzCombatText()
 	if not InCombatLockdown() then
 		SetCVar("enableFloatingCombatText", 1)
-		SetCVar("floatingCombatTextCombatHealing", 1)
-		SetCVar("floatingCombatTextCombatHealingAbsorbSelf", 1)
-		SetCVar("floatingCombatTextCombatHealingAbsorbTarget", 1)
-		SetCVar("floatingCombatTextCombatDamage", 1)
-		SetCVar("floatingCombatTextEnergyGains", 1)
+		SetCVar("floatingCombatTextCombatHealing_v2", 1)
+		if E.Mists then
+			SetCVar("floatingCombatTextCombatHealing", 1)
+		end
+		SetCVar("floatingCombatTextCombatHealingAbsorbSelf_v2", 1)
+		SetCVar("floatingCombatTextCombatHealingAbsorbTarget_v2", 1)
 		SetCVar("floatingCombatTextCombatDamage_v2", 1)
+		SetCVar("floatingCombatTextEnergyGains_v2", 1)
+		SetCVar("floatingCombatTextPeriodicEnergyGains_v2", 1)
 		SetCVar("floatingCombatTextCombatLogPeriodicSpells_v2", 1)
 		SetCVar("floatingCombatTextPetMeleeDamage_v2", 1)
 		SetCVar("floatingCombatTextPetSpellDamage_v2", 1)
@@ -349,7 +355,7 @@ function ElvUI_EltreumUI:Anchors()
 		_G.ArcheologyDigsiteProgressBar:ClearAllPoints()
 		_G.ArcheologyDigsiteProgressBar:SetPoint("CENTER", _G["EltruismArcheology"], "CENTER", 0, 0)
 
-		if E.db.ElvUI_EltreumUI.skins.blizzframes.hideboss then
+		if E.db.ElvUI_EltreumUI.skins.blizzframes.hideboss and _G.BossBanner then
 			_G.BossBanner:UnregisterAllEvents()
 			E:DisableMover('BossBannerMover')
 		end
@@ -368,32 +374,31 @@ end
 --World text Scale
 function ElvUI_EltreumUI:WorldTextScale(value)
 	E.db.ElvUI_EltreumUI.otherstuff.worldtextscale = value
-	SetCVar('WorldTextScale', value)
+	SetCVar('WorldTextScale_v2', value)
 end
 
 --Set some CVars when entering world
 function ElvUI_EltreumUI:EnteringWorldCVars()
+	SetCVar("nameplatePlayerMaxDistance", 60)
 	if E.Modern then
-		SetCVar("nameplatePlayerMaxDistance", 60)
+		SetCVar('nameplateBottomInset', E.db.ElvUI_EltreumUI.cvars.nameplateOtherBottomInset)
+		SetCVar('nameplateTopInset', E.db.ElvUI_EltreumUI.cvars.nameplateOtherTopInset)
 	end
-	SetCVar('nameplateOtherBottomInset', E.db.ElvUI_EltreumUI.cvars.nameplateOtherBottomInset)
-	SetCVar('nameplateOtherTopInset', E.db.ElvUI_EltreumUI.cvars.nameplateOtherTopInset)
 	SetCVar('cameraDistanceMaxZoomFactor', E.db.ElvUI_EltreumUI.cvars.cameraDistanceMaxZoomFactor)
 	SetCVar('nameplateTargetRadialPosition', E.db.ElvUI_EltreumUI.cvars.nameplateTargetRadialPosition)
 	SetCVar('nameplateOccludedAlphaMult', E.db.ElvUI_EltreumUI.cvars.nameplateOccludedAlphaMult)
 	SetCVar('DynamicRenderScaleMin', E.db.ElvUI_EltreumUI.cvars.dynamicrenderscalemin)
-	if E.Modern and E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable then
+	if E.Retail and E.db.ElvUI_EltreumUI.waypoints.waypointetasetting.enable then
 		SetCVar('showInGameNavigation', E.db.ElvUI_EltreumUI.cvars.showInGameNavigation)
-	elseif E.Classic or E.Mists or E.TBC or E.Wrath then
-		SetCVar('clampTargetNameplateToScreen', E.db.ElvUI_EltreumUI.cvars.clampTargetNameplateToScreen)
 	end
 end
 
 --restore nameplate cvars if user wants
 function ElvUI_EltreumUI:RestoreNameplateNames()
-	SetCVar('nameplateShowFriendlyMinions', 1)
+	SetCVar('nameplateShowFriendlyPlayerMinions', 1)
 	SetCVar('nameplateShowEnemies', 1)
-	SetCVar("nameplateShowFriends", 1)
+	SetCVar('nameplateShowFriendlyPlayers', 1)
+	SetCVar('nameplateShowFriendlyNpcs', 1)
 	SetCVar('UnitNameHostleNPC', 1)
 	SetCVar('UnitNameInteractiveNPC', 1)
 	SetCVar('UnitNameNPC', 1)
@@ -533,7 +538,7 @@ do
 		throttle = 0
 	end
 
-	local function TypeDelete()
+	local function TypeDelete(dialog)
 		local _, _, itemLink = GetCursorInfo()
 		if not itemLink then return end
 
@@ -543,16 +548,19 @@ do
 		end
 		if not (lootName and lootTexture) then return end
 
-		local text = _G.StaticPopup1Text:GetText()
-		if not text:match("|T") then
-			local deletetext = stringgsub(text, lootName, "|T"..lootTexture..":".. 14 .."|t"..itemLink.."")
-			_G.StaticPopup1Text:SetText(deletetext)
+		local popup = (type(dialog) == "table" and dialog) or _G.StaticPopup1
+		local textFrame = (popup and popup.GetTextFontString and popup:GetTextFontString()) or (popup and (popup.Text or popup.text)) or _G.StaticPopup1Text
+		local text = textFrame and textFrame:GetText()
+		if text and not text:match("|T") then
+			local escapedName = stringgsub(lootName, "([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
+			local escapedLink = stringgsub(itemLink, "%%", "%%%%")
+			local deletetext = stringgsub(text, escapedName, "|T"..lootTexture..":14|t"..escapedLink)
+			textFrame:SetText(deletetext)
 		end
 
-		if _G.StaticPopup1.EditBox then
-			_G.StaticPopup1.EditBox:SetText(DELETE_ITEM_CONFIRM_STRING) --from line 2028
-		else
-			_G.StaticPopup1.editBox:SetText(DELETE_ITEM_CONFIRM_STRING) --from line 2028
+		local editBox = (popup and popup.GetEditBox and popup:GetEditBox()) or (popup and (popup.EditBox or popup.editBox))
+		if editBox then
+			editBox:SetText(DELETE_ITEM_CONFIRM_STRING) --from line 2028
 		end
 
 		if throttle == 0 then
@@ -911,11 +919,11 @@ end
 function ElvUI_EltreumUI:OriginalClassColors()
 	--_G.RAID_CLASS_COLORS can cause issues inside instances if friendly nameplates are enabled, so check for that
 	local canTouchRaidClassColors
-	local mapID = _G.WorldMapFrame:GetMapID()
+	local mapID = _G.C_Map.GetBestMapForUnit("player")
 	if not cached_isInInstance and not (mapID == 1662 or mapID == 582 or mapID == 590) then
 		canTouchRaidClassColors = true
 	else
-		if tonumber(GetCVar('nameplateShowFriends')) == 0 then
+		if tonumber(GetCVar('nameplateShowFriendlyPlayers')) == 0 then
 			canTouchRaidClassColors = true
 		else
 			canTouchRaidClassColors = false
@@ -940,7 +948,7 @@ function ElvUI_EltreumUI:OriginalClassColors()
 			_G.RAID_CLASS_COLORS['WARLOCK']["r"] = 0.58
 			_G.RAID_CLASS_COLORS['WARLOCK']["g"] = 0.51
 			_G.RAID_CLASS_COLORS['WARLOCK']["b"] = 0.79
-			_G.RAID_CLASS_COLORS['WARLOCK']["colorStr"] = "9482C9"
+			_G.RAID_CLASS_COLORS['WARLOCK']["colorStr"] = "ff9482C9"
 		end
 		E.oUF.colors.class['WARLOCK'][1] = 0.58
 		E.oUF.colors.class['WARLOCK'][2] = 0.51
@@ -989,15 +997,18 @@ function ElvUI_EltreumUI:ExportImportGradient(data,mode)
 		local profileExport = printableString and format('%s%s', EXPORT_PREFIX, printableString) or nil
 		return profileExport
 	elseif mode == "import" then
-		local decodedData = DecodeBase64(data)
-		local decompressed = DecompressString(decodedData, COMPRESS)
+		if not data or data == "" then
+			E:Print('Error decompressing data.')
+			return
+		end
+		local strippedData = stringgsub(data, '^'..EXPORT_PREFIX, '')
+		local decodedData = DecodeBase64(strippedData)
+		local decompressed = decodedData and DecompressString(decodedData, COMPRESS)
 		if not decompressed then
 			E:Print('Error decompressing data.')
 			return
 		end
-		local serializedData, profileData
-		serializedData = E:SplitString(decompressed, '::')
-		profileData = DeserializeCBOR(serializedData)
+		local profileData = DeserializeCBOR(decompressed)
 		if not profileData then
 			E:Print('Error deserializing:', profileData)
 			return

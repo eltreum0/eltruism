@@ -26,11 +26,10 @@ function ElvUI_EltreumUI:CVarOptions()
 ActionButtonUseKeyDown 1
 allowCompareWithToggle 1
 alwaysCompareItems 0
-alwaysShowActionBars 1
 autoLootDefault 1
 autoLootRate 1
 autoQuestWatch 1
-cameraDistanceMaxZoomFactor 2.6 or 4
+cameraDistanceMaxZoomFactor 2.6, 3.4 or 4
 cameraIndirectOffset 15
 cameraIndirectVisibility 1
 chatBubbles 1
@@ -39,6 +38,7 @@ chatClassColorOverride 0
 chatMouseScroll 1
 chatStyle 'classic'
 colorChatNamesByClass 1
+damageMeterEnabled 1
 displaySpellActivationOverlays 1
 enableMouseoverCast 1
 findYourselfAnywhere 1
@@ -46,6 +46,7 @@ findYourselfAnywhereOnlyInCombat 1
 findYourselfMode 2
 findYourselfModeCircle 0
 findYourselfModeOutline 1
+floatingCombatTextCombatDamage_v2 1
 fstack_preferParentKeys 0
 instantQuestText 1
 lockActionBars 1
@@ -53,33 +54,36 @@ lootUnderMouse 1
 maxFPSLoading 30
 minimapTrackingShowAll 1
 missingTransmogSourceInItemTooltips 1
-nameplateGlobalScale 1
-nameplateLargeBottomInset 0.02
-nameplateLargerScale 1.2
-nameplateLargeTopInset 0.1
+nameplateBottomInset 0.02
+nameplateMaxAlpha 1
 nameplateMaxDistance 60
-nameplateMinAlpha1
+nameplateMaxScale 1
+nameplateMaxScaleDistance 40
+nameplateMinAlpha 1
 nameplateMinScale 1
-nameplateMotion 1
+nameplateMinScaleDistance 0
+nameplateNotSelectedAlpha 0.5 (Classic)
 nameplateOccludedAlphaMult 0
-nameplateOtherBottomInset 0.02
-nameplateOtherTopInset 0.1
 nameplateOverlapH 0.8
 nameplateOverlapV 1.1
-nameplateSelectedScale 1
-nameplateSelfAlpha 1
+nameplatePlayerMaxDistance 60
+nameplateSelectedAlpha 1
+nameplateSelectedScale 1.4
 nameplateShowEnemies 1
-nameplateShowFriendlyMinions 0
-nameplateShowFriends 1
+nameplateShowFriendlyClassColor 1
+nameplateShowFriendlyPlayerMinions 0
+nameplateShowFriendlyPlayers 1
+nameplateShowOnlyNameForFriendlyPlayerUnits 1
 nameplateTargetBehindMaxDistance 40
 nameplateTargetRadialPosition 1
+nameplateTopInset 0.1
+nameplateUseClassColorForFriendlyPlayerUnitNames 1
 occludedSilhouettePlayer 1
+outlineModeShowLootEffectWhenDisabled 1
 PushToTalkSound 0
-removeChatDelay 1
+removeChatDelay 1 (Classic)
 screenshotQuality 10
-ShowClassColorInFriendlyNameplate 1
 showNPETutorials 0
-showQuestTrackingTooltips 1
 showTutorials 0
 SoftTargetIconEnemy 0
 SoftTargetIconFriend 0
@@ -103,8 +107,7 @@ UnitNameFriendlyPetName 0
 UnitNameHostleNPC 0
 UnitNameInteractiveNPC 0
 UnitNameNonCombatCreatureName 0
-UnitNameNPC 0
-UnitNameNPC 1
+UnitNameNPC 0 (Modern) / 1 (Classic)
 UnitNameOwn 0
 whisperMode 'inline'
 wholeChatWindowClickable 0
@@ -125,11 +128,7 @@ WorldTextMinSize 6
 	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.description1 = E.Libs.ACH:Description(" ", 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
 	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.SoftTargetInteract = E.Libs.ACH:Toggle(L["Soft Target Interact"], L["Enable Soft Target Interactions"], 2, nil, false,'full',
 		function()
-			if GetCVar('SoftTargetInteract') == '0' then
-				return false
-			elseif GetCVar('SoftTargetInteract') == '3' then
-				return true
-			end
+			return GetCVar('SoftTargetInteract') ~= '0'
 		end, function(_, value)
 			if value then
 				SetCVar('SoftTargetInteract', 3)
@@ -156,29 +155,11 @@ WorldTextMinSize 6
 	}, false, nil, function() return GetCVar('nameplateTargetRadialPosition') end, function(_, value) E.db.ElvUI_EltreumUI.cvars.nameplateTargetRadialPosition = value SetCVar('nameplateTargetRadialPosition', value) end)
 	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.nameplateTargetRadialPosition.style = "radio"
 	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.description3 = E.Libs.ACH:Description(" ", 5, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
-	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.nameplateOtherBottomInset = E.Libs.ACH:Range(L["Nameplate Other Bottom Inset"], L["In screen % the inset from the Bottom"], 6, { min = 0.01, max = 1, step = 0.01 }, 'full', function() return E.db.ElvUI_EltreumUI.cvars.nameplateOtherBottomInset end, function(_, value) E.db.ElvUI_EltreumUI.cvars.nameplateOtherBottomInset = value SetCVar('nameplateOtherBottomInset', value) SetCVar('nameplateLargeBottomInset', value) end)
-	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.nameplateOtherTopInset = E.Libs.ACH:Range(L["Nameplate Other Top Inset"], L["In screen % the inset from the Top"], 6, { min = 0.01, max = 1, step = 0.01 }, 'full', function() return E.db.ElvUI_EltreumUI.cvars.nameplateOtherTopInset end, function(_, value) E.db.ElvUI_EltreumUI.cvars.nameplateOtherTopInset = value SetCVar('nameplateOtherTopInset', value) SetCVar('nameplateLargeTopInset', value) end)
+	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.nameplateOtherBottomInset = E.Libs.ACH:Range(L["Nameplate Other Bottom Inset"], L["In screen % the inset from the Bottom"], 6, { min = 0.01, max = 1, step = 0.01 }, 'full', function() return E.db.ElvUI_EltreumUI.cvars.nameplateOtherBottomInset end, function(_, value) E.db.ElvUI_EltreumUI.cvars.nameplateOtherBottomInset = value SetCVar('nameplateBottomInset', value) end, nil, not E.Modern)
+	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.nameplateOtherTopInset = E.Libs.ACH:Range(L["Nameplate Other Top Inset"], L["In screen % the inset from the Top"], 6, { min = 0.01, max = 1, step = 0.01 }, 'full', function() return E.db.ElvUI_EltreumUI.cvars.nameplateOtherTopInset end, function(_, value) E.db.ElvUI_EltreumUI.cvars.nameplateOtherTopInset = value SetCVar('nameplateTopInset', value) end, nil, not E.Modern)
 	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.nameplateOccludedAlphaMult = E.Libs.ACH:Range(L["Nameplate Occluded Alpha"], L["Alpha of Nameplates out of Sight"], 7, { min = 0, max = 1, step = 0.01 }, 'full', function() return E.db.ElvUI_EltreumUI.cvars.nameplateOccludedAlphaMult end, function(_, value) E.db.ElvUI_EltreumUI.cvars.nameplateOccludedAlphaMult = value SetCVar('nameplateOccludedAlphaMult', value) end)
-	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.nameplateGlobalScale = E.Libs.ACH:Range(L["Nameplate Global Scale"], L["Global Scaling of nameplates after selected, min, and max scale"], 7, { min = 0.1, max = 10, step = 0.01 }, 'full', function() return _G.tonumber(GetCVar('nameplateGlobalScale')) end, function(_, value) SetCVar('nameplateGlobalScale', value) end)
-	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.description4 = E.Libs.ACH:Description(" ", 8, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", E.Modern)
-	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.clampTargetNameplateToScreen = E.Libs.ACH:Toggle(L["Clamp Nameplates"], nil, 9, nil, false,'full',
-		function()
-			if GetCVar('clampTargetNameplateToScreen') == '0' then
-				return false
-			elseif GetCVar('clampTargetNameplateToScreen') == '1' then
-				return true
-			end
-		end, function(_, value)
-			if value then
-				SetCVar('clampTargetNameplateToScreen', 1)
-				E.db.ElvUI_EltreumUI.cvars.clampTargetNameplateToScreen = 1
-			else
-				SetCVar('clampTargetNameplateToScreen', 0)
-				E.db.ElvUI_EltreumUI.cvars.clampTargetNameplateToScreen = 0
-			end
-		end, nil, E.Modern)
-	ElvUI_EltreumUI.Options.args.cvars.args.misc = E.Libs.ACH:Group(L["Misc"], nil, 2, nil, nil,nil,nil,not E.Modern)
-	ElvUI_EltreumUI.Options.args.cvars.args.misc.args.description1 = E.Libs.ACH:Description(" ", 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", not E.Modern)
+	ElvUI_EltreumUI.Options.args.cvars.args.misc = E.Libs.ACH:Group(L["Misc"], nil, 2, nil, nil,nil,nil,not E.Retail)
+	ElvUI_EltreumUI.Options.args.cvars.args.misc.args.description1 = E.Libs.ACH:Description(" ", 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full", not E.Retail)
 	ElvUI_EltreumUI.Options.args.cvars.args.misc.args.showInGameNavigation = E.Libs.ACH:Toggle(SHOW_IN_GAME_NAVIGATION, nil, 2, nil, false,"full",
 	function()
 		if GetCVar('showInGameNavigation') == '0' then
@@ -194,7 +175,7 @@ WorldTextMinSize 6
 			SetCVar('showInGameNavigation', 0)
 			E.db.ElvUI_EltreumUI.cvars.showInGameNavigation = 0
 		end
-	end, nil, not E.Modern)
+	end, nil, not E.Retail)
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics = E.Libs.ACH:Group(_G.GRAPHICS_LABEL, nil, 2)
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.description1 = E.Libs.ACH:Description(L["AMD FSR"], 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.forceFSRon = E.Libs.ACH:Toggle(L["Enable AMD FSR even if not scaling"], L["Forces AMD's FSR to sharpen image even if you aren't running a lower resolution"], 2, nil, false,'full',
@@ -248,13 +229,7 @@ WorldTextMinSize 6
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.description4 = E.Libs.ACH:Description("", 19, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
 	ElvUI_EltreumUI.Options.args.cvars.args.graphics.args.preloadNonCritical = E.Libs.ACH:Toggle(_G.DISABLE.." ".."worldPreloadNonCritical", L["Disable the worldPreloadNonCritical CVar, doing so can improve loading times."], 20, nil, false,'full',
 		function()
-			if GetCVar('worldPreloadNonCritical') == '2' then
-				return false
-			elseif GetCVar('worldPreloadNonCritical') == '0' then
-				return true
-			else
-				return false
-			end
+			return GetCVar('worldPreloadNonCritical') == '0'
 		end, function(_, value)
 			if value then
 				SetCVar('worldPreloadNonCritical', 0)

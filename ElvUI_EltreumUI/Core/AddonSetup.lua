@@ -1,4 +1,4 @@
-local E, L = unpack(ElvUI)
+local _, L = unpack(ElvUI)
 local _G = _G
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
@@ -75,9 +75,7 @@ end
 function ElvUI_EltreumUI:AddonSetupCombatText(addon)
 	if IsAddOnLoaded("NameplateSCT") or IsAddOnLoaded("ElvUI_FCT") then
 		SetCVar("enableFloatingCombatText", 0)
-		if E.Classic then
-			SetCVar("floatingCombatTextCombatDamage", 0)
-		end
+		SetCVar("floatingCombatTextCombatDamage_v2", 0)
 	end
 	if addon == "NameplateSCT" then
 		if IsAddOnLoaded("NameplateSCT") then

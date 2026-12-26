@@ -6,7 +6,9 @@ local GetCVarDefault = _G.C_CVar and _G.C_CVar.GetCVarDefault or _G.GetCVarDefau
 -- CVars General
 function ElvUI_EltreumUI:SetupCVars()
 	-- ElvUI CVars
-	SetCVar('removeChatDelay', 1)
+	if not E.Modern then
+		SetCVar('removeChatDelay', 1)
+	end
 	SetCVar('autoLootDefault', 1)
 	SetCVar('autoQuestWatch', 1)
 	SetCVar('UnitNameEnemyGuardianName', 0)
@@ -18,20 +20,20 @@ function ElvUI_EltreumUI:SetupCVars()
 	SetCVar('UnitNameNonCombatCreatureName', 0)
 	SetCVar('UnitNameNPC', 1)
 	SetCVar('UnitNameOwn', 0)
-	SetCVar("ShowClassColorInFriendlyNameplate", 1)
+	SetCVar('nameplateShowFriendlyClassColor', 1)
+	if E.Mists then
+		SetCVar("ShowClassColorInFriendlyNameplate", 1)
+	end
 	SetCVar('statusTextDisplay', 'BOTH')
 	SetCVar('screenshotQuality', 10)
 	SetCVar('chatMouseScroll', 1)
 	SetCVar('wholeChatWindowClickable', 0)
 	SetCVar('showTutorials', 0)
 	SetCVar('UberTooltips', 1)
-	SetCVar('alwaysShowActionBars', 1)
 	SetCVar('lockActionBars', 1)
 	SetCVar('ActionButtonUseKeyDown', 1)
 	SetCVar('fstack_preferParentKeys', 0) --Add back the frame names via fstack!
 	SetCVar('threatWarning', 3)
-	SetCVar('showNPETutorials', 0)
-	SetCVar('showQuestTrackingTooltips', 1)
 	--SetCVar('Sound_EnableErrorSpeech', 1)
 	SetCVar('alwaysCompareItems', 0) --dont always compare
 	SetCVar('allowCompareWithToggle', 1) --compare using shift
@@ -47,7 +49,10 @@ function ElvUI_EltreumUI:SetupCVars()
 	--Chat CVars
 	SetCVar('chatStyle', 'classic')
 	SetCVar('whisperMode', 'inline')
-	SetCVar('colorChatNamesByClass', 1)
+	if E.Modern then
+		SetCVar('colorChatNamesByClass', 1)
+		SetCVar('showNPETutorials', 0)
+	end
 	SetCVar('chatClassColorOverride', 0)
 	SetCVar("lootUnderMouse", 1)
 	SetCVar("chatBubbles", 1)
@@ -119,31 +124,34 @@ function ElvUI_EltreumUI:SetupCVars()
 		SetCVar('cameraIndirectOffset', 15) --controls the distance to trigger the occludedSilhouettePlayer
 	elseif E.Mists or E.TBC or E.Wrath or E.Classic then
 		SetCVar('cameraDistanceMaxZoomFactor', 3.4)
+		if E.Mists or E.Wrath then
+			SetCVar('spellActivationOverlayOpacity', 0.5)
+			SetCVar('displaySpellActivationOverlays', 1)
+		end
 	end
 	ElvUI_EltreumUI:Print(L["General CVars have been set."])
 end
 
 -- CVars NamePlates
 function ElvUI_EltreumUI:NameplateCVars()
-	SetCVar('nameplateOtherBottomInset', 0.02)
-	SetCVar('nameplateOtherTopInset', 0.1)
-
 	SetCVar('nameplateTargetRadialPosition', 1)
-	SetCVar('nameplateLargerScale', 1.2)
 	SetCVar('nameplateMinScale', 1)
-	SetCVar('nameplateMinAlpha',1)
+	SetCVar('nameplateMinAlpha', 1)
 
 	SetCVar('nameplateMaxDistance', 60)
-	SetCVar('nameplateMotion', 1)
+	SetCVar('nameplatePlayerMaxDistance', 60)
 	SetCVar('nameplateOccludedAlphaMult', 0)
 	SetCVar("nameplateOverlapH", 0.8)
 	SetCVar("nameplateOverlapV", 1.1)
 	SetCVar('nameplateSelectedScale', 1.4)
-	SetCVar('nameplateSelfAlpha', 1)
-	SetCVar('nameplateShowFriendlyMinions', 0)
+	SetCVar('nameplateShowFriendlyPlayerMinions', 0)
 	SetCVar('nameplateTargetBehindMaxDistance', 40)
 	SetCVar('nameplateShowEnemies', 1)
-	SetCVar("nameplateShowFriends", 1)
+	SetCVar("nameplateShowFriendlyPlayers", 1)
+	SetCVar("nameplateShowFriendlyClassColor", 1)
+	SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", 1)
+	SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", 1)
+	E.db.nameplates.visibility.showOnlyNames = true --same as above, but persistent
 	--SetCVar('nameplateShowFriendlyNpcs',0) --this is npcs, specially inside instances, call in the other function
 
 	--[[12.1.0 new cvars
@@ -152,13 +160,15 @@ function ElvUI_EltreumUI:NameplateCVars()
 	]]
 
 	if E.Modern then
-		SetCVar("nameplateShowFriendlyPlayers", 1)
-		SetCVar("nameplateShowOnlyNameForFriendlyPlayerUnits", 1)
-		SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", 1)
-		E.db.nameplates.visibility.showOnlyNames = true --same as above, but persistent
-		SetCVar("nameplatePlayerLargerScale", 1.8)
+		SetCVar('nameplateBottomInset', 0.02)
+		SetCVar('nameplateTopInset', 0.1)
+		SetCVar('nameplateMotionSpeed', GetCVarDefault('nameplateMotionSpeed'))
 	else
-		SetCVar("nameplateNotSelectedAlpha",0.5)
+		SetCVar("nameplateNotSelectedAlpha", 0.5)
+	end
+
+	if E.Mists then
+		SetCVar('NamePlateHorizontalScale', 1)
 	end
 
 	--[[
@@ -174,21 +184,7 @@ function ElvUI_EltreumUI:NameplateCVars()
 	SetCVar('nameplateMaxScaleDistance', 40)
 	SetCVar('nameplateMinAlphaDistance', GetCVarDefault('nameplateMinAlphaDistance'))
 	SetCVar('nameplateMinScaleDistance', 0)
-	SetCVar('nameplatePlayerLargerScale', 1.8)
 	SetCVar('nameplateSelectedAlpha', 1)
-
-	if not E.Modern then
-		SetCVar('nameplateSelfScale', 1)
-		SetCVar('nameplateGlobalScale', 1)
-		SetCVar('NamePlateHorizontalScale', 1)
-		SetCVar('nameplateClassResourceTopInset', GetCVarDefault('nameplateClassResourceTopInset'))
-		SetCVar('nameplateLargeBottomInset', 0.02)
-		SetCVar('nameplateLargeTopInset', 0.1)
-		SetCVar('nameplateMotionSpeed', GetCVarDefault('nameplateMotionSpeed'))
-		SetCVar('nameplateResourceOnTarget', GetCVarDefault('nameplateResourceOnTarget'))
-		SetCVar('nameplateSelfBottomInset', GetCVarDefault('nameplateSelfBottomInset'))
-		SetCVar('nameplateSelfTopInset', GetCVarDefault('nameplateSelfTopInset'))
-	end
 
 	ElvUI_EltreumUI:Print(L["NamePlate CVars have been set."])
 end
