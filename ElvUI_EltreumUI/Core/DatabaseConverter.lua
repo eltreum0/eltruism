@@ -14,7 +14,7 @@ function ElvUI_EltreumUI:DatabaseConversions(forced)
 			hideOnEscape = false,
 		}
 
-		if E.private.ElvUI_EltreumUI.install_version < "5.1.6" or forced then
+		if ElvUI_EltreumUI:CompareVersion(E.private.ElvUI_EltreumUI.install_version, "5.1.6") < 0 or forced then
 			--making sure it only runs on the current char's profile
 			local currentprofile
 			if ElvDB.profileKeys[E.mynameRealm] then
@@ -33,23 +33,23 @@ function ElvUI_EltreumUI:DatabaseConversions(forced)
 								if data.ElvUI_EltreumUI.nameplates.widenameplate then
 									if data.ElvUI_EltreumUI.nameplates.widenameplate.enable then
 										E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.timerposition = data.ElvUI_EltreumUI.nameplates.widenameplate.enable
-										E:CopyTable(E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.timerposition, data.ElvUI_EltreumUI.nameplates.widenameplate.enable)
 										profileChanged = true
 									end
 									if data.ElvUI_EltreumUI.nameplates.widenameplate.npglow then
 										E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow = data.ElvUI_EltreumUI.nameplates.widenameplate.npglow
-										E:CopyTable(E.db.ElvUI_EltreumUI.nameplates.nameplateOptions.npglow, data.ElvUI_EltreumUI.nameplates.widenameplate.npglow)
 										profileChanged = true
 									end
 									data.ElvUI_EltreumUI.nameplates.widenameplate = nil
 								end
 							end
 							if data.ElvUI_EltreumUI.shadows then
-								local temp = data.ElvUI_EltreumUI.skins.shadows
+								local temp = data.ElvUI_EltreumUI.skins and data.ElvUI_EltreumUI.skins.shadows
 								E:CopyTable(E.db.ElvUI_EltreumUI.skins.shadow, data.ElvUI_EltreumUI.shadows)
 								E.db.ElvUI_EltreumUI.skins.shadow.enable = temp
 								data.ElvUI_EltreumUI.shadows = nil
-								data.ElvUI_EltreumUI.skins.shadows = nil
+								if data.ElvUI_EltreumUI.skins then
+									data.ElvUI_EltreumUI.skins.shadows = nil
+								end
 								profileChanged = true
 							end
 							if data.ElvUI_EltreumUI.skins then
@@ -363,60 +363,68 @@ function ElvUI_EltreumUI:DatabaseConversions(forced)
 								data.ElvUI_EltreumUI.gradientmode = nil
 								profileChanged = true
 							end
-							if data.ElvUI_EltreumUI.unitframes.gradientmode then
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR1, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR1)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG1, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG1)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB1, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB1)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR2, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR2)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG2, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG2)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB2, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB2)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR1custom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR1custom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG1custom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG1custom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB1custom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB1custom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR2custom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR2custom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG2custom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG2custom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB2custom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB2custom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR1noninterruptible, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR1noninterruptible)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG1noninterruptible, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG1noninterruptible)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB1noninterruptible, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB1noninterruptible)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR2noninterruptible, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR2noninterruptible)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG2noninterruptible, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG2noninterruptible)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB2noninterruptible, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB2noninterruptible)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR1noninterruptiblecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR1noninterruptiblecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG1noninterruptiblecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG1noninterruptiblecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB1noninterruptiblecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB1noninterruptiblecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR2noninterruptiblecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR2noninterruptiblecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG2noninterruptiblecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG2noninterruptiblecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB2noninterruptiblecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB2noninterruptiblecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR1interrupted, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR1interrupted)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG1interrupted, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG1interrupted)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB1interrupted, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB1interrupted)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR2interrupted, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR2interrupted)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG2interrupted, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG2interrupted)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB2interrupted, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB2interrupted)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR1interruptedcustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR1interruptedcustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG1interruptedcustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG1interruptedcustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB1interruptedcustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB1interruptedcustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR2interruptedcustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR2interruptedcustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG2interruptedcustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG2interruptedcustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB2interruptedcustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB2interruptedcustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR1interruptable, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR1interruptable)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG1interruptable, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG1interruptable)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB1interruptable, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB1interruptable)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR2interruptable, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR2interruptable)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG2interruptable, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG2interruptable)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB2interruptable, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB2interruptable)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR1interruptablecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR1interruptablecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG1interruptablecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG1interruptablecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB1interruptablecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB1interruptablecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarR2interruptablecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarR2interruptablecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarG2interruptablecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarG2interruptablecustom)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.castbarB2interruptablecustom, data.ElvUI_EltreumUI.unitframes.gradientmode.targetcastbarB2interruptablecustom)
-
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbar, data.ElvUI_EltreumUI.unitframes.gradientmode.enabletargetcastbar)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbarnoninterruptible, data.ElvUI_EltreumUI.unitframes.gradientmode.enabletargetcastbarnoninterruptible)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.enablecastbarinterrupted, data.ElvUI_EltreumUI.unitframes.gradientmode.enabletargetcastbarinterrupted)
-								E:CopyTable(data.ElvUI_EltreumUI.unitframes.gradientmode.classcolorcastbar, data.ElvUI_EltreumUI.unitframes.gradientmode.classcolorplayercastbar)
+							if data.ElvUI_EltreumUI.unitframes and data.ElvUI_EltreumUI.unitframes.gradientmode then
+								local gm = data.ElvUI_EltreumUI.unitframes.gradientmode
+								local migrateKeys = {
+									{ "castbarR1", "targetcastbarR1" },
+									{ "castbarG1", "targetcastbarG1" },
+									{ "castbarB1", "targetcastbarB1" },
+									{ "castbarR2", "targetcastbarR2" },
+									{ "castbarG2", "targetcastbarG2" },
+									{ "castbarB2", "targetcastbarB2" },
+									{ "castbarR1custom", "targetcastbarR1custom" },
+									{ "castbarG1custom", "targetcastbarG1custom" },
+									{ "castbarB1custom", "targetcastbarB1custom" },
+									{ "castbarR2custom", "targetcastbarR2custom" },
+									{ "castbarG2custom", "targetcastbarG2custom" },
+									{ "castbarB2custom", "targetcastbarB2custom" },
+									{ "castbarR1noninterruptible", "targetcastbarR1noninterruptible" },
+									{ "castbarG1noninterruptible", "targetcastbarG1noninterruptible" },
+									{ "castbarB1noninterruptible", "targetcastbarB1noninterruptible" },
+									{ "castbarR2noninterruptible", "targetcastbarR2noninterruptible" },
+									{ "castbarG2noninterruptible", "targetcastbarG2noninterruptible" },
+									{ "castbarB2noninterruptible", "targetcastbarB2noninterruptible" },
+									{ "castbarR1noninterruptiblecustom", "targetcastbarR1noninterruptiblecustom" },
+									{ "castbarG1noninterruptiblecustom", "targetcastbarG1noninterruptiblecustom" },
+									{ "castbarB1noninterruptiblecustom", "targetcastbarB1noninterruptiblecustom" },
+									{ "castbarR2noninterruptiblecustom", "targetcastbarR2noninterruptiblecustom" },
+									{ "castbarG2noninterruptiblecustom", "targetcastbarG2noninterruptiblecustom" },
+									{ "castbarB2noninterruptiblecustom", "targetcastbarB2noninterruptiblecustom" },
+									{ "castbarR1interrupted", "targetcastbarR1interrupted" },
+									{ "castbarG1interrupted", "targetcastbarG1interrupted" },
+									{ "castbarB1interrupted", "targetcastbarB1interrupted" },
+									{ "castbarR2interrupted", "targetcastbarR2interrupted" },
+									{ "castbarG2interrupted", "targetcastbarG2interrupted" },
+									{ "castbarB2interrupted", "targetcastbarB2interrupted" },
+									{ "castbarR1interruptedcustom", "targetcastbarR1interruptedcustom" },
+									{ "castbarG1interruptedcustom", "targetcastbarG1interruptedcustom" },
+									{ "castbarB1interruptedcustom", "targetcastbarB1interruptedcustom" },
+									{ "castbarR2interruptedcustom", "targetcastbarR2interruptedcustom" },
+									{ "castbarG2interruptedcustom", "targetcastbarG2interruptedcustom" },
+									{ "castbarB2interruptedcustom", "targetcastbarB2interruptedcustom" },
+									{ "castbarR1interruptable", "targetcastbarR1interruptable" },
+									{ "castbarG1interruptable", "targetcastbarG1interruptable" },
+									{ "castbarB1interruptable", "targetcastbarB1interruptable" },
+									{ "castbarR2interruptable", "targetcastbarR2interruptable" },
+									{ "castbarG2interruptable", "targetcastbarG2interruptable" },
+									{ "castbarB2interruptable", "targetcastbarB2interruptable" },
+									{ "castbarR1interruptablecustom", "targetcastbarR1interruptablecustom" },
+									{ "castbarG1interruptablecustom", "targetcastbarG1interruptablecustom" },
+									{ "castbarB1interruptablecustom", "targetcastbarB1interruptablecustom" },
+									{ "castbarR2interruptablecustom", "targetcastbarR2interruptablecustom" },
+									{ "castbarG2interruptablecustom", "targetcastbarG2interruptablecustom" },
+									{ "castbarB2interruptablecustom", "targetcastbarB2interruptablecustom" },
+									{ "enablecastbar", "enabletargetcastbar" },
+									{ "enablecastbarnoninterruptible", "enabletargetcastbarnoninterruptible" },
+									{ "enablecastbarinterrupted", "enabletargetcastbarinterrupted" },
+									{ "classcolorcastbar", "classcolorplayercastbar" },
+								}
+								for i = 1, #migrateKeys do
+									local newKey, oldKey = migrateKeys[i][1], migrateKeys[i][2]
+									if gm[oldKey] ~= nil then
+										gm[newKey] = gm[oldKey]
+									end
+								end
 								data.ElvUI_EltreumUI.unitframes.gradientmode.classcolorplayercastbar = nil
 
 								data.ElvUI_EltreumUI.unitframes.gradientmode.enabletargetcastbar = nil
@@ -570,7 +578,7 @@ function ElvUI_EltreumUI:DatabaseConversions(forced)
 											profileChanged = true
 										end
 									end
-									if not data.unitframe.units.raid2.customTexts then
+									if not data.unitframe.units.raid2.customTexts and data.unitframe.units.raid1 and data.unitframe.units.raid1.customTexts then
 										data.unitframe.units.raid2.customTexts = {}
 										E:CopyTable(data.unitframe.units.raid2.customTexts, data.unitframe.units.raid1.customTexts)
 										if data.unitframe.units.raid2.customTexts.EltreumRaid1Health then
@@ -623,7 +631,7 @@ function ElvUI_EltreumUI:DatabaseConversions(forced)
 											data.unitframe.units.raid3.customTexts.EltreumRaid40Group = nil
 											profileChanged = true
 										end
-										if not data.unitframe.units.raid3.customTexts.EltreumRaid3Name then
+										if not data.unitframe.units.raid3.customTexts.EltreumRaid3Name and data.unitframe.units.raid2 and data.unitframe.units.raid2.customTexts and data.unitframe.units.raid2.customTexts.EltreumRaid2Name then
 											data.unitframe.units.raid3.customTexts.EltreumRaid3Name = {}
 											E:CopyTable(data.unitframe.units.raid3.customTexts.EltreumRaid3Name, data.unitframe.units.raid2.customTexts.EltreumRaid2Name)
 											data.unitframe.units.raid3.customTexts.EltreumRaid3Name.text_format = "[namecolor][name:eltruism:abbreviateshort]"

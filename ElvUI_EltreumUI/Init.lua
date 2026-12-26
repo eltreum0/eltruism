@@ -57,15 +57,14 @@ _G["BINDING_NAME_CLICK EltruismQuestItem11:LeftButton"] = "Quest Item 11"
 _G["BINDING_NAME_CLICK EltruismQuestItem12:LeftButton"] = "Quest Item 12"
 
 --Constants
-local rawVersion,extra = GetAddOnMetadata("ElvUI_EltreumUI", 'Version')
+local rawVersion = GetAddOnMetadata("ElvUI_EltreumUI", 'Version')
 if stringfind(rawVersion, 'project%-version') then
 	ElvUI_EltreumUI.Version = "5.2.4-Dev"
 	ElvUI_EltreumUI.DevRelease = true
-elseif extra and extra ~= "" then
-	ElvUI_EltreumUI.DevRelease = true
 else
+	local release, extra = _G.strmatch(rawVersion, '^v?([%d%.]+)(.*)')
 	ElvUI_EltreumUI.Version = stringgsub(rawVersion, "^v", "")
-	ElvUI_EltreumUI.DevRelease = false
+	ElvUI_EltreumUI.DevRelease = (not release) or (extra ~= "")
 end
 --ElvUI_EltreumUI.Name = '|cff82B4ffEltruism|r'
 ElvUI_EltreumUI.Name = E:TextGradient("Eltruism", 0.50, 0.70, 1, 0.67, 0.95, 1)
@@ -131,6 +130,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 		ElvUI_EltreumUI:SetupChatIcons()
 		ElvUI_EltreumUI:SetupLootIconFilter()
 		ElvUI_EltreumUI:SetupSysMsgFilter()
+		ElvUI_EltreumUI:SetupChatRoleIcons()
 		ElvUI_EltreumUI:SetupKeystoneEvents()
 		ElvUI_EltreumUI:UpdateInstantLootEvents()
 		ElvUI_EltreumUI:Ace3Skin() --Ace3 Skin hook setup
@@ -521,7 +521,7 @@ function ElvUI_EltreumUI:UNIT_MODEL_CHANGED()
 	ElvUI_EltreumUI:NamePlateClassBarAutoHide()
 end
 
-local GetActiveTalentGroup = _G.GetActiveTalentGroup
+local GetActiveTalentGroup = (_G.C_SpecializationInfo and _G.C_SpecializationInfo.GetActiveSpecGroup) or _G.GetActiveTalentGroup
 local currenttalentclassic = (E.ClassicSOD or E.TBC or E.Wrath) and GetActiveTalentGroup and GetActiveTalentGroup() or 0
 local function DelayedSpecBorderAdjust()
 	if E.db.ElvUI_EltreumUI.borders.borders and E.db.ElvUI_EltreumUI.borders.borderautoadjust then
@@ -677,7 +677,7 @@ function ElvUI_EltreumUI:Initialize()
 	ElvUI_EltreumUI:RegisterEvent('INSTANCE_ENCOUNTER_ENGAGE_UNIT') ----for quests and combat music
 	if E.private.ElvUI_EltreumUI.combatmusic and E.private.ElvUI_EltreumUI.combatmusic.duelmusic then
 		ElvUI_EltreumUI:RegisterEvent('DUEL_REQUESTED') --for duel music
-		if E.ClassicHC then
+		if E.ClassicHC or E.ClassicAnnivHC then
 			ElvUI_EltreumUI:RegisterEvent('DUEL_TO_THE_DEATH_REQUESTED') --for makgora duel music
 		end
 		ElvUI_EltreumUI:RegisterEvent('CHAT_MSG_SYSTEM') --for duel music countdown
@@ -702,7 +702,6 @@ function ElvUI_EltreumUI:Initialize()
 		if E.Retail and E.myclass == 'ROGUE' then
 			ElvUI_EltreumUI:RegisterEvent('GOSSIP_SHOW') --for rogue order hall
 		end
-		ElvUI_EltreumUI:RegisterEvent('CHALLENGE_MODE_COMPLETED') --for auto screenshot
 		ElvUI_EltreumUI:RegisterEvent('ACHIEVEMENT_EARNED') --for auto screenshot
 		if E.Retail then
 			ElvUI_EltreumUI:RegisterUnitEvent("PLAYER_SPECIALIZATION_CHANGED", "player")
@@ -712,6 +711,8 @@ function ElvUI_EltreumUI:Initialize()
 	end
 	if E.Mists or E.TBC or E.Wrath then
 		ElvUI_EltreumUI:RegisterEvent('ACHIEVEMENT_EARNED') --for auto screenshot
+	end
+	if E.Mists then
 		ElvUI_EltreumUI:RegisterEvent('CHALLENGE_MODE_COMPLETED') --for auto screenshot
 	end
 	if E.Classic or E.TBC or E.Wrath then
@@ -720,7 +721,7 @@ function ElvUI_EltreumUI:Initialize()
 	if E.Modern or E.Mists or E.TBC or E.Wrath or E.ClassicSOD then
 		ElvUI_EltreumUI:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
 	end
-	if E.Classic then
+	if E.Classic or E.TBC or E.Wrath or E.Forever then
 		ElvUI_EltreumUI:RegisterEvent('PLAYER_AVG_ITEM_LEVEL_UPDATE')
 	end
 	ElvUI_EltreumUI:RegisterEvent("FIRST_FRAME_RENDERED")

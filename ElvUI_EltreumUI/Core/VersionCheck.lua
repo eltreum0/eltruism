@@ -10,11 +10,29 @@ local GetBuildInfo = _G.GetBuildInfo
 local type = _G.type
 local strmatch = _G.strmatch
 
-function ElvUI_EltreumUI:VersionCheckInit()
-	if E.private.ElvUI_EltreumUI.install_version < ElvUI_EltreumUI.Version then
-		ElvUI_EltreumUI:DatabaseConversions()
+function ElvUI_EltreumUI:CompareVersion(v1, v2)
+	if not v1 or not v2 then return 0 end
+	local maj1, min1, pat1, hot1, ext1 = strmatch(v1, "^v?(%d+)%.?(%d*)%.?(%d*)%.?(%d*)(.*)")
+	local maj2, min2, pat2, hot2, ext2 = strmatch(v2, "^v?(%d+)%.?(%d*)%.?(%d*)%.?(%d*)(.*)")
+	maj1, min1, pat1, hot1 = tonumber(maj1) or 0, tonumber(min1) or 0, tonumber(pat1) or 0, tonumber(hot1) or 0
+	maj2, min2, pat2, hot2 = tonumber(maj2) or 0, tonumber(min2) or 0, tonumber(pat2) or 0, tonumber(hot2) or 0
+	if maj1 ~= maj2 then return maj1 < maj2 and -1 or 1 end
+	if min1 ~= min2 then return min1 < min2 and -1 or 1 end
+	if pat1 ~= pat2 then return pat1 < pat2 and -1 or 1 end
+	if hot1 ~= hot2 then return hot1 < hot2 and -1 or 1 end
+	ext1, ext2 = ext1 or "", ext2 or ""
+	if ext1 ~= ext2 then
+		if ext1 == "" then return 1 end
+		if ext2 == "" then return -1 end
+		return ext1 < ext2 and -1 or 1
 	end
-	if E.private.ElvUI_EltreumUI.install_version and E.private.ElvUI_EltreumUI.install_version < ElvUI_EltreumUI.Version then
+	return 0
+end
+
+function ElvUI_EltreumUI:VersionCheckInit()
+	local needsUpdate = E.private.ElvUI_EltreumUI.install_version and ElvUI_EltreumUI:CompareVersion(E.private.ElvUI_EltreumUI.install_version, ElvUI_EltreumUI.Version) < 0
+	if needsUpdate then
+		ElvUI_EltreumUI:DatabaseConversions()
 		ElvUI_EltreumUI:ProfileCheck()
 	end
 	ElvUI_EltreumUI:ElvUIVersionCheck()
