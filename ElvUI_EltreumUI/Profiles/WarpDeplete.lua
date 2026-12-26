@@ -8,6 +8,10 @@ local tostring = _G.tostring
 function ElvUI_EltreumUI:GetWarpDepleteProfile()
 	if IsAddOnLoaded("WarpDeplete") then
 		local WarpDepleteDB = _G.WarpDepleteDB
+		if not WarpDepleteDB then return end
+		WarpDepleteDB["profileKeys"] = WarpDepleteDB["profileKeys"] or {}
+		WarpDepleteDB["global"] = WarpDepleteDB["global"] or {}
+		WarpDepleteDB["profiles"] = WarpDepleteDB["profiles"] or {}
 		WarpDepleteDB["profileKeys"][E.mynameRealm] = E.mynameRealm
 		WarpDepleteDB["global"]["mdtAlertShown"] = true
 		WarpDepleteDB["profiles"][E.mynameRealm] = {
@@ -15,7 +19,7 @@ function ElvUI_EltreumUI:GetWarpDepleteProfile()
 			["bar1TextureColor"] = tostring(E:RGBToHex(classcolor.r, classcolor.g, classcolor.b, "ff", "")),
 			["forcesFont"] = E.db.general.font,
 			["frameX"] = 0,
-			["completedObjectivesColor"] = not E.myclass == "PRIEST" and tostring(E:RGBToHex(classcolor.r, classcolor.g, classcolor.b, "ff", "")) or tostring(E:RGBToHex(classcolor.r-0.4, classcolor.g-0.4, classcolor.b-0.4, "ff", "")),
+			["completedObjectivesColor"] = E.myclass ~= "PRIEST" and tostring(E:RGBToHex(classcolor.r, classcolor.g, classcolor.b, "ff", "")) or tostring(E:RGBToHex(E:Clamp(classcolor.r-0.4, 0, 1), E:Clamp(classcolor.g-0.4, 0, 1), E:Clamp(classcolor.b-0.4, 0, 1), "ff", "")),
 			["keyDetailsFontSize"] = 14,
 			["timerFont"] = E.db.general.font,
 			["bar3Font"] = E.db.general.font,

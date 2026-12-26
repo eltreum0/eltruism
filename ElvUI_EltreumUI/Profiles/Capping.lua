@@ -1,17 +1,15 @@
 local E, L = unpack(ElvUI)
 local _G = _G
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
-local table = _G.table
-local tinsert = table.insert
 
 -- Capping profile setup
 function ElvUI_EltreumUI:GetCappingProfile()
 	if IsAddOnLoaded('Capping') then
 		local CappingSettings = _G.CappingSettings
+		if not CappingSettings then return end
+		CappingSettings["profiles"] = CappingSettings["profiles"] or {}
+		CappingSettings["profileKeys"] = CappingSettings["profileKeys"] or {}
 		if CappingSettings.profiles.Eltreum then
-			--local key = {[E.mynameRealm] = "Eltreum"}
-			--tinsert(CappingSettings.profileKeys, key)
-			tinsert(CappingSettings.profileKeys, E.mynameRealm)
 			CappingSettings["profileKeys"][E.mynameRealm] = "Eltreum"
 		else
 			CappingSettings["profiles"]["Eltreum"] = {}

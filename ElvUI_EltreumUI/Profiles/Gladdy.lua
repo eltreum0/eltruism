@@ -1,17 +1,15 @@
 local E = unpack(ElvUI)
 local _G = _G
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
-local table = _G.table
-local tinsert = table.insert
 
 -- Gladdy profile setup
 function ElvUI_EltreumUI:GetGladdyProfile()
 	if IsAddOnLoaded("Gladdy") then
 		local GladdyXZ = _G.GladdyXZ
+		if not GladdyXZ then return end
+		GladdyXZ["profiles"] = GladdyXZ["profiles"] or {}
+		GladdyXZ["profileKeys"] = GladdyXZ["profileKeys"] or {}
 		if GladdyXZ.profiles.Eltreum then
-			--local key = {[E.mynameRealm] = "Eltreum"}
-			--tinsert(GladdyXZ.profileKeys, key)
-			tinsert(GladdyXZ.profileKeys, E.mynameRealm)
 			GladdyXZ["profileKeys"][E.mynameRealm] = "Eltreum"
 		else
 			GladdyXZ["profiles"]["Eltreum"] = {}

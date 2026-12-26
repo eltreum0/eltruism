@@ -20,11 +20,9 @@ function ElvUI_EltreumUI:GetBigWigsProfile()
 			end
 
 			--set wipe sound
-			if _G.BigWigs3DB then
-				if _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Wipe"]["profiles"]["Eltruism"] then
-					_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Wipe"]["profiles"]["Eltruism"]["wipeSound"] = "AmanThul - Wipe"
-					--_G.BigWigs3DB["profiles"]["Eltruism"]["bossModNameplatesDisabled"] = true --this would disable the nameplate icons
-				end
+			if _G.BigWigs3DB and _G.BigWigs3DB["namespaces"] and _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Wipe"] and _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Wipe"]["profiles"] and _G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Wipe"]["profiles"]["Eltruism"] then
+				_G.BigWigs3DB["namespaces"]["BigWigs_Plugins_Wipe"]["profiles"]["Eltruism"]["wipeSound"] = "AmanThul - Wipe"
+				--_G.BigWigs3DB["profiles"]["Eltruism"]["bossModNameplatesDisabled"] = true --this would disable the nameplate icons
 			end
 		end
 	end)

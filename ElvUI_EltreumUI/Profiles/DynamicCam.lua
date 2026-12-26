@@ -4,6 +4,9 @@ local _G = _G
 -- Dynamic Cam profile setup
 function ElvUI_EltreumUI:GetDynamicCamProfile()
 	local DynamicCamDB = _G.DynamicCamDB
+	if not DynamicCamDB then return end
+	DynamicCamDB["profiles"] = DynamicCamDB["profiles"] or {}
+	DynamicCamDB["profileKeys"] = DynamicCamDB["profileKeys"] or {}
 
 	if DynamicCamDB.profiles.Eltreum then
 		--local key = {[E.mynameRealm] = "Eltreum"}
