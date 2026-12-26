@@ -3,7 +3,6 @@ local S = E:GetModule('Skins')
 local _G = _G
 local hooksecurefunc = _G.hooksecurefunc
 local pairs = _G.pairs
-local tostring = _G.tostring
 local unpack = _G.unpack
 local select = _G.select
 
@@ -25,13 +24,38 @@ function ElvUI_EltreumUI:SkinAuctionator()
 			if _G.AuctionatorShoppingFrame and not _G.AuctionatorShoppingFrame.EltruismSkin then
 
 				--scanning thing
-				if E.Classic then
+				if not (E.Modern or E.Mists) and _G["AuctionatorPageStatusDialogFrame"] then
 					S:HandleFrame(_G["AuctionatorPageStatusDialogFrame"])
 				end
 
 				--new auctionator dialog
 				--https://warcraft.wiki.gg/wiki/Hooking_functions not a secure function so gotta do it the other way
 				if _G.Auctionator and _G.Auctionator.Dialogs then
+					local function SkinAuctionatorDialogs(...)
+						for i = 1, 10 do
+							local dialog = _G["AuctionatorDialog"..i]
+							if dialog and not dialog.EltruismSkin then
+								S:HandleFrame(dialog)
+								if E.db.ElvUI_EltreumUI.skins.shadow.enable and not dialog.shadow then
+									ElvUI_EltreumUI:CreateFastShadow(dialog, E.db.ElvUI_EltreumUI.skins.shadow.length)
+								end
+								if dialog.acceptButton then
+									S:HandleButton(dialog.acceptButton)
+								end
+								if dialog.altButton then
+									S:HandleButton(dialog.altButton)
+								end
+								if dialog.cancelButton then
+									S:HandleButton(dialog.cancelButton)
+									if dialog.altButton then
+										dialog.cancelButton:Point("LEFT", dialog.altButton, "RIGHT", 10, 0)
+									end
+								end
+								dialog.EltruismSkin = true
+							end
+						end
+						return ...
+					end
 					local AuctionatorDialogFunctions = {
 						"ShowEditBox",
 						"ShowConfirm",
@@ -42,34 +66,7 @@ function ElvUI_EltreumUI:SkinAuctionator()
 						if _G.Auctionator.Dialogs[DialogFunction] then
 							local FunctionHook = _G.Auctionator.Dialogs[DialogFunction] --backup the original
 							_G.Auctionator.Dialogs[DialogFunction] = function(...) --replace it to add the skin
-								---fire original function, so that it creates the frames, then get the results from to return them later properly
-								local ResultsFromBackup = FunctionHook(...)
-
-								--frames should exist now, skin them
-								for i = 1, 10 do
-									if _G["AuctionatorDialog"..tostring(i)] and not _G["AuctionatorDialog"..tostring(i)].EltruismSkin then
-										S:HandleFrame(_G["AuctionatorDialog"..i])
-										if E.db.ElvUI_EltreumUI.skins.shadow.enable and not _G["AuctionatorDialog"..i].shadow then
-											ElvUI_EltreumUI:CreateFastShadow(_G["AuctionatorDialog"..i], E.db.ElvUI_EltreumUI.skins.shadow.length)
-										end
-										if _G["AuctionatorDialog"..tostring(i)].acceptButton then
-											S:HandleButton(_G["AuctionatorDialog"..tostring(i)].acceptButton)
-										end
-										if _G["AuctionatorDialog"..tostring(i)].altButton then
-											S:HandleButton(_G["AuctionatorDialog"..tostring(i)].altButton)
-										end
-										if _G["AuctionatorDialog"..tostring(i)].cancelButton then
-											S:HandleButton(_G["AuctionatorDialog"..tostring(i)].cancelButton)
-											if _G["AuctionatorDialog"..tostring(i)].altButton then
-												_G["AuctionatorDialog"..tostring(i)].cancelButton:Point("LEFT", _G["AuctionatorDialog"..tostring(i)].altButton, "RIGHT", 10, 0)
-											end
-										end
-										_G["AuctionatorDialog"..tostring(i)].EltruismSkin = true
-									end
-								end
-
-								--return the results
-								return ResultsFromBackup
+								return SkinAuctionatorDialogs(FunctionHook(...))
 							end
 						end
 					end
@@ -78,10 +75,12 @@ function ElvUI_EltreumUI:SkinAuctionator()
 				--shopping
 				S:HandleFrame(_G["AuctionatorShoppingFrame"])
 				S:HandleFrame(_G["AuctionatorShoppingFrame"].ShoppingResultsInset)
-				if E.Classic then
+				if not (E.Modern or E.Mists) then
 					_G["AuctionatorShoppingFrame"].ShoppingResultsInset:SetBackdrop()
 					_G["AuctionatorShoppingFrame"].ListsContainer:CreateBackdrop()
-					S:HandleButton(_G["AuctionatorShoppingFrame"].LoadAllPagesButton)
+					if _G["AuctionatorShoppingFrame"].LoadAllPagesButton then
+						S:HandleButton(_G["AuctionatorShoppingFrame"].LoadAllPagesButton)
+					end
 					for _, v in pairs{_G["AuctionatorShoppingFrame"].ShoppingResultsInset:GetChildren()} do
 						if v.BorderBottomLeft then
 							v:Kill()
@@ -109,7 +108,7 @@ function ElvUI_EltreumUI:SkinAuctionator()
 				if _G["AuctionatorShoppingFrame"].ListsContainer.eltruismbgtexture then
 					_G["AuctionatorShoppingFrame"].ListsContainer.eltruismbgtexture:Hide()
 				end
-				if E.Classic then
+				if not (E.Modern or E.Mists) then
 					_G["AuctionatorShoppingFrame"].ListsContainer.Inset:Hide()
 					_G["AuctionatorShoppingFrame"].ListsContainer:CreateBackdrop()
 				else
@@ -520,7 +519,7 @@ function ElvUI_EltreumUI:SkinAuctionator()
 				end
 
 				--buying
-				if E.Modern or E.Mists or E.Wrath then
+				if (E.Modern or E.Mists) and _G["AuctionatorBuyCommodityFrame"] then
 					S:HandleButton(_G["AuctionatorBuyCommodityFrame"].BackButton)
 					S:HandleButton(_G["AuctionatorBuyCommodityFrame"].DetailsContainer.BuyButton)
 					S:HandleEditBox(_G["AuctionatorBuyCommodityFrame"].DetailsContainer.Quantity)
@@ -623,7 +622,7 @@ function ElvUI_EltreumUI:EltruismAuctionFrame()
 	if E.db.ElvUI_EltreumUI.skins.auctionator then
 		if E.private.skins.blizzard.enable then
 			ElvUI_EltreumUI:SkinAuctionator()
-			if E.Modern or E.Mists or E.Wrath then
+			if E.Modern or E.Mists then
 
 				local function skinbaseframe()
 					if not _G["AuctionHouseFrame"].EltruismTabSkinned then
@@ -656,7 +655,7 @@ function ElvUI_EltreumUI:EltruismAuctionFrame()
 					skinbaseframe()
 				end)
 
-				if not _G.InCombatLockdown and not _G.AuctionHouseFrame:HasScript("OnDragStart") then
+				if not _G.InCombatLockdown() and not _G.AuctionHouseFrame:HasScript("OnDragStart") then
 					_G.AuctionHouseFrame:SetMovable(true)
 					_G.AuctionHouseFrame:EnableMouse(true)
 					_G.AuctionHouseFrame:RegisterForDrag("LeftButton")
@@ -681,7 +680,7 @@ function ElvUI_EltreumUI:EltruismAuctionFrame()
 						end)
 					end
 				end)
-				if not _G.InCombatLockdown and not _G.AuctionFrame:HasScript("OnDragStart") then
+				if not _G.InCombatLockdown() and not _G.AuctionFrame:HasScript("OnDragStart") then
 					_G.AuctionFrame:SetMovable(true)
 					_G.AuctionFrame:EnableMouse(true)
 					_G.AuctionFrame:RegisterForDrag("LeftButton")

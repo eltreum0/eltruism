@@ -11,7 +11,7 @@ function ElvUI_EltreumUI:EltruismRareScanner()
 		local rarescannerbutton = _G["RARESCANNER_BUTTON"] or _G["scanner_button"]
 
 		if rarescannerbutton and not rarescannerbutton.IsSkinned then
-			S:HandleFrame(rarescannerbutton, "Transparent")
+			S:HandleFrame(rarescannerbutton, true, "Transparent")
 
 			--button is too small sometimes, resize
 			rarescannerbutton.CloseButton:SetSize(25,25)
@@ -68,7 +68,7 @@ function ElvUI_EltreumUI:EltruismRareScanner()
 				S:HandleEditBox(v)
 
 				--add shadows too
-				if not v.backdrop.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and v.backdrop and not v.backdrop.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
 					ElvUI_EltreumUI:CreateFastShadow(v.backdrop)
 				end
 
@@ -98,23 +98,25 @@ function ElvUI_EltreumUI:EltruismRareScanner()
 		end
 
 		--hooksecurefunc(scanner_button,"ShowButton",function()
-		_G.hooksecurefunc(rarescannerbutton.LootBar.itemFramesPool,"ShowIfReady",function() --item delay so hook later function
-			E:Delay(0, function()
-				if _G["LootBar"] and _G["LootBar"]:IsVisible() then
-					for _, v in pairs{_G["LootBar"]:GetChildren()} do
-						if v and v.Icon and not v.IsSkinned then
-							v.Icon:SetTexCoord(unpack(E.TexCoords))
-							--S:HandleFrame(v) --can end up erasing icon
-							v:CreateBackdrop()
-							if E.db.ElvUI_EltreumUI.skins.shadow.enable and not v.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
-								ElvUI_EltreumUI:CreateFastShadow(v, 2)
+		if rarescannerbutton and rarescannerbutton.LootBar and rarescannerbutton.LootBar.itemFramesPool then
+			_G.hooksecurefunc(rarescannerbutton.LootBar.itemFramesPool,"ShowIfReady",function() --item delay so hook later function
+				E:Delay(0, function()
+					if _G["LootBar"] and _G["LootBar"]:IsVisible() then
+						for _, v in pairs{_G["LootBar"]:GetChildren()} do
+							if v and v.Icon and not v.IsSkinned then
+								v.Icon:SetTexCoord(unpack(E.TexCoords))
+								--S:HandleFrame(v) --can end up erasing icon
+								v:CreateBackdrop()
+								if E.db.ElvUI_EltreumUI.skins.shadow.enable and not v.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
+									ElvUI_EltreumUI:CreateFastShadow(v, 2)
+								end
+								v.IsSkinned = true
 							end
-							v.IsSkinned = true
 						end
 					end
-				end
+				end)
 			end)
-		end)
+		end
 
 	end
 end

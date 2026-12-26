@@ -5,10 +5,15 @@ local select = _G.select
 
 --skin IME input
 local function SkinLocale()
+	if not (E.private and E.private.skins and E.private.skins.blizzard and E.private.skins.blizzard.enable) then return end
 	if E.locale == "koKR" or E.locale == "ruRU" or E.locale == "zhCN" or E.locale == "zhTW" then
 		local ime = _G['IMECandidatesFrame']
-		S:HandleFrame(ime)
-		S:HandleFrame(_G['GeneralDockManagerOverflowButtonList'])
+		if ime then
+			S:HandleFrame(ime)
+		end
+		if _G['GeneralDockManagerOverflowButtonList'] then
+			S:HandleFrame(_G['GeneralDockManagerOverflowButtonList'])
+		end
 	end
 end
 SkinLocale()
@@ -19,7 +24,7 @@ local function SkinMeetingHornTabs(...)
 		if group:GetName() == nil then
 			if group.HighlightTexture then
 				S:HandleTab(group)
-				if not group.backdrop.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and group.backdrop and not group.backdrop.shadow and not E.db.ElvUI_EltreumUI.borders.universalborders then
 					ElvUI_EltreumUI:CreateFastShadow(group.backdrop, E.db.ElvUI_EltreumUI.skins.shadow.length)
 				end
 			end

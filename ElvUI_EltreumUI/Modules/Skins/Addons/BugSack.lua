@@ -146,7 +146,7 @@ local function SkinSendPopup()
 
 	if not popup then
 		for _, child in pairs({ _G.UIParent:GetChildren() }) do
-			if child:IsShown() and not child:GetName() and child:GetFrameStrata() == 'DIALOG' and child:GetFrameLevel() == 1005 then
+			if not child:IsForbidden() and child:IsShown() and not child:GetName() and child:GetFrameStrata() == 'DIALOG' and child:GetFrameLevel() == 1005 then
 				popup = child
 				break
 			end

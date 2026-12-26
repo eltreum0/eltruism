@@ -37,10 +37,14 @@ end
 local function SkinDropDownList(level)
 	local prefix = 'ElioteDDM_DropDownList' .. level
 	local list = _G[prefix]
-	if list.IsSkinned then return end
+	if not list or list.IsSkinned then return end
 
-	S:HandleFrame(_G[prefix .. 'MenuBackdrop'])
-	S:HandleFrame(_G[prefix .. 'Backdrop'])
+	if _G[prefix .. 'MenuBackdrop'] then
+		S:HandleFrame(_G[prefix .. 'MenuBackdrop'])
+	end
+	if _G[prefix .. 'Backdrop'] then
+		S:HandleFrame(_G[prefix .. 'Backdrop'])
+	end
 
 	local db = E.db.ElvUI_EltreumUI
 	if db.skins.shadow.enable and not db.borders.universalborders and not db.skins.shadow.universalshadows and not list.shadow then
@@ -58,10 +62,14 @@ end
 local function SkinSAMInitialized(frame)
 	if frame.EltruismSkinned then return end
 
-	S:HandleDropDownBox(frame.CharacterDropDown, 120, 'Transparent')
-	S:HandleNextPrevButton(frame.Sizer, 'down', nil, true, nil, nil, 14)
-	frame.Sizer:GetNormalTexture():SetRotation(pi * 1.25)
-	frame.Sizer:GetPushedTexture():SetRotation(pi * 1.25)
+	if frame.CharacterDropDown then
+		S:HandleDropDownBox(frame.CharacterDropDown, 120, 'Transparent')
+	end
+	if frame.Sizer then
+		S:HandleNextPrevButton(frame.Sizer, 'down', nil, true, nil, nil, 14)
+		frame.Sizer:GetNormalTexture():SetRotation(pi * 1.25)
+		frame.Sizer:GetPushedTexture():SetRotation(pi * 1.25)
+	end
 
 	S:HandleButton(frame.SetsButton)
 	S:HandleEditBox(frame.SearchBox)

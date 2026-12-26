@@ -94,9 +94,9 @@ function ElvUI_EltreumUI:HardcoreDeath()
 end
 
 --basic blizzard message dialog
-if _G.BasicMessageDialog then
+if _G.BasicMessageDialog and E.private and E.private.skins and E.private.skins.blizzard and E.private.skins.blizzard.enable then
 	S:HandleFrame(_G.BasicMessageDialog)
-	if _G._G.BasicMessageDialogButton then
+	if _G.BasicMessageDialogButton then
 		S:HandleButton(_G.BasicMessageDialogButton)
 	end
 end

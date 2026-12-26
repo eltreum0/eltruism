@@ -126,7 +126,7 @@ do
 					hooksecurefunc(Details.atributo_damage,"RefreshLine", function(_,detailsDB, lineContainer, whichRowLine)
 						if ElvUI_EltreumUI:EncounterCheck() then return end
 						local thisLine = lineContainer[whichRowLine]
-						if not thisLine or not thisLine.lineText1 then return end
+						if not thisLine or not thisLine.lineText1 or not thisLine.minha_tabela or not thisLine.minha_tabela.class then return end
 						local shorten = detailsDB.use_multi_fontstrings and detailsDB.use_auto_align_multi_fontstrings
 						FormatDetailsRowName(thisLine.lineText1, thisLine.minha_tabela:class(), shorten)
 					end)
@@ -134,7 +134,7 @@ do
 					hooksecurefunc(Details.atributo_heal,"RefreshLine", function(_,instancia, _, whichRowLine)
 						if ElvUI_EltreumUI:EncounterCheck() then return end
 						local thisLine = instancia.barras[whichRowLine]
-						if not thisLine or not thisLine.lineText1 then return end
+						if not thisLine or not thisLine.lineText1 or not thisLine.minha_tabela or not thisLine.minha_tabela.class then return end
 						local shorten = instancia.use_multi_fontstrings and instancia.use_auto_align_multi_fontstrings
 						FormatDetailsRowName(thisLine.lineText1, thisLine.minha_tabela:class(), shorten)
 					end)
@@ -168,15 +168,15 @@ do
 												unitclass = "PRIEST" --debug
 											end
 											local orientation = E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation
-											if classes[unitclass] then
+											if unitclass and E:NotSecretValue(unitclass) and classes[unitclass] then
 												if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
 													row.textura:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
 												else
 													row.textura:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
 												end
-											else
-												detailsMinColor:SetRGBA(r - 0.5, g - 0.5, b - 0.5, 0.9)
-												detailsMaxColor:SetRGBA(r + 0.2, g + 0.2, b + 0.2, 0.9)
+											elseif r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b) then
+												detailsMinColor:SetRGBA(E:Clamp(r - 0.5, 0, 1), E:Clamp(g - 0.5, 0, 1), E:Clamp(b - 0.5, 0, 1), 0.9)
+												detailsMaxColor:SetRGBA(E:Clamp(r + 0.2, 0, 1), E:Clamp(g + 0.2, 0, 1), E:Clamp(b + 0.2, 0, 1), 0.9)
 												row.textura:SetGradient(orientation, detailsMinColor, detailsMaxColor)
 											end
 										end)
@@ -197,15 +197,15 @@ do
 												unitclass = "PRIEST" --debug
 											end
 											local orientation = E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation
-											if classes[unitclass] then
+											if unitclass and E:NotSecretValue(unitclass) and classes[unitclass] then
 												if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
 													row.background:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
 												else
 													row.background:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
 												end
-											else
-												detailsMinColor:SetRGBA(r - 0.5, g - 0.5, b - 0.5, 0.9)
-												detailsMaxColor:SetRGBA(r + 0.2, g + 0.2, b + 0.2, 0.9)
+											elseif r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b) then
+												detailsMinColor:SetRGBA(E:Clamp(r - 0.5, 0, 1), E:Clamp(g - 0.5, 0, 1), E:Clamp(b - 0.5, 0, 1), 0.9)
+												detailsMaxColor:SetRGBA(E:Clamp(r + 0.2, 0, 1), E:Clamp(g + 0.2, 0, 1), E:Clamp(b + 0.2, 0, 1), 0.9)
 												row.background:SetGradient(orientation, detailsMinColor, detailsMaxColor)
 											end
 										end)
@@ -278,8 +278,10 @@ do
 					E.db.ElvUI_EltreumUI.skins.detailsembedhidden = false
 				end]]
 
+				local detailsHideGen = 0
 				embedpanel:SetScript("OnEvent", function(_,event)
 					if event == "PLAYER_REGEN_DISABLED" then
+						detailsHideGen = detailsHideGen + 1
 						if E.db.ElvUI_EltreumUI.skins.detailsembedooc then
 								embedpanel:Show()
 								_G["RightChatPanel"]:Hide()
@@ -287,7 +289,10 @@ do
 						end
 					elseif event == "PLAYER_REGEN_ENABLED" then
 						if E.db.ElvUI_EltreumUI.skins.detailsembedooc then
+							detailsHideGen = detailsHideGen + 1
+							local gen = detailsHideGen
 							E:Delay(E.db.ElvUI_EltreumUI.skins.detailsdelay, function()
+								if gen ~= detailsHideGen or InCombatLockdown() then return end
 								embedpanel:Hide()
 								_G["RightChatPanel"]:Show()
 								E.db.ElvUI_EltreumUI.skins.detailsembedhidden = true

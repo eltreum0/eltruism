@@ -37,13 +37,15 @@ function ElvUI_EltreumUI:EltruismOmniCD()
 	if E.db.ElvUI_EltreumUI.skins.omnicd then
 
 		local nameBar = false
-		local currentprofile = _G.OmniCDDB["profileKeys"][E.mynameRealm]
-		if _G.OmniCDDB["profiles"][currentprofile] and
-			_G.OmniCDDB["profiles"][currentprofile]["Party"] and
-			_G.OmniCDDB["profiles"][currentprofile]["Party"]["party"] and
-			_G.OmniCDDB["profiles"][currentprofile]["Party"]["party"]["extraBars"] and
-			_G.OmniCDDB["profiles"][currentprofile]["Party"]["party"]["extraBars"]["raidBar1"] and
-			_G.OmniCDDB["profiles"][currentprofile]["Party"]["party"]["extraBars"]["raidBar1"]["nameBar"] then
+		local omniDB = _G.OmniCDDB
+		local currentprofile = omniDB and omniDB["profileKeys"] and omniDB["profileKeys"][E.mynameRealm]
+		local profileTbl = currentprofile and omniDB["profiles"] and omniDB["profiles"][currentprofile]
+		if profileTbl and
+			profileTbl["Party"] and
+			profileTbl["Party"]["party"] and
+			profileTbl["Party"]["party"]["extraBars"] and
+			profileTbl["Party"]["party"]["extraBars"]["raidBar1"] and
+			profileTbl["Party"]["party"]["extraBars"]["raidBar1"]["nameBar"] then
 			nameBar = true
 		end
 
@@ -93,8 +95,12 @@ function ElvUI_EltreumUI:EltruismOmniCD()
 
 				--gradient on the BG
 				if icon.class and not icon.EltruismHook then
-					hooksecurefunc(icon.statusBar.BG,"SetVertexColor", OnOmniCDBGVertexColor)
-					hooksecurefunc(icon.statusBar.CastingBar,"SetStatusBarColor", OnOmniCDCastingBarColor)
+					if icon.statusBar.BG then
+						hooksecurefunc(icon.statusBar.BG,"SetVertexColor", OnOmniCDBGVertexColor)
+					end
+					if icon.statusBar.CastingBar then
+						hooksecurefunc(icon.statusBar.CastingBar,"SetStatusBarColor", OnOmniCDCastingBarColor)
+					end
 					icon.EltruismHook = true
 				end
 			end

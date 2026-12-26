@@ -336,7 +336,9 @@ local function SkinDungeonQuests(main)
 				end
 				if E.LSM:Fetch('font', E.db.general.font) then
 					child.title:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize + 1, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
-					child.empty:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize - 1, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+					if child.empty then
+						child.empty:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.general.fontSize - 1, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
+					end
 				end
 				S:HandleButton(child.back)
 				if E.db.ElvUI_EltreumUI.skins.shadow.enable and not E.db.ElvUI_EltreumUI.borders.universalborders then

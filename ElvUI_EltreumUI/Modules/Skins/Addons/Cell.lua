@@ -51,6 +51,10 @@ local function OnCellStatusBarColor(frame)
 	ApplyCellGradientAndTexture(frame:GetStatusBarTexture(), frame.EltruismClass)
 end
 
+local function OnCellPetVertexColor(frame)
+	ApplyCellGradientAndTexture(frame, "NPCFRIENDLY")
+end
+
 local function OnCellPetStatusBarColor(frame)
 	ApplyCellGradientAndTexture(frame:GetStatusBarTexture(), "NPCFRIENDLY")
 end
@@ -63,6 +67,17 @@ local function hookCell(frame,region,solo,isPet)
 			if not region.EltruismHook then
 				if frame and frame.SetVertexColor then
 					hooksecurefunc(frame, "SetVertexColor", OnCellSoloVertexColor)
+				end
+				--shadows
+				if E.db.ElvUI_EltreumUI.skins.shadow.enable and E.db.ElvUI_EltreumUI.skins.shadow.raid and not region.shadow then
+					ElvUI_EltreumUI:CreateFastShadow(region)
+				end
+				region.EltruismHook = true
+			end
+		elseif isPet then
+			if not region.EltruismHook then
+				if frame and frame.SetVertexColor then
+					hooksecurefunc(frame, "SetVertexColor", OnCellPetVertexColor)
 				end
 				--shadows
 				if E.db.ElvUI_EltreumUI.skins.shadow.enable and E.db.ElvUI_EltreumUI.skins.shadow.raid and not region.shadow then
@@ -167,7 +182,7 @@ function ElvUI_EltreumUI:EltruismCell()
 								end
 							else
 								if not petHealthBar.EltruismHook then
-									hookCell(petHealthBar,false,true)
+									hookCell(petHealthBar,false,false,true)
 								end
 							end
 						end
@@ -210,7 +225,7 @@ function ElvUI_EltreumUI:EltruismCell()
 							end
 						else
 							if not petHealthBar.EltruismHook then
-								hookCell(petHealthBar,false,true)
+								hookCell(petHealthBar,false,false,true)
 							end
 						end
 					end

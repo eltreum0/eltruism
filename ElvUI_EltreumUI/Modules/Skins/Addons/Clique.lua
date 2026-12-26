@@ -272,10 +272,16 @@ end
 
 local function SkinGeneralOptionsPanel(panel)
 	if panel.IsSkinned then return end
-	S:HandleDropDownBox(panel.clickDirectionDD, 200)
-	S:HandleDropDownBox(panel.tooltipAnchorDD, 200)
+	if panel.clickDirectionDD then
+		S:HandleDropDownBox(panel.clickDirectionDD, 200)
+	end
+	if panel.tooltipAnchorDD then
+		S:HandleDropDownBox(panel.tooltipAnchorDD, 200)
+	end
 	for _, key in next, { 'disableDuringHousing', 'enableGamePad', 'showBindingTooltip', 'stopcastingfix', 'keyBindingMouseover', 'dismissTargetMenuWarning' } do
-		S:HandleCheckBox(panel[key])
+		if panel[key] then
+			S:HandleCheckBox(panel[key])
+		end
 	end
 	panel.IsSkinned = true
 end
@@ -283,7 +289,9 @@ end
 local function SkinBlizzFramesPanel(panel)
 	if panel.IsSkinned then return end
 	for _, key in next, { 'statusBarFix', 'PlayerFrame', 'PetFrame', 'TargetFrame', 'TargetFrameToT', 'party', 'compactraid', 'boss', 'FocusFrame', 'FocusFrameToT', 'arena' } do
-		S:HandleCheckBox(panel[key])
+		if panel[key] then
+			S:HandleCheckBox(panel[key])
+		end
 	end
 	panel.IsSkinned = true
 end
