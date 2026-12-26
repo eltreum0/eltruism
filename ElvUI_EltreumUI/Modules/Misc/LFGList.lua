@@ -540,6 +540,17 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 					hooksecurefunc("LFGBrowseSearchEntry_Update", UpdateForeverEntry)
 				elseif _G.LFGBrowseSearchEntryMixin then
 					hooksecurefunc(_G.LFGBrowseSearchEntryMixin, "Update", UpdateForeverEntry)
+					if _G.LFGBrowseFrame and _G.LFGBrowseFrame.ScrollBox then
+						_G.LFGBrowseFrame.ScrollBox:ForEachFrame(function(frame)
+							if frame.Update and not frame.EltruismUpdateHooked then
+								hooksecurefunc(frame, "Update", UpdateForeverEntry)
+								frame.EltruismUpdateHooked = true
+								if frame.resultID then
+									UpdateForeverEntry(frame)
+								end
+							end
+						end)
+					end
 				end
 			end
 
@@ -682,7 +693,9 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 			if not _G.LFGListFrame.SearchPanel:IsShown() then return end
 			if not entry.resultID then return end
 			local resultInfo = C_LFGList.GetSearchResultInfo(entry.resultID)
+			if not resultInfo or not resultInfo.activityIDs or not resultInfo.activityIDs[1] then return end
 			local activityTable = C_LFGList.GetActivityInfoTable(resultInfo.activityIDs[1]) --can be secret it seems
+			if not activityTable then return end
 			local categoryID = activityTable.categoryID
 
 			--start of the io/region thing
@@ -706,7 +719,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 							--appears to still double the text sometimes
 							local actText = entry.ActivityName:GetText()
 							if actText ~= nil and actText ~= "" then
-								if not actText:match(region) then
+								if not strfind(actText, region, 1, true) then
 									entry.ActivityName:SetFormattedText("%s %s", region, actText)
 									entry.ActivityName.EltruismRegion = true
 								else
@@ -730,7 +743,8 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 			--end of the io/region thing
 
 			-- reset textures
-			for i = 1, 5 do
+			local resetCount = entry.DataDisplay.Enumerate.EltruismMaxShown or 5
+			for i = 1, resetCount do
 				if entry.DataDisplay.Enumerate[i] then
 					entry.DataDisplay.Enumerate[i]:Hide()
 					entry.DataDisplay.Enumerate[i.."b"]:Hide()
@@ -744,13 +758,14 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 			if categoryID == 2 or categoryID == 4 or categoryID == 7 then
 				local maxNumPlayers = activityTable.maxNumPlayers
 				local numMembers = resultInfo.numMembers
+				local useSpecIcons = E.Retail and E.db.ElvUI_EltreumUI.skins.groupfinderSpecIconsType == "SPEC"
 				local memberCount = 0
 
 				for i = 1, numMembers do
 					local playerInfo = C_LFGList.GetSearchResultPlayerInfo(entry.resultID, i)
 					if playerInfo then
 						local role, class, specLocalized, isLeaver = playerInfo.assignedRole, playerInfo.classFilename, playerInfo.specName, playerInfo.isLeaver
-						local icon = E.Retail and iconTable[class][specLocalized] or iconTable[class]
+						local icon = useSpecIcons and iconTable[class] and iconTable[class][specLocalized] or iconTable[class]
 						memberCount = memberCount + 1
 						local member = partymemberPool[memberCount]
 						if not member then
@@ -779,6 +794,9 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 
 				local _, appStatus = C_LFGList.GetApplicationInfo(entry.resultID)
 				local isInactive = entry.isNowFilteredOut or (LFG_LIST_INACTIVE_STATUSES[appStatus] and true or false) or resultInfo.isDelisted
+				if numMembers > resetCount then
+					entry.DataDisplay.Enumerate.EltruismMaxShown = numMembers
+				end
 
 				for i = 1, numMembers do
 					local member = partymembers[i]
@@ -801,10 +819,10 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 
 					entry.DataDisplay.Enumerate[i]:SetPoint("RIGHT", entry.DataDisplay.Enumerate, "RIGHT", -13 - 21*(maxNumPlayers-i), -1)
 					entry.DataDisplay.Enumerate[i]:Show()
-					if E.Retail and E.db.ElvUI_EltreumUI.skins.groupfinderSpecIconsType == "SPEC" then
+					if useSpecIcons then
 						entry.DataDisplay.Enumerate[i]:SetTexture(member[4])
 						entry.DataDisplay.Enumerate[i]:SetTexCoord(0.08,0.92,0.08,0.92)
-					else
+					elseif member[4] then
 						entry.DataDisplay.Enumerate[i]:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
 						entry.DataDisplay.Enumerate[i]:SetTexCoord(unpack(member[4]))
 					end

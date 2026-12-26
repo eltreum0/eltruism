@@ -814,163 +814,79 @@ if _G.SuperTrackedFrame then
 
 				--put the numbers into the table
 				for pattern in translatemsg:gmatch("%S+") do
-					if pattern:gmatch("#") then --add support for setting waypoints on other maps, plus compatibility with tomtom commands since its just the map and coordinates
+					if pattern:find("#", 1, true) then --add support for setting waypoints on other maps, plus compatibility with tomtom commands since its just the map and coordinates
 						pattern = gsub(pattern,"#","") --just remove the #
 					end
 					tinsert(coords, pattern)
 				end
-				local canSet = C_Map.CanSetUserWaypointOnMap(C_Map.GetBestMapForUnit("player"))
+
+				local function ParseCoordinate(str)
+					if not str or stringmatch(str, "%a+") then return nil end
+					local num = tonumber(str)
+					if not num then return nil end
+					if num >= 100 then
+						if not str:find(".", 1, true) and stringlen(str) == 3 then
+							num = num * 0.001
+						else
+							return nil
+						end
+					else
+						num = num * 0.01
+					end
+					if num > 0 and num < 1 then
+						return num
+					end
+					return nil
+				end
 
 				--neighborhoods dont let you set waypoints
 				local instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
 				if instanceType == "neighborhood" then
-					canSet = false
-				end
-
-				if not canSet then
 					ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
 					wipe(coords)
+				elseif #coords < 2 then
+					ElvUI_EltreumUI:Print(L["Unsupported format"])
+					wipe(coords)
 				else
-					--core of the function
-					if #coords < 2 then
-						ElvUI_EltreumUI:Print(L["Unsupported format"])
-						wipe(coords)
-					end
-					if #coords >=2 then
-						local x, y = 0,0
-
-						if coords[3] then --coord[3] then its likely a tomtom command
-							if tonumber(coords[1]) then
-								local info = C_Map.GetMapInfo(coords[1]) --check for map info
-								if info then --if there is one, then its all good
-									-- setup x coordinate
-									if coords[2] and stringmatch(coords[2], "%d+") then
-										if stringlen(coords[2]) == 3 then
-											x = (tonumber(coords[2])*0.001)
-										elseif stringlen(coords[2]) == 2 then
-											x = (tonumber(coords[2])*0.01)
-										elseif stringlen(coords[2]) == 4 then
-											x = (tonumber(coords[2])*0.01)
-										elseif stringlen(coords[2]) == 5 then
-											x = (tonumber(coords[2])*0.01)
-										elseif stringlen(coords[2]) > 5 then
-											coords[2] = "a"
-										end
-									end
-									-- setup y coordinate
-									if coords[3] and stringmatch(coords[3], "%d+") then
-										if stringlen(coords[3]) == 3 then
-											y = (tonumber(coords[3])*0.001)
-										elseif stringlen(coords[3]) == 2 then
-											y = (tonumber(coords[3])*0.01)
-										elseif stringlen(coords[3]) == 4 then
-											y = (tonumber(coords[3])*0.01)
-										elseif stringlen(coords[3]) == 5 then
-											y = (tonumber(coords[3])*0.01)
-										elseif stringlen(coords[3]) > 5 then
-											coords[1] = "a"
-										end
-									end
-									-- check if its numbers set the waypoint and print it otherwise error message
-									if (coords[2] and stringmatch(coords[2], "%a+")) or (coords[3] and stringmatch(coords[3], "%a+")) then
-										ElvUI_EltreumUI:Print(L["Unsupported format or Area does not support waypoints"])
-										wipe(coords)
-									elseif x == nil or y == nil then
-										ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
-										wipe(coords)
-									else
-										--print ("X: "..x.." and Y: "..y)
-										local xlength, ylength
-										if x > 0 and x < 1 then
-											xlength = true
-										else
-											xlength = false
-										end
-										if y > 0 and y < 1 then
-											ylength = true
-										else
-											ylength = false
-										end
-										if not xlength or not ylength then
-											ElvUI_EltreumUI:Print(L["Unsupported format or Area does not support waypoints"])
-											wipe(coords)
-										else
-											C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(coords[1],x,y)) --use the map since it exists
-											if C_Map.GetBestMapForUnit('player') == nil then
-												ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
-												wipe(coords)
-											else
-												ElvUI_EltreumUI:Print(C_Map.GetUserWaypointHyperlink())
-											end
-										end
-									end
-								else
-									ElvUI_EltreumUI:Print(L["Map not found"])
-								end
-							else
-								ElvUI_EltreumUI:Print(L["Map not found"])
-							end
+					if coords[3] then --coord[3] then its likely a tomtom command
+						local targetMapID = tonumber(coords[1])
+						local info = targetMapID and C_Map.GetMapInfo(targetMapID)
+						if not info then
+							ElvUI_EltreumUI:Print(L["Map not found"])
+							wipe(coords)
+						elseif not C_Map.CanSetUserWaypointOnMap(targetMapID) then
+							ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
+							wipe(coords)
 						else
-							-- setup x coordinate
-							if coords[1] and stringmatch(coords[1], "%d+") then
-								if stringlen(coords[1]) == 3 then
-									x = (tonumber(coords[1])*0.001)
-								elseif stringlen(coords[1]) == 2 then
-									x = (tonumber(coords[1])*0.01)
-								elseif stringlen(coords[1]) == 4 then
-									x = (tonumber(coords[1])*0.01)
-								elseif stringlen(coords[1]) == 5 then
-									x = (tonumber(coords[1])*0.01)
-								elseif stringlen(coords[1]) > 5 then
-									coords[1] = "a"
-								end
-							end
-							-- setup y coordinate
-							if coords[2] and stringmatch(coords[2], "%d+") then
-								if stringlen(coords[2]) == 3 then
-									y = (tonumber(coords[2])*0.001)
-								elseif stringlen(coords[2]) == 2 then
-									y = (tonumber(coords[2])*0.01)
-								elseif stringlen(coords[2]) == 4 then
-									y = (tonumber(coords[2])*0.01)
-								elseif stringlen(coords[2]) == 5 then
-									y = (tonumber(coords[2])*0.01)
-								elseif stringlen(coords[2]) > 5 then
-									coords[1] = "a"
-								end
-							end
-							-- check if its numbers set the waypoint and print it otherwise error message
-							if (coords[1] and stringmatch(coords[1], "%a+")) or (coords[2] and stringmatch(coords[2], "%a+")) then
+							local x = ParseCoordinate(coords[2])
+							local y = ParseCoordinate(coords[3])
+							if not x or not y then
 								ElvUI_EltreumUI:Print(L["Unsupported format or Area does not support waypoints"])
 								wipe(coords)
-							elseif x == nil or y == nil then
-								ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
-								wipe(coords)
 							else
-								--print ("X: "..x.." and Y: "..y)
-								local xlength, ylength
-								if x > 0 and x < 1 then
-									xlength = true
-								else
-									xlength = false
-								end
-								if y > 0 and y < 1 then
-									ylength = true
-								else
-									ylength = false
-								end
-								if not xlength or not ylength then
-									ElvUI_EltreumUI:Print(L["Unsupported format or Area does not support waypoints"])
+								C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(targetMapID, x, y)) --use the map since it exists
+								if C_Map.GetBestMapForUnit('player') == nil then
+									ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
 									wipe(coords)
 								else
-									C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(C_Map.GetBestMapForUnit('player'),x,y))
-									if C_Map.GetBestMapForUnit('player') == nil then
-										ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
-										wipe(coords)
-									else
-										ElvUI_EltreumUI:Print(C_Map.GetUserWaypointHyperlink())
-									end
+									ElvUI_EltreumUI:Print(C_Map.GetUserWaypointHyperlink())
 								end
+							end
+						end
+					else
+						local playerMapID = C_Map.GetBestMapForUnit("player")
+						if not playerMapID or not C_Map.CanSetUserWaypointOnMap(playerMapID) then
+							ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
+							wipe(coords)
+						else
+							local x = ParseCoordinate(coords[1])
+							local y = ParseCoordinate(coords[2])
+							if not x or not y then
+								ElvUI_EltreumUI:Print(L["Unsupported format or Area does not support waypoints"])
+								wipe(coords)
+							else
+								C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(playerMapID, x, y))
+								ElvUI_EltreumUI:Print(C_Map.GetUserWaypointHyperlink())
 							end
 						end
 					end

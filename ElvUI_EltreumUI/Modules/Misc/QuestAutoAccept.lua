@@ -134,7 +134,7 @@ function ElvUI_EltreumUI:AutoAcceptQuests()
 						elseif E.Mists or E.TBC or E.Wrath or E.Classic then
 							if completed then
 								if E.db.ElvUI_EltreumUI.dev then
-									ElvUI_EltreumUI:Print("tried to complete "..completed)
+									ElvUI_EltreumUI:Print("tried to complete ".._G.tostring(completed))
 								end
 								SelectActiveQuest(i)
 							end
@@ -255,11 +255,12 @@ function ElvUI_EltreumUI:AutoAcceptQuests()
 							if loopcomplete then
 								for i, k in next, active do
 									if completed >= 1 then
-										if E.db.ElvUI_EltreumUI.dev then
-											ElvUI_EltreumUI:Print("iterate and select already active quest")
-										end
-										if k.questID then
+										if k.isComplete and k.questID then
+											if E.db.ElvUI_EltreumUI.dev then
+												ElvUI_EltreumUI:Print("iterate and select already active quest")
+											end
 											C_GossipInfo.SelectActiveQuest(k.questID)
+											break
 										end
 									end
 									if completed == 0 then
@@ -393,6 +394,8 @@ function ElvUI_EltreumUI:AutoAcceptQuests()
 				end
 			end
 		end)
+	else
+		EltruismAutoComplete:UnregisterAllEvents()
 	end
 end
 

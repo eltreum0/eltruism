@@ -192,7 +192,7 @@ function ElvUI_EltreumUI:QuestCombat(event)
 	elseif event == "ENCOUNTER_END" then --finished boss fight
 		if E.db.ElvUI_EltreumUI.quests.enable then
 			if _G.InCombatLockdown() then
-				E:Delay(3,ElvUI_EltreumUI.QuestEncounterEnd) --retry soon
+				E:Delay(3, ElvUI_EltreumUI.QuestEncounterEnd) --retry soon
 			else
 				if (instanceType == "raid" or instanceType == "party" or instanceType == "scenario") then --and event == "PLAYER_REGEN_DISABLED"
 					if E.Modern then
@@ -335,10 +335,14 @@ function ElvUI_EltreumUI:RogueAutoOpen()
 			if NPC_ID == 97004 or NPC_ID == 96782 or NPC_ID == 93188 then
 				if IsShiftKeyDown() or IsControlKeyDown() or IsAltKeyDown() then
 					return
-				else
+				elseif gossipInfoTable and gossipInfoTable[1] and gossipInfoTable[1].gossipOptionID then
 					C_GossipInfo.SelectOption(gossipInfoTable[1].gossipOptionID)
 				end
 			end
 		end
 	end
+end
+
+function ElvUI_EltreumUI.QuestEncounterEnd()
+	ElvUI_EltreumUI:QuestCombat("ENCOUNTER_END")
 end

@@ -2,7 +2,7 @@ local E = unpack(ElvUI)
 local _G = _G
 local CreateFrame = _G.CreateFrame
 local Minimap = _G.Minimap
-local WorldMapFrame = _G.WorldMapFrame
+local C_Map = _G.C_Map
 local select = _G.select
 local GetInstanceInfo = _G.GetInstanceInfo
 local C_ChallengeMode = _G.C_ChallengeMode
@@ -66,9 +66,9 @@ function ElvUI_EltreumUI:InstanceIndicator()
 	end
 
 	local instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
-	local mapID = WorldMapFrame:GetMapID()
+	local mapID = C_Map and C_Map.GetBestMapForUnit("player")
 
-	if AllowedInstances[instanceType] and not garrisons[mapID] then
+	if AllowedInstances[instanceType] and (not mapID or not garrisons[mapID]) then
 		instancedifficulty:Show()
 		instancedifficulty.Text:Show()
 		instancedifficulty.Text:SetFont(E.LSM:Fetch('font', E.db.general.font), E.db.ElvUI_EltreumUI.skins.instances.fontsize, ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle))
@@ -144,7 +144,7 @@ function ElvUI_EltreumUI:InstanceIndicator()
 			backuptext = (E.db.ElvUI_EltreumUI.skins.instances.Raid25Heroic)
 			if E.db.ElvUI_EltreumUI.skins.instances.difficultycolors then
 				if E.db.ElvUI_EltreumUI.skins.instances.gradient then
-					textgradient = (E:TextGradient(" "..E.db.ElvUI_EltreumUI.skins.instances.Raid25Heroic, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.r, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.g, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.b, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.r + E.db.ElvUI_EltreumUI.skins.instances.redoffset, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.g + E.db.ElvUI_EltreumUI.skins.instances.greenoffset, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.b + E.db.ElvUI_EltreumUI.skins.instances.redoffset))
+					textgradient = (E:TextGradient(" "..E.db.ElvUI_EltreumUI.skins.instances.Raid25Heroic, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.r, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.g, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.b, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.r + E.db.ElvUI_EltreumUI.skins.instances.redoffset, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.g + E.db.ElvUI_EltreumUI.skins.instances.greenoffset, E.db.ElvUI_EltreumUI.skins.instances.Raid25HeroicColor.b + E.db.ElvUI_EltreumUI.skins.instances.blueoffset))
 					instancedifficulty.Text:SetText(textgradient)
 					backuptext = textgradient
 				else
@@ -163,13 +163,14 @@ function ElvUI_EltreumUI:InstanceIndicator()
 					instancedifficulty.Text:SetTextColor(E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicColor.r, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicColor.g, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicColor.b)
 				end
 			end
-		elseif DifficultyID == 8 then --m+
-			local keylevel = C_ChallengeMode.GetActiveKeystoneInfo()
-			instancedifficulty.Text:SetText(E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlus.." +"..keylevel)
-			backuptext = (E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlus.." +"..keylevel)
+		elseif DifficultyID == 8 then --m+ or mop challenge mode
+			local keylevel = C_ChallengeMode and C_ChallengeMode.GetActiveKeystoneInfo and C_ChallengeMode.GetActiveKeystoneInfo()
+			local mplusText = keylevel and (E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlus.." +"..keylevel) or E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlus
+			instancedifficulty.Text:SetText(mplusText)
+			backuptext = mplusText
 			if E.db.ElvUI_EltreumUI.skins.instances.difficultycolors then
 				if E.db.ElvUI_EltreumUI.skins.instances.gradient then
-					textgradient = (E:TextGradient(" "..E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlus.." +"..keylevel, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.r, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.g, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.b, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.r + E.db.ElvUI_EltreumUI.skins.instances.redoffset, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.g + E.db.ElvUI_EltreumUI.skins.instances.greenoffset, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.b + E.db.ElvUI_EltreumUI.skins.instances.blueoffset))
+					textgradient = (E:TextGradient(" "..mplusText, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.r, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.g, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.b, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.r + E.db.ElvUI_EltreumUI.skins.instances.redoffset, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.g + E.db.ElvUI_EltreumUI.skins.instances.greenoffset, E.db.ElvUI_EltreumUI.skins.instances.DungeonMythicPlusColor.b + E.db.ElvUI_EltreumUI.skins.instances.blueoffset))
 					instancedifficulty.Text:SetText(textgradient)
 					backuptext = textgradient
 				else
@@ -261,7 +262,7 @@ function ElvUI_EltreumUI:InstanceIndicator()
 			end
 			if E.db.ElvUI_EltreumUI.skins.instances.difficultycolors then
 				if E.db.ElvUI_EltreumUI.skins.instances.gradient then
-					textgradient = (E:TextGradient(" "..E.db.ElvUI_EltreumUI.skins.instances.delve, E.db.ElvUI_EltreumUI.skins.instances.delveColor.r, E.db.ElvUI_EltreumUI.skins.instances.delveColor.g, E.db.ElvUI_EltreumUI.skins.instances.delveColor.b, E.db.ElvUI_EltreumUI.skins.instances.delveColor.r + E.db.ElvUI_EltreumUI.skins.instances.redoffset, E.db.ElvUI_EltreumUI.skins.instances.delveColor.g + E.db.ElvUI_EltreumUI.skins.instances.greenoffset, E.db.ElvUI_EltreumUI.skins.instances.delveColor.b + E.db.ElvUI_EltreumUI.skins.instances.blueoffset))
+					textgradient = (E:TextGradient(" "..backuptext, E.db.ElvUI_EltreumUI.skins.instances.delveColor.r, E.db.ElvUI_EltreumUI.skins.instances.delveColor.g, E.db.ElvUI_EltreumUI.skins.instances.delveColor.b, E.db.ElvUI_EltreumUI.skins.instances.delveColor.r + E.db.ElvUI_EltreumUI.skins.instances.redoffset, E.db.ElvUI_EltreumUI.skins.instances.delveColor.g + E.db.ElvUI_EltreumUI.skins.instances.greenoffset, E.db.ElvUI_EltreumUI.skins.instances.delveColor.b + E.db.ElvUI_EltreumUI.skins.instances.blueoffset))
 					instancedifficulty.Text:SetText(textgradient)
 					backuptext = textgradient
 				else
@@ -350,7 +351,7 @@ function ElvUI_EltreumUI:InstanceIndicator()
 	--confirm its instance because once again the zone_changed event is not reliable when changing into and out of places like the garrison
 	E:Delay(5, function()
 		instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
-		mapID = WorldMapFrame:GetMapID()
+		mapID = C_Map.GetBestMapForUnit("player")
 		if instanceType == "none" or mapID == 1662 or mapID == 582 or mapID == 590 or instanceType == "pvp" or instanceType == "arena" then
 			instancedifficulty:Hide()
 			instancedifficulty.Text:Hide()
