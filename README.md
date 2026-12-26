@@ -49,24 +49,24 @@ Every single feature in Eltruism is **100% modular** and can be toggled on or of
 
 ## Features
 
-- **Tailored Profiles & Thin Mode:** Handcrafted DPS/Tank, Healer, Thin Mode, and Alternative Group Frame layouts with debuff-focused raid anchors and 1-click fader toggling (`/eltruism fader`).
-- **Signature Gradients:** Smooth color gradients across Unitframes, Raid Frames, Nameplates, Castbars, Aurabars, and Damage Meters powered by cached Lua color tables.
-- **Custom Glow Engine:** Replaces Blizzard spell procs across Action Bars, Pet Bar, Unitframes, and Nameplates with six styles (Pixel, Autocast, Border Pulse, Bling, Proc, Blizzard), Dispel Glow with Pixel fallback, Shaman totem element colors, and 3-color animated gradients.
-- **Rectangle Minimap & Button Bar:** `16:9`, `4:3`, or `2:1` rectangular minimap (or classic circle) with Questie pin masking, plus a movable skinned Minimap Button Bar with mouseover fade and combat hiding.
-- **Hold to Cast Fix:** Fixes Blizzard's Press and Hold Casting on ElvUI ActionBars in Retail & Forever with optional spell macro conversion, auto-upgrading ranks, and `/eltruism holdtocast`.
-- **Blizzard Damage Meter Skin:** Styles Blizzard's Damage Meter in Retail & Forever with gradient bars, shadows, mouseover menu, right-chat embed with out-of-combat hiding, and customizable Class or Specialization icon packs.
-- **Dynamic Threat Nameplates:** Dynamic height scaling, threat-colored borders, integrated power bars, aura glows, and separate enemy castbar target display.
-- **Cursor Casts, GCD & Cooldowns:** Rotating HUD rings anchored to your cursor displaying cast progress, GCD, combat status, and ability cooldown flashes across Retail, Forever, and Classic, with 15 ring textures and optional sound alerts.
+- **Cooldown Manager Borders & Shadows:** Adds customizable shadows and borders (with thickness and X/Y offsets) to Blizzard's Cooldown Manager in Retail (Patch 12.2 ready) & Forever, plus independent toggles for Class/Reaction and Item Quality Tooltip border coloring.
+- **Waypoints, Quest Steps & Custom Icons:** Rebuilt waypoint engine for Retail & Forever displaying tracked quest objective steps below waypoints, custom waypoint icons, toggleable distance & Time to Arrive (ETA), map pin names, max-distance hiding, and `/way` coordinate commands.
+- **Minimap Location, Rectangle & Button Bar:** Movable Minimap Location text with Zone, Class, or Custom gradient colors; `16:9`, `4:3`, or `2:1` rectangular minimap with full pin, icon, and arrow clipping; plus a skinned Minimap Button Bar with expanded icon support and smart frame layering.
+- **Loss of Control, Swing Timers & Auto Role:** Click the Loss of Control icon to announce active CC effects to Auto, Party, Raid, Say, Yell, or Emote chat; auto-hide Blizzard Main Hand, Off Hand, and Ranged Swing Timers in Forever; and automatically assign your group role by specialization.
+- **Blizzard Damage Meter Skin & 25+ Icon Packs:** Styles Blizzard's native Damage Meter in Retail & Forever with gradient bars, shadows, mouseover header, right-chat embed with out-of-combat hiding, and 25+ Class and Specialization icon packs including mMediaTag (`mMT`) styles.
+- **Engine-Wide Performance & Texture Compression:** Major performance and memory overhaul featuring compressed textures, lazy frame creation, gated inactive locales, flavor-split modules, texture-based shadows, and 60fps throttled updates, plus `/eltruism performance` and `/eltruism encountercheck`.
+- **Tailored Profiles & Refreshed Thin Mode:** Handcrafted DPS/Tank, Healer, Alternative Group Frame, and refreshed Thin Mode layouts (with Releaf icons, centered mail icon, and improved tags) with 1-click fader toggling (`/eltruism fader`).
+- **Signature Gradients & Aura Filters:** Smooth Lua-cached color gradients across Unitframes, Raid Frames, Nameplates, Castbars, Aurabars, and Damage Meters, plus updated Retail & Forever Aura Filters for Enrage/CC tracking and 1-click ElvUI default Reset buttons.
+- **Custom Glow Engine:** Replaces Blizzard spell procs across Action Bars, Pet Bar, Unitframes, and Nameplates with six styles (Pixel, Autocast, Border Pulse, Bling, Proc, Blizzard), Dispel Glow with Pixel fallback, 3-color animated gradients, and Shaman totem element glows (now in Wrath & Forever too).
+- **Hold to Cast Fix:** Fixes Blizzard's Press and Hold Casting on ElvUI ActionBars in Retail & Forever with paged-bar support, spell macro conversion, auto-upgrading ranks, and `/eltruism holdtocast`.
+- **Dynamic Threat Nameplates:** Combat-aware dynamic height scaling, threat gradients synced with ElvUI threat & Solo Color settings, auto-hiding integrated power bars, secret-safe class/reaction handling, aura glows, and separate enemy castbar target display.
+- **Cursor Casts, GCD & Cooldowns:** Rotating HUD rings anchored to your cursor displaying cast progress, GCD, combat status, and ability cooldown flashes across Retail (Patch 12.2 Color Curve ready), Forever, and Classic, with 15 ring textures, optional cooldown shadows, and sound alerts.
 - **Cooldown Pulse & TTS Alerts:** Pulsing on-screen cooldown ready icons paired with optional Text-To-Speech spell announcements, custom allow/ignore lists, and pet spell tracking across Retail, Forever, and Classic.
 - **Smart Questing & Quest Item Bar:** Automatically track only quests in your current zone/map, keep objectives positioned reliably after leveling up, and use the rewritten movable Quest Item Bar with keybinds and ActionBar 1 sync.
-- **Sleek Shadows, Themes & Skins:** Fine-tuned soft frame shadows, Dark & Light modes, transparent unitframe health (`/eltruism transparent`), unified interrupt castbars, Ace3-matched DBM skin, FollowTheArrow skin, and enhanced Character, Inspect, and Quest skins.
-- **Engine-Wide Combat Performance:** Optimized hooks, texture lookups, and color caching across shadows, gradients, borders, tooltips, and nameplates, plus `/eltruism performance` and `/eltruism encountercheck`.
-- **Secret Tracker, Alt Setup & Help:** Monitor modern addon restriction states live with the Secret State Tracker DataText (Retail & Forever), set up alts in one command via `/eltruism newchar`, and browse the categorized in-game **Help** tab with quick actions.
-- **Instant Fast Loot & Wishlist:** Zero-lag instant auto-looting, a standalone movable LootText engine without Blizzard CombatText dependency, automated junk selling, and a personal loot wishlist that auto-removes obtained drops.
-- **Chat Levels, `!keys` & Group Finder:** Difficulty-colored player levels, font-scaled race/gender icons, inline item icons, smooth chat fade, `!keys` / `/!keys` keystone sharing with automatic pedestal slotting, plus Mythic+ Group Finder spec icons, rating, and region tags.
-- **Waypoints, Bags & Portrait Crests:** Enhanced `/way` waypoints with travel ETA and pin naming, 1-click bag buttons (Rogue poisons, Fishing, professions), HD Rare/Boss portrait crests with 3D models, and Forever ranged swing timer auto-hide.
-- **Encounter, Boss & Duel Music:** Contextual combat playlists, custom boss encounter themes, 1v1 Duel music with in-game previews, relaxing AFK screens with 3D character models, and animated mail notifications with custom sounds or TTS.
-- **Multi-Expansion & Modular:** Actively maintained for Midnight (Retail), World of Warcraft Forever, Mists of Pandaria Classic, Wrath Titan Reforged, Burning Crusade Anniversary, and Classic Era.
+- **Reworked Shadows, Themes & Skins:** Texture-based frame shadows (including Forever Shard Transfer, Group Finder tooltips, and Shaman Totems), Dark & Light modes, transparent unitframe health (`/eltruism transparent`), unified interrupt castbars, and refreshed Character, Inspect, Quest, and addon skins.
+- **Fast Loot, LootText & Wishlist:** Zero-lag instant auto-looting, a standalone movable LootText engine with configurable Up or Down scroll direction (zero library dependencies, improved skill & honor alerts), automated junk selling, and a personal loot wishlist that auto-removes obtained drops.
+- **Chat Icons, `!keys` & Group Finder:** Difficulty-colored player levels, font-scaled race/gender icons, inline item & Appearance (transmog) icons, Hunter `[happiness:discord]` pet tag, Retail `!keys` / `!keys` keystone sharing with automatic pedestal slotting, plus Group Finder class/spec icons and region flags in Retail and Forever.
+- **Tools, Immersion & Multi-Expansion:** Live Secret State Tracker & combat-ready Stats DataTexts, 1-command alt setup (`/eltruism newchar`), categorized **Help** tab, 1-click bag profession buttons, HD Rare/Boss portrait crests, Combat/Boss/Duel music, and active support for **Midnight (Retail 12.2)**, **World of Warcraft Forever**, **Mists of Pandaria Classic**, **Wrath Titan Reforged**, **Burning Crusade Anniversary**, and **Classic Era**.
 
 <p align="center">
   <img src="https://github.com/eltreum0/eltreum0.github.io/raw/main/bar.webp" width="100%" height="4px" alt="---">
@@ -84,7 +84,7 @@ Every single feature in Eltruism is **100% modular** and can be toggled on or of
 </p>
 <p align="center">
   <a href="https://raw.githubusercontent.com/eltreum0/eltreum0.github.io/main/Preview1Full.webp">
-    <img src="https://github.com/eltreum0/eltreum0.github.io/raw/main/Preview1.webp" alt="DPS & Tank Profile Preview" width="850">
+    <img src="https://raw.githubusercontent.com/eltreum0/eltreum0.github.io/main/Preview1.webp" alt="DPS & Tank Profile Preview" width="850">
   </a>
 </p>
 
@@ -94,27 +94,27 @@ Every single feature in Eltruism is **100% modular** and can be toggled on or of
 </p>
 <p align="center">
   <a href="https://raw.githubusercontent.com/eltreum0/eltreum0.github.io/main/Preview2Full.webp">
-    <img src="https://github.com/eltreum0/eltreum0.github.io/raw/main/Preview2.webp" alt="Healer Profile Preview" width="850">
+    <img src="https://raw.githubusercontent.com/eltreum0/eltreum0.github.io/main/Preview2.webp" alt="Healer Profile Preview" width="850">
   </a>
 </p>
 
 <p align="center">
   <b>Themes &amp; Skins</b><br>
-  <sub>Modern soft shadows, character panel enhancements, quest dialogue restyling, transparent unitframe health, and bespoke borders.</sub>
+  <sub>Reworked texture shadows, character panel enhancements, quest dialogue restyling, transparent unitframe health, and bespoke borders.</sub>
 </p>
 <p align="center">
   <a href="https://raw.githubusercontent.com/eltreum0/eltreum0.github.io/main/Preview3Full.webp">
-    <img src="https://github.com/eltreum0/eltreum0.github.io/raw/main/Preview3.webp" alt="Dark & Light Skins Preview" width="850">
+    <img src="https://raw.githubusercontent.com/eltreum0/eltreum0.github.io/main/Preview3.webp" alt="Dark & Light Skins Preview" width="850">
   </a>
 </p>
 
 <p align="center">
   <b>Dynamic Nameplates &amp; Castbars</b><br>
-  <sub>Gradient nameplates with dynamic height, threat-colored borders, integrated power bars, aura glows, and unified interrupt castbars.</sub>
+  <sub>Gradient nameplates with combat-aware dynamic height, threat-colored borders, integrated power bars, aura glows, and unified interrupt castbars.</sub>
 </p>
 <p align="center">
   <a href="https://raw.githubusercontent.com/eltreum0/eltreum0.github.io/main/Preview4Full.webp">
-    <img src="https://github.com/eltreum0/eltreum0.github.io/raw/main/Preview4.webp" alt="Nameplates & Castbars Preview" width="850">
+    <img src="https://raw.githubusercontent.com/eltreum0/eltreum0.github.io/main/Preview4.webp" alt="Nameplates & Castbars Preview" width="850">
   </a>
 </p>
 
@@ -133,17 +133,21 @@ The Eltruism installer includes tailored profiles for the following companion ad
 - **[DynamicCam](https://www.curseforge.com/wow/addons/dynamiccam)**
 - **[Immersion](https://www.curseforge.com/wow/addons/immersion)**
 - **[Questie](https://www.curseforge.com/wow/addons/questie)**
-- **[Gladdy](https://www.curseforge.com/wow/addons/gladdy-classic)**
-- **[Nameplate Scrolling Combat Text](https://www.curseforge.com/wow/addons/nameplate-scrolling-combat-text)**
-- **[WarpDeplete](https://www.curseforge.com/wow/addons/warpdeplete)**
-- **[ElvUI Floating Combat Text](https://github.com/kodewdle/ElvUI_FCT/)**
+- **[WarpDeplete](https://www.curseforge.com/wow/addons/warpdeplete)** *(Retail)*
+- **[ElvUI Shadow & Light](https://www.curseforge.com/wow/addons/elvui-shadow-light)** *(All Versions)*
+- **[ElvUI WindTools](https://www.curseforge.com/wow/addons/elvui-windtools)** *(Retail & Forever)*
+- **[Gladdy](https://www.curseforge.com/wow/addons/gladdy-classic)** *(Classic)*
+- **[Nameplate Scrolling Combat Text](https://www.curseforge.com/wow/addons/nameplate-scrolling-combat-text)** *(Classic)*
+- **[ElvUI Floating Combat Text](https://github.com/kodewdle/ElvUI_FCT/)** *(Classic)*
 
 ### Dedicated UI & Addon Skins
 
-Eltruism also includes cohesive visual skins for Blizzard and companion addons:
+Eltruism also includes cohesive visual skins for Blizzard frames and companion addons:
 
-- Blizzard Damage Meter (Retail & Forever)
+- Blizzard Damage Meter *(Retail & Forever)*
+- Cooldown Manager Borders & Shadows *(Retail & Forever)*
 - Ace3 & ElvUI Frames
+- BagSync
 - Cell
 - Auctionator
 - BugSack
@@ -151,9 +155,9 @@ Eltruism also includes cohesive visual skins for Blizzard and companion addons:
 - FollowTheArrow
 - SimpleAddonManager
 - Clique
-- SimulationCraft
-- PallyPower
-- OmniCD & WeakAuras Options (Classic)
+- SimulationCraft *(Retail & Forever)*
+- PallyPower *(Classic & Forever)*
+- OmniCD & WeakAuras Options *(Classic)*
 
 <p align="center">
   <img src="https://github.com/eltreum0/eltreum0.github.io/raw/main/bar.webp" width="100%" height="4px" alt="---">
@@ -208,9 +212,9 @@ All primary configuration and utilities can be accessed via `/eltruism`:
 | :--- | :--- |
 | `/eltruism holdtocast` | Toggles the Press and Hold Casting fix on ElvUI ActionBars in Retail & Forever *(also `/eltruism holdtocastdiag` and `/eltruism holdtocastrestore`)* |
 | `/eltruism detailshide` | Toggles automatically hiding Details! damage meter out of combat |
-| `/way <x> <y> [title]` *(or `/waypoint`)* | Sets a map waypoint coordinate with distance, ETA, and arrow navigation |
+| `/way <x> <y> [title]` *(or `/waypoint`)* | Sets a map waypoint coordinate with distance, ETA, quest steps, and arrow navigation |
 | `/eway <x> <y> [title]` *(or `/ewaypoint`)* | Sets a map waypoint (used when TomTom is detected to avoid command conflicts) |
-| `!keys` *(or `!key` / `/!keys` / `/!key`)* | Links your active Mythic+ or Delve keystone to party, guild, or raid chat and auto-slots it at the pedestal |
+| `!keys` *(or `!key`)* | Links your active Mythic+ or Delve keystone to party, guild, or raid chat and auto-slots it at the pedestal *(Retail)* |
 
 ### Performance & Utilities
 
