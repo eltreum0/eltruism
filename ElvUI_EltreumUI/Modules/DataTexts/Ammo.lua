@@ -15,6 +15,7 @@ local ContainerIDToInventoryID = C_Container.ContainerIDToInventoryID
 local GetContainerNumSlots = C_Container.GetContainerNumSlots
 local GetContainerNumFreeSlots = C_Container.GetContainerNumFreeSlots
 local GetItemQualityColor = _G.C_Item and _G.C_Item.GetItemQualityColor or _G.GetItemQualityColor
+local Enum = _G.Enum
 
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------just a modified ammo datatext from ElvUI to reduce the name of the ammo and add icon
 if not (E.Retail or E.Mists) then
@@ -92,7 +93,7 @@ if not (E.Retail or E.Mists) then
 					if itemID and not itemCount[itemID] then
 						local name, _, quality, _, _, _, _, _, equipLoc, texture = GetItemInfo(itemID)
 						local count = GetItemCount(itemID)
-						if equipLoc == 'INVTYPE_AMMO' or equipLoc == 'INVTYPE_THROWN' then
+						if name and texture and (equipLoc == 'INVTYPE_AMMO' or equipLoc == 'INVTYPE_THROWN') then
 							DT.tooltip:AddDoubleLine(strjoin('', format(iconString, texture), ' ', name), count, GetItemQualityColor(quality))
 							itemCount[itemID] = count
 						end
@@ -109,7 +110,7 @@ if not (E.Retail or E.Mists) then
 					if itemID and not itemCount[itemID] then
 						local name, _, quality, _, _, _, _, _, _, texture = GetItemInfo(itemID)
 						local count = GetItemCount(itemID)
-						if itemID == 6265 then
+						if itemID == 6265 and name and texture then
 							DT.tooltip:AddDoubleLine(strjoin('', format(iconString, texture), ' ', name), count, GetItemQualityColor(quality))
 							itemCount[itemID] = count
 						end
@@ -120,8 +121,8 @@ if not (E.Retail or E.Mists) then
 		for i = 1, _G.NUM_BAG_SLOTS do
 			local itemID = GetInventoryItemID('player', ContainerIDToInventoryID(i))
 			if itemID then
-				local name, _, quality, _, _, _, itemSubType, _, _, texture, itemClassID, itemSubClassID = GetItemInfo(itemID)
-				if itemSubClassID == _G.LE_ITEM_CLASS_QUIVER or itemClassID == _G.LE_ITEM_CLASS_CONTAINER and itemSubClassID == 1 then
+				local name, _, quality, _, _, _, itemSubType, _, _, texture, _, itemClassID, itemSubClassID = GetItemInfo(itemID)
+				if name and texture and (itemClassID == Enum.ItemClass.Quiver or (itemClassID == Enum.ItemClass.Container and itemSubClassID == 1)) then
 					local free, total = GetContainerNumFreeSlots(i), GetContainerNumSlots(i)
 					local used = total - free
 					DT.tooltip:AddLine(itemSubType)
@@ -137,8 +138,8 @@ if not (E.Retail or E.Mists) then
 				for i = 1, _G.NUM_BAG_SLOTS do
 					local itemID = GetInventoryItemID('player', ContainerIDToInventoryID(i))
 					if itemID then
-						local itemClassID, itemSubClassID = select(11, GetItemInfo(itemID))
-						if itemSubClassID == _G.LE_ITEM_CLASS_QUIVER or itemClassID == _G.LE_ITEM_CLASS_CONTAINER and itemSubClassID == 1 then
+						local itemClassID, itemSubClassID = select(12, GetItemInfo(itemID))
+						if itemClassID == Enum.ItemClass.Quiver or (itemClassID == Enum.ItemClass.Container and itemSubClassID == 1) then
 							_G.ToggleBag(i)
 						end
 					end

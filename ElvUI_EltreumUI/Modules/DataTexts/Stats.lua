@@ -781,7 +781,7 @@ DT:RegisterDatatext("Eltruism Stats 2", STATS.STAT_CATEGORY_ENHANCEMENTS, statEv
 
 --cata avoidance and defense,based on https://wago.io/qYKsfPe_W
 local function EltruismStatsDatatext3(dt)
-	if E.Modern then
+	if E.Modern or E.Mists then
 		--dodge
 		local dodgeChance = GetDodgeChance()
 		--armor

@@ -33,14 +33,16 @@ local function EltruismHonorDatatext(dt)
 	local arg2 = E.Retail and COMBAT_HONOR_GAIN or HONOR
 
 	local honorCurrencyID = (not E.Modern and Constants.CurrencyConsts.CLASSIC_HONOR_CURRENCY_ID) or (E.Modern and Constants.CurrencyConsts.HONOR_CURRENCY_ID)
-	local arg4 = (not E.Classic and C_CurrencyInfo_GetCurrencyInfo(honorCurrencyID).quantity) or select(2, _G.GetPVPThisWeekStats())
+	local honorInfo = not E.Classic and C_CurrencyInfo_GetCurrencyInfo(honorCurrencyID)
+	local arg4 = (not E.Classic and (honorInfo and honorInfo.quantity or 0)) or select(2, _G.GetPVPThisWeekStats())
 
-	local arg5 = (E.Retail and PVP_CONQUEST) or (not E.Modern and ARENA) or _G.RANK
+	local arg5 = ((E.Retail or E.Mists) and PVP_CONQUEST) or (not E.Modern and ARENA) or _G.RANK
 
 	local classicRank = E.Classic and _G.UnitPVPRank('player')-4 or E.Forever and _G.UnitHonorLevel("player")
 	if classicRank and classicRank < 0 then classicRank = 0 end
-	local arenaCurrencyID = (not E.Retail and Constants.CurrencyConsts.CLASSIC_CONQUEST_CURRENCY_ID) or (E.Retail and 1602)
-	local arg7 = ((not E.Classic and not E.Forever) and C_CurrencyInfo_GetCurrencyInfo(arenaCurrencyID).quantity) or classicRank
+	local arenaCurrencyID = (E.Retail and 1602) or (E.Mists and Constants.CurrencyConsts.CLASSIC_CONQUEST_CURRENCY_ID) or Constants.CurrencyConsts.CLASSIC_ARENA_POINTS_CURRENCY_ID
+	local arenaInfo = (not E.Classic and not E.Forever) and C_CurrencyInfo_GetCurrencyInfo(arenaCurrencyID)
+	local arg7 = ((not E.Classic and not E.Forever) and (arenaInfo and arenaInfo.quantity or 0)) or classicRank
 
 	dt.text:SetFormattedText('%s: %s%s|r %s: %s%s|r', arg2, E.media.hexvaluecolor, arg4, arg5, E.media.hexvaluecolor, arg7)
 end
@@ -53,7 +55,14 @@ if E.locale == "zhCN" or E.locale == "zhTW" then
 elseif E.locale == "itIT" then
 	lootword = "Predazione"
 end
+local LootMethod = _G.Enum and _G.Enum.LootMethod
 local lootMethodLabels = {
+	[LootMethod and LootMethod.Freeforall or 0] = gsub(_G.LOOT_FREE_FOR_ALL, lootword, ""),
+	[LootMethod and LootMethod.Roundrobin or 1] = gsub(_G.LOOT_ROUND_ROBIN, lootword, ""),
+	[LootMethod and LootMethod.Masterlooter or 2] = gsub(_G.LOOT_MASTER_LOOTER, lootword, ""),
+	[LootMethod and LootMethod.Group or 3] = gsub(_G.LOOT_GROUP_LOOT, lootword, ""),
+	[LootMethod and LootMethod.Needbeforegreed or 4] = gsub(_G.LOOT_NEED_BEFORE_GREED, lootword, ""),
+	[LootMethod and LootMethod.Personal or 5] = gsub(_G.LOOT_PERSONAL_LOOT, lootword, ""),
 	freeforall = gsub(_G.LOOT_FREE_FOR_ALL, lootword, ""),
 	roundrobin = gsub(_G.LOOT_ROUND_ROBIN, lootword, ""),
 	group = gsub(_G.LOOT_GROUP_LOOT, lootword, ""),
@@ -69,7 +78,7 @@ local function EltruismLootMethod(dt)
 		label = lootMethodLabels[method]
 		if not label then return end
 	else
-		label = lootMethodLabels.personalloot
+		label = lootMethodLabels[LootMethod and LootMethod.Personal or 5]
 	end
 	dt.text:SetFormattedText('%s %s%s|r', lootword, E.media.hexvaluecolor, label)
 end
@@ -83,7 +92,8 @@ if E.Modern then
 		[1] = {["state"] = 0, ["label"] = "Enc", ["name"] = "Encounter"},
 		[2] = {["state"] = 0, ["label"] = "CM", ["name"] = "Challenge Mode"},
 		[3] = {["state"] = 0, ["label"] = "PvP", ["name"] = "PvP Match"},
-		[4] = {["state"] = 0, ["label"] = "Map", ["name"] = "Map"}
+		[4] = {["state"] = 0, ["label"] = "Map", ["name"] = "Map"},
+		[5] = {["state"] = 0, ["label"] = "Chat", ["name"] = "Chat"},
 	}
 
 	local function ParseState(state)
@@ -101,7 +111,7 @@ if E.Modern then
 
 	local function UpdateSecretText(panel)
 		local payload = ""
-		for i = 0, 4 do
+		for i = 0, 5 do
 			payload = payload..(i == 0 and "" or " ")..ParseState(states[i])
 		end
 		panel.text:SetText(payload)
@@ -125,7 +135,7 @@ if E.Modern then
 		DT.tooltip:ClearLines()
 		DT.tooltip:AddLine("Addon Restrictions")
 		DT.tooltip:AddLine(" ")
-		for i = 0, 4 do
+		for i = 0, 5 do
 			local entry = states[i]
 			if GetAddOnRestrictionState then
 				entry["state"] = GetAddOnRestrictionState(i) or 0
@@ -154,7 +164,7 @@ if E.Modern then
 				end
 			end
 		elseif GetAddOnRestrictionState then
-			for i = 0, 4 do
+			for i = 0, 5 do
 				states[i]["state"] = GetAddOnRestrictionState(i) or 0
 			end
 		end

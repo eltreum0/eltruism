@@ -515,6 +515,13 @@ local function ResolveConfiguredTeleport()
 				other.datatextteleport = 6948
 			end
 			local itemName, itemLink = GetItemInfo(tVal)
+			if not itemLink and tVal == "Hearthstone" then
+				itemName, itemLink = GetItemInfo(6948)
+				if itemLink then
+					tVal = 6948
+					other.datatextteleport = 6948
+				end
+			end
 			if itemLink then
 				local itemid = itemLink:match("item:(%d+)")
 				cachedConfigID = itemid and tostring(itemid) or nil
@@ -695,12 +702,16 @@ local function EltruismTeleportsOnUpdate(_, elapsed)
 		for i = 1, #ownedItems do
 			local entry = ownedItems[i]
 			local startcd, durationcd = GetItemCooldown(entry.id)
-			AddTeleportTooltipLine(entry.texture, entry.name, startcd + durationcd - now)
+			if startcd and durationcd and ElvUI_EltreumUI:IsThisASafeSecret(startcd, true) and ElvUI_EltreumUI:IsThisASafeSecret(durationcd, true) then
+				AddTeleportTooltipLine(entry.texture, entry.name, startcd + durationcd - now)
+			end
 		end
 		for i = 1, #ownedSpells do
 			local entry = ownedSpells[i]
 			local startcd2, durationcd2 = SpellCooldown(entry.id)
-			AddTeleportTooltipLine(entry.texture, entry.name, startcd2 + durationcd2 - now)
+			if startcd2 and durationcd2 and ElvUI_EltreumUI:IsThisASafeSecret(startcd2, true) and ElvUI_EltreumUI:IsThisASafeSecret(durationcd2, true) then
+				AddTeleportTooltipLine(entry.texture, entry.name, startcd2 + durationcd2 - now)
+			end
 		end
 		local tType, tVal, configID = ResolveConfiguredTeleport()
 		local startcd3, durationcd3 = GetConfiguredCooldown(tType, tVal, configID)
@@ -739,9 +750,11 @@ local function EltruismTeleportsOnEnter(self)
 			end
 		end
 		if texture and nameitems and ((hasItem > 0 and IsUsableItem(v)) or (not E.Classic and PlayerHasToy(v) and C_ToyBox.IsToyUsable(v))) then
-			tinsert(ownedItems, { id = v, texture = texture, name = nameitems })
 			local start, duration = GetItemCooldown(v)
-			AddTeleportTooltipLine(texture, nameitems, start + duration - now)
+			if start and duration and ElvUI_EltreumUI:IsThisASafeSecret(start, true) and ElvUI_EltreumUI:IsThisASafeSecret(duration, true) then
+				tinsert(ownedItems, { id = v, texture = texture, name = nameitems })
+				AddTeleportTooltipLine(texture, nameitems, start + duration - now)
+			end
 		end
 	end
 	for _, v in pairs(GetTeleportsSpells()) do
