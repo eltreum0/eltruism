@@ -215,7 +215,9 @@ local function UpdateRetailStats()
 		CharacterFrame.EltruismClassResource:SetText(manaText)
 	elseif E.myclass == 'DEATHKNIGHT' then
 		local _, regenRate = _G.GetRuneCooldown(1)
-		CharacterFrame.EltruismClassResource:SetText(format(_G.STAT_RUNE_REGEN_FORMAT, regenRate))
+		if regenRate and regenRate > 0 then
+			CharacterFrame.EltruismClassResource:SetText(format(_G.STAT_RUNE_REGEN_FORMAT, regenRate))
+		end
 	end
 
 	local number = CharacterStatsPane.statsFramePool:GetNumActive()
@@ -380,7 +382,7 @@ end
 local function SetGradientOrClassColor(fontString, labelText, skinsDB)
 	local current = fontString:GetText()
 	if skinsDB.characterskingradients then
-		if current ~= nil and not current:match("|r") then
+		if not current or not current:match("|r") then
 			fontString:SetText(ElvUI_EltreumUI:GradientName(labelText, E.myclass, nil, nil, skinsDB.characterskingradientscustom))
 		end
 	else
@@ -400,7 +402,7 @@ function C.ApplyFlavorCharacterStats()
 	if skinsDB.classicarmory then
 		EnsureRetailStatsFrames()
 		--color the avg item level
-		if CharacterStatsPane.ItemLevelFrame.leftGrad and CharacterStatsPane.ItemLevelFrame.rightGrad then
+		if CharacterStatsPane.ItemLevelFrame.leftGradient and CharacterStatsPane.ItemLevelFrame.rightGradient then
 			local itemlevelcolorsleft, itemlevelcolorsright
 			if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor or E.db.ElvUI_EltreumUI.unitframes.gradientmode.npcustomcolor then
 				itemlevelcolorsleft, itemlevelcolorsright = ElvUI_EltreumUI:GetGradientCustomColor(E.myclass)
@@ -409,8 +411,8 @@ function C.ApplyFlavorCharacterStats()
 			end
 			ilvlGradColorLeft.r, ilvlGradColorLeft.g, ilvlGradColorLeft.b, ilvlGradColorLeft.a = itemlevelcolorsleft.r, itemlevelcolorsleft.g, itemlevelcolorsleft.b, 1
 			ilvlGradColorRight.r, ilvlGradColorRight.g, ilvlGradColorRight.b, ilvlGradColorRight.a = itemlevelcolorsright.r, itemlevelcolorsright.g, itemlevelcolorsright.b, 0
-			CharacterStatsPane.ItemLevelFrame.leftGrad:SetGradient('Horizontal', ilvlGradColorLeft, ilvlGradColorRight)
-			CharacterStatsPane.ItemLevelFrame.rightGrad:SetGradient('Horizontal', ilvlGradColorRight, ilvlGradColorLeft)
+			CharacterStatsPane.ItemLevelFrame.leftGradient:SetGradient('Horizontal', ilvlGradColorLeft, ilvlGradColorRight)
+			CharacterStatsPane.ItemLevelFrame.rightGradient:SetGradient('Horizontal', ilvlGradColorRight, ilvlGradColorLeft)
 		end
 
 		CharacterFrame:SetHeight(455)
@@ -519,9 +521,11 @@ function C.ApplyFlavorCharacterStats()
 				CharacterFrame.EltruismClassResource:Show()
 				CharacterFrame.EltruismClassResourceDesc:Show()
 				CharacterFrame.EltruismClassResourceDescTooltip:Show()
-				local currentSpec = _G.GetSpecialization()
-				if currentSpec then
-					local id = _G.GetSpecializationInfo(currentSpec)
+				local GetSpecialization = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetSpecialization or _G.GetSpecialization
+				local GetSpecializationInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetSpecializationInfo or _G.GetSpecializationInfo
+				local currentSpec = GetSpecialization and GetSpecialization()
+				if currentSpec and GetSpecializationInfo then
+					local id = GetSpecializationInfo(currentSpec)
 					if id == 264 or id == 257 or id == 256 or id == 65 or id == 270 or id == 105 then
 						CharacterFrame.EltruismClassResource:Hide()
 						CharacterFrame.EltruismClassResourceDesc:Hide()
@@ -588,7 +592,6 @@ function C.ApplyFlavorCharacterStats()
 
 		if skinsDB.classicarmoryeltruismstats then
 			CharacterFrame.EltruismExtraStatsFont:SetText(_G.OTHER)
-			CharacterFrame.EltruismSpeedDesc:SetText(_G.STAT_MOVEMENT_SPEED)
 			if not skinsDB.statcolors and not skinsDB.characterskingradients then
 				CharacterFrame.EltruismExtraStatsFont:SetTextColor(1, 1, 1)
 			end

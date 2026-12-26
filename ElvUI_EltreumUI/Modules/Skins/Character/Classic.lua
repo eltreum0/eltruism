@@ -239,10 +239,11 @@ function C.ApplyFlavorCharacterStats()
 	end
 
 	--set the tabs
-	if skinsDB.classicarmoryautostats and E.Classic then
-		local _, _, _, _, spent1 = _G.GetTalentTabInfo(1)
-		local _, _, _, _, spent2 = _G.GetTalentTabInfo(2)
-		local _, _, _, _, spent3 = _G.GetTalentTabInfo(3)
+	if skinsDB.classicarmoryautostats and (E.TBC or E.Wrath) then
+		local GetTalentTabInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetTalentTabInfo or _G.GetTalentTabInfo
+		local spent1 = select(5, GetTalentTabInfo(1)) or 0
+		local spent2 = select(5, GetTalentTabInfo(2)) or 0
+		local spent3 = select(5, GetTalentTabInfo(3)) or 0
 		SetCVar("playerStatLeftDropdown", "PLAYERSTAT_BASE_STATS")
 		if E.myclass == 'WARLOCK' or E.myclass == 'MAGE' or E.myclass == 'PRIEST' then
 			SetCVar("playerStatRightDropdown", "PLAYERSTAT_SPELL_COMBAT")

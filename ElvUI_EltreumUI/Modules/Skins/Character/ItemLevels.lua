@@ -83,11 +83,11 @@ local function AddLevelToButton(button, itemLevel2, itemQuality2)
 		return button.eltruismilvl and button.eltruismilvl:Hide()
 	end
 	PrepareItemButton(button)
-	local _, _, _, hex = GetItemQualityColor(itemQuality2)
+	local _, _, _, hex = GetItemQualityColor(itemQuality2 or 1)
 	--if hex == "ffffffff" then
 		--return
 	--end
-	button.eltruismilvl:SetFormattedText('|c%s%s|r', hex, itemLevel2 or '?')
+	button.eltruismilvl:SetFormattedText('|c%s%s|r', hex or 'ffffffff', itemLevel2 or '?')
 	button.eltruismilvl:Show()
 end
 
@@ -188,7 +188,11 @@ function ElvUI_EltreumUI:UpdateAvgIlvl()
 		end]]
 		--local ilevel = E:GetUnitItemLevel() --GetAverageItemLevel() doesnt exist in tbc/classic
 		if _G.CharacterFrame.EltruismText2 then
-			_G.CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player")*100)) * 0.01)
+			if E.Forever and E.db.ElvUI_EltreumUI.skins.classicarmory and ElvUI_EltreumUI.CharacterPanelHelpers then
+				ElvUI_EltreumUI.CharacterPanelHelpers.UpdateAvgItemLevelDiff(_G.CharacterFrame.EltruismText2, true, true, E.db.ElvUI_EltreumUI.skins)
+			else
+				_G.CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player")*100)) * 0.01)
+			end
 		end
 	end
 end

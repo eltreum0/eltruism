@@ -26,10 +26,12 @@ local leftSlots = {
 	[1] = true,
 	[2] = true,
 	[3] = true,
+	[4] = true,
 	[5] = true,
 	[9] = true,
 	[15] = true,
 	[18] = true,
+	[19] = true,
 }
 
 local rightSlots = {
@@ -74,6 +76,7 @@ local inspectQualityPending = false
 local lastInspectClass
 local lastInspectColor
 local lastInspectSymbol
+local lastInspectQualityHex
 
 local function InspectViewButtonEnter()
 	if _G.InspectPaperDollFrame and _G.InspectPaperDollFrame.ViewButton then
@@ -222,7 +225,12 @@ end
 local function UpdateInspectIlvlText()
 	if not (_G.InspectFrame and _G.InspectFrame.Ilvl) then return end
 	local unit = _G.InspectFrame.unit or "target"
-	_G.InspectFrame.Ilvl:SetText("|cffFFCE00"..L["Item Level"]..":|r "..((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel(unit) * 100)) * 0.01))
+	local ilvl = (mathfloor(ElvUI_EltreumUI:GetUnitItemLevel(unit) * 100)) * 0.01
+	if lastInspectQualityHex then
+		_G.InspectFrame.Ilvl:SetText("|cffFFCE00"..L["Item Level"]..":|r ".."|c"..lastInspectQualityHex..ilvl.."|r")
+	else
+		_G.InspectFrame.Ilvl:SetText("|cffFFCE00"..L["Item Level"]..":|r "..ilvl)
+	end
 end
 
 local function InspectIlvl()
@@ -275,7 +283,7 @@ local function ApplyInspectQualitySlotLayout(qualityAnchorInspect, InvSlotId, In
 		frame:SetPoint("RIGHT", slotButton, "LEFT", slotButton:GetWidth() + 4, 0)
 		qualityTex:SetTexCoord(1, 0, 0, 1)
 	elseif InvSlotId == 17 then
-		if not E.Modern then
+		if not E.Retail then
 			frame:SetSize(120, slotHeight)
 			frame:SetPoint("BOTTOM", slotButton, "BOTTOM", 0, 37)
 			qualityTex:SetRotation(1.57079633)
@@ -299,7 +307,7 @@ local function ApplyInspectItemQuality()
 
 	local inspectUnit = (_G.InspectFrame and _G.InspectFrame.unit) or "target"
 	local hasQualityCount = false
-	if not E.Modern and skinsDB.ilvlsinspect then
+	if not E.Retail and skinsDB.ilvlsinspect then
 		qualitytable[0] = 0
 		qualitytable[1] = 0
 		qualitytable[2] = 0
@@ -309,52 +317,52 @@ local function ApplyInspectItemQuality()
 
 	for InvSlotId, InvSlotName in pairs(InvSlotIdTable) do
 		local qualityAnchorInspect = _G["Inspect"..InvSlotName]
-		if qualityAnchorInspect == nil then return end
-
-		if not qualityAnchorInspect.Frame then
-			qualityAnchorInspect.Frame = _G["EltruismInspectItemQuality"..InvSlotName] or CreateFrame('FRAME', "EltruismInspectItemQuality"..InvSlotName, qualityAnchorInspect)
-		end
-		if not qualityAnchorInspect.Frame.Quality then
-			qualityAnchorInspect.Frame.Quality = _G["EltruismInspectItemQualityTexture"..InvSlotName] or qualityAnchorInspect.Frame:CreateTexture("EltruismInspectItemQualityTexture"..InvSlotName, "OVERLAY")
-		end
-
-		qualityAnchorInspect.Frame:Show()
-		ApplyInspectQualitySlotLayout(qualityAnchorInspect, InvSlotId, InvSlotName)
-
-		local itemLink = _G.GetInventoryItemLink(inspectUnit, InvSlotId)
-		if itemLink ~= nil then
-			local _, _, quality, _, _, _, _, _, _, _, _, _, _, _, _, isSetItem = GetItemInfo(itemLink)
-			if quality then
-				local r, g, b = C.GetItemQualityColorRGB(quality, isSetItem, skinsDB)
-				qualityAnchorInspect.Frame.Quality:SetVertexColor(r, g, b)
-				qualityAnchorInspect.Frame.Quality:SetAlpha(1)
-
-				if E.Modern then
-					if qualityAnchorInspect.IconBorder then
-						qualityAnchorInspect.IconBorder:SetVertexColor(r, g, b)
-					end
-				elseif qualityAnchorInspect.backdrop then
-					qualityAnchorInspect.backdrop.BottomEdge:Hide()
-					qualityAnchorInspect.backdrop.TopEdge:Hide()
-					qualityAnchorInspect.backdrop.RightEdge:Hide()
-					qualityAnchorInspect.backdrop.LeftEdge:Hide()
-					qualityAnchorInspect.backdrop.BottomLeftCorner:Hide()
-					qualityAnchorInspect.backdrop.BottomRightCorner:Hide()
-					qualityAnchorInspect.backdrop.TopLeftCorner:Hide()
-					qualityAnchorInspect.backdrop.TopRightCorner:Hide()
-				end
-
-				if not E.Modern and skinsDB.ilvlsinspect and qualitytable[quality] ~= nil then
-					qualitytable[quality] = qualitytable[quality] + 1
-					hasQualityCount = true
-				end
+		if qualityAnchorInspect then
+			if not qualityAnchorInspect.Frame then
+				qualityAnchorInspect.Frame = _G["EltruismInspectItemQuality"..InvSlotName] or CreateFrame('FRAME', "EltruismInspectItemQuality"..InvSlotName, qualityAnchorInspect)
 			end
-		else
-			qualityAnchorInspect.Frame.Quality:SetAlpha(0)
+			if not qualityAnchorInspect.Frame.Quality then
+				qualityAnchorInspect.Frame.Quality = _G["EltruismInspectItemQualityTexture"..InvSlotName] or qualityAnchorInspect.Frame:CreateTexture("EltruismInspectItemQualityTexture"..InvSlotName, "OVERLAY")
+			end
+
+			qualityAnchorInspect.Frame:Show()
+			ApplyInspectQualitySlotLayout(qualityAnchorInspect, InvSlotId, InvSlotName)
+
+			local itemLink = _G.GetInventoryItemLink(inspectUnit, InvSlotId)
+			if itemLink ~= nil then
+				local _, _, quality, _, _, _, _, _, _, _, _, _, _, _, _, isSetItem = GetItemInfo(itemLink)
+				if quality then
+					local r, g, b = C.GetItemQualityColorRGB(quality, isSetItem, skinsDB)
+					qualityAnchorInspect.Frame.Quality:SetVertexColor(r, g, b)
+					qualityAnchorInspect.Frame.Quality:SetAlpha(1)
+
+					if E.Modern then
+						if qualityAnchorInspect.IconBorder then
+							qualityAnchorInspect.IconBorder:SetVertexColor(r, g, b)
+						end
+					elseif qualityAnchorInspect.backdrop then
+						qualityAnchorInspect.backdrop.BottomEdge:Hide()
+						qualityAnchorInspect.backdrop.TopEdge:Hide()
+						qualityAnchorInspect.backdrop.RightEdge:Hide()
+						qualityAnchorInspect.backdrop.LeftEdge:Hide()
+						qualityAnchorInspect.backdrop.BottomLeftCorner:Hide()
+						qualityAnchorInspect.backdrop.BottomRightCorner:Hide()
+						qualityAnchorInspect.backdrop.TopLeftCorner:Hide()
+						qualityAnchorInspect.backdrop.TopRightCorner:Hide()
+					end
+
+					if not E.Retail and skinsDB.ilvlsinspect and qualitytable[quality] ~= nil then
+						qualitytable[quality] = qualitytable[quality] + 1
+						hasQualityCount = true
+					end
+				end
+			else
+				qualityAnchorInspect.Frame.Quality:SetAlpha(0)
+			end
 		end
 	end
 
-	if not E.Modern and skinsDB.ilvlsinspect and hasQualityCount and _G.InspectFrame.Ilvl then
+	if not E.Retail and skinsDB.ilvlsinspect and hasQualityCount and _G.InspectFrame.Ilvl then
 		local maxquality, numberquality = 0, 0
 		for k = 0, 4 do
 			local count = qualitytable[k]
@@ -362,13 +370,11 @@ local function ApplyInspectItemQuality()
 				maxquality, numberquality = k, count
 			end
 		end
-		if _G.InspectFrame.Ilvl:GetText() == nil then
-			_G.InspectFrame.Ilvl:SetText("PLACEHOLDER")
-		end
-		if _G.InspectFrame.Ilvl:GetText() ~= nil and not _G.InspectFrame.Ilvl:GetText():match("|r") then
-			local _, _, _, hex = GetItemQualityColor(maxquality)
-			_G.InspectFrame.Ilvl:SetText("|cffFFCE00"..L["Item Level"]..":|r ".."|c"..hex..((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel(inspectUnit) * 100)) * 0.01).."|r")
-		end
+		local _, _, _, hex = GetItemQualityColor(maxquality)
+		lastInspectQualityHex = hex
+		UpdateInspectIlvlText()
+	else
+		lastInspectQualityHex = nil
 	end
 end
 
@@ -384,7 +390,7 @@ function ElvUI_EltreumUI:InspectBg(unit)
 		EltruismInspectBg:SetParent(_G.InspectFrame)
 		local _, englishClass, _, englishRace = _G.GetPlayerInfoByGUID(unit)
 		if (englishClass or englishRace) and _G.InspectFrame then
-			if not E.Modern and skinsDB.ilvlsinspect and not inspectOnShowHideHooked then
+			if not E.Retail and skinsDB.ilvlsinspect and not inspectOnShowHideHooked then
 				_G.InspectFrame:HookScript("OnHide", function()
 					EltruismInspectBg:UnregisterEvent("UNIT_MODEL_CHANGED")
 				end)
@@ -433,10 +439,10 @@ function ElvUI_EltreumUI:InspectBg(unit)
 					viewBtn:SetPoint("CENTER", _G.InspectFrame, "CENTER", 0, 145)
 					viewBtn:SetAlpha(0)
 					if not viewBtn.EltruismHooked then
-						viewBtn:SetScript('OnEnter', InspectViewButtonEnter)
-						viewBtn:SetScript('OnLeave', InspectViewButtonLeave)
-						_G.InspectModelFrame:SetScript('OnEnter', InspectViewButtonEnter)
-						_G.InspectModelFrame:SetScript('OnLeave', InspectViewButtonLeave)
+						viewBtn:HookScript('OnEnter', InspectViewButtonEnter)
+						viewBtn:HookScript('OnLeave', InspectViewButtonLeave)
+						_G.InspectModelFrame:HookScript('OnEnter', InspectViewButtonEnter)
+						_G.InspectModelFrame:HookScript('OnLeave', InspectViewButtonLeave)
 						viewBtn.EltruismHooked = true
 					end
 				end

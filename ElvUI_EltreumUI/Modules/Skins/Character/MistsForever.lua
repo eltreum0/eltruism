@@ -341,6 +341,7 @@ function C.ApplyFlavorCharacterStats()
 			_G.CharacterFrameInsetRight:SetPoint('TOPLEFT', _G.CharacterFrameInset, 'TOPRIGHT', 130, 0)
 			_G.CharacterHandsSlot:SetPoint('TOPRIGHT', _G.CharacterFrameInsetRight, 'TOPLEFT', 0, -3)
 		end
+		_G.CharacterMainHandSlot:ClearAllPoints()
 		_G.CharacterMainHandSlot:SetPoint('BOTTOMLEFT', PaperDollItemsFrame, 'BOTTOMLEFT', 195, 20)
 		if CharacterModelScene then
 			CharacterModelScene:ClearAllPoints()
@@ -410,10 +411,13 @@ function C.ApplyFlavorCharacterStats()
 			local _, specName = ElvUI_EltreumUI:CheckForeverSpec()
 			CharacterFrame.EltruismText5:SetText(specName)
 
-			if CharacterModelScene.ControlFrame then
+			if CharacterModelScene.ControlFrame and not CharacterModelScene.ControlFrame.EltruismAdjusted then
 				local point, relativeTo, relativePoint, xOfs, yOfs = CharacterModelScene.ControlFrame:GetPoint()
-				CharacterModelScene.ControlFrame:ClearAllPoints()
-				CharacterModelScene.ControlFrame:SetPoint(point, relativeTo, relativePoint, xOfs, yOfs - 15)
+				if point then
+					CharacterModelScene.ControlFrame:ClearAllPoints()
+					CharacterModelScene.ControlFrame:SetPoint(point, relativeTo, relativePoint, xOfs, yOfs - 15)
+					CharacterModelScene.ControlFrame.EltruismAdjusted = true
+				end
 			end
 		end
 	end

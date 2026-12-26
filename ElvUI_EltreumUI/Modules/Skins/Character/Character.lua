@@ -32,7 +32,7 @@ C.ClassCrestFrame = ClassCrestFrame
 C.ClassCrestFrameTexture = ClassCrestFrameTexture
 C.CharacterFrameBackgroundTextureFader = CharacterFrameBackgroundTextureFader
 
-if not E.Modern then
+if not E.Modern and not E.Mists then
 	local PaperDollItemsFrame = _G.PaperDollItemsFrame
 	CharacterFrame.EltruismText = CharacterFrame:CreateFontString("EltruismIlvlBanner", "OVERLAY", "GameFontNormal")
 	CharacterFrame.EltruismText2 = CharacterFrame:CreateFontString("EltruismIlvlText", "OVERLAY", "GameFontNormal")
@@ -199,6 +199,9 @@ function C.HideCharacterModelBackground()
 		local overlay = _G.CharacterModelFrameBackgroundOverlay or scene.BackgroundOverlay
 		if overlay then
 			overlay:Hide()
+		end
+		if scene.PetOverlay then
+			scene.PetOverlay:Hide()
 		end
 	end
 end
@@ -410,12 +413,15 @@ function ElvUI_EltreumUI:GetPlayerSpec()
 			end
 		end
 	else
-		_, _, _, _, spent1 = _G.GetTalentTabInfo(1)
-		_, _, _, _, spent2 = _G.GetTalentTabInfo(2)
-		_, _, _, _, spent3 = _G.GetTalentTabInfo(3)
-		for i = 1, _G.GetNumTalentTabs() do
-			local _, name, _, _, spent = _G.GetTalentTabInfo(i)
-			if spent > 0 and (not points or spent > points) then
+		local GetTalentTabInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetTalentTabInfo or _G.GetTalentTabInfo
+		local GetNumTalentTabs = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetNumTalentTabs or _G.GetNumTalentTabs
+		_, _, _, _, spent1 = GetTalentTabInfo(1)
+		_, _, _, _, spent2 = GetTalentTabInfo(2)
+		_, _, _, _, spent3 = GetTalentTabInfo(3)
+		spent1, spent2, spent3 = spent1 or 0, spent2 or 0, spent3 or 0
+		for i = 1, GetNumTalentTabs() do
+			local _, name, _, _, spent = GetTalentTabInfo(i)
+			if spent and spent > 0 and (not points or spent > points) then
 				spec, points = name, spent
 			end
 		end
@@ -471,7 +477,11 @@ if not E.Retail then
 	avgilvl:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 	avgilvl:SetScript("OnEvent", function()
 		if CharacterFrame.EltruismText2 then
-			CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player") * 100)) * 0.01)
+			if E.Forever and E.db.ElvUI_EltreumUI.skins.classicarmory then
+				C.UpdateAvgItemLevelDiff(CharacterFrame.EltruismText2, true, true, E.db.ElvUI_EltreumUI.skins)
+			else
+				CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player") * 100)) * 0.01)
+			end
 		end
 	end)
 

@@ -5,5 +5,4 @@
 	<Script file='ItemQuality.lua'/>
 	<Script file='Inspect.lua'/>
 	<Script file='ItemLevels.lua'/>
-	<Script file='Sockets.lua'/>
 </Ui>

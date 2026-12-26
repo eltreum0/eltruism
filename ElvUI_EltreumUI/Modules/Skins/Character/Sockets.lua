@@ -25,7 +25,7 @@ local GetItemQualityColor = _G.C_Item and _G.C_Item.GetItemQualityColor or _G.Ge
 local ipairs = _G.ipairs
 local GetItemGem = _G.C_Item and _G.C_Item.GetItemGem or _G.GetItemGem
 local GameTooltip = _G.GameTooltip
-local GetSpellLink = _G.GetSpellLink
+local GetSpellLink = _G.C_Spell and _G.C_Spell.GetSpellLink or _G.GetSpellLink
 local GetSpellTexture = _G.C_Spell and _G.C_Spell.GetSpellTexture or _G.GetSpellTexture
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local type = _G.type
@@ -1198,7 +1198,7 @@ function ElvUI_EltreumUI:ClassicSockets()
 		elseif _G.ChatEdit_GetActiveWindow and _G.ChatEdit_GetActiveWindow() then
 			_G.ChatEdit_InsertLink(link)
 		elseif _G.ChatFrameUtil and _G.ChatFrameUtil.GetActiveWindow and _G.ChatFrameUtil.GetActiveWindow() then
-			_G.ChatFrameUtil.InsertLink()
+			_G.ChatFrameUtil.InsertLink(link)
 		end
 	end
 
@@ -1354,7 +1354,7 @@ function ElvUI_EltreumUI:ClassicSockets()
 			self.callbacks[event] = {}
 
 			if self.frame then
-				self.frame:SetScript(event, function()
+				self.frame:HookScript(event, function()
 					for _, cb in ipairs(self.callbacks[event]) do
 						cb()
 					end
@@ -1848,7 +1848,7 @@ function ElvUI_EltreumUI:ClassicSockets()
 	end
 
 	function SlotIconManager:IsSlotEnchantRequired(slotName)
-		return self.slotsWithRequiredEnchants[slotName] ~= nil and _G.IsPlayerAtEffectiveMaxLevel
+		return self.slotsWithRequiredEnchants[slotName] ~= nil and _G.IsPlayerAtEffectiveMaxLevel and _G.IsPlayerAtEffectiveMaxLevel()
 	end
 	-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------SOCKET INFO
 	local SocketInfo = {
@@ -2004,7 +2004,7 @@ function ElvUI_EltreumUI:ClassicSockets()
 		end
 		local resolvedGems = 0
 		for i = 1, #result do
-			if result[i] and result[i].gem then
+			if result[i] and result[i]:getGem() then
 				resolvedGems = resolvedGems + 1
 			end
 		end
@@ -2183,13 +2183,14 @@ function ElvUI_EltreumUI:ClassicSockets()
 	end
 
 	function SpellInfoFunctionTable:getLink()
-		if E.Classic then
-			local spellData = GetSpellInfo(self.spellId)
-			if spellData then
-				return GetSpellLink(self.spellId) or ("|cffffd000|Henchant:"..self.spellId.."|h["..spellData.name.."]|h|r")
-			end
-		else
-			return GetSpellLink(self.spellId) or ("|cffffd000|Henchant:"..self.spellId.."|h["..GetSpellInfo(self.spellId).."]|h|r")
+		local spellLink = GetSpellLink and GetSpellLink(self.spellId)
+		if spellLink then
+			return spellLink
+		end
+		local spellData = GetSpellInfo(self.spellId)
+		local spellName = type(spellData) == "table" and spellData.name or spellData
+		if spellName then
+			return "|cffffd000|Henchant:"..self.spellId.."|h["..spellName.."]|h|r"
 		end
 	end
 	function SpellInfoFunctionTable:getTextureName()

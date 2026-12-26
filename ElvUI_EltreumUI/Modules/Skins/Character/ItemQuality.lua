@@ -22,10 +22,12 @@ local leftSlots = {
 	[1] = true,
 	[2] = true,
 	[3] = true,
+	[4] = true,
 	[5] = true,
 	[9] = true,
 	[15] = true,
 	[18] = true,
+	[19] = true,
 }
 
 local rightSlots = {
@@ -113,56 +115,55 @@ local function RunPlayerItemQuality()
 
 	for InvSlotId, InvSlotName in pairs(InvSlotIdTable) do
 		local qualityAnchor = _G["Character"..InvSlotName]
-		if not qualityAnchor then return end
+		if qualityAnchor then
+			if not qualityAnchor.Frame then
+				qualityAnchor.Frame = _G["EltruismItemQuality"..InvSlotName] or CreateFrame('Frame', "EltruismItemQuality"..InvSlotName, qualityAnchor)
+			end
+			if not qualityAnchor.Frame.Quality then
+				qualityAnchor.Frame.Quality = _G["EltruismItemQualityTexture"..InvSlotName] or qualityAnchor.Frame:CreateTexture("EltruismItemQualityTexture"..InvSlotName, "OVERLAY")
+			end
 
-		if not qualityAnchor.Frame then
-			qualityAnchor.Frame = _G["EltruismItemQuality"..InvSlotName] or CreateFrame('Frame', "EltruismItemQuality"..InvSlotName, qualityAnchor)
-		end
-		if not qualityAnchor.Frame.Quality then
-			qualityAnchor.Frame.Quality = _G["EltruismItemQualityTexture"..InvSlotName] or qualityAnchor.Frame:CreateTexture("EltruismItemQualityTexture"..InvSlotName, "OVERLAY")
-		end
+			qualityAnchor.Frame:Show()
+			ApplyQualitySlotLayout(qualityAnchor, InvSlotId, InvSlotName, classicarmory)
 
-		qualityAnchor.Frame:Show()
-		ApplyQualitySlotLayout(qualityAnchor, InvSlotId, InvSlotName, classicarmory)
+			local itemLink = _G.GetInventoryItemLink(unit, InvSlotId)
+			if itemLink ~= nil then
+				local _, _, quality, _, _, _, _, _, _, _, _, _, _, _, _, isSetItem = GetItemInfo(itemLink)
+				if quality ~= nil then
+					local r, g, b = C.GetItemQualityColorRGB(quality, isSetItem, skinsDB)
+					qualityAnchor.Frame.Quality:SetVertexColor(r, g, b)
+					qualityAnchor.Frame.Quality:SetAlpha(1)
 
-		local itemLink = _G.GetInventoryItemLink(unit, InvSlotId)
-		if itemLink ~= nil then
-			local _, _, quality, _, _, _, _, _, _, _, _, _, _, _, _, isSetItem = GetItemInfo(itemLink)
-			if quality ~= nil then
-				local r, g, b = C.GetItemQualityColorRGB(quality, isSetItem, skinsDB)
-				qualityAnchor.Frame.Quality:SetVertexColor(r, g, b)
-				qualityAnchor.Frame.Quality:SetAlpha(1)
+					if E.Modern then
+						if qualityAnchor.IconBorder then
+							qualityAnchor.BottomEdge:SetVertexColor(r, g, b)
+							qualityAnchor.TopEdge:SetVertexColor(r, g, b)
+							qualityAnchor.RightEdge:SetVertexColor(r, g, b)
+							qualityAnchor.LeftEdge:SetVertexColor(r, g, b)
+							qualityAnchor.BottomLeftCorner:SetVertexColor(r, g, b)
+							qualityAnchor.BottomRightCorner:SetVertexColor(r, g, b)
+							qualityAnchor.TopLeftCorner:SetVertexColor(r, g, b)
+							qualityAnchor.TopRightCorner:SetVertexColor(r, g, b)
+						end
+					else
+						qualityAnchor.BottomEdge:Hide()
+						qualityAnchor.TopEdge:Hide()
+						qualityAnchor.RightEdge:Hide()
+						qualityAnchor.LeftEdge:Hide()
+						qualityAnchor.BottomLeftCorner:Hide()
+						qualityAnchor.BottomRightCorner:Hide()
+						qualityAnchor.TopLeftCorner:Hide()
+						qualityAnchor.TopRightCorner:Hide()
 
-				if E.Modern then
-					if qualityAnchor.IconBorder then
-						qualityAnchor.IconBorder.SetVertexColor = nil
-						qualityAnchor.BottomEdge:SetVertexColor(r, g, b)
-						qualityAnchor.TopEdge:SetVertexColor(r, g, b)
-						qualityAnchor.RightEdge:SetVertexColor(r, g, b)
-						qualityAnchor.LeftEdge:SetVertexColor(r, g, b)
-						qualityAnchor.BottomLeftCorner:SetVertexColor(r, g, b)
-						qualityAnchor.BottomRightCorner:SetVertexColor(r, g, b)
-						qualityAnchor.TopLeftCorner:SetVertexColor(r, g, b)
-						qualityAnchor.TopRightCorner:SetVertexColor(r, g, b)
-					end
-				else
-					qualityAnchor.BottomEdge:Hide()
-					qualityAnchor.TopEdge:Hide()
-					qualityAnchor.RightEdge:Hide()
-					qualityAnchor.LeftEdge:Hide()
-					qualityAnchor.BottomLeftCorner:Hide()
-					qualityAnchor.BottomRightCorner:Hide()
-					qualityAnchor.TopLeftCorner:Hide()
-					qualityAnchor.TopRightCorner:Hide()
-
-					if qualitytable[quality] ~= nil then
-						qualitytable[quality] = qualitytable[quality] + 1
-						hasQualityCount = true
+						if qualitytable[quality] ~= nil then
+							qualitytable[quality] = qualitytable[quality] + 1
+							hasQualityCount = true
+						end
 					end
 				end
+			else
+				qualityAnchor.Frame.Quality:SetAlpha(0)
 			end
-		else
-			qualityAnchor.Frame.Quality:SetAlpha(0)
 		end
 	end
 
