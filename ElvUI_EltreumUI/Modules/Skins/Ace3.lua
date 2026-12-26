@@ -249,11 +249,11 @@ function ElvUI_EltreumUI:Ace3Skin()
 			if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
 			local frame = E:Config_GetWindow()
 			if not (frame and frame.leftHolder) then return end
-			local status = frame.obj.status
-			local selected = status and status.groups.selected
+			local status = (E.Config_GetStatus and E:Config_GetStatus()) or (frame.obj and frame.obj.status)
+			local selected = status and status.groups and status.groups.selected
 			for _, btn in ipairs(frame.leftHolder.buttons) do
 				if type(btn) == 'table' and btn.IsObjectType and btn:IsObjectType('Button') then
-					local enabled = btn.info.key == selected
+					local enabled = btn.info and btn.info.key == selected
 					if enabled then
 						if not E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.classcolor then
 							btn:SetBackdropColor(E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.r, E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.g, E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.b, E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.a)
@@ -263,10 +263,12 @@ function ElvUI_EltreumUI:Ace3Skin()
 						btn:SetBackdropBorderColor(0, 0, 0, 1)
 						--btn.SetBackdropBorderColor = E.noop
 						local btntext = (btn.Text) or (btn.text) or (_G[btn:GetName()] and _G[btn:GetName() .. "Text"]) --using btn.Text.GetText would return the function instead
-						if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.classcolor then
-							btntext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.b)
-						else
-							btntext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
+						if btntext and btntext.SetTextColor then
+							if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.classcolor then
+								btntext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.b)
+							else
+								btntext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
+							end
 						end
 					end
 				end
@@ -295,10 +297,12 @@ function ElvUI_EltreumUI:Ace3Skin()
 			if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
 			local buttontext = (button.Text) or (button.text) or (_G[button:GetName()] and _G[button:GetName() .. "Text"]) --using button.Text.GetText would return the function instead
 			if disabled then
-				if not E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.classcolor then
-					buttontext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.r, E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.g, E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.b)
-				else
-					buttontext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
+				if buttontext and buttontext.SetTextColor then
+					if not E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.classcolor then
+						buttontext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.r, E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.g, E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.b)
+					else
+						buttontext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
+					end
 				end
 				if button.SetBackdropColor then
 					if not E.db.ElvUI_EltreumUI.skins.ace3.button.disabled.classcolor then
@@ -309,7 +313,7 @@ function ElvUI_EltreumUI:Ace3Skin()
 					button:SetBackdropBorderColor(0, 0, 0, 1)
 					--button.SetBackdropBorderColor = E.noop
 				end
-			else
+			elseif buttontext and buttontext.SetTextColor then
 				if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.classcolor then
 					buttontext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextEnabled.b)
 				else
@@ -328,10 +332,12 @@ function ElvUI_EltreumUI:Ace3Skin()
 			CreateFader(tab)
 			local tabtext = (tab.Text) or (tab.text) or (_G[tab:GetName()] and _G[tab:GetName() .. "Text"]) --using tab.Text.GetText would return the function instead
 			if tab.selected then
-				if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.classcolor then
-					tabtext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.b)
-				else
-					tabtext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
+				if tabtext and tabtext.SetTextColor then
+					if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.classcolor then
+						tabtext:SetTextColor(E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.b)
+					else
+						tabtext:SetTextColor(valuecolors.r, valuecolors.g, valuecolors.b)
+					end
 				end
 				if tab.backdrop then
 					tab.backdrop:SetBackdropColor(0.5, 0.5, 0.5, 0.3)
@@ -339,10 +345,12 @@ function ElvUI_EltreumUI:Ace3Skin()
 					--tab.backdrop.SetBackdropBorderColor = E.noop
 				end
 			elseif tab.disabled then
-				tabtext:SetTextColor(0.5,0.5,0.5)
+				if tabtext and tabtext.SetTextColor then
+					tabtext:SetTextColor(0.5,0.5,0.5)
+				end
 			else
-				if tabtext and tabtext.GetText then
-					local r,g,b = tab.Text:GetTextColor()
+				if tabtext and tabtext.GetTextColor and tabtext.SetTextColor then
+					local r,g,b = tabtext:GetTextColor()
 					local r1,g1,b1 = E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.r, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.g, E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.b
 					if E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.classcolor then
 						r1,g1,b1 = valuecolors.r,valuecolors.g,valuecolors.b
@@ -393,10 +401,10 @@ function ElvUI_EltreumUI:Ace3Skin()
 		hooksecurefunc(S,"Ace3_TabSetSelected",function(tab,selected)
 			if not E.private.skins.ace3Enable then return end
 			if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
+			if type(tab) ~= 'table' then return end
 			local bd = tab.backdrop
 			if not bd then return end
 			if tab.disabled then return end
-			if type(tab) ~= 'table' then return end
 			if selected then
 				if tab.Text and tab.Text.GetText then
 					if not E.db.ElvUI_EltreumUI.skins.ace3.tab.TextSelected.classcolor then
@@ -470,10 +478,12 @@ function ElvUI_EltreumUI:Ace3Skin()
 			if not E.private.skins.ace3Enable then return end
 			if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
 			if not frame then return end
+			local thumb = frame.GetThumbTexture and frame:GetThumbTexture()
+			if not thumb then return end
 			if not E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.classcolor then
-				frame:GetThumbTexture():SetVertexColor(E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.r, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.g, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.b, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.a)
+				thumb:SetVertexColor(E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.r, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.g, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.b, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.a)
 			else
-				frame:GetThumbTexture():SetVertexColor(valuecolors.r, valuecolors.g, valuecolors.b,0.8)
+				thumb:SetVertexColor(valuecolors.r, valuecolors.g, valuecolors.b,0.8)
 			end
 		end)
 
@@ -481,11 +491,12 @@ function ElvUI_EltreumUI:Ace3Skin()
 			if not E.private.skins.ace3Enable then return end
 			if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
 			if not frame then return end
-			if frame.SetCheckedTexture then
+			local checkedTex = frame.GetCheckedTexture and frame:GetCheckedTexture()
+			if checkedTex then
 				if not E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.classcolor then
-					frame:GetCheckedTexture():SetVertexColor(E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.r, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.g, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.b, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.a)
+					checkedTex:SetVertexColor(E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.r, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.g, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.b, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.a)
 				else
-					frame:GetCheckedTexture():SetVertexColor(valuecolors.r, valuecolors.g, valuecolors.b,0.8)
+					checkedTex:SetVertexColor(valuecolors.r, valuecolors.g, valuecolors.b,0.8)
 				end
 			end
 		end)
@@ -494,10 +505,12 @@ function ElvUI_EltreumUI:Ace3Skin()
 			if not E.private.skins.ace3Enable then return end
 			if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
 			if not btn then return end
+			local normalTex = btn.GetNormalTexture and btn:GetNormalTexture()
+			if not normalTex then return end
 			if not E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.classcolor then
-				btn:GetNormalTexture():SetVertexColor(E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.r, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.g, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.b, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.a)
+				normalTex:SetVertexColor(E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.r, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.g, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.b, E.db.ElvUI_EltreumUI.skins.ace3.button.hovercolor.a)
 			else
-				btn:GetNormalTexture():SetVertexColor(valuecolors.r, valuecolors.g, valuecolors.b,0.8)
+				normalTex:SetVertexColor(valuecolors.r, valuecolors.g, valuecolors.b,0.8)
 			end
 		end)
 

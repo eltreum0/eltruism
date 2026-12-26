@@ -262,7 +262,13 @@ function ElvUI_EltreumUI:CustomGlowStart(button, skillglowcolor, frameLevel, xOf
 		blOpts.duration = bl.duration
 		blOpts.sine = bl.sine
 		blOpts.reverse = bl.reverse
-		blOpts.repeatAnim = bl.repeatAnim ~= nil and bl.repeatAnim or (bl["repeat"] ~= nil and bl["repeat"] or true)
+		if bl.repeatAnim ~= nil then
+			blOpts.repeatAnim = bl.repeatAnim
+		elseif bl["repeat"] ~= nil then
+			blOpts.repeatAnim = bl["repeat"]
+		else
+			blOpts.repeatAnim = true
+		end
 		blOpts["repeat"] = blOpts.repeatAnim
 		blOpts.noTails = bl.noTails
 		blOpts.annoy = bl.annoy
@@ -533,6 +539,7 @@ function ElvUI_EltreumUI:SkillGlow()
 				local totem3glowcolor = {0.19,0.48,0.60, 1}
 				local totem4glowcolor = {0.42,0.18,0.74, 1}
 
+				if not (_G["ElvUF_Player"] and _G["ElvUF_PlayerTotem1"] and _G["ElvUF_PlayerTotem2"] and _G["ElvUF_PlayerTotem3"] and _G["ElvUF_PlayerTotem4"]) then return end
 				local totemglow1 = _G["EltruismTotemGlow2"] or CreateFrame("FRAME","EltruismTotemGlow2")
 				totemglow1:SetParent(_G["ElvUF_Player"])
 				local totemglow2 = _G["EltruismTotemGlow1"] or CreateFrame("FRAME","EltruismTotemGlow1")
@@ -542,12 +549,7 @@ function ElvUI_EltreumUI:SkillGlow()
 				local totemglow4 = _G["EltruismTotemGlow4"] or CreateFrame("FRAME","EltruismTotemGlow4")
 				totemglow4:SetParent(_G["ElvUF_Player"])
 				--set the sizes differently depending on type because blizz glow is not nice
-				if E.db.ElvUI_EltreumUI.glow.pixel or E.db.ElvUI_EltreumUI.glow.autocast then
-					totemglow1:SetAllPoints(_G["ElvUF_PlayerTotem2"])
-					totemglow2:SetAllPoints(_G["ElvUF_PlayerTotem1"]) --earth and fire got inverted
-					totemglow3:SetAllPoints(_G["ElvUF_PlayerTotem3"])
-					totemglow4:SetAllPoints(_G["ElvUF_PlayerTotem4"])
-				elseif E.db.ElvUI_EltreumUI.glow.blizzard then
+				if E.db.ElvUI_EltreumUI.glow.blizzard then
 					local t1x, t1y = _G["ElvUF_PlayerTotem2"]:GetSize()
 					totemglow1:SetSize(t1x+12, t1y+4)
 					totemglow1:SetPoint("CENTER", _G["ElvUF_PlayerTotem2"])
@@ -560,6 +562,11 @@ function ElvUI_EltreumUI:SkillGlow()
 					local t4x, t4y = _G["ElvUF_PlayerTotem4"]:GetSize()
 					totemglow4:SetSize(t4x+12, t4y+4)
 					totemglow4:SetPoint("CENTER", _G["ElvUF_PlayerTotem4"])
+				else
+					totemglow1:SetAllPoints(_G["ElvUF_PlayerTotem2"])
+					totemglow2:SetAllPoints(_G["ElvUF_PlayerTotem1"]) --earth and fire got inverted
+					totemglow3:SetAllPoints(_G["ElvUF_PlayerTotem3"])
+					totemglow4:SetAllPoints(_G["ElvUF_PlayerTotem4"])
 				end
 
 				if not E.db.ElvUI_EltreumUI.glow.totemtypecolor then
@@ -584,6 +591,9 @@ function ElvUI_EltreumUI:SkillGlow()
 					local glowFrame = entry.frame
 					if E.db.ElvUI_EltreumUI.glow[entry.setting] then
 						local haveTotem, _, _, duration = GetTotemInfo(entry.slot)
+						if not (E:NotSecretValue(haveTotem) and E:NotSecretValue(duration)) then
+							return
+						end
 						if not haveTotem or not duration or duration <= 0 then
 							if not glowFrame._EltruismGlowing then
 								ElvUI_EltreumUI:CustomGlowStart(glowFrame, entry.color, 8)
@@ -631,7 +641,7 @@ function ElvUI_EltreumUI:SkillGlow()
 						--victory rush
 						[34428] = true,
 						--kill command
-						[34026] = E.Classic and true or false,
+						[34026] = E.TBC and true or false,
 						--riposte
 						[14251] = true,
 
@@ -669,11 +679,11 @@ function ElvUI_EltreumUI:SkillGlow()
 						[56815] = true,
 
 						--mongoose bite (always works on wotlk)
-						[36916] = E.Classic and true or false,
-						[14271] = E.Classic and true or false,
-						[14270] = E.Classic and true or false,
-						[14269] = E.Classic and true or false,
-						[1495] = E.Classic and true or false,
+						[36916] = (E.Classic or E.TBC) and true or false,
+						[14271] = (E.Classic or E.TBC) and true or false,
+						[14270] = (E.Classic or E.TBC) and true or false,
+						[14269] = (E.Classic or E.TBC) and true or false,
+						[1495] = (E.Classic or E.TBC) and true or false,
 
 						--counterattack
 						[27067] = true,
@@ -682,13 +692,13 @@ function ElvUI_EltreumUI:SkillGlow()
 						[19306] = true,
 
 						--exorcism --different in wrath
-						[27138] = E.Classic and true or false,
-						[10314] = E.Classic and true or false,
-						[10313] = E.Classic and true or false,
-						[10312] = E.Classic and true or false,
-						[5615] = E.Classic and true or false,
-						[5614] = E.Classic and true or false,
-						[879] = E.Classic and true or false,
+						[27138] = (E.Classic or E.TBC) and true or false,
+						[10314] = (E.Classic or E.TBC) and true or false,
+						[10313] = (E.Classic or E.TBC) and true or false,
+						[10312] = (E.Classic or E.TBC) and true or false,
+						[5615] = (E.Classic or E.TBC) and true or false,
+						[5614] = (E.Classic or E.TBC) and true or false,
+						[879] = (E.Classic or E.TBC) and true or false,
 
 						--hammer of wrath
 						[27180] = true,
@@ -739,7 +749,7 @@ function ElvUI_EltreumUI:SkillGlow()
 									if hasTarget then
 										local USABLE, NO_MANA = IsUsableSpell(proc)
 										local cooldowntable = GetSpellCooldown(proc)
-										local cd = cooldowntable.duration
+										local cd = cooldowntable and cooldowntable.duration
 										if cd == 0 and USABLE and not NO_MANA then
 											if isPaladin and exorcism[proc] then
 												if creatureType == _G.PET_TYPE_DEMON or creatureType == _G.BATTLE_PET_DAMAGE_NAME_4 then
@@ -778,12 +788,14 @@ function ElvUI_EltreumUI:SkillGlow()
 					classicglowframe:RegisterEvent("FIRST_FRAME_RENDERED")
 					--classicglowframe:RegisterEvent('ACTIONBAR_UPDATE_USABLE')
 					classicglowframe:SetScript("OnEvent", function()
+						if InCombatLockdown() then
+							classicglowframe:RegisterEvent("PLAYER_REGEN_ENABLED")
+							return
+						end
 						classicglowframe:UnregisterAllEvents()
-						if not InCombatLockdown() then
-							hooksecurefunc(AB, 'PositionAndSizeBar', ElvUI_EltreumUI.ClassicGlow)
-							for i = 1, 10 do
-								AB:PositionAndSizeBar('bar'..i)
-							end
+						hooksecurefunc(AB, 'PositionAndSizeBar', ElvUI_EltreumUI.ClassicGlow)
+						for i = 1, 10 do
+							AB:PositionAndSizeBar('bar'..i)
 						end
 					end)
 				end
@@ -844,6 +856,13 @@ function ElvUI_EltreumUI:SetupPetGlow()
 		if petcdcheck then
 			petcdcheck:UnregisterAllEvents()
 		end
+		for i = 1, _G.NUM_PET_ACTION_SLOTS do
+			local button = petActionButtons[i] or _G['PetActionButton'..i]
+			if button and button.EltruismIsGlowing then
+				button.EltruismIsGlowing = false
+				ElvUI_EltreumUI:CustomGlowStop(button)
+			end
+		end
 		return
 	end
 	if not petcdcheck then
@@ -900,7 +919,7 @@ end
 function ElvUI_EltreumUI:HideABKeyPress()
 	if E.private.actionbar.enable and not IsAddOnLoaded("ElvUI_ActionBarMasks") then
 		if E.db.ElvUI_EltreumUI.skins.hideABkeypress then
-			for i = 1, 10 do
+			for i = 1, 15 do
 				for k = 1, 12 do
 					local button = _G["ElvUI_Bar"..i..'Button'..k]
 					if button then
