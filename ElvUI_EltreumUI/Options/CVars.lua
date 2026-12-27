@@ -128,7 +128,8 @@ WorldTextMinSize 6
 	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.description1 = E.Libs.ACH:Description(" ", 1, nil, 'Interface\\AddOns\\ElvUI_EltreumUI\\Media\\Textures\\EltreumHeader', nil, 3240, 1, "full")
 	ElvUI_EltreumUI.Options.args.cvars.args.nameplates.args.SoftTargetInteract = E.Libs.ACH:Toggle(L["Soft Target Interact"], L["Enable Soft Target Interactions"], 2, nil, false,'full',
 		function()
-			return GetCVar('SoftTargetInteract') ~= '0'
+			local v = GetCVar('SoftTargetInteract')
+			return v ~= nil and v ~= '0'
 		end, function(_, value)
 			if value then
 				SetCVar('SoftTargetInteract', 3)

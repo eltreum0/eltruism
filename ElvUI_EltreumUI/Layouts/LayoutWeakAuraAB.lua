@@ -97,7 +97,7 @@ function ElvUI_EltreumUI:WeakAurasLikeActionBars(value)
 				E.db["movers"]["PlayerPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,1,338"
 				E.db["movers"]["ElvUF_TargetTargetMover"] = "BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-399,310"
 			end
-		elseif (_G.ElvUF_Player.Totems and _G.ElvUF_Player.Totems:IsVisible()) then
+		elseif (_G.ElvUF_Player and _G.ElvUF_Player.Totems and _G.ElvUF_Player.Totems:IsVisible()) then
 			E.db["movers"]["ClassBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,2,346"
 			E.db["movers"]["PlayerPowerBarMover"] = "BOTTOM,ElvUIParent,BOTTOM,1,337"
 			E.db["unitframe"]["units"]["player"]["classbar"]["detachedWidth"] = 361

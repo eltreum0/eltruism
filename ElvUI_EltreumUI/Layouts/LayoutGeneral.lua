@@ -1226,7 +1226,7 @@ function ElvUI_EltreumUI:SetupGeneralLayout()
 			E.db["datatexts"]["panels"]["LeftChatDataPanel"][1] = "Eltruism"
 		end
 		E.db["datatexts"]["panels"]["LeftChatDataPanel"][2] = "Durability"
-		if E.myclass == 'HUNTER' or E.myclass == 'WARLOCK' then
+		if not E.Mists and (E.myclass == 'HUNTER' or E.myclass == 'WARLOCK') then
 			E.db["datatexts"]["panels"]["LeftChatDataPanel"][3] = "Ammo"
 		else
 			E.db["datatexts"]["panels"]["LeftChatDataPanel"][3] = "Friends"
