@@ -89,8 +89,8 @@ local function HideDisabledActionBarShadows()
 		HideShadow(_G.ElvUI_MicroBar.backdrop)
 	end
 	if AB.MICRO_BUTTONS then
-		for i = 1, #AB.MICRO_BUTTONS do
-			HideShadow(_G[AB.MICRO_BUTTONS[i]])
+		for _, name in pairs(AB.MICRO_BUTTONS) do
+			HideShadow(_G[name])
 		end
 	end
 end
@@ -344,8 +344,8 @@ function S.UpdateActionBarShadows(len, shadowDB, bordersDB, forceUpdate)
 					AddShadow(_G.ElvUI_MicroBar.backdrop, len, shadowDB)
 				end
 				if forceUpdate and AB.MICRO_BUTTONS then
-					for i = 1, #AB.MICRO_BUTTONS do
-						HideShadow(_G[AB.MICRO_BUTTONS[i]])
+					for _, name in pairs(AB.MICRO_BUTTONS) do
+						HideShadow(_G[name])
 					end
 				end
 			else
@@ -353,8 +353,8 @@ function S.UpdateActionBarShadows(len, shadowDB, bordersDB, forceUpdate)
 					HideShadow(_G.ElvUI_MicroBar.backdrop)
 				end
 				if AB.MICRO_BUTTONS then
-					for i = 1, #AB.MICRO_BUTTONS do
-						AddShadow(_G[AB.MICRO_BUTTONS[i]], len, shadowDB)
+					for _, name in pairs(AB.MICRO_BUTTONS) do
+						AddShadow(_G[name], len, shadowDB)
 					end
 				end
 			end
@@ -363,8 +363,8 @@ function S.UpdateActionBarShadows(len, shadowDB, bordersDB, forceUpdate)
 				HideShadow(_G.ElvUI_MicroBar.backdrop)
 			end
 			if AB.MICRO_BUTTONS then
-				for i = 1, #AB.MICRO_BUTTONS do
-					HideShadow(_G[AB.MICRO_BUTTONS[i]])
+				for _, name in pairs(AB.MICRO_BUTTONS) do
+					HideShadow(_G[name])
 				end
 			end
 		end
