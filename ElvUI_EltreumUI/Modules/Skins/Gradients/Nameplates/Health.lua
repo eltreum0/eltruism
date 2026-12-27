@@ -195,7 +195,8 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status, preIsRare
 
 		if threatType and tex then
 			local custom = EltruismDB.unitframes.gradientmode.npcustomcolor
-			if frame.EltruismLastThreatType ~= threatType or frame.EltruismLastThreatOrient ~= orientation or frame.EltruismLastThreatCustom ~= custom or frame.EltruismForceGradient then
+			local borderNeedsUpdate = frame.Health.EltruismNameplateBorder and EltruismDB.borders and EltruismDB.borders.classcolor and frame.Health.EltruismNameplateBorder.EltruismBorderKey ~= threatType
+			if frame.EltruismLastThreatType ~= threatType or frame.EltruismLastThreatOrient ~= orientation or frame.EltruismLastThreatCustom ~= custom or frame.EltruismForceGradient or borderNeedsUpdate then
 				local minC, maxC = ElvUI_EltreumUI:GetHealthGradient(threatType, false, custom)
 				tex:SetGradient(orientation, minC, maxC)
 				frame.EltruismLastThreatType = threatType
@@ -270,6 +271,7 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 	local targettype
 
 	local hasThreat = npEnabled and frame.threatStatus and not tapdenied and NP.db.threat and NP.db.threat.enable and NP.db.threat.useThreatColor
+	local borderHandled = false
 
 	if npEnabled or rareEnabled then
 		local isRare = false
@@ -292,6 +294,9 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 
 				if hasThreat and not frame.EltruismInThreatUpdate then
 					ElvUI_EltreumUI:ThreatIndicator_PostUpdate(frame, frame.threatStatus, isRare, tapdenied)
+					if borderFrame and db.borders and db.borders.classcolor then
+						borderHandled = true
+					end
 				else
 					frame.EltruismLastThreatType = nil
 
@@ -307,7 +312,8 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 
 					if colorKey and tex then
 						local custom = db.unitframes.gradientmode.npcustomcolor
-						if frame.EltruismLastColorKey ~= colorKey or frame.EltruismLastGradientOrient ~= orientation or frame.EltruismLastColorCustom ~= custom or frame.EltruismForceGradient then
+						local borderNeedsUpdate = borderFrame and db.borders and db.borders.classcolor and borderFrame.EltruismBorderKey ~= colorKey
+						if frame.EltruismLastColorKey ~= colorKey or frame.EltruismLastGradientOrient ~= orientation or frame.EltruismLastColorCustom ~= custom or frame.EltruismForceGradient or borderNeedsUpdate then
 							local minC, maxC = ElvUI_EltreumUI:GetHealthGradient(colorKey, false, custom)
 							tex:SetGradient(orientation, minC, maxC)
 							frame.EltruismLastColorKey = colorKey
@@ -320,13 +326,16 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 								borderFrame.EltruismBorderKey = colorKey
 							end
 						end
+						if borderFrame and db.borders and db.borders.classcolor then
+							borderHandled = true
+						end
 					end
 				end
 			end
 		end
 	end
 
-	if bordersEnabled then
+	if bordersEnabled and not borderHandled then
 		local borderKey
 		if db.borders.classcolor then
 			if isPlayer and className then

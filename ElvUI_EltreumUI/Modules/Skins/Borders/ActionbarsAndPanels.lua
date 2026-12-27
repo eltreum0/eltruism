@@ -280,20 +280,30 @@ local function FixTooltipBorderColor(tooltipborder, bordersDB)
 				local valuecolors = classunit and E:NotSecretValue(classunit) and E:ClassColor(classunit, true)
 				if valuecolors then
 					ApplyBorderColor(tooltipborder, valuecolors.r, valuecolors.g, valuecolors.b, 1)
+				else
+					ApplyBorderColor(tooltipborder, c.r, c.g, c.b, 1)
 				end
 			else
 				local reaction = UnitReaction(unittp, "player")
 				local reactionColor = reaction and E:NotSecretValue(reaction) and ElvUF.colors.reaction[reaction]
 				if reactionColor then
 					ApplyBorderColor(tooltipborder, reactionColor.r, reactionColor.g, reactionColor.b, 1)
+				else
+					ApplyBorderColor(tooltipborder, c.r, c.g, c.b, 1)
 				end
 			end
 		end
 	elseif gameTooltip.GetItem and gameTooltip:GetItem() and bordersDB.tooltipitemquality then --has item
 		local name, itemLink = gameTooltip:GetItem()
-		if not name or not itemLink or not E:NotSecretValue(itemLink) then return end
+		if not name or not itemLink or not E:NotSecretValue(itemLink) then
+			ApplyBorderColor(tooltipborder, c.r, c.g, c.b, 1)
+			return
+		end
 		local _, _, itemQuality = GetItemInfo(itemLink)
-		if not itemQuality then return end
+		if not itemQuality then
+			ApplyBorderColor(tooltipborder, c.r, c.g, c.b, 1)
+			return
+		end
 		local itemR, itemG, itemB = GetItemQualityColor(itemQuality)
 		ApplyBorderColor(tooltipborder, itemR, itemG, itemB, 1)
 	else --is regular tooltip

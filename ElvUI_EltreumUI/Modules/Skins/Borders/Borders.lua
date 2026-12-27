@@ -156,8 +156,12 @@ function ElvUI_EltreumUI:GetClassColorsRGB(unitclass, tableType)
 	if not E:NotSecretValue(unitclass) then
 		local classColor = GetClassColor(unitclass)
 
-		if (tableType == 2 or tableType == 4) and classColor then
-			return classColor, classColor
+		if classColor then
+			if tableType == 2 or tableType == 4 then
+				return classColor, classColor
+			elseif tableType == 3 then
+				return classColor
+			end
 		end
 
 		local fallback = B.classcolorreaction["DEBUG"]

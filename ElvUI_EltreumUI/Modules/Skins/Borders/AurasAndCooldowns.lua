@@ -462,10 +462,19 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 				button:AddDispelTypeTexture(piece, E.AuraDispel)
 			end
 		end
+		auraborder.eltruismUsedDispelTex = true
 		auraborder.eltruismR = nil
 		auraborder.eltruismG = nil
 		auraborder.eltruismB = nil
 		auraborder.eltruismA = nil
+	elseif auraborder.eltruismUsedDispelTex then
+		for i = 1, #BORDER_PIECES do
+			local piece = auraborder[BORDER_PIECES[i]]
+			if piece then
+				piece:Show()
+			end
+		end
+		auraborder.eltruismUsedDispelTex = nil
 	end
 end
 
