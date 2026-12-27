@@ -110,12 +110,27 @@ local function ApplyTooltipItemFormatting(tooltip, tooltipName, isShopping)
 	local db = E.db.ElvUI_EltreumUI.skins
 	local isClassicIlvl = (E.Classic or E.Wrath or E.TBC or E.Forever) and db.ilvltooltip
 
-	local targetLineName = isShopping and (tooltipName .. "TextLeft2") or "GameTooltipTextLeft2"
-	local rightLineName = isShopping and (tooltipName .. "TextRight2") or "GameTooltipTextRight2"
-	local mainLineName = isShopping and targetLineName or "GameTooltipTextLeft1"
+	local targetLineName = tooltipName .. "TextLeft2"
+	local rightLineName = tooltipName .. "TextRight2"
+	local mainLineName = (isShopping and not E.Modern) and targetLineName or (tooltipName .. "TextLeft1")
 
 	local mainLineFrame = _G[mainLineName]
-	local mainText = mainLineFrame and mainLineFrame:GetText()
+
+	if db.gradienttooltip and itemQuality and mainLineFrame then
+		local mainText = mainLineFrame:GetText()
+		local r2, g2, b2 = GetItemQualityColor(itemQuality)
+		local offset1, offset2 = db.gradienttooltipoffset1, db.gradienttooltipoffset2
+		local r1, g1, b1 = E:Clamp(r2 + offset1, 0, 1), E:Clamp(g2 + offset1, 0, 1), E:Clamp(b2 + offset1, 0, 1)
+		r2, g2, b2 = E:Clamp(r2 + offset2, 0, 1), E:Clamp(g2 + offset2, 0, 1), E:Clamp(b2 + offset2, 0, 1)
+
+		if mainText and ElvUI_EltreumUI:IsThisASafeSecret(mainText, true) then
+			local icon = _G.strmatch(mainText, "^.-|t")
+			local gradientName = E:TextGradient(name, r1, g1, b1, r2, g2, b2)
+			mainLineFrame:SetText(icon and format("%s %s", icon, gradientName) or gradientName)
+		else
+			mainLineFrame:SetText(E:TextGradient(name, r1, g1, b1, r2, g2, b2))
+		end
+	end
 
 	if isClassicIlvl then
 		local lineFrame = _G[targetLineName]
@@ -133,21 +148,6 @@ local function ApplyTooltipItemFormatting(tooltip, tooltipName, isShopping)
 			if rightText then
 				rightFrame:SetText(format("\n%s ", rightText))
 			end
-		end
-	end
-
-	if db.gradienttooltip and itemQuality then
-		local r2, g2, b2 = GetItemQualityColor(itemQuality)
-		local offset1, offset2 = db.gradienttooltipoffset1, db.gradienttooltipoffset2
-		local r1, g1, b1 = E:Clamp(r2 + offset1, 0, 1), E:Clamp(g2 + offset1, 0, 1), E:Clamp(b2 + offset1, 0, 1)
-		r2, g2, b2 = E:Clamp(r2 + offset2, 0, 1), E:Clamp(g2 + offset2, 0, 1), E:Clamp(b2 + offset2, 0, 1)
-
-		if mainText and ElvUI_EltreumUI:IsThisASafeSecret(mainText, true) then
-			local icon = _G.strmatch(mainText, "^.-|t")
-			local gradientName = E:TextGradient(name, r1, g1, b1, r2, g2, b2)
-			mainLineFrame:SetText(icon and format("%s %s", icon, gradientName) or gradientName)
-		else
-			mainLineFrame:SetText(E:TextGradient(name, r1, g1, b1, r2, g2, b2))
 		end
 	end
 end

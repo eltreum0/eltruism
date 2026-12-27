@@ -146,7 +146,10 @@ function ElvUI_EltreumUI:SkinLevelUp()
 		_G.BossBanner:SetScale(E.db.ElvUI_EltreumUI.skins.blizzframes.bossScale)
 	end
 
-	--remove blizzard boss emote during raids/dungeons
+end
+
+--remove blizzard boss emote during raids/dungeons
+function ElvUI_EltreumUI:UpdateBossEmoteFrame()
 	if E.db.ElvUI_EltreumUI.skins.bossemote and _G.RaidBossEmoteFrame then
 		local RaidBossEmoteFrame = _G.RaidBossEmoteFrame
 		local instanceType = ElvUI_EltreumUI:IsInInstance(nil,nil,nil,true)
@@ -160,7 +163,6 @@ function ElvUI_EltreumUI:SkinLevelUp()
 			RaidBossEmoteFrame:RegisterEvent("CLEAR_BOSS_EMOTES")
 		end
 	end
-
 end
 
 --add one for classic/tbc/wrath as well, but for some reason doesnt really work inside a function, maybe because of the timer?

@@ -179,6 +179,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 				ElvUI_EltreumUI:NewRetailEditModeLayout(true) --check if they dont have a custom edit mode, if not then add a new one to fix the anchor
 			end
 			ElvUI_EltreumUI:ClickCastingShortcut() --adds a button to the spellbook to show the click casting menu
+			ElvUI_EltreumUI:UFGlowModern()
 			if E.Retail then
 				ElvUI_EltreumUI:EltruismHideTalkingHead() --hides talking head from world quests
 			else
@@ -277,6 +278,7 @@ function ElvUI_EltreumUI:PLAYER_ENTERING_WORLD()
 	ElvUI_EltreumUI:UpdateZoneQuests() --only show quests in current map
 	ElvUI_EltreumUI:AutoCombatLog() -- automatic combat logging inside instances + advanced log for warcraftlogs
 	ElvUI_EltreumUI:InstanceIndicator() --for the instance texts
+	ElvUI_EltreumUI:UpdateBossEmoteFrame()
 	ElvUI_EltreumUI:BordersTargetChanged() --fix borders for focus
 end
 
