@@ -646,7 +646,7 @@ local function EltruismTeleportsOnEvent(self, event)
 
 	local tType, tVal, configID = ResolveConfiguredTeleport()
 	local start, duration = GetConfiguredCooldown(tType, tVal, configID)
-	if not start or not ElvUI_EltreumUI:IsThisASafeSecret(start, true) then
+	if not start or not duration or not ElvUI_EltreumUI:IsThisASafeSecret(start, true) or not ElvUI_EltreumUI:IsThisASafeSecret(duration, true) then
 		if event == "ELVUI_FORCE_UPDATE" then
 			self.text:SetText(displayStringEltruismTeleports)
 		end
@@ -663,7 +663,7 @@ local function EltruismTeleportsOnEvent(self, event)
 			ResolveConfiguredTeleport()
 		end
 		local startAR, durationAR = SpellCooldown(556)
-		if startAR and ElvUI_EltreumUI:IsThisASafeSecret(startAR, true) then
+		if startAR and durationAR and ElvUI_EltreumUI:IsThisASafeSecret(startAR, true) and ElvUI_EltreumUI:IsThisASafeSecret(durationAR, true) then
 			local cooldownAR = startAR + durationAR - now
 			if cooldownAR >= 2 then
 				newText = cachedCdText
