@@ -37,12 +37,14 @@ function ElvUI_EltreumUI:ShadowColor(shadow, shadowDB, needsLowering)
 		if not shadowDB then
 			shadowDB = E.db.ElvUI_EltreumUI.skins.shadow
 		end
-		if shadowDB.classcolor then
-			shadow:SetBackdropBorderColor(valuecolors.r, valuecolors.g, valuecolors.b, 1)
-		elseif shadowDB.customcolor then
-			shadow:SetBackdropBorderColor(shadowDB.r, shadowDB.g, shadowDB.b, shadowDB.a)
-		else
-			shadow:SetBackdropBorderColor(0, 0, 0, 0.9)
+		if shadow.SetBackdropBorderColor then
+			if shadowDB.classcolor then
+				shadow:SetBackdropBorderColor(valuecolors.r, valuecolors.g, valuecolors.b, 1)
+			elseif shadowDB.customcolor then
+				shadow:SetBackdropBorderColor(shadowDB.r, shadowDB.g, shadowDB.b, shadowDB.a)
+			else
+				shadow:SetBackdropBorderColor(0, 0, 0, 0.9)
+			end
 		end
 		if needsLowering then
 			shadow:SetFrameLevel(1)
@@ -137,7 +139,7 @@ local function CheckElvUIShadow()
 	local probe = CreateFrame("Frame")
 	probe:Hide()
 	probe:CreateShadow(3)
-	useElvUIShadow = not (probe.shadow and probe.shadow.GetBackdrop)
+	useElvUIShadow = probe.shadow and not probe.shadow.GetBackdrop and probe.shadow.SetBackdropBorderColor and true or false
 	if probe.shadow then
 		probe.shadow:Hide()
 	end
