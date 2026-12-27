@@ -225,7 +225,7 @@ local function ApplyInspectNameText()
 	end
 
 	local text = label:GetText()
-	if text and not text:match("|T") then
+	if text and E:NotSecretValue(text) and not text:match("|T") then
 		label:SetFont(font, skinsDB.armorynamefontsize, flag)
 		if stringlen(text) >= 6 and skinsDB.characterskingradients and not text:match("|r") then
 			label:SetText(inspectSymbol.." "..ElvUI_EltreumUI:GradientName(text, inspectClass, nil, nil, skinsDB.characterskingradientscustom))

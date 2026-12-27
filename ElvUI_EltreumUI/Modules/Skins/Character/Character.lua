@@ -290,7 +290,9 @@ function C.UpdateAvgItemLevelDiff(targetText, prefixWithLabel, repositionForMist
 	local bagilvl, equippedilvl = _G.GetAverageItemLevel()
 	if E.Forever and (not equippedilvl or equippedilvl == 0) then
 		equippedilvl = ElvUI_EltreumUI:GetUnitItemLevel("player")
-		bagilvl = equippedilvl
+		if not bagilvl or bagilvl == 0 then
+			bagilvl = equippedilvl
+		end
 	end
 	if bagilvl ~= equippedilvl then --as suggested by dlarge, inspired by SLE
 		local r, g, b
@@ -404,27 +406,27 @@ local ClassID = {
 function ElvUI_EltreumUI:GetPlayerSpec()
 	local points = 0
 	local spec = ""
-	local spent1, spent2, spent3
+	local spent1, spent2, spent3 = 0, 0, 0
 
-	if E.Forever then
+	local numTabs = (_G.GetNumTalentTabs and _G.GetNumTalentTabs()) or (GetNumSpecializationsForClassID and GetNumSpecializationsForClassID(ClassID[E.myclass])) or 3
+	if GetSpecializationInfo then
 		_, _, _, _, _, _, spent1 = GetSpecializationInfo(1)
 		_, _, _, _, _, _, spent2 = GetSpecializationInfo(2)
 		_, _, _, _, _, _, spent3 = GetSpecializationInfo(3)
-		for i = 1, GetNumSpecializationsForClassID(ClassID[E.myclass]) do
+		spent1, spent2, spent3 = spent1 or 0, spent2 or 0, spent3 or 0
+		for i = 1, numTabs do
 			local _, name, _, _, _, _, spent = GetSpecializationInfo(i)
-			if spent > 0 and (not points or spent > points) then
+			if spent and spent > 0 and (not points or spent > points) then
 				spec, points = name, spent
 			end
 		end
-	else
-		local GetTalentTabInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetTalentTabInfo or _G.GetTalentTabInfo
-		local GetNumTalentTabs = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetNumTalentTabs or _G.GetNumTalentTabs
-		_, _, _, _, spent1 = GetTalentTabInfo(1)
-		_, _, _, _, spent2 = GetTalentTabInfo(2)
-		_, _, _, _, spent3 = GetTalentTabInfo(3)
+	elseif _G.GetTalentTabInfo then
+		_, _, _, _, spent1 = _G.GetTalentTabInfo(1)
+		_, _, _, _, spent2 = _G.GetTalentTabInfo(2)
+		_, _, _, _, spent3 = _G.GetTalentTabInfo(3)
 		spent1, spent2, spent3 = spent1 or 0, spent2 or 0, spent3 or 0
-		for i = 1, GetNumTalentTabs() do
-			local _, name, _, _, spent = GetTalentTabInfo(i)
+		for i = 1, numTabs do
+			local _, name, _, _, spent = _G.GetTalentTabInfo(i)
 			if spent and spent > 0 and (not points or spent > points) then
 				spec, points = name, spent
 			end
@@ -481,7 +483,7 @@ if not E.Retail then
 	avgilvl:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 	avgilvl:SetScript("OnEvent", function()
 		if CharacterFrame.EltruismText2 then
-			if E.Forever and E.db.ElvUI_EltreumUI.skins.classicarmory then
+			if E.Forever and E.db.ElvUI_EltreumUI.skins.classicarmory and E.db.ElvUI_EltreumUI.skins.ilvltextcolordifferenceenable then
 				C.UpdateAvgItemLevelDiff(CharacterFrame.EltruismText2, true, true, E.db.ElvUI_EltreumUI.skins)
 			else
 				CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player") * 100)) * 0.01)

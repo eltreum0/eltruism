@@ -8,6 +8,7 @@ local classcolor = E.myClassColor
 local CreateFrame = _G.CreateFrame
 local hooksecurefunc = _G.hooksecurefunc
 local SetCVar = _G.C_CVar and _G.C_CVar.SetCVar or _G.SetCVar
+local GetSpecializationInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetSpecializationInfo
 local PaperDollFrame = _G.PaperDollFrame
 local PaperDollItemsFrame = _G.PaperDollItemsFrame
 local CharacterModelFrame = _G.CharacterModelFrame
@@ -240,10 +241,16 @@ function C.ApplyFlavorCharacterStats()
 
 	--set the tabs
 	if skinsDB.classicarmoryautostats and (E.TBC or E.Wrath) then
-		local GetTalentTabInfo = _G.C_SpecializationInfo and _G.C_SpecializationInfo.GetTalentTabInfo or _G.GetTalentTabInfo
-		local spent1 = select(5, GetTalentTabInfo(1)) or 0
-		local spent2 = select(5, GetTalentTabInfo(2)) or 0
-		local spent3 = select(5, GetTalentTabInfo(3)) or 0
+		local spent1, spent2, spent3 = 0, 0, 0
+		if GetSpecializationInfo then
+			spent1 = select(7, GetSpecializationInfo(1)) or 0
+			spent2 = select(7, GetSpecializationInfo(2)) or 0
+			spent3 = select(7, GetSpecializationInfo(3)) or 0
+		elseif _G.GetTalentTabInfo then
+			spent1 = select(5, _G.GetTalentTabInfo(1)) or 0
+			spent2 = select(5, _G.GetTalentTabInfo(2)) or 0
+			spent3 = select(5, _G.GetTalentTabInfo(3)) or 0
+		end
 		SetCVar("playerStatLeftDropdown", "PLAYERSTAT_BASE_STATS")
 		if E.myclass == 'WARLOCK' or E.myclass == 'MAGE' or E.myclass == 'PRIEST' then
 			SetCVar("playerStatRightDropdown", "PLAYERSTAT_SPELL_COMBAT")

@@ -209,7 +209,7 @@ function ElvUI_EltreumUI:UpdateAvgIlvl()
 		end]]
 		--local ilevel = E:GetUnitItemLevel() --GetAverageItemLevel() doesnt exist in tbc/classic
 		if _G.CharacterFrame.EltruismText2 then
-			if E.Forever and E.db.ElvUI_EltreumUI.skins.classicarmory and ElvUI_EltreumUI.CharacterPanelHelpers then
+			if E.Forever and E.db.ElvUI_EltreumUI.skins.classicarmory and E.db.ElvUI_EltreumUI.skins.ilvltextcolordifferenceenable and ElvUI_EltreumUI.CharacterPanelHelpers then
 				ElvUI_EltreumUI.CharacterPanelHelpers.UpdateAvgItemLevelDiff(_G.CharacterFrame.EltruismText2, true, true, E.db.ElvUI_EltreumUI.skins)
 			else
 				_G.CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player")*100)) * 0.01)
