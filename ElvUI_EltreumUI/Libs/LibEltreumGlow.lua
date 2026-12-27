@@ -4998,7 +4998,12 @@ function lib.PixelGlow_Start(r, colorOrOptions, N, frequency, length, th, xOffse
 	local optTh = (isOpts and opt.th) or th or template.th
 	local optXOff = (isOpts and opt.xOffset) or xOffset or template.xOffset
 	local optYOff = (isOpts and opt.yOffset) or yOffset or template.yOffset
-	local optBorder = isOpts and optVal(opt.border, template.border) or optVal(border, template.border)
+	local optBorder
+	if isOpts then
+		optBorder = optVal(opt.border, template.border)
+	else
+		optBorder = optVal(border, template.border)
+	end
 	local optKey = (isOpts and opt.key) or key or template.key
 	local optFrameLevel = (isOpts and opt.frameLevel) or frameLevel or template.frameLevel
 	local optFadeDur = opt.fadeDuration or template.fadeDuration
