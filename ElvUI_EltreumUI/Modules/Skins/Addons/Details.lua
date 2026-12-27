@@ -300,6 +300,7 @@ do
 							end)
 						end
 					elseif event == "PLAYER_ENTERING_WORLD" then
+						detailsHideGen = detailsHideGen + 1
 						if E.db.ElvUI_EltreumUI.skins.detailsembedhidden then
 							embedpanel:Hide()
 							_G["RightChatPanel"]:Show()
