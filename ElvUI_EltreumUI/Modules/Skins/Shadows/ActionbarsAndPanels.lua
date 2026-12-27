@@ -184,12 +184,12 @@ function S.UpdateTooltipShadows(len, shadowDB, forceUpdate)
 				end)
 				_G.GameTooltipStatusBar:HookScript("OnHide", function()
 					local tooltip = _G.GameTooltip
-					local db = E.db.ElvUI_EltreumUI.skins.shadow
 					if tooltip.shadow then
+						local db = E.db.ElvUI_EltreumUI.skins.shadow
 						local shadowLength = db.length
 						AnchorShadow(tooltip.shadow, tooltip, tooltip, shadowLength, shadowLength)
+						ElvUI_EltreumUI:ShadowColor(tooltip.shadow, db)
 					end
-					ElvUI_EltreumUI:ShadowColor(tooltip.shadow, db)
 				end)
 				_G.GameTooltipStatusBar.EltruismHookShadow = true
 			end
@@ -383,16 +383,20 @@ function S.UpdateChatShadows(len, shadowDB, bordersDB, forceUpdate)
 			if rightPanel and rightPanel.backdrop and (forceUpdate or not rightPanel.backdrop.shadow) then
 				local shadow = AddShadow(rightPanel.backdrop, len, shadowDB)
 				ResetShadowAnchor(rightPanel.backdrop, shadow, len)
-				shadow.BottomEdge:Hide()
-				shadow.BottomRightCorner:Hide()
-				shadow.BottomLeftCorner:Hide()
+				if shadow and shadow.BottomEdge then
+					shadow.BottomEdge:Hide()
+					shadow.BottomRightCorner:Hide()
+					shadow.BottomLeftCorner:Hide()
+				end
 			end
 			if leftPanel and leftPanel.backdrop and (forceUpdate or not leftPanel.backdrop.shadow) then
 				local shadow = AddShadow(leftPanel.backdrop, len, shadowDB)
 				ResetShadowAnchor(leftPanel.backdrop, shadow, len)
-				shadow.BottomEdge:Hide()
-				shadow.BottomRightCorner:Hide()
-				shadow.BottomLeftCorner:Hide()
+				if shadow and shadow.BottomEdge then
+					shadow.BottomEdge:Hide()
+					shadow.BottomRightCorner:Hide()
+					shadow.BottomLeftCorner:Hide()
+				end
 			end
 		else
 			if rightPanel then HideShadow(rightPanel.backdrop) end

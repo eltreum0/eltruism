@@ -485,11 +485,12 @@ function ElvUI_EltreumUI:FixChatToggles()
 
 				if not _G.LeftChatToggleButton.shadow then
 					ElvUI_EltreumUI:CreateFastShadow(_G.LeftChatToggleButton, E.db.ElvUI_EltreumUI.skins.shadow.length)
-					_G.LeftChatToggleButton.shadow.RightEdge:Hide()
-					_G.LeftChatToggleButton.shadow.RightEdge:Hide()
-					_G.LeftChatToggleButton.shadow.BottomRightCorner:Hide()
-					_G.LeftChatToggleButton.shadow.TopRightCorner:Hide()
-					if _G[datatextname].shadow then
+					if _G.LeftChatToggleButton.shadow and _G.LeftChatToggleButton.shadow.RightEdge then
+						_G.LeftChatToggleButton.shadow.RightEdge:Hide()
+						_G.LeftChatToggleButton.shadow.BottomRightCorner:Hide()
+						_G.LeftChatToggleButton.shadow.TopRightCorner:Hide()
+					end
+					if _G[datatextname].shadow and _G[datatextname].shadow.RightEdge then
 						_G[datatextname].shadow.RightEdge:Hide()
 						_G[datatextname].shadow.BottomRightCorner:Hide()
 						_G[datatextname].shadow.TopRightCorner:Hide()
@@ -497,11 +498,12 @@ function ElvUI_EltreumUI:FixChatToggles()
 				end
 				if not _G.RightChatToggleButton.shadow then
 					ElvUI_EltreumUI:CreateFastShadow(_G.RightChatToggleButton, E.db.ElvUI_EltreumUI.skins.shadow.length)
-					_G.RightChatToggleButton.shadow.LeftEdge:Hide()
-					_G.RightChatToggleButton.shadow.LeftEdge:Hide()
-					_G.RightChatToggleButton.shadow.BottomLeftCorner:Hide()
-					_G.RightChatToggleButton.shadow.TopLeftCorner:Hide()
-					if _G[datatextname].shadow then
+					if _G.RightChatToggleButton.shadow and _G.RightChatToggleButton.shadow.LeftEdge then
+						_G.RightChatToggleButton.shadow.LeftEdge:Hide()
+						_G.RightChatToggleButton.shadow.BottomLeftCorner:Hide()
+						_G.RightChatToggleButton.shadow.TopLeftCorner:Hide()
+					end
+					if _G[datatextname].shadow and _G[datatextname].shadow.LeftEdge then
 						_G[datatextname].shadow.LeftEdge:Hide()
 						_G[datatextname].shadow.BottomLeftCorner:Hide()
 						_G[datatextname].shadow.TopLeftCorner:Hide()
