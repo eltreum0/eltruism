@@ -1,6 +1,5 @@
 local E = unpack(ElvUI)
 local _G = _G
-local WT = E.Libs.AceAddon:GetAddon("ElvUI_WindTools", true)
 local CH = E:GetModule('Chat')
 local ChatFrame_AddMessageEventFilter = _G.ChatFrame_AddMessageEventFilter or _G.ChatFrameUtil.AddMessageEventFilter
 local ChatFrame_RemoveMessageEventFilter = _G.ChatFrame_RemoveMessageEventFilter or _G.ChatFrameUtil.RemoveMessageEventFilter
@@ -235,9 +234,11 @@ local function ApplyChatRoleIcons()
 	_G.INLINE_TANK_ICON = CH.RoleIcons.TANK
 	_G.INLINE_HEALER_ICON = CH.RoleIcons.HEALER
 	_G.INLINE_DAMAGER_ICON = CH.RoleIcons.DAMAGER
+	CH:CheckLFGRoles()
 
-	if WT and IsAddOnLoaded("ElvUI_WindTools") then
-		local CT = WT:GetModule("ChatText", true)
+	if IsAddOnLoaded("ElvUI_WindTools") then
+		local WT = E.Libs.AceAddon:GetAddon("ElvUI_WindTools", true)
+		local CT = WT and WT:GetModule("ChatText", true)
 		if CT and CT.cache and CT.cache.blizzardRoleIcons then
 			CT.cache.blizzardRoleIcons.Tank = CH.RoleIcons.TANK
 			CT.cache.blizzardRoleIcons.Healer = CH.RoleIcons.HEALER
@@ -252,8 +253,9 @@ function ElvUI_EltreumUI:SetupChatRoleIcons()
 		return
 	end
 	ApplyChatRoleIcons()
-	if WT and IsAddOnLoaded("ElvUI_WindTools") and not wtRoleIconsHooked then
-		local CT = WT:GetModule("ChatText", true)
+	if IsAddOnLoaded("ElvUI_WindTools") and not wtRoleIconsHooked then
+		local WT = E.Libs.AceAddon:GetAddon("ElvUI_WindTools", true)
+		local CT = WT and WT:GetModule("ChatText", true)
 		if CT and CT.UpdateRoleIcons then
 			hooksecurefunc(CT, "UpdateRoleIcons", ApplyChatRoleIcons)
 			wtRoleIconsHooked = true
