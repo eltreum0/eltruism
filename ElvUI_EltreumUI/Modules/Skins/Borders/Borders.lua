@@ -159,7 +159,7 @@ function ElvUI_EltreumUI:GetClassColorsRGB(unitclass, tableType)
 		if classColor then
 			if tableType == 2 or tableType == 4 then
 				return classColor, classColor
-			elseif tableType == 3 then
+			elseif tableType == 3 or not tableType then
 				return classColor
 			end
 		end
@@ -170,9 +170,9 @@ function ElvUI_EltreumUI:GetClassColorsRGB(unitclass, tableType)
 			classColorTable1.g1 = fallback.g
 			classColorTable1.b1 = fallback.b
 			return classColorTable1
-		elseif tableType == 3 then
-			return fallback
-		elseif not tableType then
+		elseif tableType == 2 or tableType == 4 then
+			return fallback, fallback
+		else
 			return fallback
 		end
 	end

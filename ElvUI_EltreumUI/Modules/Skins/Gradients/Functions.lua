@@ -780,7 +780,8 @@ function ElvUI_EltreumUI:ChatCustomColor(unitclass)
 		local color = unitframecustomgradients[unitclass] or unitframecustomgradients["ELTRUISM"]
 		return color.r1, color.g1, color.b1
 	else
-		return ElvUI_EltreumUI:GetClassColorsRGB(unitclass)
+		local color = ElvUI_EltreumUI:GetClassColorsRGB(unitclass)
+		return color.r, color.g, color.b
 	end
 end
 
