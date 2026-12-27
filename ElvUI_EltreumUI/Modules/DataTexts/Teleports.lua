@@ -715,7 +715,7 @@ local function EltruismTeleportsOnUpdate(_, elapsed)
 		end
 		local tType, tVal, configID = ResolveConfiguredTeleport()
 		local startcd3, durationcd3 = GetConfiguredCooldown(tType, tVal, configID)
-		if startcd3 and durationcd3 and ElvUI_EltreumUI:IsThisASafeSecret(startcd3, true) then
+		if startcd3 and durationcd3 and ElvUI_EltreumUI:IsThisASafeSecret(startcd3, true) and ElvUI_EltreumUI:IsThisASafeSecret(durationcd3, true) then
 			local cooldown4 = startcd3 + durationcd3 - now
 			local wasReady = hsIsReady
 			if cooldown4 >= 2 then
@@ -728,7 +728,7 @@ local function EltruismTeleportsOnUpdate(_, elapsed)
 			end
 			displayStringEltruismTeleports = hsIsReady and cachedReadyText or cachedCdTooltipText
 		end
-		DT.tooltip:AddDoubleLine(L["Left Click:"], E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
+		DT.tooltip:AddDoubleLine(L["Left Click:"], cachedConfigName or E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
 		DT.tooltip:Show()
 	end
 end
@@ -763,7 +763,7 @@ local function EltruismTeleportsOnEnter(self)
 		local hasSpell = IsSpellKnown(v)
 		if texture and namespells and hasSpell then
 			local start, duration = SpellCooldown(v)
-			if ElvUI_EltreumUI:IsThisASafeSecret(start, true) and ElvUI_EltreumUI:IsThisASafeSecret(duration, true) then
+			if start and duration and ElvUI_EltreumUI:IsThisASafeSecret(start, true) and ElvUI_EltreumUI:IsThisASafeSecret(duration, true) then
 				tinsert(ownedSpells, { id = v, texture = texture, name = namespells })
 				AddTeleportTooltipLine(texture, namespells, start + duration - now)
 			end
@@ -771,7 +771,7 @@ local function EltruismTeleportsOnEnter(self)
 	end
 	local tType, tVal, configID = ResolveConfiguredTeleport()
 	local start, duration = GetConfiguredCooldown(tType, tVal, configID)
-	if start and duration and ElvUI_EltreumUI:IsThisASafeSecret(start, true) then
+	if start and duration and ElvUI_EltreumUI:IsThisASafeSecret(start, true) and ElvUI_EltreumUI:IsThisASafeSecret(duration, true) then
 		local cooldown = start + duration - now
 		if cooldown >= 2 then
 			hsIsReady = false
@@ -783,7 +783,7 @@ local function EltruismTeleportsOnEnter(self)
 			displayStringEltruismTeleports = cachedReadyText
 		end
 	end
-	DT.tooltip:AddDoubleLine(L["Left Click:"], E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
+	DT.tooltip:AddDoubleLine(L["Left Click:"], cachedConfigName or E.db.ElvUI_EltreumUI.otherstuff.datatextteleport)
 	DT.tooltip:Show()
 
 	UpdateSecureTeleportButton(self)

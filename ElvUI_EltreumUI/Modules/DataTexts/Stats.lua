@@ -182,7 +182,7 @@ local function ValueColorUpdate(_, hex)
 		stat2SecondNA = powerPrefix.."%s"..hitPrefix.."%s|r"
 	end
 
-	if E.Modern then
+	if E.Modern or E.Mists then
 		local armorPrefix = armorLabel..": "..hex
 		local dodgePrefix = "|r "..dodgeLabel..": "..hex
 		stat3Format = armorPrefix.."%s"..dodgePrefix.."%.2f%%|r"
