@@ -31,7 +31,7 @@ local function SkinProgressBar(progressBar, shadowDB)
 	end
 
 	local barFrame = progressBar.frame
-	if shadowDB.enable and not shadowDB.universalshadows and not E.db.ElvUI_EltreumUI.borders.universalborders and not barFrame.shadow then
+	if shadowDB.enable and not E.db.ElvUI_EltreumUI.borders.universalborders and not barFrame.shadow then
 		local offset = shadowDB.length - 1
 		ElvUI_EltreumUI:CreateFastShadow(barFrame, shadowDB.length, shadowDB)
 		barFrame.shadow:ClearAllPoints()

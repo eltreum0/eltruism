@@ -249,7 +249,7 @@ function ElvUI_EltreumUI:Ace3Skin()
 			if not E.db.ElvUI_EltreumUI.skins.ace3.enable then return end
 			local frame = E:Config_GetWindow()
 			if not (frame and frame.leftHolder) then return end
-			local status = (E.Config_GetStatus and E:Config_GetStatus()) or (frame.obj and frame.obj.status)
+			local status = (E.Config_GetStatus and E:Config_GetStatus(frame)) or (frame.obj and frame.obj.status)
 			local selected = status and status.groups and status.groups.selected
 			for _, btn in ipairs(frame.leftHolder.buttons) do
 				if type(btn) == 'table' and btn.IsObjectType and btn:IsObjectType('Button') then

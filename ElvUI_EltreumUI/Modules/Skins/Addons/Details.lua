@@ -7,6 +7,7 @@ local InCombatLockdown = _G.InCombatLockdown
 local embedpanel
 local DetailsHooked = false
 local RightChatDetailsHook = false
+local detailsHideGen = 0
 local GetAddOnMetadata = _G.C_AddOns and _G.C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local CreateColor = _G.CreateColor
@@ -32,6 +33,7 @@ do
 	}
 
 	local function FormatDetailsRowName(lineText1, unitClass, shorten)
+		if not unitClass or not E:NotSecretValue(unitClass) then return end
 		local text = lineText1:GetText()
 		if not text or not ElvUI_EltreumUI:IsThisASafeSecret(text, true) then return end
 		if lineText1.EltruismLastFormatted == text and lineText1.EltruismLastClass == unitClass then return end
@@ -162,7 +164,7 @@ do
 											local unitclass
 											if row.classFilename then
 												unitclass = row.classFilename
-											elseif row.minha_tabela and row.minha_tabela.name then
+											elseif row.minha_tabela and row.minha_tabela.class then
 												unitclass = row.minha_tabela:class() --from details api returns class of that row
 											else
 												unitclass = "PRIEST" --debug
@@ -191,7 +193,7 @@ do
 											local unitclass
 											if row.classFilename then
 												unitclass = row.classFilename
-											elseif row.minha_tabela and row.minha_tabela.name then
+											elseif row.minha_tabela and row.minha_tabela.class then
 												unitclass = row.minha_tabela:class() --from details api returns class of that row
 											else
 												unitclass = "PRIEST" --debug
@@ -278,7 +280,6 @@ do
 					E.db.ElvUI_EltreumUI.skins.detailsembedhidden = false
 				end]]
 
-				local detailsHideGen = 0
 				embedpanel:SetScript("OnEvent", function(_,event)
 					if event == "PLAYER_REGEN_DISABLED" then
 						detailsHideGen = detailsHideGen + 1
@@ -316,6 +317,7 @@ do
 				if not RightChatDetailsHook then
 					_G.RightChatToggleButton:HookScript("OnClick" ,function(_,button)
 						if button == 'RightButton' then
+							detailsHideGen = detailsHideGen + 1
 							if embedpanel:IsShown() then
 								embedpanel:Hide()
 								_G["RightChatPanel"]:Show()
