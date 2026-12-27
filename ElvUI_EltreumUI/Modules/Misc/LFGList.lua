@@ -16,6 +16,7 @@ local tsort = table.sort
 local tconcat = table.concat
 local unpack = _G.unpack
 local pairs = _G.pairs
+local type = _G.type
 local CreateFrame = _G.CreateFrame
 local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 local min = _G.math.min
@@ -590,8 +591,14 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 		for classID = 1, 13 do --13 classes in retail
 			if GetClassInfo(classID) then --nil check for classic
 				local className = select(2, GetClassInfo(classID))
-				iconTable[className] = {}
-				if E.Retail and E.db.ElvUI_EltreumUI.skins.groupfinderSpecIconsType == "SPEC" then
+				local coords = _G.CLASS_ICON_TCOORDS[className]
+				iconTable[className] = {
+					coords[1] + 0.02,
+					coords[2] - 0.02,
+					coords[3] + 0.02,
+					coords[4] - 0.02,
+				}
+				if E.Retail then
 					for i = 1, 4 do --druids have 4 in retail
 						--local id, name, description, icon, role, isRecommended, isAllowed = GetSpecializationInfoForClassID(classID, specIndex)
 						local _, name, _, icon = GetSpecializationInfoForClassID(classID, i)
@@ -599,13 +606,6 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 							iconTable[className][name] = icon
 						end
 					end
-				else
-					--iconTable[className] = _G.CLASS_ICON_TCOORDS[className]
-					--get rid of the border
-					iconTable[className][1] = _G.CLASS_ICON_TCOORDS[className][1] + 0.02
-					iconTable[className][2] = _G.CLASS_ICON_TCOORDS[className][2] - 0.02
-					iconTable[className][3] = _G.CLASS_ICON_TCOORDS[className][3] + 0.02
-					iconTable[className][4] = _G.CLASS_ICON_TCOORDS[className][4] - 0.02
 				end
 			end
 		end
@@ -767,7 +767,7 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 						local role, class, specLocalized, isLeaver = playerInfo.assignedRole, playerInfo.classFilename, playerInfo.specName, playerInfo.isLeaver
 						local icon
 						if useSpecIcons then
-							icon = iconTable[class] and specLocalized and iconTable[class][specLocalized]
+							icon = iconTable[class] and ((specLocalized and iconTable[class][specLocalized]) or iconTable[class])
 						else
 							icon = iconTable[class]
 						end
@@ -825,37 +825,39 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 					entry.DataDisplay.Enumerate[i]:SetPoint("RIGHT", entry.DataDisplay.Enumerate, "RIGHT", -13 - 21*(maxNumPlayers-i), -1)
 					if member[4] then
 						entry.DataDisplay.Enumerate[i]:Show()
-						if useSpecIcons then
-							entry.DataDisplay.Enumerate[i]:SetTexture(member[4])
-							entry.DataDisplay.Enumerate[i]:SetTexCoord(0.08,0.92,0.08,0.92)
-						else
+						if type(member[4]) == "table" then
 							entry.DataDisplay.Enumerate[i]:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
 							entry.DataDisplay.Enumerate[i]:SetTexCoord(unpack(member[4]))
-						end
-					end
-
-					if isInactive then
-						entry.DataDisplay.Enumerate[i]:SetDesaturated(true)
-						entry.DataDisplay.Enumerate[i.."b"]:SetDesaturated(true)
-					else
-						entry.DataDisplay.Enumerate[i]:SetDesaturated(false)
-						entry.DataDisplay.Enumerate[i.."b"]:SetDesaturated(false)
-					end
-
-					--leaver icon
-					if E.Retail then
-						if member[5] then
-							entry.DataDisplay.Enumerate[i.."c"]:SetPoint("CENTER", entry.DataDisplay.Enumerate[i], "TOPRIGHT", 0, 2)
-							entry.DataDisplay.Enumerate[i.."c"]:Show()
 						else
-							entry.DataDisplay.Enumerate[i.."c"]:Hide()
+							entry.DataDisplay.Enumerate[i]:SetTexture(member[4])
+							entry.DataDisplay.Enumerate[i]:SetTexCoord(0.08,0.92,0.08,0.92)
+						end
+
+						if isInactive then
+							entry.DataDisplay.Enumerate[i]:SetDesaturated(true)
+							entry.DataDisplay.Enumerate[i.."b"]:SetDesaturated(true)
+						else
+							entry.DataDisplay.Enumerate[i]:SetDesaturated(false)
+							entry.DataDisplay.Enumerate[i.."b"]:SetDesaturated(false)
+						end
+
+						--leaver icon
+						if E.Retail then
+							if member[5] then
+								entry.DataDisplay.Enumerate[i.."c"]:SetPoint("CENTER", entry.DataDisplay.Enumerate[i], "TOPRIGHT", 0, 2)
+								entry.DataDisplay.Enumerate[i.."c"]:Show()
+							else
+								entry.DataDisplay.Enumerate[i.."c"]:Hide()
+							end
+						end
+
+						if member[3] then
+							local r, g, b = member[3]:GetRGBA()
+							entry.DataDisplay.Enumerate[i.."b"]:SetPoint("CENTER", entry.DataDisplay.Enumerate[i], "CENTER", 0, 0)
+							entry.DataDisplay.Enumerate[i.."b"]:Show()
+							entry.DataDisplay.Enumerate[i.."b"]:SetColorTexture(r, g, b, 0.75)
 						end
 					end
-
-					local r, g, b, _ = member[3]:GetRGBA()
-					entry.DataDisplay.Enumerate[i.."b"]:SetPoint("CENTER", entry.DataDisplay.Enumerate[i], "CENTER", 0, 0)
-					entry.DataDisplay.Enumerate[i.."b"]:Show()
-					entry.DataDisplay.Enumerate[i.."b"]:SetColorTexture(r, g, b, 0.75)
 					entry.DataDisplay.Enumerate:Hide()
 				end
 			end
