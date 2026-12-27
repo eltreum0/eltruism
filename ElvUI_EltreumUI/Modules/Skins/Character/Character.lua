@@ -321,6 +321,27 @@ function C.UpdateAvgItemLevelDiff(targetText, prefixWithLabel, repositionForMist
 	end
 end
 
+function C.UpdateAvgItemLevel()
+	if not CharacterFrame.EltruismText2 then return end
+	local skinsDB = E.db.ElvUI_EltreumUI.skins
+	if E.Forever then
+		if not skinsDB.classicarmory or ElvUI_EltreumUI:ReforgedCheck("avgItemLevel") then return end
+		if skinsDB.ilvltextcolordifferenceenable then
+			C.UpdateAvgItemLevelDiff(CharacterFrame.EltruismText2, true, true, skinsDB)
+		elseif E.db.general.itemLevel.displayCharacterInfo then
+			local _, equippedilvl = _G.GetAverageItemLevel()
+			if not equippedilvl or equippedilvl == 0 then
+				equippedilvl = ElvUI_EltreumUI:GetUnitItemLevel("player")
+			end
+			CharacterFrame.EltruismText2:SetText("|cffFFCE00"..L["Item Level"]..":|r "..((mathfloor(equippedilvl * 100)) * 0.01))
+		else
+			CharacterFrame.EltruismText2:SetText("")
+		end
+	else
+		CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player") * 100)) * 0.01)
+	end
+end
+
 function C.GetItemQualityColorRGB(quality, isSetItem, skinsDB)
 	if skinsDB.itemsetenable and isSetItem then
 		local setColor = skinsDB.itemsetcustomcolor and skinsDB.itemsetcolor or P.ElvUI_EltreumUI.skins.itemsetcolor
@@ -482,13 +503,7 @@ if not E.Retail then
 	avgilvl:RegisterEvent("PLAYER_ENTERING_WORLD")
 	avgilvl:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 	avgilvl:SetScript("OnEvent", function()
-		if CharacterFrame.EltruismText2 then
-			if E.Forever and E.db.ElvUI_EltreumUI.skins.classicarmory and E.db.ElvUI_EltreumUI.skins.ilvltextcolordifferenceenable then
-				C.UpdateAvgItemLevelDiff(CharacterFrame.EltruismText2, true, true, E.db.ElvUI_EltreumUI.skins)
-			else
-				CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player") * 100)) * 0.01)
-			end
-		end
+		C.UpdateAvgItemLevel()
 	end)
 
 	if E.Forever or E.Mists or E.TBC or E.Wrath then

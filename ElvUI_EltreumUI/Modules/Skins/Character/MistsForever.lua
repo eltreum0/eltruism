@@ -163,7 +163,11 @@ end
 local function HandleCharacterPanelSize()
 	local skinsDB = E.db.ElvUI_EltreumUI.skins
 	if skinsDB.classicarmory then
-		C.UpdateAvgItemLevelDiff(CharacterFrame.EltruismText2 or CharacterFrame.ItemLevelText, true, true, skinsDB)
+		if E.Forever then
+			C.UpdateAvgItemLevel()
+		else
+			C.UpdateAvgItemLevelDiff(CharacterFrame.ItemLevelText, true, true, skinsDB)
+		end
 	end
 
 	--add gradient text to some texts
@@ -318,7 +322,11 @@ end
 local function OnMistsUpdateStats()
 	local skinsDB = E.db.ElvUI_EltreumUI.skins
 	if skinsDB.classicarmory then
-		C.UpdateAvgItemLevelDiff(CharacterFrame.EltruismText2 or CharacterFrame.ItemLevelText, true, true, skinsDB)
+		if E.Forever then
+			C.UpdateAvgItemLevel()
+		else
+			C.UpdateAvgItemLevelDiff(CharacterFrame.ItemLevelText, true, true, skinsDB)
+		end
 	end
 end
 

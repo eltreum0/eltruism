@@ -1,8 +1,6 @@
 local E = unpack(ElvUI)
 local _G = _G
 local CreateFrame = _G.CreateFrame
-local math = _G.math
-local mathfloor = math.floor
 --local tinsert = _G.table.insert
 local GetItemQualityColor = _G.C_Item and _G.C_Item.GetItemQualityColor or _G.GetItemQualityColor
 local GetInventoryItemLink = _G.GetInventoryItemLink
@@ -208,12 +206,6 @@ function ElvUI_EltreumUI:UpdateAvgIlvl()
 			tinsert(ilvltable, i)
 		end]]
 		--local ilevel = E:GetUnitItemLevel() --GetAverageItemLevel() doesnt exist in tbc/classic
-		if _G.CharacterFrame.EltruismText2 then
-			if E.Forever and E.db.ElvUI_EltreumUI.skins.classicarmory and E.db.ElvUI_EltreumUI.skins.ilvltextcolordifferenceenable and ElvUI_EltreumUI.CharacterPanelHelpers then
-				ElvUI_EltreumUI.CharacterPanelHelpers.UpdateAvgItemLevelDiff(_G.CharacterFrame.EltruismText2, true, true, E.db.ElvUI_EltreumUI.skins)
-			else
-				_G.CharacterFrame.EltruismText2:SetText((mathfloor(ElvUI_EltreumUI:GetUnitItemLevel("player")*100)) * 0.01)
-			end
-		end
+		ElvUI_EltreumUI.CharacterPanelHelpers.UpdateAvgItemLevel()
 	end
 end
