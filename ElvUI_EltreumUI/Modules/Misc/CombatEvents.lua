@@ -207,7 +207,7 @@ function ElvUI_EltreumUI:MinimapHide(event)
 					_G.QueueStatusButton:Show()
 				end
 			end
-			if E.db.ElvUI_EltreumUI.otherstuff.mapcombathideadjustaura and moversAdjusted and not InCombatLockdown() then
+			if moversAdjusted and not InCombatLockdown() then
 				E.db["movers"]["BuffsMover"] = BuffsMover
 				E.db["movers"]["DebuffsMover"] = DebuffsMover
 				BuffsMover = nil
