@@ -6,6 +6,9 @@ local UnitInPartyIsAI = _G.UnitInPartyIsAI
 local GetTime = _G.GetTime
 local UnitHealthMax = _G.UnitHealthMax
 local UnitHealth = _G.UnitHealth
+local UnitGUID = _G.UnitGUID
+local CreateFrame = _G.CreateFrame
+local wipe = _G.wipe
 local tonumber = _G.tonumber
 local UnitIsDead = _G.UnitIsDead
 local UnitPower = _G.UnitPower
@@ -391,13 +394,30 @@ function ElvUI_EltreumUI:LoadOtherTags()
 
 		--experimental dps on unit tag
 		local unitDpsState = {}
+		local unitDpsCleanup = CreateFrame("FRAME")
+		unitDpsCleanup:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+		unitDpsCleanup:RegisterEvent("PLAYER_ENTERING_WORLD")
+		unitDpsCleanup:SetScript("OnEvent", function(_, event, arg1)
+			if event == "NAME_PLATE_UNIT_REMOVED" and arg1 then
+				unitDpsState[arg1] = nil
+			else
+				wipe(unitDpsState)
+			end
+		end)
 		E:AddTag("eltruism:unitdps", "UNIT_HEALTH", function(unit)
 			local cur, maxhp = UnitHealth(unit), UnitHealthMax(unit)
 			local now = GetTime()
+			local guid = UnitGUID(unit)
 			local state = unitDpsState[unit]
 			if not state then
-				state = { lastHp = cur, lastTime = now }
+				state = { guid = guid, lastHp = cur, lastTime = now }
 				unitDpsState[unit] = state
+				return ""
+			end
+			if state.guid ~= guid then
+				state.guid = guid
+				state.lastHp = cur
+				state.lastTime = now
 				return ""
 			end
 			if state.lastHp == 0 or state.lastHp > maxhp then

@@ -765,7 +765,12 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 					local playerInfo = C_LFGList.GetSearchResultPlayerInfo(entry.resultID, i)
 					if playerInfo then
 						local role, class, specLocalized, isLeaver = playerInfo.assignedRole, playerInfo.classFilename, playerInfo.specName, playerInfo.isLeaver
-						local icon = useSpecIcons and iconTable[class] and iconTable[class][specLocalized] or iconTable[class]
+						local icon
+						if useSpecIcons then
+							icon = iconTable[class] and specLocalized and iconTable[class][specLocalized]
+						else
+							icon = iconTable[class]
+						end
 						memberCount = memberCount + 1
 						local member = partymemberPool[memberCount]
 						if not member then
@@ -818,13 +823,15 @@ function ElvUI_EltreumUI:DungeonRoleIcons()
 					end
 
 					entry.DataDisplay.Enumerate[i]:SetPoint("RIGHT", entry.DataDisplay.Enumerate, "RIGHT", -13 - 21*(maxNumPlayers-i), -1)
-					entry.DataDisplay.Enumerate[i]:Show()
-					if useSpecIcons then
-						entry.DataDisplay.Enumerate[i]:SetTexture(member[4])
-						entry.DataDisplay.Enumerate[i]:SetTexCoord(0.08,0.92,0.08,0.92)
-					elseif member[4] then
-						entry.DataDisplay.Enumerate[i]:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
-						entry.DataDisplay.Enumerate[i]:SetTexCoord(unpack(member[4]))
+					if member[4] then
+						entry.DataDisplay.Enumerate[i]:Show()
+						if useSpecIcons then
+							entry.DataDisplay.Enumerate[i]:SetTexture(member[4])
+							entry.DataDisplay.Enumerate[i]:SetTexCoord(0.08,0.92,0.08,0.92)
+						else
+							entry.DataDisplay.Enumerate[i]:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
+							entry.DataDisplay.Enumerate[i]:SetTexCoord(unpack(member[4]))
+						end
 					end
 
 					if isInactive then

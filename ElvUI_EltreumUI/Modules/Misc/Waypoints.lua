@@ -824,12 +824,8 @@ if _G.SuperTrackedFrame then
 					if not str or stringmatch(str, "%a+") then return nil end
 					local num = tonumber(str)
 					if not num then return nil end
-					if num >= 100 then
-						if not str:find(".", 1, true) and stringlen(str) == 3 then
-							num = num * 0.001
-						else
-							return nil
-						end
+					if not str:find(".", 1, true) and stringlen(str) == 3 then
+						num = num * 0.001
 					else
 						num = num * 0.01
 					end
@@ -865,12 +861,7 @@ if _G.SuperTrackedFrame then
 								wipe(coords)
 							else
 								C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(targetMapID, x, y)) --use the map since it exists
-								if C_Map.GetBestMapForUnit('player') == nil then
-									ElvUI_EltreumUI:Print(L["Area does not support waypoints"])
-									wipe(coords)
-								else
-									ElvUI_EltreumUI:Print(C_Map.GetUserWaypointHyperlink())
-								end
+								ElvUI_EltreumUI:Print(C_Map.GetUserWaypointHyperlink())
 							end
 						end
 					else
