@@ -171,6 +171,7 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status, preIsRare
 		return
 	end
 	local orientation = EltruismDB.unitframes.gradientmode.nporientation or "VERTICAL"
+	local applied = false
 
 	if isRare and not tapdenied then
 		UpdateRareHealth(frame)
@@ -194,6 +195,7 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status, preIsRare
 		end
 
 		if threatType and tex then
+			applied = true
 			local custom = EltruismDB.unitframes.gradientmode.npcustomcolor
 			local borderNeedsUpdate = frame.Health.EltruismNameplateBorder and EltruismDB.borders and EltruismDB.borders.classcolor and frame.Health.EltruismNameplateBorder.EltruismBorderKey ~= threatType
 			if frame.EltruismLastThreatType ~= threatType or frame.EltruismLastThreatOrient ~= orientation or frame.EltruismLastThreatCustom ~= custom or frame.EltruismForceGradient or borderNeedsUpdate then
@@ -213,6 +215,7 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status, preIsRare
 		end
 	end
 	frame.EltruismInThreatUpdate = nil
+	return applied
 end
 
 --gradient nameplates
@@ -270,7 +273,7 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 	local tapdenied = UnitIsTapDenied(unit)
 	local targettype
 
-	local hasThreat = npEnabled and frame.threatStatus and not tapdenied and NP.db.threat and NP.db.threat.enable and NP.db.threat.useThreatColor
+	local hasThreat = npEnabled and frame.threatStatus and E:NotSecretValue(frame.threatStatus) and not tapdenied and NP.db.threat and NP.db.threat.enable and NP.db.threat.useThreatColor
 	local borderHandled = false
 
 	if npEnabled or rareEnabled then
@@ -293,8 +296,7 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 				tex = frame.Health:GetStatusBarTexture()
 
 				if hasThreat and not frame.EltruismInThreatUpdate then
-					ElvUI_EltreumUI:ThreatIndicator_PostUpdate(frame, frame.threatStatus, isRare, tapdenied)
-					if borderFrame and db.borders and db.borders.classcolor then
+					if ElvUI_EltreumUI:ThreatIndicator_PostUpdate(frame, frame.threatStatus, isRare, tapdenied) and borderFrame and db.borders and db.borders.classcolor then
 						borderHandled = true
 					end
 				else
