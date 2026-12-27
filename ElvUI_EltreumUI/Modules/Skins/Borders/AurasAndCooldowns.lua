@@ -471,6 +471,7 @@ function ElvUI_EltreumUI:UpdateAuraBorder(container, button)
 		for i = 1, #BORDER_PIECES do
 			local piece = auraborder[BORDER_PIECES[i]]
 			if piece then
+				button:RemoveDispelTypeTexture(piece)
 				piece:Show()
 			end
 		end
