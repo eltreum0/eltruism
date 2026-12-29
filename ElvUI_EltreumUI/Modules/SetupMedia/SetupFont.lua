@@ -629,6 +629,11 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 		E.db["snl"]["minimap"]["coords"]["font"] = fontvalue
 		E.db["snl"]["minimap"]["instance"]["font"] = fontvalue
 		E.db["snl"]["locationPanel"]["font"] = fontvalue
+		E.db["snl"]["locationPanel"]["coords"]["font"] = fontvalue
+		E.db["snl"]["locationPanel"]["travel"]["font"] = fontvalue
+		E.db["snl"]["locationPanel"]["travel"]["headerFont"] = fontvalue
+		E.db["snl"]["friendsList"]["name"]["font"] = fontvalue
+		E.db["snl"]["friendsList"]["info"]["font"] = fontvalue
 		E.db["snl"]["afk"]["text"]["clock"]["font"] = fontvalue
 		E.db["snl"]["afk"]["text"]["timer"]["font"] = fontvalue
 		E.db["snl"]["afk"]["text"]["reminders"]["font"] = fontvalue
@@ -644,7 +649,6 @@ function ElvUI_EltreumUI:SetupFont(fontvalue, custom)
 		E.db["snl"]["unitframe"]["units"]["player"]["pvpicontext"]["level"]["font"] = fontvalue
 		E.db["snl"]["unitframe"]["units"]["player"]["pvpicontext"]["timer"]["font"] = fontvalue
 		E.db["snl"]["unitframe"]["units"]["target"]["pvpicontext"]["level"]["font"] = fontvalue
-		E.db["snl"]["unitframe"]["units"]["target"]["pvpicontext"]["timer"]["font"] = fontvalue
 	end
 
 	if IsAddOnLoaded("ElvUI_WindTools") then

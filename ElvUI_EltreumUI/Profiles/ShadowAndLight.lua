@@ -7,14 +7,8 @@ local IsAddOnLoaded = _G.C_AddOns and _G.C_AddOns.IsAddOnLoaded
 function ElvUI_EltreumUI:GetSLEProfile()
 	if IsAddOnLoaded("ElvUI_ShadowLight") then
 		-- Load Shadow & Light profile
-		E.global["snl"]["advanced"]["confirmed"] = true
 		E.global["snl"]["advanced"]["general"] = true
 		E.private["snl"]["install_complete"] = true
-
-		-- Private DB
-		E.private["snl"]["minimap"]["rectangle"] = false
-		E.private["snl"]["skins"]["merchant"]["enable"] = true
-		E.private["snl"]["skins"]["petbattles"]["enable"] = false
 
 		-- Professions
 		E.db["snl"]["professions"]["processing"]["enable"] = false
@@ -80,6 +74,7 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["snl"]["bags"]["equipmentmanager"]["enable"] = true
 
 		-- Minimap
+		E.db["snl"]["minimap"]["rectangle"] = false
 		E.db["snl"]["minimap"]["coords"]["enable"] = true
 		E.db["snl"]["minimap"]["coords"]["font"] = E.db.general.font
 		E.db["snl"]["minimap"]["coords"]["fontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
@@ -102,10 +97,16 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		E.db["snl"]["locationPanel"]["fontSize"] = 14
 		E.db["snl"]["locationPanel"]["height"] = 28
 		E.db["snl"]["locationPanel"]["width"] = 425
+		E.db["snl"]["locationPanel"]["coords"]["font"] = E.db.general.font
+		E.db["snl"]["locationPanel"]["coords"]["fontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
+		E.db["snl"]["locationPanel"]["coords"]["fontSize"] = 14
 		E.db["snl"]["locationPanel"]["coords"]["format"] = "%.2f"
-		E.db["snl"]["locationPanel"]["travel"]["cdFormat"] = "DEFAULT_ICONFIRST"
+		E.db["snl"]["locationPanel"]["travel"]["cdFormat"] = "ICON_FIRST"
 		E.db["snl"]["locationPanel"]["travel"]["customWidthValue"] = 270
-		E.db["snl"]["locationPanel"]["travel"]["ignoreMissingInfo"] = true
+		E.db["snl"]["locationPanel"]["travel"]["font"] = E.db.general.font
+		E.db["snl"]["locationPanel"]["travel"]["fontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
+		E.db["snl"]["locationPanel"]["travel"]["headerFont"] = E.db.general.font
+		E.db["snl"]["locationPanel"]["travel"]["headerFontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 
 		-- PvP
 		E.db["snl"]["pvp"]["autorelease"] = true
@@ -114,8 +115,7 @@ function ElvUI_EltreumUI:GetSLEProfile()
 		-- Quests
 		E.db["snl"]["quests"]["rewardHint"] = false
 
-		-- Raidmanager
-		E.db["snl"]["raidmanager"]["roles"] = true
+		-- Raidmarkers
 		E.db["snl"]["raidmarkers"]["backdrop"] = true
 		E.db["snl"]["raidmarkers"]["enable"] = false
 		E.db["snl"]["raidmarkers"]["mouseover"] = true
@@ -293,19 +293,30 @@ function ElvUI_EltreumUI:GetSLEProfile()
 
 		E.db["snl"]["afk"]["model"]["pose"] = "STAND"
 
+		-- Friends List
+		E.db["snl"]["friendsList"]["name"]["font"] = E.db.general.font
+		E.db["snl"]["friendsList"]["name"]["fontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
+		E.db["snl"]["friendsList"]["info"]["font"] = E.db.general.font
+		E.db["snl"]["friendsList"]["info"]["fontOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
+
 		-- Skins
+		E.db["snl"]["skins"]["merchant"]["enable"] = true
 		E.db["snl"]["skins"]["merchant"]["list"]["nameFont"] = E.db.general.font
 		E.db["snl"]["skins"]["merchant"]["list"]["nameSize"] = 12
 		E.db["snl"]["skins"]["merchant"]["list"]["nameOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 		E.db["snl"]["skins"]["merchant"]["list"]["subFont"] = E.db.general.font
 		E.db["snl"]["skins"]["merchant"]["list"]["subOutline"] = ElvUI_EltreumUI:FontFlag(E.db.general.fontStyle)
 		E.db["snl"]["skins"]["merchant"]["list"]["subSize"] = 8
+		E.db["snl"]["skins"]["petbattles"]["enable"] = false
 		E.db["snl"]["skins"]["talkinghead"]["hide"] = false
 
-		-- Unitframes
-		E.db["snl"]["unitframes"]["roleIcons"]["enable"] = false
-		E.db["snl"]["unitframes"]["roleIcons"]["icons"] = "Eltruism"
+		-- Media
+		E.db["snl"]["media"]["roleIcons"]["style"] = "Eltruism"
+		E.db["snl"]["media"]["roleIcons"]["unitframe"] = false
+		E.db["snl"]["media"]["roleIcons"]["chat"] = false
+		E.db["snl"]["media"]["roleIcons"]["raidRoster"] = true
 
+		-- Unitframes
 		E.db["snl"]["unitframe"]["statusbarTextures"]["aurabar"]["enable"] = false
 		E.db["snl"]["unitframe"]["statusbarTextures"]["aurabar"]["texture"] = "ElvUI Norm1"
 		E.db["snl"]["unitframe"]["statusbarTextures"]["castbar"]["enable"] = false

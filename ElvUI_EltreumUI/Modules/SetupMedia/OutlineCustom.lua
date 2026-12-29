@@ -564,6 +564,11 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 		E.db["snl"]["minimap"]["coords"]["fontOutline"] = fontStyle
 		E.db["snl"]["minimap"]["instance"]["fontOutline"] = fontStyle
 		E.db["snl"]["locationPanel"]["fontOutline"] = fontStyle
+		E.db["snl"]["locationPanel"]["coords"]["fontOutline"] = fontStyle
+		E.db["snl"]["locationPanel"]["travel"]["fontOutline"] = fontStyle
+		E.db["snl"]["locationPanel"]["travel"]["headerFontOutline"] = fontStyle
+		E.db["snl"]["friendsList"]["name"]["fontOutline"] = fontStyle
+		E.db["snl"]["friendsList"]["info"]["fontOutline"] = fontStyle
 		E.db["snl"]["afk"]["text"]["clock"]["fontOutline"] = fontStyle
 		E.db["snl"]["afk"]["text"]["timer"]["fontOutline"] = fontStyle
 		E.db["snl"]["afk"]["text"]["reminders"]["fontOutline"] = fontStyle
@@ -579,7 +584,6 @@ function ElvUI_EltreumUI:SetupFontsOutlineCustom(fontStyle)
 		E.db["snl"]["unitframe"]["units"]["player"]["pvpicontext"]["level"]["fontOutline"] = fontStyle
 		E.db["snl"]["unitframe"]["units"]["player"]["pvpicontext"]["timer"]["fontOutline"] = fontStyle
 		E.db["snl"]["unitframe"]["units"]["target"]["pvpicontext"]["level"]["fontOutline"] = fontStyle
-		E.db["snl"]["unitframe"]["units"]["target"]["pvpicontext"]["timer"]["fontOutline"] = fontStyle
 	end
 
 	if IsAddOnLoaded("ElvUI_WindTools") then
