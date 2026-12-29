@@ -24,8 +24,8 @@ Added a Shadow option to Cursor Cooldown
 	ElvUI_EltreumUI.Options.args.changelog.args.updated = E.Libs.ACH:Group(E:TextGradient("Updated", 0.50, 0.70, 1, 0.67, 0.95, 1), nil, 3)
 	ElvUI_EltreumUI.Options.args.changelog.args.updated.inline = true
 	ElvUI_EltreumUI.Options.args.changelog.args.updated.args.description = E.Libs.ACH:Description([[
-Updated performance and memory usage by delaying frame creation, reducing event and glow overhead, and splitting modules
 Updated ElvUI layouts and profiles across DPS, Healer, Nameplates, and Thin mode, adding a detached Class Bar in Thin mode
+Updated performance and memory usage by delaying frame creation, reducing event and glow overhead, and splitting modules
 Updated Shadow & Light compatibility, fonts, and profile to support ElvUI_ShadowLight across all WoW versions
 Updated textures with a compression pass and removed unused media to reduce addon size and memory usage
 Updated for Retail Patch 12.2 and Forever PTR, including Waypoints, Group Finder, and Cursor Cooldown
@@ -38,15 +38,17 @@ Updated Localizations
 	ElvUI_EltreumUI.Options.args.changelog.args.fixed = E.Libs.ACH:Group(E:TextGradient("Fixed", 0.50, 0.70, 1, 0.67, 0.95, 1), nil, 4)
 	ElvUI_EltreumUI.Options.args.changelog.args.fixed.inline = true
 	ElvUI_EltreumUI.Options.args.changelog.args.fixed.args.description = E.Libs.ACH:Description([[
+Fixed Character Panel specs, Inspect names, average item levels, and sockets in Forever, and hid Classic Sockets options elsewhere
 Fixed issues in Chat, Loot, Mail, Scrap, Minimap, Instances, Group Finder, Quests, Waypoints, AFK, and Combat modules
-Fixed Character Panel, Inspect names, item levels, and sockets in Forever, and hid Classic Sockets options elsewhere
+Fixed Shadows, Borders, Dispel Aura Borders, Nameplate Threat Borders, Ace3, and ActionBar glow and keypress skins
+Fixed issues across Blizzard, Objective Tracker, Quest, Boss Emote, Damage Meter, Tooltip, and addon skins
+Fixed Glow defaults, pixel glow borders, repeat animations, and errors with the annoy flash option
 Fixed Unitframe and Nameplate gradients, portraits, Dispel Glow, classbars, and nameplate height
 Fixed issues in Datatexts (Teleports, Stats, Ammo, Loot), Cursor Cooldown, Cursor GCD, and Tags
 Fixed CVars, profile defaults, commands, version checks, event registration, and options menus
 Fixed addon profile imports for BigWigs, Capping, DynamicCam, Gladdy, Questie, and WarpDeplete
-Fixed issues across Blizzard, Objective Tracker, Quest, Damage Meter, Tooltip, and addon skins
-Fixed Shadows, Borders, Dispel Borders, Ace3, and ActionBar glow and keypress skins
-Fixed Glow defaults, repeat animations, and errors with the annoy flash option
+Fixed Details embed hide timer not resetting properly when changing zones
+Fixed Combat aura mover not restoring properly when toggled off
 Fixed missing Thin Mode aura bars on the Player unitframe
 ]], 7, "small", nil, nil, nil, nil, "full")
 
