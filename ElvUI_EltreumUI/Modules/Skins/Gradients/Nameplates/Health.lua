@@ -13,6 +13,7 @@ local UnitIsEnemy = _G.UnitIsEnemy
 local UnitIsFriend = _G.UnitIsFriend
 local UnitAffectingCombat = _G.UnitAffectingCombat
 local type = _G.type
+local pairs = _G.pairs
 
 local function GetFrame(arg)
 	if type(arg) == "table" then
@@ -67,6 +68,14 @@ local function RestoreDefaultHealthTexture(frame)
 	frame.Health.EltruismRareTex = nil
 	frame.Health.EltruismRareOrient = nil
 	frame.EltruismForceGradient = true
+end
+
+local function ResetBarGradient(bar)
+	local tex = bar:GetStatusBarTexture()
+	if tex then
+		tex:SetVertexColor(bar.EltruismR, bar.EltruismG, bar.EltruismB, 1)
+	end
+	bar:SetStatusBarColor(bar.EltruismR, bar.EltruismG, bar.EltruismB, 1)
 end
 
 local function GetNonSecretReaction(frame, unit)
@@ -141,8 +150,9 @@ function ElvUI_EltreumUI:ThreatIndicator_PostUpdate(nameplate, status, preIsRare
 		tapdenied = UnitIsTapDenied(frame.__unit)
 	end
 
-	if not (status and db.enable and db.useThreatColor and EltruismDB.unitframes.gradientmode.npenable and not tapdenied) then
-		if not frame.EltruismInGradientUpdate and EltruismDB and ((EltruismDB.unitframes and EltruismDB.unitframes.gradientmode and EltruismDB.unitframes.gradientmode.npenable) or (EltruismDB.nameplates and EltruismDB.nameplates.nameplateOptions and EltruismDB.nameplates.nameplateOptions.raretexture)) then
+	local npEnabled = EltruismDB.unitframes.gradientmode.npenable
+	if not (status and db.enable and db.useThreatColor and npEnabled and not tapdenied) then
+		if npEnabled and not frame.EltruismInGradientUpdate then
 			ElvUI_EltreumUI.GradientNameplates(frame)
 		end
 		frame.EltruismInThreatUpdate = nil
@@ -242,6 +252,21 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 		return
 	end
 
+	if not npEnabled and not bordersEnabled then
+		local isRare = IsFrameRare(frame)
+		frame.isRare = isRare
+		if isRare and not UnitIsTapDenied(frame.__unit) then
+			UpdateRareHealth(frame)
+		else
+			RestoreDefaultHealthTexture(frame)
+			frame.EltruismLastThreatType = nil
+			frame.EltruismLastColorKey = nil
+			frame.EltruismForceGradient = nil
+		end
+		frame.EltruismInGradientUpdate = nil
+		return
+	end
+
 	if not npEnabled and not rareEnabled then
 		RestoreDefaultHealthTexture(frame)
 	end
@@ -285,21 +310,18 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 			frame.isRare = false
 		end
 
-		local orientation = db.unitframes.gradientmode.nporientation or "VERTICAL"
-		local tex = frame.Health:GetStatusBarTexture()
+		if isRare and not tapdenied then
+			UpdateRareHealth(frame)
+		else
+			RestoreDefaultHealthTexture(frame)
 
-		if tex then
-			if isRare and not tapdenied then
-				UpdateRareHealth(frame)
-			else
-				RestoreDefaultHealthTexture(frame)
-				tex = frame.Health:GetStatusBarTexture()
-
+			if npEnabled then
+				local tex = frame.Health:GetStatusBarTexture()
 				if hasThreat and not frame.EltruismInThreatUpdate then
 					if ElvUI_EltreumUI:ThreatIndicator_PostUpdate(frame, frame.threatStatus, isRare, tapdenied) and borderFrame and db.borders and db.borders.classcolor then
 						borderHandled = true
 					end
-				else
+				elseif tex then
 					frame.EltruismLastThreatType = nil
 
 					local colorKey
@@ -312,7 +334,8 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 						colorKey = targettype
 					end
 
-					if colorKey and tex then
+					if colorKey then
+						local orientation = db.unitframes.gradientmode.nporientation or "VERTICAL"
 						local custom = db.unitframes.gradientmode.npcustomcolor
 						local borderNeedsUpdate = borderFrame and db.borders and db.borders.classcolor and borderFrame.EltruismBorderKey ~= colorKey
 						if frame.EltruismLastColorKey ~= colorKey or frame.EltruismLastGradientOrient ~= orientation or frame.EltruismLastColorCustom ~= custom or frame.EltruismForceGradient or borderNeedsUpdate then
@@ -333,6 +356,10 @@ function ElvUI_EltreumUI.GradientNameplates(nameplate)
 						end
 					end
 				end
+			else
+				frame.EltruismLastThreatType = nil
+				frame.EltruismLastColorKey = nil
+				frame.EltruismForceGradient = nil
 			end
 		end
 	end
@@ -408,7 +435,7 @@ function ElvUI_EltreumUI:NP_StylePlate(_, nameplate)
 	end
 end
 
-function ElvUI_EltreumUI:GradientNameplatesHooks()
+function ElvUI_EltreumUI:GradientNameplatesHooks(refresh)
 	local db = E.db.ElvUI_EltreumUI
 	local ufDB = db.unitframes
 	local gm = ufDB and ufDB.gradientmode
@@ -446,14 +473,28 @@ function ElvUI_EltreumUI:GradientNameplatesHooks()
 			end
 		end
 	else
+		local unhookedHealthColor = false
+		local unhookedThreat = false
 		if self:IsHooked(NP, "Update_Health") then
 			self:Unhook(NP, "Update_Health")
 		end
 		if self:IsHooked(NP, "Health_UpdateColor") then
 			self:Unhook(NP, "Health_UpdateColor")
+			unhookedHealthColor = true
 		end
 		if self:IsHooked(NP, "ThreatIndicator_PostUpdate") then
 			self:Unhook(NP, "ThreatIndicator_PostUpdate")
+			unhookedThreat = true
+		end
+		if (unhookedHealthColor or unhookedThreat) and NP.Plates then
+			for nameplate in pairs(NP.Plates) do
+				if unhookedHealthColor and nameplate.Health then
+					nameplate.Health.UpdateColor = NP.Health_UpdateColor
+				end
+				if unhookedThreat and nameplate.ThreatIndicator then
+					nameplate.ThreatIndicator.PostUpdate = NP.ThreatIndicator_PostUpdate
+				end
+			end
 		end
 	end
 
@@ -486,6 +527,80 @@ function ElvUI_EltreumUI:GradientNameplatesHooks()
 		end
 		if self:IsHooked(NP, "Update_StatusBars") then
 			self:Unhook(NP, "Update_StatusBars")
+		end
+	end
+
+	if refresh then
+		local npEnabled = gm and gm.npenable
+		local rareEnabled = npOpts and npOpts.raretexture
+		local powerGradEnabled = npEnabled and ufDB.UFmodifications and gm.enablepower
+		local classBarGradEnabled = npEnabled and ufDB.UFmodifications and gm.enableclassbar
+		local castTex = not npEnabled and E.Modern and E.LSM:Fetch("statusbar", NP.db.statusbar)
+		local noIntColor = not npEnabled and E.Modern and NP.db.colors.castNoInterruptColor
+
+		if NP.Plates then
+			for nameplate in pairs(NP.Plates) do
+				nameplate.EltruismLastThreatType = nil
+				nameplate.EltruismLastColorKey = nil
+				nameplate.EltruismForceGradient = npEnabled and true or nil
+
+				if nameplate.Health then
+					if not rareEnabled and nameplate.Health.EltruismRareTex then
+						RestoreDefaultHealthTexture(nameplate)
+					end
+					if nameplate.Health.EltruismNameplateBorder then
+						nameplate.Health.EltruismNameplateBorder.EltruismBorderKey = nil
+					end
+					if not npEnabled then
+						local tex = nameplate.Health:GetStatusBarTexture()
+						if tex then
+							tex:SetVertexColor(1, 1, 1, 1)
+						end
+						nameplate.Health:SetStatusBarColor(1, 1, 1, 1)
+					end
+					if nameplate:IsShown() and nameplate.__unit then
+						nameplate.Health:ForceUpdate()
+					end
+				end
+
+				if nameplate.Castbar and not npEnabled then
+					local cbTex = nameplate.Castbar:GetStatusBarTexture()
+					if cbTex then
+						local r, g, b, a = nameplate.Castbar:GetStatusBarColor()
+						if E:NotSecretValue(r) then
+							cbTex:SetVertexColor(r, g, b, a or 1)
+						end
+					end
+					if nameplate.Castbar.ShieldGradientOverlay then
+						nameplate.Castbar.ShieldGradientOverlay:SetAlpha(0)
+					end
+					if nameplate.Castbar.Shield then
+						nameplate.Castbar.Shield.EltruismTexKey = nil
+						nameplate.Castbar.Shield.EltruismColorR = nil
+						if E.Modern then
+							nameplate.Castbar.Shield:SetTexture(castTex)
+							nameplate.Castbar.Shield:SetVertexColor(noIntColor.r, noIntColor.g, noIntColor.b, noIntColor.a)
+							nameplate.Castbar.Shield.alphaValue = noIntColor.a
+						end
+					end
+				end
+
+				if nameplate.Stagger and nameplate.Stagger.EltruismR and not classBarGradEnabled then
+					ResetBarGradient(nameplate.Stagger)
+				end
+			end
+		end
+
+		if NP.TargetClassPower and NP.TargetClassPower.Stagger and NP.TargetClassPower.Stagger.EltruismR and not classBarGradEnabled then
+			ResetBarGradient(NP.TargetClassPower.Stagger)
+		end
+
+		if NP.StatusBars then
+			for bar, barType in pairs(NP.StatusBars) do
+				if bar.EltruismR and ((barType == "power" and not powerGradEnabled) or ((barType == "classpower" or barType == "runes") and not classBarGradEnabled)) then
+					ResetBarGradient(bar)
+				end
+			end
 		end
 	end
 end

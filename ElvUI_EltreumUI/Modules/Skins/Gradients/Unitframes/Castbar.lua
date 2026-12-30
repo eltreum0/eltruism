@@ -312,7 +312,18 @@ end
 function ElvUI_EltreumUI.OnShieldSetAlphaFromBoolean(shield, val, aTrue, aFalse)
 	local cb = shield:GetParent()
 	if cb and cb.ShieldGradientOverlay then
-		cb.ShieldGradientOverlay:SetAlphaFromBoolean(val, aTrue or 1, aFalse or 0)
+		local gm = E.db.ElvUI_EltreumUI.unitframes.gradientmode
+		if cb.__owner and cb.__owner.isNameplate then
+			if gm.npenable then
+				cb.ShieldGradientOverlay:SetAlphaFromBoolean(val, aTrue or 1, aFalse or 0)
+			else
+				cb.ShieldGradientOverlay:SetAlpha(0)
+			end
+		elseif gm.enable and gm.enablecastbarnoninterruptible then
+			cb.ShieldGradientOverlay:SetAlphaFromBoolean(val, aTrue or 1, aFalse or 0)
+		else
+			cb.ShieldGradientOverlay:SetAlpha(0)
+		end
 	end
 end
 ElvUI_EltreumUI:SecureHook(UF, "Configure_Castbar", "UF_Configure_Castbar")
