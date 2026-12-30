@@ -14,6 +14,7 @@ local GameTooltip = _G.GameTooltip
 local GameTooltipStatusBar = _G.GameTooltipStatusBar
 local UnitInPartyIsAI = _G.UnitInPartyIsAI
 local canaccessvalue = _G.canaccessvalue
+local GetDisplayedItem = _G.TooltipUtil and _G.TooltipUtil.GetDisplayedItem
 
 local isTooltipGradientEnabled = false
 local GameTooltipTextLeft1 = _G.GameTooltipTextLeft1
@@ -100,8 +101,13 @@ local function SetTooltipGradient(unit, updateText)
 end
 
 local function ApplyTooltipItemFormatting(tooltip, tooltipName, isShopping)
-	local name, itemLink = tooltip:GetItem()
-	if not name or not itemLink then return end
+	if tooltip:IsForbidden() then return end
+
+	local getItem = GetDisplayedItem or tooltip.GetItem
+	if not getItem then return end
+
+	local name, itemLink = getItem(tooltip)
+	if not name or not itemLink or not canaccessvalue(name) or not canaccessvalue(itemLink) then return end
 
 	local itemName, _, itemQuality, itemLevel, _, _, _, _, _, _, _, classID = GetItemInfo(itemLink)
 	name = (name == "") and itemName or name --so apparently name can return empty, get name from item info in that case
@@ -136,7 +142,7 @@ local function ApplyTooltipItemFormatting(tooltip, tooltipName, isShopping)
 		local lineFrame = _G[targetLineName]
 		local lineText = lineFrame and lineFrame:GetText()
 
-		if lineText and not lineText:match(_G.ITEM_LEVEL) and itemLevel and (classID == 2 or classID == 4) then
+		if lineText and canaccessvalue(lineText) and not lineText:match(_G.ITEM_LEVEL) and itemLevel and (classID == 2 or classID == 4) then
 			lineFrame:SetText(format("%s|r\n|cfffece00%s", lineText, format(_G.ITEM_LEVEL, itemLevel)))
 			--tooltip:AddLine(stringformat(ITEM_LEVEL, itemLevel))
 			--tooltip:AppendText("("..itemLevel..")")
