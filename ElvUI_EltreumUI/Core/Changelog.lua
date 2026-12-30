@@ -48,6 +48,7 @@ Fixed issues in Datatexts (Teleports, Stats, Ammo, Loot), Cursor Cooldown, Curso
 Fixed CVars, profile defaults, commands, version checks, event registration, and options menus
 Fixed addon profile imports for BigWigs, Capping, DynamicCam, Gladdy, Questie, and WarpDeplete
 Fixed Details embed hide timer not resetting properly when changing zones
+Fixed a possible issue with other addons that modify the Tooltip
 Fixed Combat aura mover not restoring properly when toggled off
 Fixed missing Thin Mode aura bars on the Player unitframe
 ]], 7, "small", nil, nil, nil, nil, "full")

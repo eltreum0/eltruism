@@ -1,6 +1,9 @@
 ### 🌌 Next Version
 The future is uncertain
 ___
+### 5.2.5.1
+Fixed a possible issue with other addons that modify the Tooltip  
+___
 ### 5.2.5
 Added mMT (mMediaTag) class and spec icon sets to Details and Damage Meter, plus new SharedMedia textures  
 Added a note about /startattack macros in the Hold to Cast options for Forever  

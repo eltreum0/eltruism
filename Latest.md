@@ -1,4 +1,4 @@
-### 5.2.5 [Complete Changelog](https://github.com/eltreum0/eltruism/blob/main/Changelog.md)
+### 5.2.5.1 [Complete Changelog](https://github.com/eltreum0/eltruism/blob/main/Changelog.md)
 ___
 Added mMT (mMediaTag) class and spec icon sets to Details and Damage Meter, plus new SharedMedia textures  
 Added a note about /startattack macros in the Hold to Cast options for Forever  
@@ -21,6 +21,7 @@ Fixed Unitframe and Nameplate gradients, portraits, Dispel Glow, classbars, and 
 Fixed issues in Datatexts (Teleports, Stats, Ammo, Loot), Cursor Cooldown, Cursor GCD, and Tags  
 Fixed CVars, profile defaults, commands, version checks, event registration, and options menus  
 Fixed addon profile imports for BigWigs, Capping, DynamicCam, Gladdy, Questie, and WarpDeplete  
-Fixed Details embed hide timer not resetting properly when changing zones  
+Fixed Details embed hide timer not resetting properly when changing zones
+Fixed a possible issue with other addons that modify the Tooltip  
 Fixed Combat aura mover not restoring properly when toggled off  
 Fixed missing Thin Mode aura bars on the Player unitframe  
