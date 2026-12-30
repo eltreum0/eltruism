@@ -50,6 +50,7 @@ Fixed addon profile imports for BigWigs, Capping, DynamicCam, Gladdy, Questie, a
 Fixed Details embed hide timer not resetting properly when changing zones
 Fixed a possible issue with other addons that modify the Tooltip
 Fixed Combat aura mover not restoring properly when toggled off
+Fixed an issue where Nameplate Gradients were always enabled
 Fixed missing Thin Mode aura bars on the Player unitframe
 ]], 7, "small", nil, nil, nil, nil, "full")
 

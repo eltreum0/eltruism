@@ -1,6 +1,9 @@
 ### 🌌 Next Version
 The future is uncertain
 ___
+### 5.2.5.2
+Fixed an issue where Nameplate Gradients were always enabled  
+___
 ### 5.2.5.1
 Fixed a possible issue with other addons that modify the Tooltip  
 ___
