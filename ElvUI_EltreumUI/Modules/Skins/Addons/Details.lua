@@ -3,6 +3,8 @@ local S = E:GetModule('Skins')
 local _G = _G
 local hooksecurefunc = _G.hooksecurefunc
 local next = _G.next
+local format = _G.format
+local strmatch = _G.strmatch
 local InCombatLockdown = _G.InCombatLockdown
 local embedpanel
 local DetailsHooked = false
@@ -33,19 +35,34 @@ do
 	}
 
 	local function FormatDetailsRowName(lineText1, unitClass, shorten)
-		if not unitClass or not E:NotSecretValue(unitClass) then return end
+		if not unitClass or not E:NotSecretValue(unitClass) or unitClass == "" then return end
 		local text = lineText1:GetText()
 		if not text or not ElvUI_EltreumUI:IsThisASafeSecret(text, true) then return end
-		if lineText1.EltruismLastFormatted == text and lineText1.EltruismLastClass == unitClass then return end
-		local name = E:StripString(text)
-		local formatted
-		if shorten then
-			formatted = ElvUI_EltreumUI:GradientName(ElvUI_EltreumUI:ShortenString(name, 12, true), unitClass)
-		else
-			formatted = ElvUI_EltreumUI:GradientName(name, unitClass)
+		local version = ElvUI_EltreumUI.EltruismTextureVersion
+		if lineText1.EltruismLastClass == unitClass and lineText1.EltruismLastShorten == shorten and lineText1.EltruismLastVersion == version then
+			if lineText1.EltruismLastFormatted == text then
+				return
+			elseif lineText1.EltruismLastRaw == text then
+				lineText1:SetText(lineText1.EltruismLastFormatted)
+				return
+			end
 		end
+		local name = E:StripString(text)
+		local rankPrefix, actorName = strmatch(name, "^(%d+%.%s*)(.+)$")
+		local displayName = actorName or name
+		if shorten then
+			displayName = ElvUI_EltreumUI:ShortenString(displayName, 12, true)
+		end
+		local formatted = ElvUI_EltreumUI:GradientName(displayName, unitClass)
+		if rankPrefix then
+			formatted = rankPrefix .. formatted
+		end
+		lineText1.EltruismLastRaw = text
+		lineText1.EltruismLastRank = nil
 		lineText1.EltruismLastFormatted = formatted
 		lineText1.EltruismLastClass = unitClass
+		lineText1.EltruismLastShorten = shorten
+		lineText1.EltruismLastVersion = version
 		lineText1:SetText(formatted)
 		if E.db.ElvUI_EltreumUI.skins.detailsgradientnameshadow then
 			lineText1:SetShadowOffset(2, -2)
@@ -109,6 +126,64 @@ do
 		end
 	end
 
+	local function ApplyDetailsBarGradient(target, row, r, g, b)
+		local unitclass
+		if not row.isTotalBar then
+			if row.classFilename then
+				unitclass = row.classFilename
+			elseif row.minha_tabela and row.minha_tabela.class then
+				unitclass = row.minha_tabela:class() --from details api returns class of that row
+			else
+				unitclass = "PRIEST" --debug
+			end
+		end
+		local gm = E.db.ElvUI_EltreumUI.unitframes.gradientmode
+		local orientation = gm.orientation
+		if unitclass and E:NotSecretValue(unitclass) and classes[unitclass] then
+			if gm.customcolor then
+				target:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
+			else
+				target:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
+			end
+		elseif r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b) then
+			detailsMinColor:SetRGBA(E:Clamp(r - 0.5, 0, 1), E:Clamp(g - 0.5, 0, 1), E:Clamp(b - 0.5, 0, 1), 0.9)
+			detailsMaxColor:SetRGBA(E:Clamp(r + 0.2, 0, 1), E:Clamp(g + 0.2, 0, 1), E:Clamp(b + 0.2, 0, 1), 0.9)
+			target:SetGradient(orientation, detailsMinColor, detailsMaxColor)
+		end
+	end
+
+	local function SkinDetailsRow(row, isLight)
+		local target = isLight and row.textura or row.background
+		SetupDetailsRowVisuals(row, isLight)
+		if not target.EltruismHook then
+			hooksecurefunc(target, "SetVertexColor", function(_, r, g, b) --managed to hook the global to set vertex color on this only, might be useful later
+				ApplyDetailsBarGradient(target, row, r, g, b)
+			end)
+			target.EltruismHook = true
+			return true
+		end
+		return false
+	end
+
+	local function SkinDetailsInstance(instancia)
+		if not instancia.barras or not instancia.barras[1] then return end
+		local skins = E.db.ElvUI_EltreumUI.skins
+		local isLight = skins.detailsmode == "LIGHT"
+		local shorten = instancia.use_multi_fontstrings and instancia.use_auto_align_multi_fontstrings
+		for _, row in next, instancia.barras do
+			if skins.detailsgradientname and not row.isTotalBar and row.classFilename then
+				FormatDetailsRowName(row.lineText1, row.classFilename, shorten)
+				if skins.detailsgradientnameshadow then
+					row.lineText1:SetShadowOffset(2, -2)
+				end
+			end
+			if SkinDetailsRow(row, isLight) then
+				local target = isLight and row.textura or row.background
+				ApplyDetailsBarGradient(target, row, target:GetVertexColor())
+			end
+		end
+	end
+
 	--Details gradient, inspired by aftermathh's edit but had to delve deeper into it, too many things going on there
 	function ElvUI_EltreumUI:EltruismDetails()
 
@@ -142,82 +217,79 @@ do
 					end)
 				end
 
-				--gradient texture
-				hooksecurefunc(Details, "InstanceRefreshRows", function(instancia)
+				--gradient name and bars (midnight/forever)
+				hooksecurefunc(Details, "UpdateBarApocalypseWow", function(_, instanceLine, source, instance, _, _, rank)
 					if ElvUI_EltreumUI:EncounterCheck() then return end
-					if instancia.barras and instancia.barras[1] then
-						local isLight = E.db.ElvUI_EltreumUI.skins.detailsmode == "LIGHT"
-						for _, row in next, instancia.barras do
-							if not row then return end
-
-							if E.db.ElvUI_EltreumUI.skins.detailsgradientname then
-								if row.lineText1 and row.classFilename and ElvUI_EltreumUI:IsThisASafeSecret(row.lineText1,true) then
-									FormatDetailsRowName(row.lineText1, row.classFilename, false)
-								end
-							end
-
-							if isLight then
-								if row.textura then
-									SetupDetailsRowVisuals(row, true)
-									if not row.textura.EltruismHook then
-										hooksecurefunc(row.textura, "SetVertexColor", function(_, r, g, b) --managed to hook the global to set vertex color on this only, might be useful later
-											local unitclass
-											if row.classFilename then
-												unitclass = row.classFilename
-											elseif row.minha_tabela and row.minha_tabela.class then
-												unitclass = row.minha_tabela:class() --from details api returns class of that row
-											else
-												unitclass = "PRIEST" --debug
-											end
-											local orientation = E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation
-											if unitclass and E:NotSecretValue(unitclass) and classes[unitclass] then
-												if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-													row.textura:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
-												else
-													row.textura:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
-												end
-											elseif r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b) then
-												detailsMinColor:SetRGBA(E:Clamp(r - 0.5, 0, 1), E:Clamp(g - 0.5, 0, 1), E:Clamp(b - 0.5, 0, 1), 0.9)
-												detailsMaxColor:SetRGBA(E:Clamp(r + 0.2, 0, 1), E:Clamp(g + 0.2, 0, 1), E:Clamp(b + 0.2, 0, 1), 0.9)
-												row.textura:SetGradient(orientation, detailsMinColor, detailsMaxColor)
-											end
-										end)
-										row.textura.EltruismHook = true
-									end
-								end
+					local skins = E.db.ElvUI_EltreumUI.skins
+					local isLight = skins.detailsmode == "LIGHT"
+					local target = isLight and instanceLine.textura or instanceLine.background
+					if not target.EltruismHook then
+						SkinDetailsRow(instanceLine, isLight)
+						ApplyDetailsBarGradient(target, instanceLine, target:GetVertexColor())
+					end
+					if skins.detailsgradientname then
+						local unitClass = instanceLine.classFilename
+						if not unitClass or not E:NotSecretValue(unitClass) or unitClass == "" then return end
+						local sourceName = source.name
+						local isLocalFallback = false
+						if not E:NotSecretValue(sourceName) then
+							if source.isLocalPlayer and not source.isSpellRow then
+								sourceName = E.myname
+								isLocalFallback = true
 							else
-								if row.background then
-									SetupDetailsRowVisuals(row, false)
-									if not row.background.EltruismHook then
-										hooksecurefunc(row.background, "SetVertexColor", function(_, r, g, b) --managed to hook the global to set vertex color on this only, might be useful later
-											local unitclass
-											if row.classFilename then
-												unitclass = row.classFilename
-											elseif row.minha_tabela and row.minha_tabela.class then
-												unitclass = row.minha_tabela:class() --from details api returns class of that row
-											else
-												unitclass = "PRIEST" --debug
-											end
-											local orientation = E.db.ElvUI_EltreumUI.unitframes.gradientmode.orientation
-											if unitclass and E:NotSecretValue(unitclass) and classes[unitclass] then
-												if E.db.ElvUI_EltreumUI.unitframes.gradientmode.customcolor then
-													row.background:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetailsCustom(unitclass))
-												else
-													row.background:SetGradient(orientation, ElvUI_EltreumUI:GradientColorsDetails(unitclass))
-												end
-											elseif r and g and b and E:NotSecretValue(r) and E:NotSecretValue(g) and E:NotSecretValue(b) then
-												detailsMinColor:SetRGBA(E:Clamp(r - 0.5, 0, 1), E:Clamp(g - 0.5, 0, 1), E:Clamp(b - 0.5, 0, 1), 0.9)
-												detailsMaxColor:SetRGBA(E:Clamp(r + 0.2, 0, 1), E:Clamp(g + 0.2, 0, 1), E:Clamp(b + 0.2, 0, 1), 0.9)
-												row.background:SetGradient(orientation, detailsMinColor, detailsMaxColor)
-											end
-										end)
-										row.background.EltruismHook = true
-									end
-								end
+								return
 							end
+						end
+						local lineText1 = instanceLine.lineText1
+						local showRank = instance.row_info.textL_show_number and rank or false
+						local shorten = instance.use_multi_fontstrings and instance.use_auto_align_multi_fontstrings
+						local version = ElvUI_EltreumUI.EltruismTextureVersion
+						if lineText1.EltruismLastRaw == sourceName and lineText1.EltruismLastRank == showRank and lineText1.EltruismLastClass == unitClass and lineText1.EltruismLastShorten == shorten and lineText1.EltruismLastVersion == version then
+							lineText1:SetText(lineText1.EltruismLastFormatted)
+							return
+						end
+						local displayName = sourceName
+						if not isLocalFallback and Details.remove_realm_from_name and not source.isSpellRow then
+							local cleanName = Details:RemoveRealmName(displayName, source.sourceGUID)
+							if cleanName and E:NotSecretValue(cleanName) then
+								displayName = cleanName
+							end
+						end
+						if instance.row_info.textL_translit_text and not source.isSpellRow then
+							local translit = Details:TransliterateName(displayName)
+							if translit and E:NotSecretValue(translit) then
+								displayName = translit
+							end
+						end
+						if shorten then
+							displayName = ElvUI_EltreumUI:ShortenString(displayName, 12, true)
+						end
+						local formatted = ElvUI_EltreumUI:GradientName(displayName, unitClass)
+						if showRank then
+							formatted = format("%d. %s", showRank, formatted)
+						end
+						lineText1.EltruismLastRaw = sourceName
+						lineText1.EltruismLastRank = showRank
+						lineText1.EltruismLastFormatted = formatted
+						lineText1.EltruismLastClass = unitClass
+						lineText1.EltruismLastShorten = shorten
+						lineText1.EltruismLastVersion = version
+						lineText1:SetText(formatted)
+						if skins.detailsgradientnameshadow then
+							lineText1:SetShadowOffset(2, -2)
 						end
 					end
 				end)
+
+				--gradient texture
+				hooksecurefunc(Details, "InstanceRefreshRows", function(instancia, instance)
+					if ElvUI_EltreumUI:EncounterCheck() then return end
+					SkinDetailsInstance(instance or instancia)
+				end)
+
+				for _, instancia in next, Details.tabela_instancias do
+					SkinDetailsInstance(instancia)
+				end
 				DetailsHooked = true
 			end
 		end
